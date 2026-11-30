@@ -123,6 +123,8 @@ export function NewOperationModal({ open, onClose, onSuccess, isDark, editOperat
     const { t } = useTranslation()
 
     const skipDroneReset = useRef(false)
+    const seenPlanningLabels = useRef<Set<string>>(new Set())
+    const missionPlanningLabel = (m: MissionPlanningOption) => (m.mission_planning_desc || m.mission_planning_code || '').trim()
     const maintRef = useRef<OperationMaintenanceTabHandle>(null)
 
     const [step, setStep] = useState(1)
@@ -313,6 +315,7 @@ export function NewOperationModal({ open, onClose, onSuccess, isDark, editOperat
         setPilotId(editOperation.fk_pilot_user_id?.toString() ?? '')
         setVisualObserverIds((editOperation.visual_observer_ids ?? []).map(o => String(o.user_id)))
         setPlanId(editOperation.fk_planning_id?.toString() ?? '')
+        setMissionPlanningId(editOperation.fk_mission_planning_id?.toString() ?? '')
         setOpType((editOperation.op_type as OpType) || (editOperation.fk_planning_id ? 'PDRA' : 'OPEN'))
         setFlightMode(editOperation.flight_mode === 'DOCK' ? 'DOCK' : 'RC')
         setErpGroupId(editOperation.fk_erp_group_id?.toString() ?? '')
@@ -420,6 +423,7 @@ export function NewOperationModal({ open, onClose, onSuccess, isDark, editOperat
         axios.post('/api/evaluation/planning/logbook', { p_id: parseInt(planId) })
             .then(r => {
                 const missions = (r.data.data ?? []) as MissionPlanningOption[]
+                missions.forEach(m => { const l = missionPlanningLabel(m); if (l) seenPlanningLabels.current.add(l) })
                 setMissionPlannings(missions)
                 if (missions.length > 0 && !missionPlanningId) {
                     setMissionPlanningId(String(missions[0].mission_planning_id))
@@ -428,6 +432,19 @@ export function NewOperationModal({ open, onClose, onSuccess, isDark, editOperat
             .catch(() => toast.error(t('operations.newOperation.toast.loadOptionsError')))
             .finally(() => setLoadingMissionPlannings(false))
     }, [planId, opType])
+
+    // Keep the mission name in step with the selected sub-mission, but never overwrite a name
+    // the user typed: only replace it when it is empty or is itself a sub-mission label.
+    useEffect(() => {
+        const selected = missionPlannings.find(m => String(m.mission_planning_id) === missionPlanningId)
+        const label = selected ? missionPlanningLabel(selected) : ''
+        if (!label) return
+        setSchedulerForm(prev => {
+            const current = prev.missionName.trim()
+            if (current === label) return prev
+            return !current || seenPlanningLabels.current.has(current) ? { ...prev, missionName: label } : prev
+        })
+    }, [missionPlanningId, missionPlannings])
 
     useEffect(() => {
         if (step === 3 && !schedulerForm.missionCode) refreshMissionId()
@@ -949,7 +966,7 @@ export function NewOperationModal({ open, onClose, onSuccess, isDark, editOperat
                             drones={drones}
                             loadingDrones={loadingDrones}
                             planId={planId}
-                            onPlanChange={setPlanId}
+                            onPlanChange={id => { setPlanId(id); setMissionPlanningId('') }}
                             clientPlannings={clientPlannings}
                             missionPlannings={missionPlannings}
                             missionPlanningId={missionPlanningId}
