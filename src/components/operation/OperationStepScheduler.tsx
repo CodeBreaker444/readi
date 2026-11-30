@@ -5,7 +5,7 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import LocationPicker from '@/components/system/LocationPicker'
 import { OperationWeatherBadge } from './btf/OperationWeatherBadge'
-import { cn, formatDateTimeInTz } from '@/lib/utils'
+import { cn, formatDateTimeInTz, nowAsLocalInput } from '@/lib/utils'
 import { AlertTriangle, CheckCircle2, Loader2, RefreshCw } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -66,6 +66,7 @@ export function OperationStepScheduler({
     }
 
     const startDateOnly = form.scheduledStart ? form.scheduledStart.slice(0, 10) : ''
+    const startInPast = !isEdit && !!startDateOnly && startDateOnly < nowAsLocalInput(timezone).slice(0, 10)
 
     const handleRecurrentEndDateChange = (value: string) => {
         onRecurrentEndDateChange?.(value)
@@ -120,8 +121,14 @@ export function OperationStepScheduler({
                     type="datetime-local"
                     value={form.scheduledStart}
                     onChange={e => onChange('scheduledStart', e.target.value)}
+                    min={isEdit ? undefined : `${nowAsLocalInput(timezone).slice(0, 10)}T00:00`}
                     className={inputCls(isDark)}
                 />
+                {startInPast && (
+                    <p className="mt-1 text-xs text-red-500">
+                        {t('operations.newOperation.scheduler.startInPast', 'Start date cannot be in the past.')}
+                    </p>
+                )}
             </div>
 
             <OperationWeatherBadge

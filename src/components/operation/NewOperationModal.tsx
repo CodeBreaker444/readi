@@ -10,7 +10,7 @@ import { DFLIGHT_CIRCLE_MAX_RADIUS_M } from '@/config/types/operation'
 import { toastWithDcc } from '@/lib/dcc-toast'
 import { showDFlightErrorToast } from '@/lib/dflight-toast'
 import { serialInList } from '@/lib/serial-number'
-import { cn, localInputToUtcIso, utcToLocalInput } from '@/lib/utils'
+import { cn, localInputToUtcIso, nowAsLocalInput, utcToLocalInput } from '@/lib/utils'
 import axios from 'axios'
 import {
     CheckCircle2,
@@ -619,6 +619,8 @@ export function NewOperationModal({ open, onClose, onSuccess, isDark, editOperat
             if (!schedulerForm.missionCode.trim() || !schedulerForm.lucId) return false
             if (!schedulerForm.typeId || !schedulerForm.categoryId) return false
             if (!schedulerForm.scheduledStart) return false
+            // New missions can't start on a past day (existing ones stay editable as-is)
+            if (!editOperation && schedulerForm.scheduledStart.slice(0, 10) < nowAsLocalInput(timezone).slice(0, 10)) return false
             if (isRecurrent && !validateRecurrentDates()) return false
             return true
         }
