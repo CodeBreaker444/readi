@@ -5,6 +5,7 @@ import { AttachmentUploadResponse, CreateOperationSchema, ListOperationsQuerySch
 import { getAdminDecidedMissionIds } from '@/backend/services/operation/mission-approval-service';
 import { unlinkFlightRequestsForMission } from '@/backend/services/mission/flight-request-mission-service';
 import { prisma } from '@/lib/prisma';
+import { hasZones, readOperationZones } from '@/lib/operation-zones';
 import { buildS3Url, deleteFileFromS3, getPresignedDownloadUrl, REGION, uploadFileToS3 } from '@/lib/s3Client';
 import { sendMissionCreatedModuleEmail, sendMissionAssignedModuleEmail } from '../settings/module-email-notification-service';
 import { dateConversionUtcToLocal } from '@/backend/utils/date-utils';
@@ -116,7 +117,7 @@ opm_approval_status: true,
         created_at: true,
         updated_at: true,
         users: { select: { first_name: true, last_name: true } },
-        tool: { select: { tool_code: true, tool_name: true } },
+        tool: { select: { tool_code: true, tool_name: true, tool_metadata: true } },
         pilot_mission_category: { select: { category_name: true } },
         pilot_mission_type: { select: { type_name: true } },
         planning: { select: { planning_name: true, client: { select: { client_name: true } } } },
@@ -130,6 +131,9 @@ opm_approval_status: true,
 
   const operations = data.map((row) => ({
     ...row,
+    // tool_metadata can be large; only the "has zones" flag goes to the client.
+    tool: row.tool ? { tool_code: row.tool.tool_code, tool_name: row.tool.tool_name } : null,
+    has_operation_zones: row.tool ? hasZones(readOperationZones(row.tool.tool_metadata)) : false,
     opm_approval_decided_by_admin: adminDecided.has(row.pilot_mission_id),
     actual_start: asUtc(row.actual_start),
     actual_end: asUtc(row.actual_end),

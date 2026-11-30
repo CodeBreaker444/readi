@@ -26,6 +26,7 @@ export interface Operation {
   notes: string | null;
   fk_pilot_user_id: number;
   fk_tool_id: number | null;
+  has_operation_zones?: boolean;
   fk_mission_status_id: number | null;
   fk_planning_id: number | null;
   fk_erp_group_id?: number | null;
@@ -243,6 +244,8 @@ export interface Mission {
   client_name: string;
   vehicle_code: string;
   vehicle_desc: string;
+  /** The mission's system has operation zones defined (drives the zones map button). */
+  has_operation_zones?: boolean;
   mission_name: string | null;
   planned_at: string | null;
   official_start: string | null;

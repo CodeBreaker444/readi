@@ -17,6 +17,7 @@ interface KanbanColumnProps {
   onUpdateMaintenance?: (mission: Mission) => void;
   onOpenLuc?: (mission: Mission) => void;
   onAbort?: (mission: Mission) => void;
+  onViewZones?: (mission: Mission) => void;
   isDragOver: boolean;
   onDragOver: (e: React.DragEvent) => void;
   onDragLeave: () => void;
@@ -35,6 +36,7 @@ export function KanbanColumn({
   onUpdateMaintenance,
   onOpenLuc,
   onAbort,
+  onViewZones,
   isDragOver,
   onDragOver,
   onDragLeave,
@@ -88,6 +90,7 @@ export function KanbanColumn({
             onUpdateMaintenance={onUpdateMaintenance ? () => onUpdateMaintenance(mission) : undefined}
             onOpenLuc={onOpenLuc}
             onAbort={columnId !== "done" ? onAbort : undefined}
+            onViewZones={onViewZones}
             isDark={isDark}
           />
         ))}

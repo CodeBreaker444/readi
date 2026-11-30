@@ -29,6 +29,7 @@ import {
     XCircle
 } from 'lucide-react';
 import { FaArrowsRotate } from 'react-icons/fa6';
+import { MissionZonesButton } from '@/components/operation/MissionZonesModal';
 
 function formatDuration(minutes: number | null | undefined): string {
   if (!minutes) return '—';
@@ -42,6 +43,7 @@ export interface OperationTableMeta {
   onAttach: (op: Operation) => void;
   onDelete: (op: Operation) => void;
   onViewDetails: (op: Operation) => void;
+  onViewZones: (op: Operation) => void;
   onDownloadReport: (op: Operation) => void;
   onSubmitDFlightAuth: (op: Operation) => void;
   submittingDFlightAuthId?: number | null;
@@ -345,6 +347,11 @@ export const getOperationColumns = (t: TFunction, isDark = false, timezone = 'Eu
             </TooltipTrigger>
             <TooltipContent>{t('operations.actions.view')}</TooltipContent>
           </Tooltip>
+          <MissionZonesButton
+            hasSystem={!!op.fk_tool_id}
+            hasZones={!!op.has_operation_zones}
+            onClick={() => meta.onViewZones(op)}
+          />
           {needsDFlightAuth && (
             <Tooltip>
               <TooltipTrigger asChild>

@@ -1,5 +1,6 @@
 import { Mission, MissionBoardData, MissionStatusCode, UpdateMissionStatusPayload } from '@/config/types/operation';
 import { prisma } from '@/lib/prisma';
+import { hasZones, readOperationZones } from '@/lib/operation-zones';
 import { addDaysIso, todayInZone, zonedMidnight } from '@/lib/slot-booking-utils';
 import { autoAbortStaleMissions } from './auto-abort-service';
 import { getToolMaintenanceStatusBatch } from './tool-maintenance-status';
@@ -60,7 +61,7 @@ export async function resolveOwnerStatusId(
 
 const MISSION_INCLUDE = {
   users: { select: { first_name: true, last_name: true } },
-  tool: { select: { tool_code: true, tool_name: true, tool_id: true } },
+  tool: { select: { tool_code: true, tool_name: true, tool_id: true, tool_metadata: true } },
   pilot_mission_status: { select: { status_code: true, status_name: true, status_order: true } },
   pilot_mission_type: { select: { type_name: true, type_code: true } },
   pilot_mission_category: { select: { category_name: true } },
@@ -277,7 +278,7 @@ export async function getMissionBoard(
 
 type MissionRow = Awaited<ReturnType<typeof prisma.pilot_mission.findFirst>> & {
   users?: { first_name: string | null; last_name: string | null } | null;
-  tool?: { tool_code: string | null; tool_name: string | null; tool_id: number } | null;
+  tool?: { tool_code: string | null; tool_name: string | null; tool_id: number; tool_metadata?: unknown } | null;
   pilot_mission_status?: { status_code: string; status_name: string; status_order: number | null } | null;
   pilot_mission_type?: { type_name: string; type_code: string } | null;
   pilot_mission_category?: { category_name: string } | null;
@@ -356,6 +357,7 @@ function transformMissionRow(row: MissionRow | null): Mission | null {
       client_name: client?.client_name ?? '',
       vehicle_code: tool?.tool_code ?? '',
       vehicle_desc: tool?.tool_name ?? '',
+      has_operation_zones: tool ? hasZones(readOperationZones(tool.tool_metadata)) : false,
       date_start: startDt ? startDt.toLocaleDateString('en-GB') : '',
       time_start: startDt ? startDt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '',
       date_end: endDt ? endDt.toLocaleDateString('en-GB') : null,
