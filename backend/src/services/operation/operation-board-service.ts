@@ -40,9 +40,9 @@ const BOARD_STATUS_ID_TO_CODE: Record<number, MissionStatusCode> = {
 // the owner's own status_code first, falling back to the old hardcoded IDs only
 // when that owner has no matching status defined (keeps prior behavior for them).
 const IN_PROGRESS_STATUS_CODE_ALIASES = ['IN_PROGRESS', 'IN_FLIGHT', 'IN ESECUZIONE'];
-const COMPLETED_STATUS_CODE_ALIASES = ['COMPLETED', 'COMPLETATA'];
+export const COMPLETED_STATUS_CODE_ALIASES =['COMPLETED', 'COMPLETATA'];
 
-async function resolveOwnerStatusId(
+export async function resolveOwnerStatusId(
   ownerId: number,
   codeAliases: string[],
   fallbackId: number
@@ -211,6 +211,7 @@ export async function getMissionBoard(
       where: {
         fk_owner_id: ownerId,
         fk_mission_status_id: { in: completedIds },
+        status_name: { not: 'IN_PROGRESS' },
         mission_metadata: {
           not: {
             is_imported: true

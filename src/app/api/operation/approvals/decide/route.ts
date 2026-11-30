@@ -1,4 +1,5 @@
 import { logEvent } from '@/backend/services/auditLog/audit-log';
+import { getMissionLabel } from '@/backend/services/shared/entity-names';
 import { ApprovalError, decideMissionApproval } from '@/backend/services/operation/mission-approval-service';
 import { internalError, zodError } from '@/lib/api-error';
 import { requireFeatureAccess, requirePermission } from '@/lib/auth/api-auth';
@@ -26,11 +27,13 @@ export async function POST(req: NextRequest) {
     const { mission_id, decision, note } = parsed.data;
     const result = await decideMissionApproval(session!.user, mission_id, decision, note);
 
+    const missionLabel = await getMissionLabel(mission_id);
+
     logEvent({
       eventType: 'UPDATE',
       entityType: 'operation',
       entityId: mission_id,
-      description: `Mission #${mission_id} ${decision === 'APPROVED' ? 'approved' : 'denied'} by OPM${result.missionIds.length > 1 ? ` (${result.missionIds.length} recurring missions)` : ''}`,
+      description: `Mission ${missionLabel}${decision === 'APPROVED' ? 'approved' : 'denied'} by OPM${result.missionIds.length > 1 ? ` (${result.missionIds.length} recurring missions)` : ''}`,
       userId: session!.user.userId,
       userName: session!.user.fullname,
       userEmail: session!.user.email,
