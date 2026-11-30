@@ -1,5 +1,5 @@
 import { logEvent } from "@/backend/services/auditLog/audit-log";
-import { getToolName, getUserName } from "@/backend/services/shared/entity-names";
+import { getMissionLabel, getToolName, getUserName } from "@/backend/services/shared/entity-names";
 import type { DccCallbackResult } from "@/types/dcc-callback";
 import { isMissionRequestedByDcc, notifyDccExecution, notifyDccTermination } from "@/backend/services/mission/dcc-callback-service";
 import { notifyClientMissionStatus } from "@/backend/services/mission/dcc-client-status-service";
@@ -75,7 +75,8 @@ export async function POST(req: NextRequest) {
         _REVERT: 'reverted to in-progress',
       };
 
-      const [vehicleName, pilotName] = await Promise.all([
+      const [missionLabel, vehicleName, pilotName] = await Promise.all([
+        getMissionLabel(parsed.data.mission_id),
         parsed.data.vehicle_id ? getToolName(parsed.data.vehicle_id) : Promise.resolve(null),
         parsed.data.pilot_id ? getUserName(parsed.data.pilot_id) : Promise.resolve(null),
       ]);
@@ -84,7 +85,7 @@ export async function POST(req: NextRequest) {
         eventType: 'UPDATE',
         entityType: 'operation',
         entityId: parsed.data.mission_id,
-        description: `Mission #${parsed.data.mission_id} ${actionMap[parsed.data.workflow_mission_status] ?? 'status updated'}${vehicleName ? ` — ${vehicleName}` : ''}${pilotName ? `, pilot: ${pilotName}` : ''}`,
+        description: `Mission ${missionLabel} ${actionMap[parsed.data.workflow_mission_status] ?? 'status updated'}${vehicleName ? ` — ${vehicleName}` : ''}${pilotName ? `, pilot: ${pilotName}` : ''}`,
         userId: session!.user.userId,
         userName: session!.user.fullname,
         userEmail: session!.user.email,

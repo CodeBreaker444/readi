@@ -40,9 +40,9 @@ const BOARD_STATUS_ID_TO_CODE: Record<number, MissionStatusCode> = {
 // the owner's own status_code first, falling back to the old hardcoded IDs only
 // when that owner has no matching status defined (keeps prior behavior for them).
 const IN_PROGRESS_STATUS_CODE_ALIASES = ['IN_PROGRESS', 'IN_FLIGHT', 'IN ESECUZIONE'];
-const COMPLETED_STATUS_CODE_ALIASES = ['COMPLETED', 'COMPLETATA'];
+export const COMPLETED_STATUS_CODE_ALIASES =['COMPLETED', 'COMPLETATA'];
 
-async function resolveOwnerStatusId(
+export async function resolveOwnerStatusId(
   ownerId: number,
   codeAliases: string[],
   fallbackId: number
@@ -64,6 +64,14 @@ const MISSION_INCLUDE = {
   pilot_mission_status: { select: { status_code: true, status_name: true, status_order: true } },
   pilot_mission_type: { select: { type_name: true, type_code: true } },
   pilot_mission_category: { select: { category_name: true } },
+  planning_logbook: {
+    select: {
+      mission_planning_id: true,
+      mission_planning_code: true,
+      mission_planning_desc: true,
+      mission_planning_limit_json: true,
+    },
+  },
   planning: {
     select: {
       fk_owner_id: true,
@@ -211,6 +219,7 @@ export async function getMissionBoard(
       where: {
         fk_owner_id: ownerId,
         fk_mission_status_id: { in: completedIds },
+        status_name: { not: 'IN_PROGRESS' },
         mission_metadata: {
           not: {
             is_imported: true
@@ -272,6 +281,12 @@ type MissionRow = Awaited<ReturnType<typeof prisma.pilot_mission.findFirst>> & {
   pilot_mission_status?: { status_code: string; status_name: string; status_order: number | null } | null;
   pilot_mission_type?: { type_name: string; type_code: string } | null;
   pilot_mission_category?: { category_name: string } | null;
+  planning_logbook?: {
+    mission_planning_id: number;
+    mission_planning_code: string | null;
+    mission_planning_desc: string | null;
+    mission_planning_limit_json: any;
+  } | null;
   planning?: {
     fk_owner_id: number;
     fk_client_id: number | null;
@@ -295,7 +310,7 @@ function transformMissionRow(row: MissionRow | null): Mission | null {
     const category = row.pilot_mission_category;
     const planning = row.planning;
     const client = planning?.client;
-    const logbook = planning?.planning_logbook?.[0];
+    const logbook = row.planning_logbook ?? planning?.planning_logbook?.[0];
 
     const scheduledStart = row.scheduled_start?.toISOString() ?? null;
     const actualStart = row.actual_start?.toISOString() ?? null;

@@ -7,6 +7,7 @@ import { getFlytbaseCredentials, getFlytbaseCredentialsForCompany } from '@/back
 import { getOrganizationCredentials } from '@/backend/services/integrations/flytbase-organization-service';
 import { GutmaWaypoint, parseGutmaFlightData, parseGutmaFlightPreview } from '@/backend/services/integrations/gutma-parser';
 import { assertMissionEditable } from '@/backend/services/operation/mission-lock';
+import { COMPLETED_STATUS_CODE_ALIASES, resolveOwnerStatusId } from '@/backend/services/operation/operation-board-service';
 import { BUCKET, getPresignedDownloadUrl, s3 } from '@/lib/s3Client';
 import { PutObjectCommand } from '@aws-sdk/client-s3';
 import JSZip from 'jszip';
@@ -263,9 +264,16 @@ export async function previewUploadedFlightLog(
  * can never silently leave the mission stuck at SCHEDULED.
  */
 async function markMissionCompleted(missionId: number): Promise<string | null> {
+   const owner = await prisma.pilot_mission.findUnique({
+    where: { pilot_mission_id: missionId },
+    select: { fk_owner_id: true },
+  });
+  const completedStatusId = owner
+    ? await resolveOwnerStatusId(owner.fk_owner_id, COMPLETED_STATUS_CODE_ALIASES, 3)
+    : 3;
   const updated = await prisma.pilot_mission.update({
     where: { pilot_mission_id: missionId },
-    data: { status_name: 'COMPLETED', fk_mission_status_id: 3 },
+    data: { status_name: 'COMPLETED', fk_mission_status_id: completedStatusId },
     select: { mission_code: true },
   });
   return updated.mission_code ?? null;
