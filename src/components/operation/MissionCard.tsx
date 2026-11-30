@@ -12,6 +12,7 @@ import { Ban, Calendar, CheckCircle2, ClipboardList, Clock, Crosshair, Gauge, Ta
 import { useTranslation } from "react-i18next";
 import { OpmApprovalBadge } from "@/components/operation/OpmApprovalBadge";
 import { MissionLimitsPanel } from "./MissionLimitsPanel";
+import { MissionZonesButton } from "./MissionZonesModal";
 
 interface MissionCardProps {
   mission: Mission;
@@ -22,6 +23,7 @@ interface MissionCardProps {
   onOpenLuc?: (mission: Mission) => void;
   onUpdateMaintenance?: () => void;
   onAbort?: (mission: Mission) => void;
+  onViewZones?: (mission: Mission) => void;
   isDark: boolean
 }
 
@@ -160,7 +162,7 @@ const MAINTENANCE_LABEL_KEY: Record<string, string> = {
   IN_MAINTENANCE: "operations.board.card.maintenanceStatus.inMaintenance",
 };
 
-export function MissionCard({ mission, draggable, onDragStart, onViewDetails, onOpenTasks, onOpenLuc, onUpdateMaintenance, onAbort, isDark}: MissionCardProps) {
+export function MissionCard({ mission, draggable, onDragStart, onViewDetails, onOpenTasks, onOpenLuc, onUpdateMaintenance, onAbort, onViewZones, isDark}: MissionCardProps) {
   const { t } = useTranslation();
   const { timezone } = useTimezone();
 
@@ -500,6 +502,14 @@ export function MissionCard({ mission, draggable, onDragStart, onViewDetails, on
             </Button>
           )}
         </div>
+        <div className="flex items-center gap-1">
+        {onViewZones && (
+          <MissionZonesButton
+            hasSystem={!!mission.fk_vehicle_id}
+            hasZones={!!mission.has_operation_zones}
+            onClick={() => onViewZones(mission)}
+          />
+        )}
         <TooltipProvider delayDuration={300}>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -520,6 +530,7 @@ export function MissionCard({ mission, draggable, onDragStart, onViewDetails, on
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>
+        </div>
       </CardFooter>
     </Card>
   );

@@ -11,6 +11,7 @@ import {
   DeleteDialog,
 } from '@/components/operation/OperationDialogs';
 import { OperationDetailSheet } from '@/components/operation/table/OperationDetailSheet';
+import MissionZonesModal from '@/components/operation/MissionZonesModal';
 import { OperationsBatchBar } from '@/components/operation/table/OperationsBatchBar';
 import { OperationsFilters } from '@/components/operation/table/OperationsFilters';
 import { OperationsPageHeader } from '@/components/operation/table/OperationsPageHeader';
@@ -148,6 +149,7 @@ export default function OperationsPage() {
   const [deleteTarget, setDeleteTarget] = useState<Operation | null>(null);
   const [attachTarget, setAttachTarget] = useState<Operation | null>(null);
   const [detailTarget, setDetailTarget] = useState<Operation | null>(null);
+  const [zonesTarget, setZonesTarget] = useState<Operation | null>(null);
   const [submittingDFlightAuthId, setSubmittingDFlightAuthId] = useState<number | null>(null);
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
   const [batchDeleting, setBatchDeleting] = useState(false);
@@ -217,6 +219,7 @@ const tableMeta = useMemo<OperationTableMeta>(
     onAttach: (op) => setAttachTarget(op),
     onDelete: (op) => setDeleteTarget(op),
     onViewDetails: (op) => setDetailTarget(op),
+    onViewZones: (op) => setZonesTarget(op),
     onDownloadReport: async (op) => {
       const toastId = toast.loading(t('operations.table.toast.reportGenerating', { missionCode: op.mission_code }));
       try {
@@ -506,6 +509,13 @@ const table = useReactTable({
         )}
         <OperationsTable isDark={isDark} loading={loading} table={table} />
       </div>
+
+      <MissionZonesModal
+        open={!!zonesTarget}
+        toolId={zonesTarget?.fk_tool_id ?? null}
+        title={zonesTarget?.tool_code ?? undefined}
+        onClose={() => setZonesTarget(null)}
+      />
 
       <OperationDetailSheet
         isDark={isDark}
