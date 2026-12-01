@@ -23,6 +23,7 @@ import { useTheme } from "../useTheme";
 import { BoardHeader } from "./BoardHeader";
 import { DailyDeclarationModal } from "./DailyDeclarationModal";
 import { KanbanColumn } from "./KanbanColumn";
+import MissionZonesModal from "./MissionZonesModal";
 import { MaintenanceCycleModal } from "./MaintenanceCycleModal";
 import { MissionCompleteModal } from "./MissionCompleteModal";
 import { MissionLucProcedureModal } from "./MissionLucProcedureModal";
@@ -56,6 +57,7 @@ export function OperationBoard() {
     const [refreshing, setRefreshing] = useState(false);
     const [dragOverColumn, setDragOverColumn] = useState<ColumnId | null>(null);
     const [selectedMission, setSelectedMission] = useState<Mission | null>(null);
+    const [zonesMission, setZonesMission] = useState<Mission | null>(null);
     const [completedMission, setCompletedMission] = useState<Mission | null>(null);
     const [maintenanceMission, setMaintenanceMission] = useState<Mission | null>(null);
     const [lucMission, setLucMission] = useState<Mission | null>(null);
@@ -353,6 +355,7 @@ export function OperationBoard() {
                             onUpdateMaintenance={userCanUpdateMaintenance ? (m) => setMaintenanceMission(m) : undefined}
                             onOpenLuc={(m) => setLucMission(m)}
                             onAbort={userCanUpdateMaintenance ? (m) => { setAbortReason(""); setAbortMission(m); } : undefined}
+                            onViewZones={(m) => setZonesMission(m)}
                             isDragOver={dragOverColumn === col.id}
                             onDragOver={(e) => handleDragOver(e, col.id)}
                             onDragLeave={handleDragLeave}
@@ -361,6 +364,13 @@ export function OperationBoard() {
                     ))}
                 </div>
             )}
+
+            <MissionZonesModal
+                open={!!zonesMission}
+                toolId={zonesMission?.fk_vehicle_id || null}
+                title={zonesMission?.vehicle_code || undefined}
+                onClose={() => setZonesMission(null)}
+            />
 
             <DailyDeclarationModal
                 open={showDeclarationModal}
