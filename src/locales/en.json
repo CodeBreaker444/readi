@@ -1,4 +1,16 @@
 {
+  "authModal": {
+    "title": "Authorization Required",
+    "enterPin": "Enter your 6-digit authorization PIN",
+    "signedNote": "This action will be cryptographically signed",
+    "noPin": "You have not set up your authorization PIN yet. Please go to Settings → Security to configure it before authorizing actions.",
+    "loadingKey": "Loading authorization key...",
+    "signing": "Signing transaction…",
+    "cancel": "Cancel",
+    "loadFailed": "Failed to load authorization data. Please try again.",
+    "incorrectPin": "Incorrect PIN. Please try again.",
+    "failed": "Authorization failed. Please try again."
+  },
   "common": {
     "save": "Save",
     "cancel": "Cancel",

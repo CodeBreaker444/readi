@@ -1,4 +1,16 @@
 {
+  "authModal": {
+    "title": "Autorisierung erforderlich",
+    "enterPin": "Geben Sie Ihre 6-stellige Autorisierungs-PIN ein",
+    "signedNote": "Diese Aktion wird kryptografisch signiert",
+    "noPin": "Sie haben Ihre Autorisierungs-PIN noch nicht eingerichtet. Gehen Sie zu Einstellungen → Sicherheit, um sie zu konfigurieren, bevor Sie Aktionen autorisieren.",
+    "loadingKey": "Autorisierungsschlüssel wird geladen...",
+    "signing": "Transaktion wird signiert…",
+    "cancel": "Abbrechen",
+    "loadFailed": "Autorisierungsdaten konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
+    "incorrectPin": "Falsche PIN. Bitte versuchen Sie es erneut.",
+    "failed": "Autorisierung fehlgeschlagen. Bitte versuchen Sie es erneut."
+  },
   "common": {
     "save": "Speichern",
     "cancel": "Abbrechen",

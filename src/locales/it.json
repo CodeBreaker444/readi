@@ -1,4 +1,16 @@
 {
+  "authModal": {
+    "title": "Autorizzazione richiesta",
+    "enterPin": "Inserisci il tuo PIN di autorizzazione a 6 cifre",
+    "signedNote": "Questa azione verrà firmata crittograficamente",
+    "noPin": "Non hai ancora impostato il PIN di autorizzazione. Vai su Impostazioni → Sicurezza per configurarlo prima di autorizzare le azioni.",
+    "loadingKey": "Caricamento della chiave di autorizzazione...",
+    "signing": "Firma della transazione in corso…",
+    "cancel": "Annulla",
+    "loadFailed": "Impossibile caricare i dati di autorizzazione. Riprova.",
+    "incorrectPin": "PIN errato. Riprova.",
+    "failed": "Autorizzazione non riuscita. Riprova."
+  },
   "common": {
     "save": "Salva",
     "cancel": "Annulla",
