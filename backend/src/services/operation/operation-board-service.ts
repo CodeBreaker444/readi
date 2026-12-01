@@ -35,6 +35,14 @@ const BOARD_STATUS_ID_TO_CODE: Record<number, MissionStatusCode> = {
   3: '10',
 };
 
+const STATUS_NAME_TO_CODE: Record<string, MissionStatusCode> = {
+  PLANNED: '00',
+  IN_PROGRESS: '05',
+  COMPLETED: '10',
+  CANCELLED: '99',
+  ABORTED: '99',
+};
+
 // pilot_mission_status is customizable per owner with globally auto-incrementing
 // IDs, so status_id 2/3 don't reliably mean "in progress"/"completed" outside the
 // owner these were originally seeded for. Resolve the real status_id by matching
@@ -65,6 +73,7 @@ const MISSION_INCLUDE = {
   pilot_mission_status: { select: { status_code: true, status_name: true, status_order: true } },
   pilot_mission_type: { select: { type_name: true, type_code: true } },
   pilot_mission_category: { select: { category_name: true } },
+  client: { select: { client_name: true, client_id: true } },
   planning_logbook: {
     select: {
       mission_planning_id: true,
@@ -277,6 +286,7 @@ type MissionRow = Awaited<ReturnType<typeof prisma.pilot_mission.findFirst>> & {
   pilot_mission_status?: { status_code: string; status_name: string; status_order: number | null } | null;
   pilot_mission_type?: { type_name: string; type_code: string } | null;
   pilot_mission_category?: { category_name: string } | null;
+  client?: { client_name: string; client_id: number } | null;
   planning_logbook?: {
     mission_planning_id: number;
     mission_planning_code: string | null;
@@ -305,7 +315,7 @@ function transformMissionRow(row: MissionRow | null): Mission | null {
     const missionType = row.pilot_mission_type;
     const category = row.pilot_mission_category;
     const planning = row.planning;
-    const client = planning?.client;
+    const client = row.client ?? planning?.client;
     const logbook = row.planning_logbook ?? planning?.planning_logbook?.[0];
 
     const scheduledStart = row.scheduled_start?.toISOString() ?? null;
@@ -317,9 +327,10 @@ function transformMissionRow(row: MissionRow | null): Mission | null {
     const endDt = actualEnd ? new Date(actualEnd) : null;
 
     const fkMissionStatusId = row.fk_mission_status_id ?? 0;
+    const codeFromName = STATUS_NAME_TO_CODE[(row.status_name ?? '').toUpperCase()];
     const codeFromBoardColumn = BOARD_STATUS_ID_TO_CODE[fkMissionStatusId];
     const codeFromJoin = status?.status_code as MissionStatusCode | undefined;
-    const mission_status_code: MissionStatusCode = codeFromBoardColumn ?? codeFromJoin ?? '00';
+    const mission_status_code: MissionStatusCode = codeFromName ?? codeFromBoardColumn ?? codeFromJoin ?? '00';
 
     return {
       mission_id: row.pilot_mission_id,
