@@ -53,8 +53,15 @@ describe('auto-abort', () => {
 
     await expect(autoAbortStaleMissions(7, NOW)).resolves.toEqual({ aborted: 1 });
     expect(prismaMock.pilot_mission.updateMany).toHaveBeenCalledWith(
-      expect.objectContaining({ data: { status_name: 'ABORTED', fk_mission_status_id: 5 } }),
+      expect.objectContaining({ data: expect.objectContaining({ status_name: 'ABORTED', fk_mission_status_id: 5 }) }),
     );
+  });
+
+  it('never aborts an in-progress mission: only PLANNED missions are looked at', async () => {
+    await autoAbortStaleMissions(7, NOW);
+
+    expect(prismaMock.pilot_mission.findMany).toHaveBeenCalledTimes(1);
+    expect(prismaMock.pilot_mission.findMany.mock.calls[0][0].where.fk_mission_status_id).toBe(1);
   });
 });
 
@@ -79,6 +86,18 @@ describe('Daily Board day', () => {
 
     expect(scheduledWindow().gte.toISOString()).toBe('2026-11-17T00:00:00.000Z');
     expect(scheduledWindow().lte.toISOString()).toBe('2026-11-17T23:59:59.999Z');
+  });
+});
+
+describe('Daily Board in-progress column', () => {
+  it('shows in-progress missions whatever day they were scheduled for', async () => {
+    await getMissionBoard(7, 1, 'ADMIN', 'UTC', NOW);
+
+    const inProgress = prismaMock.pilot_mission.findMany.mock.calls[2][0].where;
+    expect(inProgress.fk_mission_status_id.in).toEqual(expect.arrayContaining([2]));
+    expect(inProgress.OR).toBeUndefined();
+    expect(inProgress.scheduled_start).toBeUndefined();
+    expect(inProgress.actual_start).toBeUndefined();
   });
 });
 
