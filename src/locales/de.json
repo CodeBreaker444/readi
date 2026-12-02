@@ -1,4 +1,16 @@
 {
+  "authModal": {
+    "title": "Autorisierung erforderlich",
+    "enterPin": "Geben Sie Ihre 6-stellige Autorisierungs-PIN ein",
+    "signedNote": "Diese Aktion wird kryptografisch signiert",
+    "noPin": "Sie haben Ihre Autorisierungs-PIN noch nicht eingerichtet. Gehen Sie zu Einstellungen → Sicherheit, um sie zu konfigurieren, bevor Sie Aktionen autorisieren.",
+    "loadingKey": "Autorisierungsschlüssel wird geladen...",
+    "signing": "Transaktion wird signiert…",
+    "cancel": "Abbrechen",
+    "loadFailed": "Autorisierungsdaten konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
+    "incorrectPin": "Falsche PIN. Bitte versuchen Sie es erneut.",
+    "failed": "Autorisierung fehlgeschlagen. Bitte versuchen Sie es erneut."
+  },
   "common": {
     "save": "Speichern",
     "cancel": "Abbrechen",
@@ -2691,7 +2703,14 @@
     "reportHint": "Diesen Fehler an das Admin-Team melden.",
     "reported": "Gemeldet ✓",
     "reporting": "Meldung…",
-    "reportBug": "Fehler melden"
+    "reportBug": "Fehler melden",
+    "vpnProxyError": "VPN-Proxy-Fehler",
+    "labelFailedAt": "Fehlerquelle",
+    "labelProxyError": "VPN-Proxy-Fehler",
+    "failedAtVpn": "VPN-Proxy, nicht der Server des Kunden. Der Kunde hat die Anfrage nie erhalten.",
+    "failedAtVpnNetwork": "VPN-Proxy oder Tunnel nicht erreichbar, nicht der Server des Kunden.",
+    "failedAtClient": "Server des Kunden (die Anfrage lief über den VPN-Proxy).",
+    "failedAtGateway": "VPN-Tunnel oder Server des Kunden nicht erreichbar (Gateway-Fehler). Prüfen Sie zuerst die VPN."
   },
   "dflightErrorToast": {
     "title": "D-Flight-Fehlerdetails",
@@ -5944,6 +5963,14 @@
           "resend": "Erneut senden",
           "resent": "Callback zugestellt",
           "resendFailed": "Erneutes Senden fehlgeschlagen"
+        },
+        "vpn": {
+          "title": "VPN-Proxy",
+          "subtitle": "Der DCC-Verkehr dieses Unternehmens läuft über den VPN-Proxy. Jeder Aufruf enthält den Header X-Proxy-Key, und Flugaufträge ohne diesen Header werden abgelehnt. Der Schlüssel wird vom Administrator verwaltet.",
+          "proxy": "Proxy",
+          "key": "Schlüssel",
+          "callbackHint": "Verwenden Sie die Proxy-Adresse als Callback- / Status-URL des Kunden.",
+          "noProxyYet": "Noch keine Callback- / Status-URL eines Kunden. Setzen Sie sie unten auf die VPN-Proxy-Adresse."
         },
         "integrations": {
           "title": "Kunden-Integrationen",

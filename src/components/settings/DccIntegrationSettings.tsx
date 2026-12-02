@@ -11,7 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import axios from 'axios';
-import { Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Globe, KeyRound, Loader2, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react';
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Globe, KeyRound, Loader2, Pencil, Plus, RefreshCw, ShieldCheck, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -135,6 +135,14 @@ export default function DccIntegrationSettings() {
     next_attempt_at: string | null; last_http_status: number | null; last_error: string | null; created_at: string;
   }[]>([]);
   const [resendingId, setResendingId] = useState<number | null>(null);
+  const [vpn, setVpn] = useState<{ enabled: boolean; key_last4: string | null; proxy_urls: string[] } | null>(null);
+
+  // Reloaded with the integrations: the proxy addresses come from the clients' callback / status URLs.
+  const loadVpn = useCallback(() => {
+    axios.get('/api/settings/dcc/vpn')
+      .then(({ data }) => setVpn(data.data ?? null))
+      .catch(() => { /* non-critical panel */ });
+  }, []);
 
   const loadOutbox = useCallback(async () => {
     try {
@@ -186,8 +194,9 @@ export default function DccIntegrationSettings() {
       toast.error(t('settings.integrations.dcc.integrations.toastLoadFailed'));
     } finally {
       setLoadingIntegrations(false);
+      loadVpn();
     }
-  }, [t]);
+  }, [t, loadVpn]);
 
   useEffect(() => { loadIntegrations(); }, [loadIntegrations]);
 
@@ -272,6 +281,35 @@ export default function DccIntegrationSettings() {
 
   return (
     <div className="space-y-8">
+      {/* VPN proxy: shown only when the SUPERADMIN enabled it for this company */}
+      {vpn?.enabled && (
+        <div className={`rounded-xl border p-6 space-y-3 ${card}`}>
+          <div className="flex items-center gap-3">
+            <div className={`p-2 rounded-lg ${isDark ? 'bg-emerald-500/10' : 'bg-emerald-50'}`}>
+              <ShieldCheck className="h-4 w-4 text-emerald-500" />
+            </div>
+            <div>
+              <h2 className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>{t('settings.integrations.dcc.vpn.title')}</h2>
+              <p className={`text-xs ${label}`}>{t('settings.integrations.dcc.vpn.subtitle')}</p>
+            </div>
+          </div>
+          <div className={`text-xs space-y-1 ${label}`}>
+            {vpn.proxy_urls.length > 0 ? (
+              <p>
+                {t('settings.integrations.dcc.vpn.proxy')}:{' '}
+                {vpn.proxy_urls.map((u, i) => (
+                  <span key={u}>{i > 0 && ', '}<code className={isDark ? 'text-violet-400' : 'text-violet-600'}>{u}</code></span>
+                ))}
+              </p>
+            ) : (
+              <p>{t('settings.integrations.dcc.vpn.noProxyYet')}</p>
+            )}
+            {vpn.key_last4 && <p>{t('settings.integrations.dcc.vpn.key')}: <code className={isDark ? 'text-slate-300' : 'text-gray-700'}>••••{vpn.key_last4}</code></p>}
+            <p>{t('settings.integrations.dcc.vpn.callbackHint')}</p>
+          </div>
+        </div>
+      )}
+
       {/* Client integrations: one per client — URLs, which missions, API key */}
       <div className={`rounded-xl border p-6 space-y-4 ${card}`}>
         <div className="flex items-center gap-3">

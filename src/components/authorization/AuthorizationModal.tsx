@@ -1,6 +1,5 @@
 'use client';
 
-import { localizeText } from '@/lib/api-error-message';
 import {
   Dialog,
   DialogContent,
@@ -13,6 +12,7 @@ import { cn } from '@/lib/utils';
 import axios from 'axios';
 import { AlertTriangle, Loader2, ShieldCheck } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Skeleton } from '../ui/skeleton';
 import { PinInput } from './PinInput';
 
@@ -44,6 +44,7 @@ interface Props {
 const EMPTY_PIN = Array(6).fill('') as string[];
 
 export function AuthorizationModal({ open, context, onSuccess, onCancel, isDark }: Props) {
+  const { t } = useTranslation();
   const [pin, setPin] = useState<string[]>(EMPTY_PIN);
   const [keyData, setKeyData] = useState<KeyData | null>(null);
   const [hasPin, setHasPin] = useState<boolean | null>(null);
@@ -68,7 +69,7 @@ export function AuthorizationModal({ open, context, onSuccess, onCancel, isDark 
         setHasPin(data.has_pin);
         setKeyData(data.data ?? null);
       } catch {
-        setError('Failed to load authorization data. Please try again.');
+        setError(t('authModal.loadFailed', 'Failed to load authorization data. Please try again.'));
       }
     })();
   }, [open]);
@@ -124,15 +125,15 @@ export function AuthorizationModal({ open, context, onSuccess, onCancel, isDark 
       if (data.code === 1) {
         onSuccess(data.data.id);
       } else {
-        setError(data.message ?? localizeText('Authorization failed.'));
+        setError(data.message ?? t('authModal.failed', 'Authorization failed. Please try again.'));
         setPin(EMPTY_PIN);
       }
     } catch (err: unknown) {
       // AES-GCM decryption throws when PIN is wrong
       if (err instanceof DOMException && err.name === 'OperationError') {
-        setError('Incorrect PIN. Please try again.');
+        setError(t('authModal.incorrectPin', 'Incorrect PIN. Please try again.'));
       } else {
-        setError('Authorization failed. Please try again.');
+        setError(t('authModal.failed', 'Authorization failed. Please try again.'));
       }
       setPin(EMPTY_PIN);
     } finally {
@@ -164,7 +165,7 @@ export function AuthorizationModal({ open, context, onSuccess, onCancel, isDark 
             </div>
             <div>
               <DialogTitle className={cn('text-base font-bold', isDark ? 'text-white' : 'text-slate-900')}>
-                {context.title ?? 'Authorization Required'}
+                {context.title ?? t('authModal.title', 'Authorization Required')}
               </DialogTitle>
               <p className={cn('text-xs mt-0.5', isDark ? 'text-slate-400' : 'text-slate-500')}>
                 {context.label}
@@ -182,8 +183,7 @@ export function AuthorizationModal({ open, context, onSuccess, onCancel, isDark 
               <div className="flex gap-2 items-start">
                 <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
                 <div>
-                  You have not set up your authorization PIN yet.
-                  Please go to <strong>Settings → Security</strong> to configure it before authorizing actions.
+                  {t('authModal.noPin', 'You have not set up your authorization PIN yet. Please go to Settings → Security to configure it before authorizing actions.')}
                 </div>
               </div>
             </div>
@@ -193,10 +193,10 @@ export function AuthorizationModal({ open, context, onSuccess, onCancel, isDark 
             <>
               <div className="text-center space-y-1">
                 <p className={cn('text-sm font-medium', isDark ? 'text-slate-300' : 'text-slate-700')}>
-                  Enter your 6-digit authorization PIN
+                  {t('authModal.enterPin', 'Enter your 6-digit authorization PIN')}
                 </p>
                 <p className={cn('text-xs', isDark ? 'text-slate-500' : 'text-slate-400')}>
-                  This action will be cryptographically signed
+                  {t('authModal.signedNote', 'This action will be cryptographically signed')}
                 </p>
               </div>
 
@@ -214,7 +214,7 @@ export function AuthorizationModal({ open, context, onSuccess, onCancel, isDark 
                     ))}
                   </div>
                   <p className={cn('text-center text-xs', isDark ? 'text-slate-500' : 'text-slate-400')}>
-                    Loading authorization key...
+                    {t('authModal.loadingKey', 'Loading authorization key...')}
                   </p>
                 </div>
               ) : (
@@ -231,7 +231,7 @@ export function AuthorizationModal({ open, context, onSuccess, onCancel, isDark 
                 <div className="flex items-center justify-center gap-2">
                   <Loader2 className={cn('h-4 w-4 animate-spin', isDark ? 'text-violet-400' : 'text-violet-600')} />
                   <span className={cn('text-sm', isDark ? 'text-slate-400' : 'text-slate-500')}>
-                    Signing transaction…
+                    {t('authModal.signing', 'Signing transaction…')}
                   </span>
                 </div>
               )}
@@ -256,7 +256,7 @@ export function AuthorizationModal({ open, context, onSuccess, onCancel, isDark 
                 : 'border-slate-200 text-slate-600 hover:bg-slate-50'
             )}
           >
-            Cancel
+            {t('authModal.cancel', 'Cancel')}
           </button>
         </div>
       </DialogContent>

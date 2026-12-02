@@ -225,15 +225,17 @@ export function MissionCard({ mission, draggable, onDragStart, onViewDetails, on
                 {mission.op_type}
               </Badge>
             )}
-            <Badge
+             {mission.client_name&&(
+               <Badge
               variant="outline"
               className={isDark
                 ? "border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0 text-[10px] text-emerald-400"
                 : "border-emerald-200 bg-emerald-50 px-1.5 py-0 text-[10px] text-emerald-700"
               }
             >
-              {mission.client_name || "—"}
+              {mission.client_name}
             </Badge>
+             )}
             {mission.mission_group_label && (
               <Badge variant="secondary" className="px-1.5 py-0 text-[10px]">
                 <Tag className="mr-0.5 h-2.5 w-2.5" />

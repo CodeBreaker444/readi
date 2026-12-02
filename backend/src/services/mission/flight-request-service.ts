@@ -13,7 +13,6 @@ export function hashApiKey(rawKey: string): string {
 export interface CreateFlightRequestInput {
   owner_id: number;
   api_key_id: number;
-  /** Client the API key belongs to (null for unmapped/legacy keys). */
   client_id?: number | null;
   external_mission_id: string;
   mission_type?: string;
@@ -24,6 +23,33 @@ export interface CreateFlightRequestInput {
   priority?: string;
   notes?: string;
   operator?: string;
+  proxy_source?: string | null;
+  proxy_event_id?: string | null;
+}
+
+/** Proxy header columns to write: only the values that came with the request, so a later call never blanks them. */
+function proxyColumns(meta: { proxy_source?: string | null; proxy_event_id?: string | null }) {
+  return {
+    ...(meta.proxy_source ? { proxy_source: meta.proxy_source } : {}),
+    ...(meta.proxy_event_id ? { proxy_event_id: meta.proxy_event_id } : {}),
+  };
+}
+
+/**
+ * Stores the VPN proxy headers of an inbound call (e.g. a cancellation) on the requests it concerned.
+ * No-op when neither header is present.
+ */
+export async function recordFlightRequestProxyMeta(
+  requestIds: number[],
+  owner_id: number,
+  meta: { proxy_source?: string | null; proxy_event_id?: string | null },
+): Promise<void> {
+  const data = proxyColumns(meta);
+  if (requestIds.length === 0 || Object.keys(data).length === 0) return;
+  await prisma.flight_requests.updateMany({
+    where: { request_id: { in: requestIds }, fk_owner_id: owner_id },
+    data,
+  });
 }
 
 export interface FlightRequest {
@@ -165,6 +191,7 @@ export async function upsertFlightRequestByExternalId(
     priority:            input.priority ?? null,
     notes:               input.notes ?? null,
     operator:            input.operator ?? null,
+    ...proxyColumns(input),
   };
 
   if (existing) {

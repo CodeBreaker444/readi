@@ -1,4 +1,16 @@
 {
+  "authModal": {
+    "title": "Authorization Required",
+    "enterPin": "Enter your 6-digit authorization PIN",
+    "signedNote": "This action will be cryptographically signed",
+    "noPin": "You have not set up your authorization PIN yet. Please go to Settings → Security to configure it before authorizing actions.",
+    "loadingKey": "Loading authorization key...",
+    "signing": "Signing transaction…",
+    "cancel": "Cancel",
+    "loadFailed": "Failed to load authorization data. Please try again.",
+    "incorrectPin": "Incorrect PIN. Please try again.",
+    "failed": "Authorization failed. Please try again."
+  },
   "common": {
     "save": "Save",
     "cancel": "Cancel",
@@ -2701,7 +2713,14 @@
     "reportHint": "Report this error to the admin team.",
     "reported": "Reported ✓",
     "reporting": "Reporting…",
-    "reportBug": "Report Bug"
+    "reportBug": "Report Bug",
+    "vpnProxyError": "VPN proxy error",
+    "labelFailedAt": "Where it failed",
+    "labelProxyError": "VPN proxy error",
+    "failedAtVpn": "VPN proxy, not the client's server. The client never received the request.",
+    "failedAtVpnNetwork": "VPN proxy or tunnel unreachable, not the client's server.",
+    "failedAtClient": "Client's server (the request passed through the VPN proxy).",
+    "failedAtGateway": "VPN tunnel or client's server unreachable (gateway error). Check the VPN first."
   },
   "dflightErrorToast": {
     "title": "D-Flight Error Details",
@@ -6096,6 +6115,14 @@
           "resend": "Resend",
           "resent": "Callback delivered",
           "resendFailed": "Resend failed"
+        },
+        "vpn": {
+          "title": "VPN Proxy",
+          "subtitle": "DCC traffic for this company goes through the VPN proxy. Every call carries the X-Proxy-Key header, and flight requests that arrive without it are rejected. The administrator manages the key.",
+          "proxy": "Proxy",
+          "key": "Key",
+          "callbackHint": "Use the proxy address as the client's callback / status URL.",
+          "noProxyYet": "No client callback / status URL yet. Set it to the VPN proxy address below."
         },
         "integrations": {
           "title": "Client Integrations",

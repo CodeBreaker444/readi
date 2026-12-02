@@ -1,5 +1,6 @@
 import { logEvent } from "@/backend/services/auditLog/audit-log";
 import { addOwnerWithAdmin, getOwners } from "@/backend/services/company/owner-service";
+import { DccVpnConfigError, PROXY_KEY_MAX, validateNewCompanyVpn } from "@/backend/services/mission/dcc-vpn-service";
 import { getUserSession } from "@/lib/auth/server-session";
 import { internalError, unauthorized, forbidden, zodError } from "@/lib/api-error";
 import { E } from "@/lib/error-codes";
@@ -26,7 +27,9 @@ const ownerValidation = z.object({
     owner_code: z.string().max(50).min(2, "Organization code must be at least 2 characters"),
     owner_name: z.string().max(255).min(2, "Organization name must be at least 2 characters"),
     owner_email: z.string().max(255).email("Invalid email format"),
-    owner_website: z.string().max(255).url("Invalid website URL"),   
+    owner_website: z.string().max(255).url("Invalid website URL"),
+    dcc_vpn_enabled: z.boolean().optional(),
+    dcc_vpn_proxy_key: z.string().max(PROXY_KEY_MAX, `The proxy key must be at most ${PROXY_KEY_MAX} characters`).optional().nullable(),
 });
 
 const POST = async (req: Request) => {
@@ -43,7 +46,21 @@ const POST = async (req: Request) => {
         const validation = ownerValidation.safeParse(body);
         if (!validation.success) return zodError(E.VL001, validation.error);
 
-        const result = await addOwnerWithAdmin(body);
+        // VPN input is checked before anything is created, so a bad key never leaves a half-made company.
+        try {
+            validateNewCompanyVpn({ enabled: validation.data.dcc_vpn_enabled, proxyKey: validation.data.dcc_vpn_proxy_key });
+        } catch (err) {
+            if (err instanceof DccVpnConfigError) {
+                return NextResponse.json({ code: 0, message: err.message }, { status: 400 });
+            }
+            throw err;
+        }
+
+        const result = await addOwnerWithAdmin({
+            ...body,
+            dcc_vpn_enabled: validation.data.dcc_vpn_enabled === true,
+            dcc_vpn_proxy_key: validation.data.dcc_vpn_enabled ? validation.data.dcc_vpn_proxy_key : null,
+        });
 
 
         logEvent({
@@ -56,7 +73,8 @@ const POST = async (req: Request) => {
             userEmail: session.user.email,
             userRole: session.user.role,
             ownerId: session.user.ownerId,
-            metadata: { owner_code: result.owner.owner_code },
+            // Never the proxy key itself.
+            metadata: { owner_code: result.owner.owner_code, dcc_vpn_enabled: validation.data.dcc_vpn_enabled === true },
         });
 
         return NextResponse.json({
