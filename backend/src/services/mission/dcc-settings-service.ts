@@ -2,6 +2,7 @@ import 'server-only';
 import { prisma } from '@/lib/prisma';
 import { logEvent } from '@/backend/services/auditLog/audit-log';
 import { decryptToken } from '@/backend/utils/token-encryption';
+import { getDccVpnProxyKey } from './dcc-vpn-service';
 
 export interface DccIntegration {
   id: number;
@@ -81,8 +82,8 @@ export function scopeAllows(scope: string, origin: MissionOrigin): boolean {
 
 export interface ResolvedDccEndpoint {
   url: string;
-  /** Decrypted key to send to the client's server; null for rows created before keys existed. */
   apiKey: string | null;
+  proxyKey: string | null;
 }
 
 export type DccEndpointResolution =
@@ -118,6 +119,38 @@ export async function resolveDccEndpoint(
     endpoint: {
       url: row.callback_url,
       apiKey: row.api_key_encrypted ? decryptToken(row.api_key_encrypted) : null,
+      proxyKey: await getDccVpnProxyKey(ownerId),
+    },
+  };
+}
+
+/**
+ * Like resolveDccEndpoint, for the client's STATUS URL (used to retry failed status updates).
+ * Same rules: the integration must be active, have a status URL, and its scope must allow the origin.
+ */
+export async function resolveDccStatusEndpoint(
+  ownerId: number,
+  clientId: number | null | undefined,
+  origin: MissionOrigin,
+): Promise<DccEndpointResolution> {
+  if (!clientId) return { ok: false, reason: 'Mission has no client — no integration to send to' };
+
+  const row = await prisma.dcc_client_endpoints.findUnique({
+    where: { fk_owner_id_fk_client_id: { fk_owner_id: ownerId, fk_client_id: clientId } },
+    select: { status_url: true, active: true, mission_scope: true, api_key_encrypted: true },
+  });
+  if (!row?.active || !row.status_url) {
+    return { ok: false, reason: 'No status URL configured for this client' };
+  }
+  if (!scopeAllows(row.mission_scope, origin)) {
+    return { ok: false, reason: `Skipped: this client's integration only sends ${row.mission_scope.toLowerCase()} missions` };
+  }
+  return {
+    ok: true,
+    endpoint: {
+      url: row.status_url,
+      apiKey: row.api_key_encrypted ? decryptToken(row.api_key_encrypted) : null,
+      proxyKey: await getDccVpnProxyKey(ownerId),
     },
   };
 }

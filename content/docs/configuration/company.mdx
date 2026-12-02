@@ -18,6 +18,7 @@ Click **Add Company**. The form is split into sections:
 | **EASA Operator Code** | The operator registration code from the European Union Aviation Safety Agency, if the company has one |
 | **Timezone** | The timezone used for the company's dates and times. Pick the nearest one, such as Central Europe, Italy / Spain, India, Japan, Singapore, Sydney or UTC |
 | **Company Logo** | Upload a logo. You can crop it before saving. It is used on branded documents and reports |
+| **DCC VPN Proxy** | Optional. Switch **VPN** on and paste the **X-Proxy-Key** if the company's DCC traffic must go through the VPN proxy. It has no save button of its own: it is saved with **Create Company**, right after the company is created. With the VPN on, the key is required. See [DCC VPN Proxy](#dcc-vpn-proxy) |
 | **Primary Admin User** | The first administrator: username, full name, email and phone. An activation email is sent to them after the company is created |
 
 Phone numbers and similar details must be unique. If one is already used, the form tells you.
@@ -47,6 +48,15 @@ Switch platform features on or off for this company:
 | **Daily Email Limit** | The most emails the company can send per day. The default is 100 |
 
 Turn **Default Email Notifications** off only if you do not want activation and password reset emails to be sent.
+
+### DCC VPN Proxy
+On the same tab, below the flags, the **DCC VPN Proxy** card routes the company's DCC traffic through a VPN proxy. It is for clients whose DCC can only be reached through a VPN (for example Movyon).
+
+1. Switch **VPN** on and paste the **X-Proxy-Key** given by the proxy operator.
+2. Click **Save VPN Settings**.
+3. Click **Test Connection**: **HTTP 200** means the proxy accepts the key.
+
+With the VPN on, every DCC call carries the key, and incoming flight requests without the same key are rejected with 403. It is saved separately from the other flags. The key is encrypted and only shown by its last 4 characters; leaving the field empty keeps the current one. Details and curl examples in [DCC Integration → VPN proxy](/docs/business-logic/dcc-integration#vpn-proxy).
 
 ### Admin account
 The page shows the **Primary Admin User** of the company. If the admin forgets their password, use **Reset Admin Password**, enter and confirm a new one, and share it with them securely. If no admin is assigned, the page says so.

@@ -1,6 +1,7 @@
 import {
   deleteFlightRequest,
   getFlightRequestsByExternalIds,
+  recordFlightRequestProxyMeta,
   updateFlightRequestStatus,
   upsertFlightRequestByExternalId,
 } from '@/backend/services/mission/flight-request-service';
@@ -64,6 +65,12 @@ export async function POST(req: NextRequest) {
     const { session, error } = await requireApiKey(req);
     if (error) return error;
 
+    // Headers added by the VPN proxy (VPN companies only); stored on every request this call touches.
+    const proxyMeta = {
+      proxy_source:   session!.proxy?.source ?? null,
+      proxy_event_id: session!.proxy?.eventId ?? null,
+    };
+
     const body = await req.json();
 
     // Detect new batch format
@@ -92,6 +99,7 @@ export async function POST(req: NextRequest) {
             priority,
             notes,
             operator,
+            ...proxyMeta,
           });
           if (result.created) createdIds.push(result.request_id);
           // REJECTED = waypoint outside the operation zones of every system assigned to this client.
@@ -146,6 +154,7 @@ export async function POST(req: NextRequest) {
       priority,
       notes,
       operator,
+      ...proxyMeta,
     });
 
     return NextResponse.json({
@@ -232,6 +241,16 @@ export async function DELETE(req: NextRequest) {
           { status: 500 },
         );
       }
+    }
+
+    // VPN companies: keep the proxy headers of the cancellation on the cancelled requests.
+    // The cancellation itself has succeeded, so a failure here is only logged.
+    if (session!.proxy) {
+      await recordFlightRequestProxyMeta(
+        cancelled.map(c => c.request_id),
+        session!.owner_id,
+        { proxy_source: session!.proxy.source, proxy_event_id: session!.proxy.eventId },
+      ).catch((err) => console.error('[DELETE /api/missions] storing proxy headers failed:', err));
     }
 
     return NextResponse.json({

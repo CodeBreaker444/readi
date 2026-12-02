@@ -2703,7 +2703,14 @@
     "reportHint": "Diesen Fehler an das Admin-Team melden.",
     "reported": "Gemeldet ✓",
     "reporting": "Meldung…",
-    "reportBug": "Fehler melden"
+    "reportBug": "Fehler melden",
+    "vpnProxyError": "VPN-Proxy-Fehler",
+    "labelFailedAt": "Fehlerquelle",
+    "labelProxyError": "VPN-Proxy-Fehler",
+    "failedAtVpn": "VPN-Proxy, nicht der Server des Kunden. Der Kunde hat die Anfrage nie erhalten.",
+    "failedAtVpnNetwork": "VPN-Proxy oder Tunnel nicht erreichbar, nicht der Server des Kunden.",
+    "failedAtClient": "Server des Kunden (die Anfrage lief über den VPN-Proxy).",
+    "failedAtGateway": "VPN-Tunnel oder Server des Kunden nicht erreichbar (Gateway-Fehler). Prüfen Sie zuerst die VPN."
   },
   "dflightErrorToast": {
     "title": "D-Flight-Fehlerdetails",
@@ -5956,6 +5963,17 @@
           "resend": "Erneut senden",
           "resent": "Callback zugestellt",
           "resendFailed": "Erneutes Senden fehlgeschlagen"
+        },
+        "vpn": {
+          "title": "VPN-Proxy",
+          "subtitle": "Der DCC-Verkehr dieses Unternehmens läuft über den VPN-Proxy. Jeder Aufruf enthält den Header X-Proxy-Key, und Flugaufträge ohne diesen Header werden abgelehnt. Der Schlüssel wird vom Administrator verwaltet.",
+          "proxy": "Proxy",
+          "key": "Schlüssel",
+          "callbackHint": "Verwenden Sie die Proxy-Adresse als Callback- / Status-URL des Kunden.",
+          "test": "VPN-Verbindung testen",
+          "testing": "Test läuft…",
+          "testFailed": "Verbindungstest fehlgeschlagen",
+          "proxyErrorNote": "Fehler vom VPN-Proxy (nicht vom Server des Kunden)"
         },
         "integrations": {
           "title": "Kunden-Integrationen",

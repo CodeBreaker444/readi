@@ -7,6 +7,7 @@ import { sendAdminPasswordChangedEmail, sendUserActivationEmail } from '../../..
 import { ensureSupportAdmin, EXCLUDE_SUPPORT_ADMIN } from './support-admin';
 import { generateActivationToken, generateUniqueCode } from '../user/user-management';
 import { ALL_FEATURE_KEYS, DEFAULT_ROLE_FEATURE_ACCESS, MATRIX_ROLES } from '@/lib/auth/feature-permissions-types';
+import { updateDccVpnSettings } from '../mission/dcc-vpn-service';
 
 export interface OwnerData {
     owner_id: number;
@@ -62,6 +63,8 @@ export interface AddOwnerWithAdminPayload {
     admin_email: string;
     admin_phone?: string;
     admin_timezone?: string;
+    dcc_vpn_enabled?: boolean;
+    dcc_vpn_proxy_key?: string | null;
 }
 
 export interface AddOwnerPayload {
@@ -627,6 +630,12 @@ export async function addOwnerWithAdmin(payload: AddOwnerWithAdminPayload) {
     });
 
     try {
+        // DCC VPN proxy, once the owner row exists. A failure rolls the company back (catch below);
+        // the dcc_vpn_config row is removed with it (ON DELETE CASCADE).
+        if (payload.dcc_vpn_enabled) {
+            await updateDccVpnSettings(owner.owner_id, { enabled: true, proxyKey: payload.dcc_vpn_proxy_key });
+        }
+
         await seedDefaultRolePermissions(owner.owner_id);
         const support_access_code = await ensureSupportAdmin(owner.owner_id, payload.admin_timezone || 'IST');
 

@@ -17,7 +17,7 @@ import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
 import { useTheme } from '@/components/useTheme';
 import { validateLogoFile } from '@/lib/logo-constraints';
-import { ArrowLeft, Building2, Camera, House, Loader2, UserCog, CheckCircle2, AlertCircle } from 'lucide-react';
+import { ArrowLeft, Building2, Camera, House, Loader2, UserCog, CheckCircle2, AlertCircle, Eye, EyeOff, Network } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -52,6 +52,8 @@ const initialForm = {
     admin_email: '',
     admin_phone: '',
     admin_timezone: 'Europe/Berlin',
+    dcc_vpn_enabled: false,
+    dcc_vpn_proxy_key: '',
 };
 
 type Form = typeof initialForm;
@@ -134,6 +136,7 @@ export default function NewCompanyPage() {
     const [logoFile, setLogoFile] = useState<File | null>(null);
     const [logoPreview, setLogoPreview] = useState<string | null>(null);
     const [cropSource, setCropSource] = useState<File | null>(null);
+    const [showProxyKey, setShowProxyKey] = useState<boolean>(false);
     const logoInputRef = useRef<HTMLInputElement>(null);
 
     const handleLogoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -205,6 +208,12 @@ export default function NewCompanyPage() {
         if (!form.admin_fullname.trim()) next.admin_fullname = 'Required';
         if (!form.admin_email.trim()) next.admin_email = 'Required';
         else if (!emailRegex.test(form.admin_email)) next.admin_email = 'Invalid email';
+        if (form.dcc_vpn_enabled) {
+            const key = form.dcc_vpn_proxy_key.trim();
+            if (!key) next.dcc_vpn_proxy_key = 'Enter the X-Proxy-Key to enable the VPN';
+            else if (/\s/.test(key)) next.dcc_vpn_proxy_key = 'The proxy key may not contain spaces';
+            else if (key.length < 8 || key.length > 512) next.dcc_vpn_proxy_key = 'The proxy key must be between 8 and 512 characters';
+        }
 
         setErrors(next);
         return Object.keys(next).length === 0;
@@ -225,7 +234,11 @@ export default function NewCompanyPage() {
             const res = await fetch('/api/owner', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(form),
+                // The proxy key is only sent when the VPN is switched on.
+                body: JSON.stringify({
+                    ...form,
+                    dcc_vpn_proxy_key: form.dcc_vpn_enabled ? form.dcc_vpn_proxy_key.trim() : null,
+                }),
             });
             const data = await res.json();
 
@@ -569,6 +582,66 @@ export default function NewCompanyPage() {
                                     />
                                 </div>
                             </div>
+                        </div>
+                    </SectionCard>
+
+                    <SectionCard
+                        title="DCC VPN Proxy"
+                        description="Route this company's DCC traffic through the VPN proxy. Saved together with the company."
+                        icon={Network}
+                        isDark={isDark}
+                    >
+                        <div className="space-y-4">
+                            <div className="flex items-center justify-between gap-4 py-1">
+                                <div>
+                                    <p className={`text-sm font-medium ${isDark ? 'text-white' : 'text-slate-900'}`}>VPN</p>
+                                    <p className="text-xs text-muted-foreground mt-0.5">
+                                        Every DCC call carries the X-Proxy-Key header; incoming flight requests without it are rejected with 403
+                                    </p>
+                                </div>
+                                <Switch
+                                    checked={form.dcc_vpn_enabled}
+                                    onCheckedChange={(v) => {
+                                        setField('dcc_vpn_enabled', v);
+                                        setErrors(prev => ({ ...prev, dcc_vpn_proxy_key: undefined }));
+                                    }}
+                                    className="data-[state=checked]:bg-green-500"
+                                    aria-label="Enable VPN"
+                                />
+                            </div>
+
+                            {form.dcc_vpn_enabled && (
+                                <div className="max-w-xl space-y-1.5">
+                                    <Label htmlFor="dcc_vpn_proxy_key" className="text-xs font-medium text-muted-foreground">
+                                        X-Proxy-Key<span className="text-red-500 ml-0.5">*</span>
+                                    </Label>
+                                    <div className="relative">
+                                        <Input
+                                            id="dcc_vpn_proxy_key"
+                                            name="dcc_vpn_proxy_key"
+                                            type={showProxyKey ? 'text' : 'password'}
+                                            value={form.dcc_vpn_proxy_key}
+                                            onChange={handleChange}
+                                            autoComplete="off"
+                                            spellCheck={false}
+                                            placeholder="Paste the X-Proxy-Key value"
+                                            className="h-9 text-sm pr-9 font-mono"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowProxyKey((v) => !v)}
+                                            aria-label={showProxyKey ? 'Hide key' : 'Show key'}
+                                            className={`absolute right-2.5 top-1/2 -translate-y-1/2 ${isDark ? 'text-slate-400 hover:text-white' : 'text-slate-400 hover:text-slate-700'}`}
+                                        >
+                                            {showProxyKey ? <EyeOff size={14} /> : <Eye size={14} />}
+                                        </button>
+                                    </div>
+                                    {inputErr('dcc_vpn_proxy_key')}
+                                    <p className="text-xs text-muted-foreground">
+                                        Stored encrypted when the company is created. You can test the connection on the company page afterwards.
+                                    </p>
+                                </div>
+                            )}
                         </div>
                     </SectionCard>
 

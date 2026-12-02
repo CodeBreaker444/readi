@@ -18,6 +18,7 @@ Clicca su **Aggiungi azienda**. Il modulo è suddiviso in sezioni:
 | **Codice Operatore EASA** | Il codice di registrazione dell'operatore rilasciato dall'Agenzia dell'Unione europea per la sicurezza aerea, se l'azienda ne ha uno |
 | **Fuso orario** | Il fuso orario usato per le date e gli orari dell'azienda. Scegli quello più vicino, ad esempio Europa centrale, Italia / Spagna, India, Giappone, Singapore, Sydney o UTC |
 | **Logo aziendale** | Carica un logo. Puoi ritagliarlo prima di salvare. Viene usato nei documenti e nei report con il marchio aziendale |
+| **Proxy VPN DCC** | Facoltativo. Attiva **VPN** e incolla la **X-Proxy-Key** se il traffico DCC dell'azienda deve passare dal proxy VPN. Non ha un pulsante di salvataggio proprio: viene salvato con **Crea azienda**, subito dopo la creazione dell'azienda. Con la VPN attiva la chiave è obbligatoria. Vedi [Proxy VPN DCC](#proxy-vpn-dcc) |
 | **Utente amministratore principale** | Il primo amministratore: nome utente, nome completo, email e telefono. Dopo la creazione dell'azienda gli viene inviata un'email di attivazione |
 
 I numeri di telefono e dettagli simili devono essere univoci. Se uno è già in uso, il modulo te lo segnala.
@@ -47,6 +48,15 @@ Attiva o disattiva le funzionalità della piattaforma per questa azienda:
 | **Limite giornaliero di email** | Il numero massimo di email che l'azienda può inviare al giorno. Il valore predefinito è 100 |
 
 Disattiva **Notifiche email predefinite** solo se non vuoi che vengano inviate le email di attivazione e di reimpostazione della password.
+
+### Proxy VPN DCC
+Nella stessa scheda, sotto i flag, il riquadro **Proxy VPN DCC** fa passare il traffico DCC dell'azienda da un proxy VPN. Serve per i clienti il cui DCC è raggiungibile solo tramite VPN (per esempio Movyon).
+
+1. Attiva **VPN** e incolla la **X-Proxy-Key** fornita dal gestore del proxy.
+2. Fai clic su **Salva impostazioni VPN**.
+3. Fai clic su **Verifica connessione**: **HTTP 200** significa che il proxy accetta la chiave.
+
+Con la VPN attiva, ogni chiamata DCC porta la chiave, e le richieste di volo in arrivo senza la stessa chiave vengono rifiutate con 403. Si salva separatamente dagli altri flag. La chiave è cifrata e viene mostrata solo con gli ultimi 4 caratteri; lasciando il campo vuoto resta quella attuale. Dettagli ed esempi curl in [Integrazione DCC → Proxy VPN](/docs/business-logic/dcc-integration#proxy-vpn).
 
 ### Account amministratore
 La pagina mostra l'**Utente amministratore principale** dell'azienda. Se l'amministratore dimentica la password, usa **Reimposta password amministratore**, inserisci e conferma una nuova password e condividila con lui in modo sicuro. Se non è assegnato alcun amministratore, la pagina lo indica.

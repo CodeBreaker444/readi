@@ -1,6 +1,20 @@
 import { prisma } from '@/lib/prisma';
 import { hashApiKey } from '@/backend/services/mission/flight-request-service';
+import {
+  cleanProxyHeader,
+  PROXY_EVENT_ID_MAX,
+  PROXY_SOURCE_MAX,
+  verifyInboundProxyKey,
+} from '@/backend/services/mission/dcc-vpn-service';
 import { NextRequest, NextResponse } from 'next/server';
+
+/** Headers added by the VPN proxy to requests it forwards (only for companies with the VPN on). */
+export interface ProxyRequestMeta {
+  /** X-Proxy-Source, e.g. "movyon" */
+  source: string | null;
+  /** X-Proxy-Event-Id */
+  eventId: string | null;
+}
 
 export interface ApiKeySession {
   api_key_id: number;
@@ -8,12 +22,20 @@ export interface ApiKeySession {
   key_name: string;
   key_scope: string;
   client_id: number | null;
+  /** Set when the company has the VPN enabled (the request then passed the X-Proxy-Key check). */
+  proxy: ProxyRequestMeta | null;
 }
 
 export interface ApiKeyAuthResult {
   session: ApiKeySession | null;
   error: NextResponse | null;
 }
+
+const PROXY_KEY_ERRORS = {
+  missing: 'Missing X-Proxy-Key header. Requests for this company must come through the VPN proxy.',
+  invalid: 'Invalid X-Proxy-Key header.',
+  not_configured: 'The VPN proxy is not configured correctly for this company. Contact the administrator.',
+} as const;
 
 export async function requireApiKey(req: NextRequest): Promise<ApiKeyAuthResult> {
   const rawKey = req.headers.get('X-API-KEY') ?? req.headers.get('x-api-key');
@@ -77,10 +99,24 @@ export async function requireApiKey(req: NextRequest): Promise<ApiKeyAuthResult>
     };
   }
 
+  // VPN layer: a company with the VPN enabled only accepts requests that came through the proxy.
+  const vpn = await verifyInboundProxyKey(data.fk_owner_id, req.headers.get('x-proxy-key'));
+  if (vpn.required && !vpn.ok) {
+    console.warn(`[API key auth] owner ${data.fk_owner_id}, key ${data.api_key_id}: X-Proxy-Key ${vpn.reason}`);
+    return {
+      session: null,
+      error: NextResponse.json(
+        { code: 0, status: 'ERROR', error: PROXY_KEY_ERRORS[vpn.reason] },
+        { status: 403 }
+      ),
+    };
+  }
+
   // Fire-and-forget last_used_at update
   prisma.api_keys
     .update({ where: { api_key_id: data.api_key_id }, data: { last_used_at: new Date() } })
-    .then(() => {});
+    .then(() => {})
+    .catch(() => {});
 
   return {
     session: {
@@ -89,6 +125,12 @@ export async function requireApiKey(req: NextRequest): Promise<ApiKeyAuthResult>
       key_name:   data.key_name,
       key_scope:  data.key_scope,
       client_id:  data.fk_client_id,
+      proxy: vpn.required
+        ? {
+            source:  cleanProxyHeader(req.headers.get('x-proxy-source'), PROXY_SOURCE_MAX),
+            eventId: cleanProxyHeader(req.headers.get('x-proxy-event-id'), PROXY_EVENT_ID_MAX),
+          }
+        : null,
     },
     error: null,
   };

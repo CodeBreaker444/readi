@@ -73,6 +73,136 @@ Gli ID missione devono essere unici solo per cliente, e la chiave di un cliente 
 
 ---
 
+## Proxy VPN
+
+Per alcuni clienti (per esempio Movyon) il DCC non è raggiungibile da Internet: si trova dietro una VPN IPsec. In questo caso il traffico DCC passa da un **proxy VPN** che si trova nella stessa rete della VPN:
+
+```text
+Readi  →  proxy VPN (vpn-proxy.theun1t.com)  →  VPN  →  DCC del cliente
+DCC del cliente  →  VPN  →  proxy VPN  →  Readi
+```
+
+Il proxy VPN è un livello **in più**: l'autenticazione con chiave API descritta sopra resta identica. Ogni chiamata, in entrambe le direzioni, porta in più l'intestazione `X-Proxy-Key`.
+
+### Attivazione (solo Super Admin)
+
+1. Apri **Aziende → (l'azienda) → Flag delle funzionalità**, scheda **Proxy VPN DCC**. Puoi impostarlo anche durante la creazione dell'azienda, nella sezione **Proxy VPN DCC** del modulo **Crea azienda**; in quel caso viene salvato insieme all'azienda.
+2. Attiva l'interruttore **VPN** e incolla il valore di **X-Proxy-Key** fornito da chi gestisce il proxy. Senza chiave la VPN non può essere attivata.
+3. Fai clic su **Salva impostazioni VPN**, poi su **Verifica connessione**. Readi chiama `GET https://vpn-proxy.theun1t.com/v1/status` con la chiave salvata: **HTTP 200** significa che il proxy accetta la chiave.
+4. In **Impostazioni → Integrazioni → Integrazioni cliente**, imposta l'**URL di callback** e l'**URL di stato** del cliente sull'indirizzo del proxy (`https://vpn-proxy.theun1t.com/...`, con il percorso concordato con il gestore del proxy). Readi aggiunge `X-Proxy-Key` a qualsiasi indirizzo configurato, ma solo l'indirizzo del proxy fa passare la chiamata dalla VPN.
+
+La chiave è memorizzata cifrata e non viene più mostrata: si vedono solo gli **ultimi 4 caratteri**. Per sostituirla, incolla una nuova chiave e salva. Lasciando il campo vuoto la chiave attuale viene mantenuta, anche quando disattivi e riattivi la VPN. Le modifiche vengono registrate nei [Registri di audit](/docs/records/audit-logs), senza mai la chiave.
+
+Quando la VPN è attiva, gli amministratori dell'azienda vedono un riquadro **Proxy VPN** in **Impostazioni → Integrazioni**, con l'indirizzo del proxy, gli ultimi 4 caratteri della chiave e il pulsante **Verifica connessione VPN**. Non possono modificare la chiave.
+
+### Chiamate da Readi verso il DCC
+
+Con la VPN attiva, **ogni** chiamata al cliente porta `X-Proxy-Key` insieme alle intestazioni già descritte (`X-API-Key`, `X-Readi-Timestamp`, `X-Readi-Signature`). Questo vale per tutti gli aggiornamenti (nuova missione, accettata, rifiutata, avviata, terminata, annullata, registro di volo), per gli aggiornamenti dell'URL di stato (`IN_PROGRESS`, `COMPLETED`, ...) e per i nuovi tentativi. I nuovi tentativi usano sempre la chiave attuale.
+
+### Richieste dal DCC verso Readi
+
+Per un'azienda con la VPN attiva, ogni richiesta a `/api/missions` (creazione, aggiornamento, annullamento) deve contenere, oltre a `X-API-KEY`:
+
+| Intestazione | Obbligatoria | Contenuto |
+|---|---|---|
+| `X-Proxy-Key` | Sì | La stessa chiave salvata per l'azienda. Se manca o è errata, Readi risponde **403** |
+| `X-Proxy-Source` | No | Sistema di origine, per esempio `movyon` |
+| `X-Proxy-Event-Id` | No | ID dell'evento assegnato dal proxy, per esempio `aad342fsdcs` |
+
+`X-Proxy-Source` e `X-Proxy-Event-Id` vengono salvati sulla richiesta di volo (colonne `proxy_source` e `proxy_event_id` della tabella `flight_requests`). Una creazione in blocco li salva su ogni missione; un annullamento li salva sulle richieste annullate. Se una chiamata successiva non li contiene, i valori precedenti restano.
+
+La chiave API viene verificata per prima: una chiave API mancante o non valida dà sempre **401**, anche con la VPN. Per le aziende senza VPN non cambia nulla: `X-Proxy-Key` non è richiesta e le intestazioni del proxy vengono ignorate.
+
+### Esempi curl (azienda con VPN attiva)
+
+Sostituisci `<dominio-readi>`, `<chiave-api-cliente>` (da **Impostazioni → Sicurezza → Chiavi API**) e `<x-proxy-key>`. In produzione è il proxy a inoltrare queste richieste a Readi con queste intestazioni; gli esempi servono a provare l'endpoint direttamente.
+
+**Creare missioni (formato a lotti)**
+
+```bash
+curl -X POST "https://<dominio-readi>/api/missions" \
+  -H "Content-Type: application/json" \
+  -H "X-API-KEY: <chiave-api-cliente>" \
+  -H "X-Proxy-Key: <x-proxy-key>" \
+  -H "X-Proxy-Source: movyon" \
+  -H "X-Proxy-Event-Id: aad342fsdcs" \
+  -d '{
+    "type": "ON-DEMAND",
+    "target": "Viadotto A1 km 112",
+    "priority": "HIGH",
+    "missions": [
+      {
+        "missionId": "MOV-2026-0001",
+        "startDateTime": "2026-12-03T08:00:00Z",
+        "waypoint": { "type": "Point", "coordinates": [12.4964, 41.9028] }
+      }
+    ]
+  }'
+```
+
+Risposta:
+
+```json
+{
+  "code": 1,
+  "status": "SUCCESS",
+  "message": "Mission requests received",
+  "missions": [{ "missionId": "MOV-2026-0001", "dcc_status": "NEW" }],
+  "timestamp": 1764748800,
+  "dataRows": 1
+}
+```
+
+**Creare una missione (formato singolo)**
+
+```bash
+curl -X POST "https://<dominio-readi>/api/missions" \
+  -H "Content-Type: application/json" \
+  -H "X-API-KEY: <chiave-api-cliente>" \
+  -H "X-Proxy-Key: <x-proxy-key>" \
+  -H "X-Proxy-Source: movyon" \
+  -H "X-Proxy-Event-Id: aad342fsdcs" \
+  -d '{
+    "missionId": "MOV-2026-0002",
+    "startDateTime": "2026-12-03T09:00:00Z",
+    "waypoint": { "type": "Point", "coordinates": [12.4964, 41.9028] }
+  }'
+```
+
+**Annullare missioni**
+
+```bash
+curl -X DELETE "https://<dominio-readi>/api/missions" \
+  -H "Content-Type: application/json" \
+  -H "X-API-KEY: <chiave-api-cliente>" \
+  -H "X-Proxy-Key: <x-proxy-key>" \
+  -H "X-Proxy-Source: movyon" \
+  -H "X-Proxy-Event-Id: del-0001" \
+  -d '{ "missionIds": ["MOV-2026-0001", "MOV-2026-0002"] }'
+```
+
+**Verificare il proxy**
+
+```bash
+curl -i "https://vpn-proxy.theun1t.com/v1/status" -H "X-Proxy-Key: <x-proxy-key>"
+```
+
+`200` con la chiave corretta; senza chiave il proxy risponde `401`.
+
+**Errori della VPN**
+
+| Caso | Risposta di Readi |
+|---|---|
+| `X-Proxy-Key` mancante | `403` `{"code":0,"status":"ERROR","error":"Missing X-Proxy-Key header. Requests for this company must come through the VPN proxy."}` |
+| `X-Proxy-Key` errata | `403` `{"code":0,"status":"ERROR","error":"Invalid X-Proxy-Key header."}` |
+| VPN attiva ma chiave non leggibile in Readi | `403` `{"code":0,"status":"ERROR","error":"The VPN proxy is not configured correctly for this company. Contact the administrator."}` |
+
+<Warning>
+Tratta la X-Proxy-Key come una password: non inserirla in documenti, ticket o codice. Se viene divulgata, chiedine una nuova al gestore del proxy e salvala nella scheda Proxy VPN DCC.
+</Warning>
+
+---
+
 ## Mappatura dei droni
 
 Il DCC identifica i droni con un proprio ID. Inseriscilo come **ID drone DCC** (un codice lungo fornito dal DCC) nel **componente drone** del sistema. Se più droni attivi ne hanno uno, viene usato quello installato più di recente.
@@ -146,7 +276,7 @@ Ogni aggiornamento è un `POST` con un corpo JSON:
 }
 ```
 
-Un invio di stato non riuscito viene registrato e non blocca mai l'azione in Readi.
+Un invio di stato non riuscito non blocca mai l'azione in Readi. Come gli altri aggiornamenti, viene conservato in **Callback non consegnati** (indicato come `[status URL] STATO · missionId`) e ritentato automaticamente verso l'URL di stato attuale del cliente, con la chiave attuale (e la chiave VPN). Quando viene inviato uno stato più recente per la stessa missione, quelli più vecchi ancora in attesa vengono scartati, così il cliente non riceve mai uno stato superato dopo uno più recente. Il corpo mantiene il suo `sentAt` originale.
 
 ---
 
@@ -167,6 +297,16 @@ Gli aggiornamenti che il DCC non ha potuto accettare vengono conservati e ritent
 Tutto ciò che è ancora in attesa o è stato abbandonato è elencato in **Impostazioni → Integrazioni → Callback non consegnati**, dove un amministratore può **Reinviarlo** subito. L'elenco scorre quando ci sono molte voci. Il DCC dovrebbe considerare innocue le consegne ripetute dello stesso aggiornamento, poiché un nuovo tentativo può arrivare dopo un timeout che il DCC ha in realtà elaborato. Gli aggiornamenti di annullamento non vengono mai ritentati: se il DCC ne rifiuta uno, l'annullamento in Readi viene invece interrotto.
 
 Un reinvio e ogni nuovo tentativo usano gli indirizzi e la chiave attuali dell'integrazione, quindi correggere un indirizzo o ruotare una chiave sistema anche gli aggiornamenti in attesa.
+
+### Errori del proxy VPN
+
+Con la [VPN](#proxy-vpn) attiva, un errore può nascere nel proxy e non nel server del cliente. Il proxy lo segnala con l'intestazione di risposta `x-proxy-error` (per esempio `proxy rejected the system`). In questo caso Readi:
+
+- considera l'aggiornamento **non riuscito**, qualunque sia lo stato HTTP, perché il server del cliente non ha mai ricevuto la chiamata;
+- nel messaggio **Dettagli errore DCC** mostra **Errore del proxy VPN** e, alla voce **Dove si è verificato l'errore**, *Proxy VPN, non il server del cliente*, con il testo inviato dal proxy;
+- lo **ritenta automaticamente** come un guasto temporaneo e lo mostra in **Callback non consegnati** con lo stesso testo.
+
+Un errore HTTP **senza** `x-proxy-error` proviene invece dal server del cliente (la chiamata è passata dal proxy), e viene indicato come *Server del cliente*. Un errore di rete con la VPN attiva indica che il proxy o il tunnel non sono raggiungibili.
 
 ### Regole per l'URL di callback
 

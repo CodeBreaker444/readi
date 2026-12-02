@@ -82,7 +82,7 @@ Le chiavi API permettono a un altro programma, ad esempio un'app di volo esterna
 3. Clicca su **Crea chiave**.
 4. **Copia subito la chiave.** Viene mostrata una sola volta.
 
-L'altro programma la invia nell'header `X-API-KEY` quando inoltra una missione. La tabella elenca ogni chiave con il suo nome, l'inizio della chiave, il suo stato, l'ultimo utilizzo e la scadenza.
+L'altro programma la invia nell'header `X-API-KEY` quando inoltra una missione. Se per la tua azienda è attivo il [proxy VPN](/docs/business-logic/dcc-integration#proxy-vpn), la richiesta deve contenere anche l'header `X-Proxy-Key`, altrimenti viene rifiutata con 403. La tabella elenca ogni chiave con il suo nome, l'inizio della chiave, il suo stato, l'ultimo utilizzo e la scadenza.
 
 - **Revoca** impedisce a una chiave di funzionare ma la mantiene nell'elenco.
 - **Elimina** la rimuove completamente.
@@ -95,7 +95,7 @@ Tratta una chiave API come una password. Se viene divulgata, revocala e creane u
 
 ## Integrazioni
 
-Per gli amministratori, **Integrazioni** collega Readi ai server dei tuoi clienti (un DCC). Ogni cliente ha la propria integrazione: scegli il cliente, seleziona quali missioni inviare (**Tutte**, **Esterne** o **Interne**), inserisci il suo **Callback URL** e clicca su **Aggiungi / Aggiorna**. Readi mostra una sola volta la chiave API del cliente; in seguito sono visibili solo gli ultimi 6 caratteri. La pagina elenca anche gli aggiornamenti che Readi non è riuscito a recapitare e gli indirizzi esatti chiamati. Vedi [Integrazione DCC](/docs/business-logic/dcc-integration).
+Per gli amministratori, **Integrazioni** collega Readi ai server dei tuoi clienti (un DCC). Ogni cliente ha la propria integrazione: scegli il cliente, seleziona quali missioni inviare (**Tutte**, **Esterne** o **Interne**), inserisci il suo **Callback URL** e clicca su **Aggiungi / Aggiorna**. Readi mostra una sola volta la chiave API del cliente; in seguito sono visibili solo gli ultimi 6 caratteri. La pagina elenca anche gli aggiornamenti che Readi non è riuscito a recapitare e gli indirizzi esatti chiamati. Se il Super Admin ha attivato il proxy VPN per la tua azienda, un riquadro **Proxy VPN** mostra l'indirizzo del proxy e permette di verificare la connessione. Vedi [Integrazione DCC](/docs/business-logic/dcc-integration).
 
 ---
 

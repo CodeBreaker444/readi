@@ -1076,7 +1076,10 @@ model dcc_callback_outbox {
   strict           Boolean   @default(false)
   path             String    @db.VarChar(300)
   body             Json?
+  /// PENDING | SUCCESS | FAILED | SUPERSEDED (STATUS rows replaced by a newer status for the same mission)
   status           String    @default("PENDING") @db.VarChar(10)
+  /// CALLBACK = callback URL + path; STATUS = the client's status URL (path is a label). See manual-sql/053
+  target           String    @default("CALLBACK") @db.VarChar(10)
   attempts         Int       @default(1)
   next_attempt_at  DateTime? @db.Timestamptz(6)
   last_http_status Int?
@@ -1104,6 +1107,21 @@ model dcc_client_endpoints {
   updated_at   DateTime? @default(now()) @db.Timestamptz(6)
 
   @@unique([fk_owner_id, fk_client_id], map: "dcc_client_endpoints_owner_client_key")
+  @@schema("public")
+}
+
+/// VPN proxy for DCC traffic, one row per company (SUPERADMIN only). See manual-sql/052.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model dcc_vpn_config {
+  id                  Int       @id @default(autoincrement())
+  fk_owner_id         Int       @unique(map: "dcc_vpn_config_owner_key")
+  enabled             Boolean   @default(false)
+  /// X-Proxy-Key, AES-256-GCM encrypted
+  proxy_key_encrypted String?
+  proxy_key_last4     String?   @db.VarChar(4)
+  created_at          DateTime? @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime? @default(now()) @db.Timestamptz(6)
+
   @@schema("public")
 }
 
@@ -1437,6 +1455,10 @@ model flight_requests {
   zone_validated      Boolean?
   fk_matched_tool_id  Int?
   zone_check          Json?
+  /// X-Proxy-Source sent by the VPN proxy with the request
+  proxy_source        String?        @db.VarChar(100)
+  /// X-Proxy-Event-Id sent by the VPN proxy with the request
+  proxy_event_id      String?        @db.VarChar(255)
   users               public_users?  @relation(fields: [assigned_by_user_id], references: [user_id], onUpdate: NoAction)
   api_keys            api_keys?      @relation(fields: [fk_api_key_id], references: [api_key_id], onDelete: NoAction, onUpdate: NoAction)
   owner               owner          @relation(fields: [fk_owner_id], references: [owner_id], onDelete: NoAction, onUpdate: NoAction)

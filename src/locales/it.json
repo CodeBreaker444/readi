@@ -2707,7 +2707,14 @@
     "reportHint": "Segnala questo errore al team amministrativo.",
     "reported": "Segnalato ✓",
     "reporting": "Segnalazione…",
-    "reportBug": "Segnala bug"
+    "reportBug": "Segnala bug",
+    "vpnProxyError": "Errore del proxy VPN",
+    "labelFailedAt": "Dove si è verificato l'errore",
+    "labelProxyError": "Errore del proxy VPN",
+    "failedAtVpn": "Proxy VPN, non il server del cliente. Il cliente non ha ricevuto la richiesta.",
+    "failedAtVpnNetwork": "Proxy VPN o tunnel non raggiungibile, non il server del cliente.",
+    "failedAtClient": "Server del cliente (la richiesta è passata dal proxy VPN).",
+    "failedAtGateway": "Tunnel VPN o server del cliente non raggiungibile (errore di gateway). Controlla prima la VPN."
   },
   "dflightErrorToast": {
     "title": "Dettagli errore D-Flight",
@@ -6098,6 +6105,17 @@
           "resend": "Reinvia",
           "resent": "Callback consegnato",
           "resendFailed": "Reinvio non riuscito"
+        },
+        "vpn": {
+          "title": "Proxy VPN",
+          "subtitle": "Il traffico DCC di questa azienda passa dal proxy VPN. Ogni chiamata include l'header X-Proxy-Key e le richieste di volo che arrivano senza di esso vengono rifiutate. La chiave è gestita dall'amministratore.",
+          "proxy": "Proxy",
+          "key": "Chiave",
+          "callbackHint": "Usa l'indirizzo del proxy come URL di callback / stato del cliente.",
+          "test": "Verifica connessione VPN",
+          "testing": "Verifica in corso…",
+          "testFailed": "Verifica della connessione non riuscita",
+          "proxyErrorNote": "Errore del proxy VPN (non del server del cliente)"
         },
         "integrations": {
           "title": "Integrazioni cliente",

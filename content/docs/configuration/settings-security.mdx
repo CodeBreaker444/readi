@@ -82,7 +82,7 @@ API keys let another program, such as an external flight app, send flight missio
 3. Click **Create Key**.
 4. **Copy the key now.** It is shown only once.
 
-The other program sends it in the `X-API-KEY` header when it submits a mission. The table lists each key with its name, the start of the key, its status, when it was last used and when it expires.
+The other program sends it in the `X-API-KEY` header when it submits a mission. If the [VPN proxy](/docs/business-logic/dcc-integration#vpn-proxy) is on for your company, the request must also contain the `X-Proxy-Key` header, otherwise it is rejected with 403. The table lists each key with its name, the start of the key, its status, when it was last used and when it expires.
 
 - **Revoke** stops a key from working but keeps it in the list.
 - **Delete** removes it completely.
@@ -95,7 +95,7 @@ Treat an API key like a password. If it leaks, revoke it and create a new one.
 
 ## Integrations
 
-For administrators, **Integrations** connects Readi to the servers of your clients (a DCC). Each client has its own integration: pick the client, choose which missions to send (**All**, **External** or **Internal**), enter its **Callback URL** and click **Add / Update**. Readi shows the client's API key once; afterwards only its last 6 characters are visible. The page also lists the updates Readi could not deliver, and the exact addresses called. See [DCC Integration](/docs/business-logic/dcc-integration).
+For administrators, **Integrations** connects Readi to the servers of your clients (a DCC). Each client has its own integration: pick the client, choose which missions to send (**All**, **External** or **Internal**), enter its **Callback URL** and click **Add / Update**. Readi shows the client's API key once; afterwards only its last 6 characters are visible. The page also lists the updates Readi could not deliver, and the exact addresses called. If the Super Admin has enabled the VPN proxy for your company, a **VPN Proxy** panel shows the proxy address and lets you test the connection. See [DCC Integration](/docs/business-logic/dcc-integration).
 
 ---
 

@@ -73,6 +73,136 @@ Mission IDs only need to be unique per client, and a client's key can only see a
 
 ---
 
+## VPN proxy
+
+For some clients (for example Movyon) the DCC is not reachable from the internet: it sits behind an IPsec VPN. In that case DCC traffic goes through a **VPN proxy** that lives in the same network as the VPN:
+
+```text
+Readi  →  VPN proxy (vpn-proxy.theun1t.com)  →  VPN  →  client DCC
+client DCC  →  VPN  →  VPN proxy  →  Readi
+```
+
+The VPN proxy is an **extra layer**: the API-key authentication described above stays exactly the same. Every call, in both directions, additionally carries the `X-Proxy-Key` header.
+
+### Enabling it (Super Admin only)
+
+1. Open **Company → (the company) → Feature Flags**, card **DCC VPN Proxy**. You can also set it when creating the company, in the **DCC VPN Proxy** section of the **Create Company** form; it is then saved together with the company.
+2. Switch **VPN** on and paste the **X-Proxy-Key** value given by whoever runs the proxy. The VPN cannot be enabled without a key.
+3. Click **Save VPN Settings**, then **Test Connection**. Readi calls `GET https://vpn-proxy.theun1t.com/v1/status` with the saved key: **HTTP 200** means the proxy accepts the key.
+4. In **Settings → Integrations → Client Integrations**, set the client's **Callback URL** and **Status URL** to the proxy address (`https://vpn-proxy.theun1t.com/...`, with the path agreed with the proxy operator). Readi adds `X-Proxy-Key` to whatever address is configured, but only the proxy address routes the call through the VPN.
+
+The key is stored encrypted and never shown again: only its **last 4 characters** are visible. To replace it, paste a new key and save. Leaving the field empty keeps the current key, also when you switch the VPN off and on again. Changes are recorded in the [Audit Logs](/docs/records/audit-logs), never with the key.
+
+When the VPN is on, the company's admins see a **VPN Proxy** panel under **Settings → Integrations**, with the proxy address, the key's last 4 characters and a **Test VPN connection** button. They cannot change the key.
+
+### Calls from Readi to the DCC
+
+With the VPN on, **every** call to the client carries `X-Proxy-Key` alongside the headers already described (`X-API-Key`, `X-Readi-Timestamp`, `X-Readi-Signature`). This applies to all updates (new mission, accepted, denied, started, finished, cancelled, flight log), to the status URL updates (`IN_PROGRESS`, `COMPLETED`, ...) and to retries. Retries always use the current key.
+
+### Requests from the DCC to Readi
+
+For a company with the VPN on, every request to `/api/missions` (create, update, cancel) must contain, in addition to `X-API-KEY`:
+
+| Header | Required | Content |
+|---|---|---|
+| `X-Proxy-Key` | Yes | The same key saved for the company. If it is missing or wrong, Readi answers **403** |
+| `X-Proxy-Source` | No | Source system, for example `movyon` |
+| `X-Proxy-Event-Id` | No | Event ID assigned by the proxy, for example `aad342fsdcs` |
+
+`X-Proxy-Source` and `X-Proxy-Event-Id` are stored on the flight request (columns `proxy_source` and `proxy_event_id` of the `flight_requests` table). A batch create stores them on every mission; a cancellation stores them on the cancelled requests. If a later call does not include them, the previous values are kept.
+
+The API key is checked first: a missing or invalid API key always gives **401**, VPN or not. For companies without the VPN nothing changes: `X-Proxy-Key` is not required and the proxy headers are ignored.
+
+### curl examples (company with the VPN enabled)
+
+Replace `<readi-domain>`, `<client-api-key>` (from **Settings → Security → API Keys**) and `<x-proxy-key>`. In production the proxy forwards these requests to Readi with these headers; the examples are for trying the endpoint directly.
+
+**Create missions (batch format)**
+
+```bash
+curl -X POST "https://<readi-domain>/api/missions" \
+  -H "Content-Type: application/json" \
+  -H "X-API-KEY: <client-api-key>" \
+  -H "X-Proxy-Key: <x-proxy-key>" \
+  -H "X-Proxy-Source: movyon" \
+  -H "X-Proxy-Event-Id: aad342fsdcs" \
+  -d '{
+    "type": "ON-DEMAND",
+    "target": "A1 viaduct km 112",
+    "priority": "HIGH",
+    "missions": [
+      {
+        "missionId": "MOV-2026-0001",
+        "startDateTime": "2026-12-03T08:00:00Z",
+        "waypoint": { "type": "Point", "coordinates": [12.4964, 41.9028] }
+      }
+    ]
+  }'
+```
+
+Response:
+
+```json
+{
+  "code": 1,
+  "status": "SUCCESS",
+  "message": "Mission requests received",
+  "missions": [{ "missionId": "MOV-2026-0001", "dcc_status": "NEW" }],
+  "timestamp": 1764748800,
+  "dataRows": 1
+}
+```
+
+**Create a mission (single format)**
+
+```bash
+curl -X POST "https://<readi-domain>/api/missions" \
+  -H "Content-Type: application/json" \
+  -H "X-API-KEY: <client-api-key>" \
+  -H "X-Proxy-Key: <x-proxy-key>" \
+  -H "X-Proxy-Source: movyon" \
+  -H "X-Proxy-Event-Id: aad342fsdcs" \
+  -d '{
+    "missionId": "MOV-2026-0002",
+    "startDateTime": "2026-12-03T09:00:00Z",
+    "waypoint": { "type": "Point", "coordinates": [12.4964, 41.9028] }
+  }'
+```
+
+**Cancel missions**
+
+```bash
+curl -X DELETE "https://<readi-domain>/api/missions" \
+  -H "Content-Type: application/json" \
+  -H "X-API-KEY: <client-api-key>" \
+  -H "X-Proxy-Key: <x-proxy-key>" \
+  -H "X-Proxy-Source: movyon" \
+  -H "X-Proxy-Event-Id: del-0001" \
+  -d '{ "missionIds": ["MOV-2026-0001", "MOV-2026-0002"] }'
+```
+
+**Check the proxy**
+
+```bash
+curl -i "https://vpn-proxy.theun1t.com/v1/status" -H "X-Proxy-Key: <x-proxy-key>"
+```
+
+`200` with the right key; without a key the proxy answers `401`.
+
+**VPN errors**
+
+| Case | Readi's response |
+|---|---|
+| `X-Proxy-Key` missing | `403` `{"code":0,"status":"ERROR","error":"Missing X-Proxy-Key header. Requests for this company must come through the VPN proxy."}` |
+| `X-Proxy-Key` wrong | `403` `{"code":0,"status":"ERROR","error":"Invalid X-Proxy-Key header."}` |
+| VPN on but the key cannot be read in Readi | `403` `{"code":0,"status":"ERROR","error":"The VPN proxy is not configured correctly for this company. Contact the administrator."}` |
+
+<Warning>
+Treat the X-Proxy-Key like a password: do not put it in documents, tickets or code. If it leaks, ask the proxy operator for a new one and save it in the DCC VPN Proxy card.
+</Warning>
+
+---
+
 ## Drone mapping
 
 The DCC identifies drones with its own ID. Enter it as **DCC Drone ID** (a long code provided by the DCC) on the system's **drone component**. If several active drones have one, the most recently installed is used.
@@ -146,7 +276,7 @@ Each update is a `POST` with a JSON body:
 }
 ```
 
-A failed status delivery is logged and never blocks the action in Readi.
+A failed status delivery never blocks the action in Readi. Like the other updates, it is kept in **Undelivered callbacks** (shown as `[status URL] STATUS · missionId`) and retried automatically to the client's current status URL, with the current key (and VPN key). When a newer status for the same mission is sent, older ones still waiting are dropped, so the client never receives an outdated status after a newer one. The body keeps its original `sentAt`.
 
 ---
 
@@ -167,6 +297,16 @@ Updates the DCC could not take are kept and retried automatically (every 5 minut
 Anything still waiting or given up on is listed under **Settings → Integrations → Undelivered callbacks**, where an admin can **Resend** it at once. The list scrolls when there are many entries. The DCC should treat repeated deliveries of the same update as harmless, since a retry can arrive after a timeout the DCC actually processed. Cancellation updates are never retried: if the DCC rejects one, the cancellation in Readi is stopped instead.
 
 A resend and every retry use the integration's current addresses and key, so fixing an address or rotating a key also fixes the waiting updates.
+
+### VPN proxy errors
+
+With the [VPN](#vpn-proxy) on, an error can come from the proxy rather than the client's server. The proxy reports it with the `x-proxy-error` response header (for example `proxy rejected the system`). In that case Readi:
+
+- treats the update as **failed**, whatever the HTTP status, because the client's server never received the call;
+- in the **DCC Error Details** message shows **VPN proxy error** and, under **Where it failed**, *VPN proxy, not the client's server*, with the text sent by the proxy;
+- **retries it automatically** as a temporary failure and lists it under **Undelivered callbacks** with the same text.
+
+An HTTP error **without** `x-proxy-error` comes from the client's server instead (the call went through the proxy), and is shown as *Client's server*. A network error with the VPN on means the proxy or the tunnel cannot be reached.
 
 ### Callback URL rules
 
