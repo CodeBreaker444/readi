@@ -1,7 +1,7 @@
 /**
  * DCC VPN proxy: per-company settings, inbound X-Proxy-Key check (403), storing
- * X-Proxy-Source / X-Proxy-Event-Id on flight requests, and the /v1/status connection test.
- * Prisma, fetch, token encryption and the flight-request service are mocked.
+ * X-Proxy-Source / X-Proxy-Event-Id on flight requests, and the proxy addresses from the DCC config.
+ * Prisma, token encryption and the flight-request service are mocked.
  *
  * Run:  npm test -- dcc-vpn
  */
@@ -9,10 +9,11 @@
 jest.mock('@/lib/prisma', () => ({
   prisma: {
     dcc_vpn_config: { findUnique: jest.fn(), create: jest.fn(), update: jest.fn() },
+    dcc_client_endpoints: { findMany: jest.fn() },
+    client: { findMany: jest.fn() },
     api_keys: { findUnique: jest.fn(), update: jest.fn() },
   },
 }));
-jest.mock('@/backend/config/env', () => ({ env: { DCC_VPN_PROXY_URL: undefined } }));
 jest.mock('@/backend/utils/token-encryption', () => ({
   encryptToken: jest.fn((v: string) => `enc(${v})`),
   decryptToken: jest.fn((v: string) => v.replace(/^enc\(|\)$/g, '')),
@@ -27,17 +28,15 @@ jest.mock('@/backend/services/mission/flight-request-service', () => ({
 }));
 
 import { NextRequest } from 'next/server';
-import { env } from '@/backend/config/env';
 import { decryptToken, encryptToken } from '@/backend/utils/token-encryption';
 import { prisma } from '@/lib/prisma';
 import * as frs from '@/backend/services/mission/flight-request-service';
 import {
   cleanProxyHeader,
   DccVpnConfigError,
-  getDccVpnProxyBaseUrl,
+  getConfiguredProxyTargets,
   getDccVpnSettings,
   getDccVpnProxyKey,
-  testDccVpnConnection,
   updateDccVpnSettings,
   validateNewCompanyVpn,
   verifyInboundProxyKey,
@@ -47,8 +46,6 @@ import { requireApiKey } from '@/lib/auth/api-key-auth';
 import { DELETE, POST } from '@/app/api/missions/route';
 
 const db = prisma as any;
-const fetchMock = jest.fn();
-(global as any).fetch = fetchMock;
 
 // Fake key (64 hex chars, same shape as the real ones). Never put a real proxy key in the repo.
 const PROXY_KEY = 'f00dfeed0123456789abcdef0123456789abcdef0123456789abcdef00002b2d';
@@ -65,7 +62,11 @@ function req(url: string, method: string, headers: Record<string, string>, body?
 
 beforeEach(() => {
   jest.resetAllMocks();
-  (env as any).DCC_VPN_PROXY_URL = undefined;
+  // Default DCC config: one client pointing at the proxy (callback + status on the same origin).
+  db.dcc_client_endpoints.findMany.mockResolvedValue([
+    { fk_client_id: 5, callback_url: 'https://vpn-proxy.theun1t.com/movyon/api', status_url: 'https://vpn-proxy.theun1t.com/movyon/status' },
+  ]);
+  db.client.findMany.mockResolvedValue([{ client_id: 5, client_name: 'Movyon' }]);
   (encryptToken as jest.Mock).mockImplementation((v: string) => `enc(${v})`);
   (decryptToken as jest.Mock).mockImplementation((v: string) => {
     if (v === 'corrupt') throw new Error('bad ciphertext');
@@ -94,7 +95,7 @@ describe('settings', () => {
     expect(call.data).toEqual({ fk_owner_id: 7, enabled: true, proxy_key_encrypted: `enc(${PROXY_KEY})`, proxy_key_last4: '2b2d' });
     // Outside its encrypted form the key appears nowhere in what is written.
     expect(JSON.stringify(call).split(`enc(${PROXY_KEY})`).join('')).not.toContain(PROXY_KEY);
-    expect(s).toEqual({ enabled: true, has_key: true, key_last4: '2b2d', updated_at: '2026-12-01T00:00:00.000Z', proxy_url: 'https://vpn-proxy.theun1t.com' });
+    expect(s).toEqual({ enabled: true, has_key: true, key_last4: '2b2d', updated_at: '2026-12-01T00:00:00.000Z', proxy_urls: ['https://vpn-proxy.theun1t.com'] });
     expect(JSON.stringify(s)).not.toContain(PROXY_KEY);
   });
 
@@ -154,12 +155,25 @@ describe('settings', () => {
     expect(await getDccVpnProxyKey(7)).toBeNull();
   });
 
-  it('proxy base URL: default when unset or blank, env override, trailing slash removed', () => {
-    expect(getDccVpnProxyBaseUrl()).toBe('https://vpn-proxy.theun1t.com');
-    (env as any).DCC_VPN_PROXY_URL = '   ';
-    expect(getDccVpnProxyBaseUrl()).toBe('https://vpn-proxy.theun1t.com');
-    (env as any).DCC_VPN_PROXY_URL = 'https://proxy.example.test/';
-    expect(getDccVpnProxyBaseUrl()).toBe('https://proxy.example.test');
+  it("proxy addresses come from the clients' DCC config: unique origins of callback + status URLs, active only", async () => {
+    db.dcc_client_endpoints.findMany.mockResolvedValue([
+      { fk_client_id: 5, callback_url: 'https://vpn-proxy.theun1t.com/a', status_url: 'https://vpn-proxy.theun1t.com/a/status' },
+      { fk_client_id: 6, callback_url: 'https://vpn-proxy.theun1t.com/b', status_url: null },
+      { fk_client_id: 7, callback_url: null, status_url: 'https://other-proxy.test:8443/s' },
+      { fk_client_id: 8, callback_url: 'not a url', status_url: null },
+    ]);
+    db.client.findMany.mockResolvedValue([{ client_id: 5, client_name: 'Movyon' }, { client_id: 6, client_name: 'Beta' }]);
+    expect(await getConfiguredProxyTargets(7)).toEqual([
+      { origin: 'https://vpn-proxy.theun1t.com', clients: ['Movyon', 'Beta'] },
+      { origin: 'https://other-proxy.test:8443', clients: ['Client #7'] },
+    ]);
+    expect(db.dcc_client_endpoints.findMany.mock.calls[0][0].where).toEqual({ fk_owner_id: 7, active: true });
+  });
+
+  it('no client config → no proxy addresses (nothing hard-coded)', async () => {
+    db.dcc_client_endpoints.findMany.mockResolvedValue([]);
+    db.dcc_vpn_config.findUnique.mockResolvedValue(vpnRow());
+    expect((await getDccVpnSettings(7)).proxy_urls).toEqual([]);
   });
 });
 
@@ -310,46 +324,5 @@ describe('/api/missions stores the proxy headers', () => {
     (frs.getFlightRequestsByExternalIds as jest.Mock).mockResolvedValue([{ request_id: 21, external_mission_id: 'A', dcc_status: 'NEW' }]);
     await DELETE(req('/api/missions', 'DELETE', { 'X-API-KEY': 'k' }, { missionIds: ['A'] }));
     expect(frs.recordFlightRequestProxyMeta).not.toHaveBeenCalled();
-  });
-});
-
-describe('testDccVpnConnection (GET /v1/status)', () => {
-  it('200 with the saved key → ok', async () => {
-    db.dcc_vpn_config.findUnique.mockResolvedValue(vpnRow({ enabled: false }));
-    fetchMock.mockResolvedValue({ status: 200, text: async () => '{"status":"ok"}', headers: new Headers() });
-    const r = await testDccVpnConnection(7);
-    expect(r).toMatchObject({ ok: true, httpStatus: 200, url: 'https://vpn-proxy.theun1t.com/v1/status' });
-    const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toBe('https://vpn-proxy.theun1t.com/v1/status');
-    expect(init.method).toBe('GET');
-    expect(init.headers['X-Proxy-Key']).toBe(PROXY_KEY);
-  });
-
-  it('x-proxy-error → not ok, reported as a VPN-side error', async () => {
-    db.dcc_vpn_config.findUnique.mockResolvedValue(vpnRow());
-    fetchMock.mockResolvedValue({ status: 403, text: async () => '', headers: new Headers({ 'x-proxy-error': 'invalid proxy key' }) });
-    const r = await testDccVpnConnection(7);
-    expect(r).toMatchObject({ ok: false, httpStatus: 403, proxyError: 'invalid proxy key' });
-    expect(r.message).toMatch(/VPN side/);
-  });
-
-  it('403 without the header → "rejected the key"', async () => {
-    db.dcc_vpn_config.findUnique.mockResolvedValue(vpnRow());
-    fetchMock.mockResolvedValue({ status: 403, text: async () => '', headers: new Headers() });
-    expect((await testDccVpnConnection(7)).message).toMatch(/rejected the key/);
-  });
-
-  it('no saved key → not ok, nothing sent', async () => {
-    db.dcc_vpn_config.findUnique.mockResolvedValue(null);
-    expect((await testDccVpnConnection(7)).ok).toBe(false);
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
-
-  it('unreachable proxy → not ok, never throws', async () => {
-    db.dcc_vpn_config.findUnique.mockResolvedValue(vpnRow());
-    fetchMock.mockRejectedValue(new Error('getaddrinfo ENOTFOUND'));
-    const r = await testDccVpnConnection(7);
-    expect(r.ok).toBe(false);
-    expect(r.message).toMatch(/Could not reach the VPN proxy/);
   });
 });

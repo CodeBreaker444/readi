@@ -6122,10 +6122,7 @@
           "proxy": "Proxy",
           "key": "Key",
           "callbackHint": "Use the proxy address as the client's callback / status URL.",
-          "test": "Test VPN connection",
-          "testing": "Testing…",
-          "testFailed": "Connection test failed",
-          "proxyErrorNote": "Error from the VPN proxy (not the client's server)"
+          "noProxyYet": "No client callback / status URL yet. Set it to the VPN proxy address below."
         },
         "integrations": {
           "title": "Client Integrations",

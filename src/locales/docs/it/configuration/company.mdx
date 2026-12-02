@@ -54,7 +54,7 @@ Nella stessa scheda, sotto i flag, il riquadro **Proxy VPN DCC** fa passare il t
 
 1. Attiva **VPN** e incolla la **X-Proxy-Key** fornita dal gestore del proxy.
 2. Fai clic su **Salva impostazioni VPN**.
-3. Fai clic su **Verifica connessione**: **HTTP 200** significa che il proxy accetta la chiave.
+3. L'amministratore dell'azienda imposta gli URL di callback / stato del cliente sull'indirizzo del proxy in **Impostazioni → Integrazioni** (la configurazione DCC).
 
 Con la VPN attiva, ogni chiamata DCC porta la chiave, e le richieste di volo in arrivo senza la stessa chiave vengono rifiutate con 403. Si salva separatamente dagli altri flag. La chiave è cifrata e viene mostrata solo con gli ultimi 4 caratteri; lasciando il campo vuoto resta quella attuale. Dettagli ed esempi curl in [Integrazione DCC → Proxy VPN](/docs/business-logic/dcc-integration#proxy-vpn).
 

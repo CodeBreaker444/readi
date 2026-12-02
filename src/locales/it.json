@@ -6112,10 +6112,7 @@
           "proxy": "Proxy",
           "key": "Chiave",
           "callbackHint": "Usa l'indirizzo del proxy come URL di callback / stato del cliente.",
-          "test": "Verifica connessione VPN",
-          "testing": "Verifica in corso…",
-          "testFailed": "Verifica della connessione non riuscita",
-          "proxyErrorNote": "Errore del proxy VPN (non del server del cliente)"
+          "noProxyYet": "Nessun URL di callback / stato del cliente. Impostalo sull'indirizzo del proxy VPN qui sotto."
         },
         "integrations": {
           "title": "Integrazioni cliente",

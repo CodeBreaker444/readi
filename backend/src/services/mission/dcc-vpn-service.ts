@@ -3,8 +3,6 @@ import 'server-only';
 import { createHash, timingSafeEqual } from 'crypto';
 import { prisma } from '@/lib/prisma';
 import { decryptToken, encryptToken } from '@/backend/utils/token-encryption';
-import { PROXY_KEY_HEADER, readProxyError, vpnProxyErrorMessage } from './dcc-http';
-import { env } from '@/backend/config/env';
 
  
 export const PROXY_KEY_PATTERN = /^[\x21-\x7E]+$/;
@@ -15,22 +13,14 @@ export const PROXY_EVENT_ID_MAX = 255;
 
 export class DccVpnConfigError extends Error {}
 
-export const DEFAULT_DCC_VPN_PROXY_URL = 'https://vpn-proxy.theun1t.com';
-
-/** Base URL of the proxy (no trailing slash). Overridable with DCC_VPN_PROXY_URL. */
-export function getDccVpnProxyBaseUrl(): string {
-  // Fallback so a missing env var can never crash the settings / test endpoints.
-  const raw = env.DCC_VPN_PROXY_URL?.trim() || DEFAULT_DCC_VPN_PROXY_URL;
-  return raw.replace(/\/+$/, '');
-}
-
 export interface DccVpnSettings {
   enabled: boolean;
   /** Whether a key is stored (it is never returned, only its last 4 characters). */
   has_key: boolean;
   key_last4: string | null;
   updated_at: string | null;
-  proxy_url: string;
+  /** Proxy addresses, taken from the origins of the clients' callback / status URLs (DCC config). */
+  proxy_urls: string[];
 }
 
 export async function getDccVpnSettings(ownerId: number): Promise<DccVpnSettings> {
@@ -43,7 +33,7 @@ export async function getDccVpnSettings(ownerId: number): Promise<DccVpnSettings
     has_key: !!row?.proxy_key_encrypted,
     key_last4: row?.proxy_key_encrypted ? row.proxy_key_last4 ?? null : null,
     updated_at: row?.updated_at?.toISOString() ?? null,
-    proxy_url: getDccVpnProxyBaseUrl(),
+    proxy_urls: (await getConfiguredProxyTargets(ownerId)).map((t) => t.origin),
   };
 }
 
@@ -157,65 +147,44 @@ export function cleanProxyHeader(value: string | null | undefined, max: number):
   return v.length <= max ? v : v.slice(0, max);
 }
 
-export interface DccVpnTestResult {
-  ok: boolean;
-  url: string;
-  httpStatus?: number;
-  message: string;
-  proxyError?: string;
-  responseBody?: string;
+export interface DccProxyTarget {
+  origin: string;
+  clients: string[];
 }
 
 /**
- * Calls GET {proxy}/v1/status with the company's stored key. 200 means the VPN proxy accepts
- * the key. Works while the VPN is still switched off, so a key can be checked before going live.
+ * The proxy addresses of a company, read from its DCC config: the origins of the callback and
+ * status URLs of its active client integrations. That config is the single source of truth for
+ * where DCC traffic goes; there is no separate proxy URL setting.
  */
-export async function testDccVpnConnection(ownerId: number): Promise<DccVpnTestResult> {
-  const url = `${getDccVpnProxyBaseUrl()}/v1/status`;
-
-  const row = await prisma.dcc_vpn_config.findUnique({
-    where: { fk_owner_id: ownerId },
-    select: { proxy_key_encrypted: true },
+export async function getConfiguredProxyTargets(ownerId: number): Promise<DccProxyTarget[]> {
+  const rows = await prisma.dcc_client_endpoints.findMany({
+    where: { fk_owner_id: ownerId, active: true },
+    select: { fk_client_id: true, callback_url: true, status_url: true },
+    orderBy: { id: 'asc' },
   });
-  if (!row?.proxy_key_encrypted) {
-    return { ok: false, url, message: 'No proxy key is saved for this company' };
-  }
+  if (rows.length === 0) return [];
 
-  let key: string;
-  try {
-    key = decryptToken(row.proxy_key_encrypted);
-  } catch {
-    return { ok: false, url, message: 'The stored proxy key cannot be read. Save the key again.' };
-  }
+  const clients = await prisma.client.findMany({
+    where: { client_id: { in: rows.map((r) => r.fk_client_id) }, fk_owner_id: ownerId },
+    select: { client_id: true, client_name: true },
+  });
+  const names = new Map(clients.map((c) => [c.client_id, c.client_name]));
 
-  try {
-    const res = await fetch(url, {
-      method: 'GET',
-      headers: { [PROXY_KEY_HEADER]: key, Accept: 'application/json' },
-      redirect: 'manual',
-      signal: AbortSignal.timeout(10_000),
-      cache: 'no-store',
-    });
-    const text = (await res.text().catch(() => '')).trim();
-    const responseBody = text ? (text.length <= 800 ? text : `${text.slice(0, 800)}…`) : undefined;
-
-    const proxyError = readProxyError(res);
-    if (proxyError) {
-      return { ok: false, url, httpStatus: res.status, message: vpnProxyErrorMessage(proxyError), proxyError, responseBody };
+  const byOrigin = new Map<string, Set<string>>();
+  for (const r of rows) {
+    const name = names.get(r.fk_client_id) ?? `Client #${r.fk_client_id}`;
+    for (const raw of [r.callback_url, r.status_url]) {
+      if (!raw) continue;
+      let origin: string;
+      try {
+        origin = new URL(raw).origin;
+      } catch {
+        continue;
+      }
+      if (!byOrigin.has(origin)) byOrigin.set(origin, new Set());
+      byOrigin.get(origin)!.add(name);
     }
-    if (res.status === 200) {
-      return { ok: true, url, httpStatus: 200, message: 'The VPN proxy accepted the key', responseBody };
-    }
-    return {
-      ok: false,
-      url,
-      httpStatus: res.status,
-      message: res.status === 401 || res.status === 403
-        ? 'The VPN proxy rejected the key'
-        : `The VPN proxy answered HTTP ${res.status}`,
-      responseBody,
-    };
-  } catch (err: any) {
-    return { ok: false, url, message: `Could not reach the VPN proxy: ${err?.message ?? err}` };
   }
+  return [...byOrigin.entries()].map(([origin, set]) => ({ origin, clients: [...set] }));
 }

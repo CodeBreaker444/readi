@@ -88,12 +88,13 @@ Il proxy VPN è un livello **in più**: l'autenticazione con chiave API descritt
 
 1. Apri **Aziende → (l'azienda) → Flag delle funzionalità**, scheda **Proxy VPN DCC**. Puoi impostarlo anche durante la creazione dell'azienda, nella sezione **Proxy VPN DCC** del modulo **Crea azienda**; in quel caso viene salvato insieme all'azienda.
 2. Attiva l'interruttore **VPN** e incolla il valore di **X-Proxy-Key** fornito da chi gestisce il proxy. Senza chiave la VPN non può essere attivata.
-3. Fai clic su **Salva impostazioni VPN**, poi su **Verifica connessione**. Readi chiama `GET https://vpn-proxy.theun1t.com/v1/status` con la chiave salvata: **HTTP 200** significa che il proxy accetta la chiave.
-4. In **Impostazioni → Integrazioni → Integrazioni cliente**, imposta l'**URL di callback** e l'**URL di stato** del cliente sull'indirizzo del proxy (`https://vpn-proxy.theun1t.com/...`, con il percorso concordato con il gestore del proxy). Readi aggiunge `X-Proxy-Key` a qualsiasi indirizzo configurato, ma solo l'indirizzo del proxy fa passare la chiamata dalla VPN.
+3. Fai clic su **Salva impostazioni VPN**.
+4. In **Impostazioni → Integrazioni → Integrazioni cliente**, imposta l'**URL di callback** e l'**URL di stato** del cliente sull'indirizzo del proxy (`https://vpn-proxy.theun1t.com/...`, con il percorso concordato con il gestore del proxy). Questa configurazione DCC è l'unico punto in cui si imposta l'indirizzo del proxy: non esiste un'impostazione separata. Readi aggiunge `X-Proxy-Key` a qualsiasi indirizzo configurato, ma solo l'indirizzo del proxy fa passare la chiamata dalla VPN.
+5. Per verificare la chiave sul proxy, usa il comando `curl` **Verificare il proxy** negli [esempi qui sotto](#esempi-curl-azienda-con-vpn-attiva): **HTTP 200** significa che il proxy accetta la chiave.
 
 La chiave è memorizzata cifrata e non viene più mostrata: si vedono solo gli **ultimi 4 caratteri**. Per sostituirla, incolla una nuova chiave e salva. Lasciando il campo vuoto la chiave attuale viene mantenuta, anche quando disattivi e riattivi la VPN. Le modifiche vengono registrate nei [Registri di audit](/docs/records/audit-logs), senza mai la chiave.
 
-Quando la VPN è attiva, gli amministratori dell'azienda vedono un riquadro **Proxy VPN** in **Impostazioni → Integrazioni**, con l'indirizzo del proxy, gli ultimi 4 caratteri della chiave e il pulsante **Verifica connessione VPN**. Non possono modificare la chiave.
+Quando la VPN è attiva, gli amministratori dell'azienda vedono un riquadro **Proxy VPN** in **Impostazioni → Integrazioni**, con gli indirizzi del proxy presi dagli URL dei loro clienti e gli ultimi 4 caratteri della chiave. Non possono modificare la chiave.
 
 ### Chiamate da Readi verso il DCC
 

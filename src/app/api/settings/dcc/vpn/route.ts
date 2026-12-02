@@ -9,7 +9,7 @@ export async function GET() {
     const { session, error } = await requireFullAccessRole();
     if (error) return error;
     const s = await getDccVpnSettings(session!.user.ownerId);
-    return NextResponse.json({ code: 1, data: { enabled: s.enabled, key_last4: s.key_last4, proxy_url: s.proxy_url } });
+    return NextResponse.json({ code: 1, data: { enabled: s.enabled, key_last4: s.key_last4, proxy_urls: s.proxy_urls } });
   } catch (err) {
     return internalError(E.SV001, err);
   }

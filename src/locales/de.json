@@ -5970,10 +5970,7 @@
           "proxy": "Proxy",
           "key": "Schlüssel",
           "callbackHint": "Verwenden Sie die Proxy-Adresse als Callback- / Status-URL des Kunden.",
-          "test": "VPN-Verbindung testen",
-          "testing": "Test läuft…",
-          "testFailed": "Verbindungstest fehlgeschlagen",
-          "proxyErrorNote": "Fehler vom VPN-Proxy (nicht vom Server des Kunden)"
+          "noProxyYet": "Noch keine Callback- / Status-URL eines Kunden. Setzen Sie sie unten auf die VPN-Proxy-Adresse."
         },
         "integrations": {
           "title": "Kunden-Integrationen",

@@ -54,7 +54,7 @@ On the same tab, below the flags, the **DCC VPN Proxy** card routes the company'
 
 1. Switch **VPN** on and paste the **X-Proxy-Key** given by the proxy operator.
 2. Click **Save VPN Settings**.
-3. Click **Test Connection**: **HTTP 200** means the proxy accepts the key.
+3. The company admin sets the client's callback / status URLs to the proxy address in **Settings → Integrations** (the DCC config).
 
 With the VPN on, every DCC call carries the key, and incoming flight requests without the same key are rejected with 403. It is saved separately from the other flags. The key is encrypted and only shown by its last 4 characters; leaving the field empty keeps the current one. Details and curl examples in [DCC Integration → VPN proxy](/docs/business-logic/dcc-integration#vpn-proxy).
 

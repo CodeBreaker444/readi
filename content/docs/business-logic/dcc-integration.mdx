@@ -88,12 +88,13 @@ The VPN proxy is an **extra layer**: the API-key authentication described above 
 
 1. Open **Company → (the company) → Feature Flags**, card **DCC VPN Proxy**. You can also set it when creating the company, in the **DCC VPN Proxy** section of the **Create Company** form; it is then saved together with the company.
 2. Switch **VPN** on and paste the **X-Proxy-Key** value given by whoever runs the proxy. The VPN cannot be enabled without a key.
-3. Click **Save VPN Settings**, then **Test Connection**. Readi calls `GET https://vpn-proxy.theun1t.com/v1/status` with the saved key: **HTTP 200** means the proxy accepts the key.
-4. In **Settings → Integrations → Client Integrations**, set the client's **Callback URL** and **Status URL** to the proxy address (`https://vpn-proxy.theun1t.com/...`, with the path agreed with the proxy operator). Readi adds `X-Proxy-Key` to whatever address is configured, but only the proxy address routes the call through the VPN.
+3. Click **Save VPN Settings**.
+4. In **Settings → Integrations → Client Integrations**, set the client's **Callback URL** and **Status URL** to the proxy address (`https://vpn-proxy.theun1t.com/...`, with the path agreed with the proxy operator). This DCC config is the only place the proxy address is set: there is no separate proxy setting. Readi adds `X-Proxy-Key` to whatever address is configured, but only the proxy address routes the call through the VPN.
+5. To check the key against the proxy, use the **Check the proxy** `curl` command in [the examples below](#curl-examples-company-with-the-vpn-enabled): **HTTP 200** means the proxy accepts the key.
 
 The key is stored encrypted and never shown again: only its **last 4 characters** are visible. To replace it, paste a new key and save. Leaving the field empty keeps the current key, also when you switch the VPN off and on again. Changes are recorded in the [Audit Logs](/docs/records/audit-logs), never with the key.
 
-When the VPN is on, the company's admins see a **VPN Proxy** panel under **Settings → Integrations**, with the proxy address, the key's last 4 characters and a **Test VPN connection** button. They cannot change the key.
+When the VPN is on, the company's admins see a **VPN Proxy** panel under **Settings → Integrations**, with the proxy addresses taken from their client URLs and the key's last 4 characters. They cannot change the key.
 
 ### Calls from Readi to the DCC
 

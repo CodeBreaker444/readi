@@ -135,30 +135,14 @@ export default function DccIntegrationSettings() {
     next_attempt_at: string | null; last_http_status: number | null; last_error: string | null; created_at: string;
   }[]>([]);
   const [resendingId, setResendingId] = useState<number | null>(null);
-  const [vpn, setVpn] = useState<{ enabled: boolean; key_last4: string | null; proxy_url: string } | null>(null);
-  const [vpnTesting, setVpnTesting] = useState(false);
-  const [vpnTest, setVpnTest] = useState<{
-    ok: boolean; url: string; httpStatus?: number; message: string; proxyError?: string; responseBody?: string;
-  } | null>(null);
+  const [vpn, setVpn] = useState<{ enabled: boolean; key_last4: string | null; proxy_urls: string[] } | null>(null);
 
-  useEffect(() => {
+  // Reloaded with the integrations: the proxy addresses come from the clients' callback / status URLs.
+  const loadVpn = useCallback(() => {
     axios.get('/api/settings/dcc/vpn')
       .then(({ data }) => setVpn(data.data ?? null))
       .catch(() => { /* non-critical panel */ });
   }, []);
-
-  async function testVpn() {
-    setVpnTesting(true);
-    setVpnTest(null);
-    try {
-      const { data } = await axios.post('/api/settings/dcc/vpn/test');
-      setVpnTest(data.data ?? null);
-    } catch (err: any) {
-      toast.error(err?.response?.data?.error ?? t('settings.integrations.dcc.vpn.testFailed'));
-    } finally {
-      setVpnTesting(false);
-    }
-  }
 
   const loadOutbox = useCallback(async () => {
     try {
@@ -210,8 +194,9 @@ export default function DccIntegrationSettings() {
       toast.error(t('settings.integrations.dcc.integrations.toastLoadFailed'));
     } finally {
       setLoadingIntegrations(false);
+      loadVpn();
     }
-  }, [t]);
+  }, [t, loadVpn]);
 
   useEffect(() => { loadIntegrations(); }, [loadIntegrations]);
 
@@ -309,27 +294,19 @@ export default function DccIntegrationSettings() {
             </div>
           </div>
           <div className={`text-xs space-y-1 ${label}`}>
-            <p>{t('settings.integrations.dcc.vpn.proxy')}: <code className={isDark ? 'text-violet-400' : 'text-violet-600'}>{vpn.proxy_url}</code></p>
+            {vpn.proxy_urls.length > 0 ? (
+              <p>
+                {t('settings.integrations.dcc.vpn.proxy')}:{' '}
+                {vpn.proxy_urls.map((u, i) => (
+                  <span key={u}>{i > 0 && ', '}<code className={isDark ? 'text-violet-400' : 'text-violet-600'}>{u}</code></span>
+                ))}
+              </p>
+            ) : (
+              <p>{t('settings.integrations.dcc.vpn.noProxyYet')}</p>
+            )}
             {vpn.key_last4 && <p>{t('settings.integrations.dcc.vpn.key')}: <code className={isDark ? 'text-slate-300' : 'text-gray-700'}>••••{vpn.key_last4}</code></p>}
             <p>{t('settings.integrations.dcc.vpn.callbackHint')}</p>
           </div>
-          <Button size="sm" variant="outline" className="h-8 gap-1.5 text-xs" disabled={vpnTesting} onClick={testVpn}>
-            {vpnTesting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ShieldCheck className="h-3.5 w-3.5" />}
-            {vpnTesting ? t('settings.integrations.dcc.vpn.testing') : t('settings.integrations.dcc.vpn.test')}
-          </Button>
-          {vpnTest && (
-            <div className={`rounded-lg border p-3 space-y-1 text-xs ${
-              vpnTest.ok
-                ? isDark ? 'border-emerald-500/30 bg-emerald-500/5 text-emerald-300' : 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                : isDark ? 'border-red-500/30 bg-red-500/5 text-red-300' : 'border-red-200 bg-red-50 text-red-800'
-            }`}>
-              <p className="font-semibold">
-                {vpnTest.message}{vpnTest.httpStatus != null ? ` · HTTP ${vpnTest.httpStatus}` : ''}
-              </p>
-              {vpnTest.proxyError && <p>{t('settings.integrations.dcc.vpn.proxyErrorNote')}: {vpnTest.proxyError}</p>}
-              <p className="font-mono break-all opacity-80">GET {vpnTest.url}</p>
-            </div>
-          )}
         </div>
       )}
 

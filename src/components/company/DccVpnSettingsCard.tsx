@@ -7,7 +7,7 @@ import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import axios from 'axios';
-import { CheckCircle2, Eye, EyeOff, Loader2, Network, Save, XCircle } from 'lucide-react';
+import { Eye, EyeOff, Loader2, Network, Save } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -16,16 +16,8 @@ interface VpnSettings {
     has_key: boolean;
     key_last4: string | null;
     updated_at: string | null;
-    proxy_url: string;
-}
-
-interface VpnTestResult {
-    ok: boolean;
-    url: string;
-    httpStatus?: number;
-    message: string;
-    proxyError?: string;
-    responseBody?: string;
+    /** Proxy addresses taken from the clients' DCC config (callback / status URLs). */
+    proxy_urls: string[];
 }
 
 interface Props {
@@ -46,8 +38,6 @@ export default function DccVpnSettingsCard({ ownerId, isDark, cardClass }: Props
     const [showKey, setShowKey] = useState(false);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
-    const [testing, setTesting] = useState(false);
-    const [testResult, setTestResult] = useState<VpnTestResult | null>(null);
 
     const load = useCallback(async () => {
         setLoading(true);
@@ -90,7 +80,6 @@ export default function DccVpnSettingsCard({ ownerId, isDark, cardClass }: Props
                 setEnabled(res.data.data.enabled);
                 setProxyKey('');
                 setShowKey(false);
-                setTestResult(null);
                 toast.success('VPN settings saved');
             } else {
                 setError(res.data.message || 'Failed to save the VPN settings');
@@ -107,20 +96,6 @@ export default function DccVpnSettingsCard({ ownerId, isDark, cardClass }: Props
         setProxyKey('');
         setShowKey(false);
         setError('');
-    };
-
-    const test = async () => {
-        setTesting(true);
-        setTestResult(null);
-        try {
-            const res = await axios.post(`/api/owner/${ownerId}/dcc-vpn/test`);
-            if (res.data.code === 1) setTestResult(res.data.data);
-            else toast.error(res.data.message || 'Connection test failed');
-        } catch (err: any) {
-            toast.error(err?.response?.data?.message || 'Connection test failed');
-        } finally {
-            setTesting(false);
-        }
     };
 
     const muted = isDark ? 'text-slate-500' : 'text-slate-400';
@@ -195,10 +170,22 @@ export default function DccVpnSettingsCard({ ownerId, isDark, cardClass }: Props
                         </div>
                     )}
 
-                    <p className={`text-xs ${muted}`}>
-                        Proxy: <span className="font-mono">{settings.proxy_url}</span>. Set the client&apos;s callback / status URLs
-                        on the DCC integrations page to the proxy address.
-                    </p>
+                    <div className={`text-xs space-y-1 ${muted}`}>
+                        {settings.proxy_urls.length > 0 ? (
+                            <p>
+                                Proxy (from the clients&apos; DCC config):{' '}
+                                {settings.proxy_urls.map((u, i) => (
+                                    <span key={u}>{i > 0 && ', '}<span className="font-mono">{u}</span></span>
+                                ))}
+                            </p>
+                        ) : (
+                            <p>No client has a DCC callback / status URL yet.</p>
+                        )}
+                        <p>
+                            The proxy address is the client&apos;s callback / status URL, set by the company admin in
+                            Settings → Integrations.
+                        </p>
+                    </div>
 
                     {error && <p className="text-xs text-red-500">{error}</p>}
 
@@ -217,45 +204,8 @@ export default function DccVpnSettingsCard({ ownerId, isDark, cardClass }: Props
                                 Cancel
                             </Button>
                         )}
-                        <Button
-                            size="sm"
-                            variant="outline"
-                            className="h-8 text-xs gap-1.5"
-                            onClick={test}
-                            disabled={testing || !settings.has_key || dirty}
-                            title={!settings.has_key ? 'Save a key first' : dirty ? 'Save your changes first' : 'GET /v1/status on the proxy with the saved key'}
-                        >
-                            {testing ? <Loader2 size={13} className="animate-spin" /> : <Network size={13} />}
-                            {testing ? 'Testing…' : 'Test Connection'}
-                        </Button>
                     </div>
-
-                    {testResult && <VpnTestResultBox result={testResult} isDark={isDark} />}
                 </div>
-            )}
-        </div>
-    );
-}
-
-export function VpnTestResultBox({ result, isDark }: { result: VpnTestResult; isDark: boolean }) {
-    const ok = result.ok;
-    return (
-        <div
-            className={`rounded-lg border p-3 space-y-1 text-xs ${
-                ok
-                    ? isDark ? 'border-emerald-500/30 bg-emerald-500/5 text-emerald-300' : 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                    : isDark ? 'border-red-500/30 bg-red-500/5 text-red-300' : 'border-red-200 bg-red-50 text-red-800'
-            }`}
-        >
-            <p className="flex items-center gap-1.5 font-semibold">
-                {ok ? <CheckCircle2 size={14} /> : <XCircle size={14} />}
-                {result.message}
-                {result.httpStatus != null && <span className="font-normal opacity-80">· HTTP {result.httpStatus}</span>}
-            </p>
-            {result.proxyError && <p>Error from the VPN proxy (not the client&apos;s server): {result.proxyError}</p>}
-            <p className="font-mono break-all opacity-80">GET {result.url}</p>
-            {result.responseBody && (
-                <pre className="whitespace-pre-wrap break-all opacity-80 max-h-32 overflow-y-auto">{result.responseBody}</pre>
             )}
         </div>
     );
