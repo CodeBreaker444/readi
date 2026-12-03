@@ -112,6 +112,12 @@ export function ImportLogFileStep({
                         <>
                             <div>
                                 <Label className="mb-1.5 block">{t(ns + '.fields.organization')} <span className="text-red-500">*</span></Label>
+                                <p className="text-[11px] text-muted-foreground mb-1.5">{t(ns + '.orgClientScopeNote')}</p>
+                                {!loadingOrgs && organizations.length === 0 ? (
+                                    <div className="rounded-md border px-3 py-2 text-xs bg-amber-50 border-amber-200 text-amber-700 dark:bg-amber-950/20 dark:border-amber-800/30 dark:text-amber-300">
+                                        {t(ns + '.noClientOrganizations')}
+                                    </div>
+                                ) : (
                                 <Select value={organizationId} onValueChange={setOrganizationId} disabled={loadingOrgs}>
                                     <SelectTrigger>
                                         {loadingOrgs ? <Loader2 className="h-4 w-4 animate-spin" /> : organizationId ? <SelectValue /> : <SelectValue placeholder={t(ns + '.placeholders.selectOrganization')} />}
@@ -122,6 +128,7 @@ export function ImportLogFileStep({
                                         ))}
                                     </SelectContent>
                                 </Select>
+                                )}
                             </div>
                             <div>
                                 <Label className="mb-1.5 block">{t(ns + '.fields.timeWindow')}</Label>

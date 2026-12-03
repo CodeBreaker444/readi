@@ -2216,6 +2216,8 @@
     },
     "importOperation": {
       "dialogTitle": "Import Mission from ccPlatform",
+      "orgClientScopeNote": "Only organizations assigned to you and linked to the selected client are listed.",
+      "noClientOrganizations": "No organization assigned to you is linked to this client. Ask an admin to link one in C2 Config.",
       "steps": {
         "client": "Client",
         "logFile": "Log File",
