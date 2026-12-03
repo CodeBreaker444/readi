@@ -2003,6 +2003,8 @@
         "manualUpload": "Manueller Upload",
         "chooseFile": "GUTMA-Datei auswählen (.zip, .json, .xml)",
         "uploading": "Wird hochgeladen…",
+        "orgClientScopeNote": "Es werden nur Organisationen angezeigt, die Ihnen zugewiesen und mit dem Kunden dieser Mission verknüpft sind.",
+        "noClientOrganizations": "Keine Ihnen zugewiesene Organisation ist mit dem Kunden dieser Mission verknüpft. Bitten Sie einen Administrator, eine in C2 Config zu verknüpfen.",
         "fetchFromFlytbase": "Von Control Center abrufen",
         "fetchFlights": "Flüge abrufen",
         "attachFlight": "Ausgewähltes Flugprotokoll anhängen",
@@ -4048,6 +4050,13 @@
         "orgIdPlaceholder": "z.B. 68eb444ff8f677264bfd4cb4",
         "apiToken": "API-Token",
         "apiTokenPlaceholder": "Fügen Sie Ihr FlytBase API-Token ein",
+        "apiTokenKeepPlaceholder": "Leer lassen, um das aktuelle Token zu behalten",
+        "client": "Verknüpfter Kunde (optional)",
+        "clientPlaceholder": "Kunden auswählen",
+        "clientHint": "Flugprotokolle für Missionen dieses Kunden wählen diese Organisation automatisch vor.",
+        "noClient": "Kein Kunde",
+        "edit": "Organisation bearbeiten",
+        "save": "Änderungen speichern",
         "create": "Organisation erstellen",
         "creating": "Erstellen...",
         "verifying": "Überprüfen...",
@@ -4057,12 +4066,15 @@
         "table": {
           "name": "Name",
           "orgId": "Org-ID",
+          "client": "Kunde",
           "createdAt": "Erstellt",
           "actions": "Aktionen"
         },
         "toasts": {
           "created": "Organisation erfolgreich erstellt",
           "createFailed": "Erstellung der Organisation fehlgeschlagen",
+          "updated": "Organisation aktualisiert",
+          "updateFailed": "Aktualisierung der Organisation fehlgeschlagen",
           "deleted": "Organisation gelöscht",
           "deleteFailed": "Löschen der Organisation fehlgeschlagen",
           "loadFailed": "Laden der Organisationen fehlgeschlagen"

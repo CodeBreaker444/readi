@@ -3,6 +3,7 @@ import {
   createFlytbaseOrganization,
   deleteFlytbaseOrganization,
   getAllFlytbaseOrganizations,
+  getClientsForOrganizationLink,
   updateFlytbaseOrganization,
 } from '@/backend/services/integrations/flytbase-organization-service';
 import { requirePermission } from '@/lib/auth/api-auth';
@@ -11,10 +12,17 @@ import { E } from '@/lib/error-codes';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 
+// Optional client link: a positive id links, null/'' unlinks, absent leaves unchanged.
+const clientIdSchema = z.preprocess(
+  (v) => (v === '' ? null : v),
+  z.coerce.number().int().positive().nullable(),
+).optional();
+
 const createSchema = z.object({
   name: z.string().min(1, 'Name is required').max(255, 'Name too long'),
   orgId: z.string().min(4, 'Org ID too short').max(255, 'Org ID too long'),
   apiToken: z.string().min(8, 'Token too short').max(2048, 'Token too long'),
+  clientId: clientIdSchema,
 });
 
 const updateSchema = z.object({
@@ -22,6 +30,7 @@ const updateSchema = z.object({
   name: z.string().min(1, 'Name is required').max(255, 'Name too long').optional(),
   orgId: z.string().min(4, 'Org ID too short').max(255, 'Org ID too long').optional(),
   apiToken: z.string().min(8, 'Token too short').max(2048, 'Token too long').optional(),
+  clientId: clientIdSchema,
 });
 
 const deleteSchema = z.object({
@@ -33,14 +42,19 @@ export async function GET() {
     const { error, session } = await requirePermission('manage_users');
     if (error) return error;
 
-    const organizations = await getAllFlytbaseOrganizations(session!.user.ownerId);
+    const [organizations, clients] = await Promise.all([
+      getAllFlytbaseOrganizations(session!.user.ownerId),
+      getClientsForOrganizationLink(session!.user.ownerId),
+    ]);
     const transformedOrgs = organizations.map(org => ({
       id: String(org.id),
       org_id: org.org_id,
       name: org.name,
+      client_id: org.client?.client_id ?? null,
+      client_name: org.client?.client_name ?? null,
       created_at: org.created_at?.toISOString() || null,
     }));
-    return NextResponse.json({ success: true, organizations: transformedOrgs });
+    return NextResponse.json({ success: true, organizations: transformedOrgs, clients });
   } catch (err) {
     return internalError(E.SV001, err);
   }
@@ -65,6 +79,7 @@ export async function POST(req: NextRequest) {
       parsed.data.apiToken,
       session!.user.ownerId,
       session!.user.userId,
+      parsed.data.clientId,
     );
 
     logEvent({
@@ -99,12 +114,8 @@ export async function PUT(req: NextRequest) {
     const parsed = updateSchema.safeParse(body);
     if (!parsed.success) return zodError(E.VL001, parsed.error);
 
-    const organization = await updateFlytbaseOrganization(
-      parsed.data.id,
-      parsed.data.name,
-      parsed.data.orgId,
-      parsed.data.apiToken,
-    );
+    const { id, ...updates } = parsed.data;
+    const organization = await updateFlytbaseOrganization(id, session!.user.ownerId, updates);
 
     logEvent({
       eventType: 'UPDATE',
@@ -119,6 +130,9 @@ export async function PUT(req: NextRequest) {
 
     return NextResponse.json({ success: true, organization });
   } catch (err: any) {
+    if (err?.message?.includes('not found')) {
+      return NextResponse.json({ success: false, message: err.message }, { status: 404 });
+    }
     if (err?.message?.includes('already exists')) {
       return NextResponse.json({ success: false, message: err.message }, { status: 409 });
     }
@@ -138,7 +152,7 @@ export async function DELETE(req: NextRequest) {
     const parsed = deleteSchema.safeParse(body);
     if (!parsed.success) return zodError(E.VL001, parsed.error);
 
-    await deleteFlytbaseOrganization(parsed.data.id);
+    await deleteFlytbaseOrganization(parsed.data.id, session!.user.ownerId);
 
     logEvent({
       eventType: 'DELETE',
@@ -152,7 +166,10 @@ export async function DELETE(req: NextRequest) {
     });
 
     return NextResponse.json({ success: true });
-  } catch (err) {
+  } catch (err: any) {
+    if (err?.message?.includes('not found')) {
+      return NextResponse.json({ success: false, message: err.message }, { status: 404 });
+    }
     return internalError(E.SV001, err);
   }
 }

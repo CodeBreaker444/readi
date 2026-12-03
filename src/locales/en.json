@@ -2010,6 +2010,8 @@
         "manualUpload": "Manual Upload",
         "chooseFile": "Choose GUTMA file (.zip, .json, .xml)",
         "uploading": "Uploading…",
+        "orgClientScopeNote": "Only organizations assigned to you and linked to this mission's client are listed.",
+        "noClientOrganizations": "No organization assigned to you is linked to this mission's client. Ask an admin to link one in C2 Config.",
         "fetchFromFlytbase": "Fetch from Control Center",
         "fetchFlights": "Fetch Flights",
         "attachFlight": "Attach Selected Flight Log",
@@ -4059,6 +4061,13 @@
         "orgIdPlaceholder": "e.g. 68eb444ff8f677264bfd4cb4",
         "apiToken": "API Token",
         "apiTokenPlaceholder": "Paste your FlytBase API token",
+        "apiTokenKeepPlaceholder": "Leave blank to keep the current token",
+        "client": "Linked Client (optional)",
+        "clientPlaceholder": "Select a client",
+        "clientHint": "Flight logs for this client's missions will preselect this organization.",
+        "noClient": "No client",
+        "edit": "Edit Organization",
+        "save": "Save Changes",
         "create": "Create Organization",
         "creating": "Creating...",
         "verifying": "Verifying...",
@@ -4068,12 +4077,15 @@
         "table": {
           "name": "Name",
           "orgId": "Org ID",
+          "client": "Client",
           "createdAt": "Created",
           "actions": "Actions"
         },
         "toasts": {
           "created": "Organization created successfully",
           "createFailed": "Failed to create organization",
+          "updated": "Organization updated",
+          "updateFailed": "Failed to update organization",
           "deleted": "Organization deleted",
           "deleteFailed": "Failed to delete organization",
           "loadFailed": "Failed to load organizations"

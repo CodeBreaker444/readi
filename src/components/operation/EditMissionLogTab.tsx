@@ -55,18 +55,19 @@ export function EditMissionLogTab({ missionId, isDark }: { missionId: number; is
 
     useEffect(() => {
         setOrgLoading(true)
-        axios.get('/api/flytbase/my-organizations')
+        axios.get(`/api/flytbase/my-organizations?missionId=${missionId}`)
             .then(res => {
                 if (res.data.success) {
-                    setOrganizations(res.data.organizations ?? [])
-                    if (res.data.organizations?.length === 1) {
-                        setSelectedOrganization(res.data.organizations[0])
-                    }
+                    const orgs: FlytbaseOrganization[] = res.data.organizations ?? []
+                    setOrganizations(orgs)
+                    // Preselect the org linked to the mission's client; the user can still change it.
+                    const linked = orgs.find(o => o.organization_id === res.data.default_organization_id)
+                    setSelectedOrganization(linked ?? (orgs.length === 1 ? orgs[0] : null))
                 }
             })
             .catch(() => toast.error(localizeText('Failed to load organizations')))
             .finally(() => setOrgLoading(false))
-    }, [])
+    }, [missionId])
 
     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0]

@@ -36,7 +36,7 @@ interface DroneSystem   {
 }
 interface SelectOption  { id: number; name: string }
 interface Pilot         { user_id: number; first_name: string; last_name: string }
-interface FlytbaseOrganization { organization_id: number; org_name: string }
+interface FlytbaseOrganization { organization_id: number; org_name: string; client_id?: number | null }
 interface FlytbaseFlight {
     flight_id: string;
     flight_name?: string;
@@ -226,6 +226,14 @@ export default function ImportOperationDialog({ open, onClose, onSaved }: Import
             .catch(() => toast.error(t(ns + '.toast.loadDronesError')))
             .finally(() => setLoadingDrones(false));
     }, [clientId]);
+
+    // Auto-select the FlytBase org linked to the chosen client. Only reacts to a
+    // client (or org list) change, so a manual org pick afterwards is kept.
+    useEffect(() => {
+        if (!clientId) return;
+        const linked = organizations.find((o) => o.client_id != null && String(o.client_id) === clientId);
+        if (linked) setOrganizationId(String(linked.organization_id));
+    }, [clientId, organizations]);
 
     const clientPlannings = plannings
         .filter((p) => String(p.fk_client_id) === clientId)

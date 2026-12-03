@@ -11,6 +11,11 @@ export interface FlytbaseOrganization {
   api_token: string;
   created_at: Date | null;
   updated_at: Date | null;
+  fk_client_id?: number | null;
+}
+
+export interface FlytbaseOrganizationWithClient extends FlytbaseOrganization {
+  client: { client_id: number; client_name: string } | null;
 }
 
 export interface UserFlytbaseAccess {
@@ -22,6 +27,19 @@ export interface UserFlytbaseAccess {
 }
 
 /**
+ * Ensure a client belongs to the company before linking it to an organization.
+ */
+async function assertClientBelongsToCompany(clientId: number, companyId: number): Promise<void> {
+  const client = await prisma.client.findFirst({
+    where: { client_id: clientId, fk_owner_id: companyId },
+    select: { client_id: true },
+  });
+  if (!client) {
+    throw new Error('Invalid client: not found for this company');
+  }
+}
+
+/**
  * Create a new FlytBase organization
  */
 export async function createFlytbaseOrganization(
@@ -30,10 +48,13 @@ export async function createFlytbaseOrganization(
   apiToken: string,
   companyId: number,
   creatorUserId?: number,
+  clientId?: number | null,
 ): Promise<FlytbaseOrganization> {
   if (!companyId || companyId <= 0) {
     throw new Error('Invalid company ID: must be a positive number');
   }
+
+  if (clientId) await assertClientBelongsToCompany(clientId, companyId);
 
   await verifyFlytbaseTokenAndGetUser(apiToken, orgId);
 
@@ -45,6 +66,7 @@ export async function createFlytbaseOrganization(
         org_id: orgId.trim(),
         api_token: apiToken.trim(),
         fk_owner_id: companyId,
+        fk_client_id: clientId ?? null,
       },
     });
   } catch (e) {
@@ -73,11 +95,42 @@ export async function createFlytbaseOrganization(
 /**
  * Get all FlytBase organizations for a company
  */
-export async function getAllFlytbaseOrganizations(companyId: number): Promise<FlytbaseOrganization[]> {
+export async function getAllFlytbaseOrganizations(companyId: number): Promise<FlytbaseOrganizationWithClient[]> {
   return prisma.flytbase_organizations.findMany({
     where: { fk_owner_id: companyId },
     orderBy: { created_at: 'desc' },
+    include: { client: { select: { client_id: true, client_name: true } } },
   });
+}
+
+/**
+ * Clients of a company, for the organization → client link dropdown.
+ */
+export async function getClientsForOrganizationLink(
+  companyId: number,
+): Promise<Array<{ client_id: number; client_name: string }>> {
+  return prisma.client.findMany({
+    where: { fk_owner_id: companyId },
+    orderBy: { client_name: 'asc' },
+    select: { client_id: true, client_name: true },
+  });
+}
+
+/**
+ * Resolve a mission's client: the mission's own client, falling back to its
+ * planning's client. Scoped to the company: returns null when the mission is not
+ * found for this company, and { clientId: null } when it has no client.
+ */
+export async function getMissionClient(
+  missionId: number,
+  companyId: number,
+): Promise<{ clientId: number | null } | null> {
+  const mission = await prisma.pilot_mission.findFirst({
+    where: { pilot_mission_id: missionId, fk_owner_id: companyId },
+    select: { fk_client_id: true, planning: { select: { fk_client_id: true } } },
+  });
+  if (!mission) return null;
+  return { clientId: mission.fk_client_id ?? mission.planning?.fk_client_id ?? null };
 }
 
 /**
@@ -96,18 +149,43 @@ export async function getFlytbaseOrganizationById(
  */
 export async function updateFlytbaseOrganization(
   id: number,
-  name?: string,
-  orgId?: string,
-  apiToken?: string,
+  companyId: number,
+  updates: {
+    name?: string;
+    orgId?: string;
+    apiToken?: string;
+    /** null unlinks the client; undefined leaves it unchanged */
+    clientId?: number | null;
+  },
 ): Promise<FlytbaseOrganization> {
-  const updateData: any = {};
-  
+  // id comes from the client: only organizations of the caller's company may be edited.
+  const existing = await prisma.flytbase_organizations.findFirst({
+    where: { id, fk_owner_id: companyId },
+    select: { org_id: true, api_token: true },
+  });
+  if (!existing) {
+    throw new Error('FlytBase organization not found');
+  }
+
+  const { name, orgId, apiToken, clientId } = updates;
+  const updateData: Prisma.flytbase_organizationsUncheckedUpdateInput = { updated_at: new Date() };
+
   if (name !== undefined) updateData.name = name.trim();
   if (orgId !== undefined) updateData.org_id = orgId.trim();
-  if (apiToken !== undefined) {
-    // Verify the token before updating
-    await verifyFlytbaseTokenAndGetUser(apiToken, orgId || updateData.org_id);
-    updateData.api_token = apiToken.trim();
+  if (apiToken !== undefined) updateData.api_token = apiToken.trim();
+
+  // Re-verify whenever the credentials pair changes, using the effective values.
+  const orgIdChanged = orgId !== undefined && orgId.trim() !== existing.org_id;
+  if (apiToken !== undefined || orgIdChanged) {
+    await verifyFlytbaseTokenAndGetUser(
+      apiToken?.trim() ?? existing.api_token,
+      orgId?.trim() ?? existing.org_id,
+    );
+  }
+
+  if (clientId !== undefined) {
+    if (clientId !== null) await assertClientBelongsToCompany(clientId, companyId);
+    updateData.fk_client_id = clientId;
   }
 
   try {
@@ -126,10 +204,14 @@ export async function updateFlytbaseOrganization(
 /**
  * Delete a FlytBase organization
  */
-export async function deleteFlytbaseOrganization(id: number): Promise<void> {
-  await prisma.flytbase_organizations.delete({
-    where: { id },
+export async function deleteFlytbaseOrganization(id: number, companyId: number): Promise<void> {
+  // id comes from the client: only organizations of the caller's company may be deleted.
+  const { count } = await prisma.flytbase_organizations.deleteMany({
+    where: { id, fk_owner_id: companyId },
   });
+  if (count === 0) {
+    throw new Error('FlytBase organization not found');
+  }
 }
 
 /**

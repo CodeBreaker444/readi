@@ -818,6 +818,7 @@ model client {
   event_contact         event_contact[]
   event_default_contact event_default_contact[]
   event_webhook_config  event_webhook_config[]
+  flytbase_organizations flytbase_organizations[]
   pilot_event           pilot_event[]
   pilot_event_type      pilot_event_type[]
   pilot_mission         pilot_mission[]
@@ -1527,9 +1528,12 @@ model flytbase_organizations {
   created_at           DateTime?              @default(now()) @db.Timestamptz(6)
   updated_at           DateTime?              @default(now()) @db.Timestamptz(6)
   fk_owner_id          Int
+  fk_client_id         Int?
+  client               client?                @relation(fields: [fk_client_id], references: [client_id], onDelete: SetNull, onUpdate: NoAction)
   user_flytbase_access user_flytbase_access[]
 
   @@unique([org_id, fk_owner_id])
+  @@index([fk_client_id], map: "idx_flytbase_organizations_fk_client_id")
   @@index([org_id])
   @@index([org_id], map: "idx_flytbase_organizations_org_id")
   @@schema("public")
