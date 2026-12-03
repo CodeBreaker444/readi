@@ -74,6 +74,7 @@ export default function EditUserPage() {
         is_viewer: formData.is_viewer,
         is_manager: formData.is_manager,
         flytrelay_access: formData.flytrelay_access,
+        opm_auto_auth: formData.opm_auto_auth === true,
         department: formData.department || null,
         timezone: formData.timezone || undefined,
       });

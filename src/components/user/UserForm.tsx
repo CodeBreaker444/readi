@@ -53,6 +53,9 @@ import { DepartmentRow, ManageDepartmentsModal } from '../system/ManageDepartmen
 import { Skeleton } from '../ui/skeleton';
 
 const SUBROLE_MANAGER_ROLES = ['RM', 'ADMIN', 'SUPERADMIN'];
+// Auto Auth approves requests in the OPM's name: only Admins can switch it.
+const AUTO_AUTH_EDITOR_ROLES = ['ADMIN', 'SUPERADMIN'];
+const OPM_PROFILE_ID = 9;
 
 const ROLE_OPTIONS = [
   { value: 8, label: 'Pilot in Command (PIC)' },
@@ -186,6 +189,7 @@ export function UserForm({
       is_manager: 'N',
       active: 1,
       flytrelay_access: false,
+      opm_auto_auth: false,
       department: '',
       timezone: DEFAULT_TIMEZONE,
     };
@@ -201,6 +205,7 @@ export function UserForm({
       is_manager: userData.is_manager || 'N',
       active: userData.active ?? 1,
       flytrelay_access: userData.flytrelay_access ?? false,
+      opm_auto_auth: userData.opm_auto_auth === true,
       department: userData.department || '',
       timezone: userData.timezone || DEFAULT_TIMEZONE,
     };
@@ -947,20 +952,51 @@ export function UserForm({
 
           {/* Flytrelay Access section - only show if company has flytrelay enabled */}
           {companyFlytrelayEnabled && (
-            <div className={`rounded-lg border ${isDark ? 'border-slate-600 bg-slate-900/40' : 'border-slate-200 bg-slate-50'}`}>
+            <div className={`rounded-lg border ${formData.flytrelay_access
+              ? isDark ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-emerald-200 bg-emerald-50'
+              : isDark ? 'border-slate-600 bg-slate-900/40' : 'border-slate-200 bg-slate-50'}`}>
               <div className="px-4 py-3">
                 <label className={`flex items-center gap-2.5 cursor-pointer select-none text-sm font-medium ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
                   <input
                     type="checkbox"
                     checked={formData.flytrelay_access}
                     onChange={(e) => setFormData({ ...formData, flytrelay_access: e.target.checked })}
-                    className="w-4 h-4 accent-violet-600 cursor-pointer"
+                    className="w-4 h-4 accent-emerald-600 cursor-pointer"
                   />
+                  <ShieldCheck size={15} className={formData.flytrelay_access ? 'text-emerald-500' : isDark ? 'text-slate-500' : 'text-slate-400'} />
                   Grant Flytrelay Access
                 </label>
                 <p className={`text-xs mt-2 ${isDark ? 'text-slate-500' : 'text-slate-500'}`}>
                   Allow this user to access Flytrelay flight logs from Control Center
                 </p>
+              </div>
+            </div>
+          )}
+
+          {/* OPM Auto Auth — OPM users only, editable by ADMIN/SUPERADMIN only */}
+          {((mode === 'edit' && userData?.user_role === 'OPM') || (mode === 'add' && formData.fk_user_profile_id === OPM_PROFILE_ID)) && AUTO_AUTH_EDITOR_ROLES.includes(sessionRole ?? '') && (
+            <div className={`rounded-lg border ${formData.opm_auto_auth
+              ? isDark ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-emerald-200 bg-emerald-50'
+              : isDark ? 'border-slate-600 bg-slate-900/40' : 'border-slate-200 bg-slate-50'}`}>
+              <div className="px-4 py-3">
+                <label className={`flex items-center gap-2.5 cursor-pointer select-none text-sm font-medium ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+                  <input
+                    type="checkbox"
+                    checked={formData.opm_auto_auth}
+                    onChange={(e) => setFormData({ ...formData, opm_auto_auth: e.target.checked })}
+                    className="w-4 h-4 accent-emerald-600 cursor-pointer"
+                  />
+                  <ShieldCheck size={15} className={formData.opm_auto_auth ? 'text-emerald-500' : isDark ? 'text-slate-500' : 'text-slate-400'} />
+                  {localizeText('Auto Auth')}
+                </label>
+                <p className={`text-xs mt-2 ${isDark ? 'text-slate-500' : 'text-slate-500'}`}>
+                  {localizeText('Automatically approve every mission authorization request sent to this OPM. Requests from pilots of the OPM’s department are approved as soon as they are submitted.')}
+                </p>
+                {formData.opm_auto_auth && !formData.department && (
+                  <p className={`text-xs mt-1.5 ${isDark ? 'text-amber-400' : 'text-amber-600'}`}>
+                    {localizeText('This OPM has no department, so no request reaches them and Auto Auth has no effect until a department is set.')}
+                  </p>
+                )}
               </div>
             </div>
           )}

@@ -182,6 +182,10 @@
     "monthsAgo": "Vor {{count}} Monaten"
   },
   "team": {
+    "autoAuth": "Auto Auth",
+    "autoAuthTooltip": "Auto Auth ist aktiv: jede an diesen OPM gesendete Missionsfreigabe-Anfrage wird automatisch freigegeben.",
+    "autoAuthInactiveTooltip": "Auto Auth ist aktiv, hat aber keine Wirkung: dieser OPM ist inaktiv, daher warten die Anfragen auf einen anderen OPM.",
+    "autoAuthNoDepartmentTooltip": "Auto Auth ist aktiv, hat aber keine Wirkung: dieser OPM hat keine Abteilung und erhält daher keine Anfragen. Legen Sie eine Abteilung fest, um sie zu nutzen.",
     "rolesPermissionsToast": {
       "loadFailed": "Rollenberechtigungen konnten nicht geladen werden",
       "saved": "Berechtigungen für {{role}} gespeichert",
@@ -1048,7 +1052,8 @@
       "searchLogbook": "Logbuch durchsuchen",
       "edit": "Bearbeiten",
       "delete": "Löschen",
-      "view": "Ansehen"
+      "view": "Ansehen",
+      "complete": "Abschließen"
     },
     "modal": {
       "addPlanningTitle": "Planungsantrag hinzufügen",
@@ -1998,6 +2003,8 @@
         "manualUpload": "Manueller Upload",
         "chooseFile": "GUTMA-Datei auswählen (.zip, .json, .xml)",
         "uploading": "Wird hochgeladen…",
+        "orgClientScopeNote": "Es werden nur Organisationen angezeigt, die Ihnen zugewiesen und mit dem Kunden dieser Mission verknüpft sind.",
+        "noClientOrganizations": "Keine Ihnen zugewiesene Organisation ist mit dem Kunden dieser Mission verknüpft. Bitten Sie einen Administrator, eine in C2 Config zu verknüpfen.",
         "fetchFromFlytbase": "Von Control Center abrufen",
         "fetchFlights": "Flüge abrufen",
         "attachFlight": "Ausgewähltes Flugprotokoll anhängen",
@@ -2202,6 +2209,8 @@
     },
     "importOperation": {
       "dialogTitle": "Mission von ccPlatform importieren",
+      "orgClientScopeNote": "Es werden nur Organisationen angezeigt, die Ihnen zugewiesen und mit dem ausgewählten Kunden verknüpft sind.",
+      "noClientOrganizations": "Keine Ihnen zugewiesene Organisation ist mit diesem Kunden verknüpft. Bitten Sie einen Administrator, eine in C2 Config zu verknüpfen.",
       "steps": {
         "client": "Kunde",
         "logFile": "Protokolldatei",
@@ -2542,6 +2551,7 @@
       "requestedFor": "Angefragt für",
       "receivedAt": "Empfangen",
       "noOpmNeeded": "Der Standort der Anfrage liegt in den Einsatzzonen des gewählten Systems — keine OPM-Genehmigung nötig.",
+      "noOpmNeededPlan": "Der Missionsplan liegt innerhalb des Geofence des gewählten Systems und frei von roten und nicht vermessenen Zonen — keine OPM-Genehmigung nötig.",
       "createdLinked": "Mission erstellt und mit Fluganfrage {{request}} verknüpft",
       "linkFailed": "Mission erstellt, aber die Verknüpfung mit der Fluganfrage ist fehlgeschlagen: {{error}}",
       "loadError": "Fluganfrage konnte nicht geladen werden"
@@ -2552,15 +2562,23 @@
         "approved": "Von OPM freigegeben",
         "denied": "Von OPM abgelehnt",
         "admin_approved": "Von Admin freigegeben",
-        "admin_denied": "Von Admin abgelehnt"
+        "admin_denied": "Von Admin abgelehnt",
+        "auto_approved": "Automatisch freigegeben"
+      },
+      "autoNote": {
+        "flightRequest": "Automatisch freigegeben: mit der Fluganfrage {{ref}} verknüpft, deren Standort innerhalb der Betriebszonen des Missionssystems liegt.",
+        "geofence": "Automatisch freigegeben: der Missionsplan liegt innerhalb des Geofence des Systems und außerhalb roter und nicht vermessener Zonen.",
+        "opmAutoAuth": "Automatisch freigegeben: Auto Auth ist für den OPM {{name}} aktiviert."
       },
       "submittedToast": "Mission zur OPM-Freigabe eingereicht",
+      "autoAuthToast": "Mission automatisch freigegeben (OPM Auto Auth)",
       "modal": {
         "title": "OPM-Freigabe erforderlich",
         "willBeSubmitted": "Diese Mission wird an die OPMs von {{department}} ({{count}}) gesendet. Sie erscheint im Tagesboard und kann gestartet werden, sobald einer von ihnen sie freigibt.",
         "noOpm": "Es ist kein OPM zugewiesen, daher wird diese Anfrage an aktive Administratoren gesendet. Sie bleibt ausstehend (und außerhalb des Tagesboards), bis ein Administrator entscheidet oder {{department}} ein OPM zugewiesen wird.",
         "noDepartment": "Sie sind keiner Abteilung zugewiesen, daher ist kein OPM zugewiesen und diese Anfrage wird an aktive Administratoren gesendet. Sie bleibt ausstehend (und außerhalb des Tagesboards), bis ein Administrator entscheidet.",
-        "submitButton": "Zur Freigabe einreichen"
+        "submitButton": "Zur Freigabe einreichen",
+        "autoAuth": "{{name}}, der OPM Ihrer Abteilung, hat Auto Auth aktiviert — diese Mission wird automatisch freigegeben."
       },
       "detail": {
         "pending": "Wartet auf OPM-Freigabe ({{department}}). Die Mission kann erst nach Freigabe gestartet werden.",
@@ -2598,7 +2616,18 @@
         "denyTitle": "Mission {{code}} ablehnen?",
         "denyDesc": "Der Pilot wird benachrichtigt. Sie können einen Grund angeben.",
         "denyPlaceholder": "Grund (optional)",
-        "pageOf": "Seite {{page}} von {{total}} · {{count}} Anfragen"
+        "approveSelected": "Ausgewählte genehmigen ({{count}})",
+        "selectedCount": "{{count}} ausgewählt",
+        "clearSelection": "Aufheben",
+        "selectAll": "Alle offenen Anfragen auf dieser Seite auswählen",
+        "selectRow": "Anfrage {{code}} auswählen",
+        "bulkApprovedToast": "{{count}} Anfrage(n) genehmigt",
+        "bulkFailedToast": "{{count}} Anfrage(n) konnten nicht genehmigt werden",
+        "denySelected": "Ausgewählte ablehnen ({{count}})",
+        "denySelectedTitle": "{{count}} ausgewählte Anfrage(n) ablehnen?",
+        "denySelectedDesc": "Jeder Pilot wird benachrichtigt. Ein angegebener Grund wird bei jeder ausgewählten Anfrage gespeichert.",
+        "bulkDeniedToast": "{{count}} Anfrage(n) abgelehnt",
+        "bulkDenyFailedToast": "{{count}} Anfrage(n) konnten nicht abgelehnt werden"
       }
     }
   },
@@ -4023,6 +4052,13 @@
         "orgIdPlaceholder": "z.B. 68eb444ff8f677264bfd4cb4",
         "apiToken": "API-Token",
         "apiTokenPlaceholder": "Fügen Sie Ihr FlytBase API-Token ein",
+        "apiTokenKeepPlaceholder": "Leer lassen, um das aktuelle Token zu behalten",
+        "client": "Verknüpfter Kunde (optional)",
+        "clientPlaceholder": "Kunden auswählen",
+        "clientHint": "Flugprotokolle für Missionen dieses Kunden wählen diese Organisation automatisch vor.",
+        "noClient": "Kein Kunde",
+        "edit": "Organisation bearbeiten",
+        "save": "Änderungen speichern",
         "create": "Organisation erstellen",
         "creating": "Erstellen...",
         "verifying": "Überprüfen...",
@@ -4032,12 +4068,15 @@
         "table": {
           "name": "Name",
           "orgId": "Org-ID",
+          "client": "Kunde",
           "createdAt": "Erstellt",
           "actions": "Aktionen"
         },
         "toasts": {
           "created": "Organisation erfolgreich erstellt",
           "createFailed": "Erstellung der Organisation fehlgeschlagen",
+          "updated": "Organisation aktualisiert",
+          "updateFailed": "Aktualisierung der Organisation fehlgeschlagen",
           "deleted": "Organisation gelöscht",
           "deleteFailed": "Löschen der Organisation fehlgeschlagen",
           "loadFailed": "Laden der Organisationen fehlgeschlagen"
@@ -7077,6 +7116,9 @@
     "SS003": "Sitzung konnte nicht beendet werden"
   },
   "apiMessages": {
+    "Auto Auth": "Auto Auth",
+    "Automatically approve every mission authorization request sent to this OPM. Requests from pilots of the OPM’s department are approved as soon as they are submitted.": "Jede an diesen OPM gesendete Missionsfreigabe-Anfrage automatisch freigeben. Anfragen von Piloten der Abteilung des OPM werden sofort beim Einreichen freigegeben.",
+    "This OPM has no department, so no request reaches them and Auto Auth has no effect until a department is set.": "Dieser OPM hat keine Abteilung, erhält daher keine Anfragen, und Auto Auth bleibt wirkungslos, bis eine Abteilung gesetzt ist.",
     "Authentication required": "Authentifizierung erforderlich",
     "Email and password are required": "E-Mail und Passwort sind erforderlich",
     "Invalid email or password": "Ungültige E-Mail oder ungültiges Passwort",

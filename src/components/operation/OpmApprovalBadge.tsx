@@ -16,12 +16,14 @@ const STYLES: Record<OpmApprovalStatus, { light: string; dark: string; icon: typ
 export function OpmApprovalBadge({
   status,
   decidedByAdmin = false,
+  autoApproved = false,
   isDark = false,
   className,
 }: {
   status?: string | null;
   /** True when an Admin (fallback approver, no OPM in the department) made the decision. */
   decidedByAdmin?: boolean;
+  autoApproved?: boolean;
   isDark?: boolean;
   className?: string;
 }) {
@@ -29,6 +31,9 @@ export function OpmApprovalBadge({
   const cfg = status ? STYLES[status as OpmApprovalStatus] : undefined;
   if (!cfg) return null;
   const Icon = cfg.icon;
+  const key = status === 'APPROVED' && autoApproved
+    ? 'auto_approved'
+    : decidedByAdmin && status !== 'PENDING' ? `admin_${cfg.key}` : cfg.key;
 
   return (
     <span
@@ -39,7 +44,7 @@ export function OpmApprovalBadge({
       )}
     >
       <Icon className="h-3 w-3" />
-      {t(`operations.opmApproval.badge.${decidedByAdmin && status !== 'PENDING' ? `admin_${cfg.key}` : cfg.key}`)}
+      {t(`operations.opmApproval.badge.${key}`)}
     </span>
   );
 }

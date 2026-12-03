@@ -43,6 +43,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     console.error('[POST /api/operation/missions/[id]/attach-flight-log] error:', err);
     const message = err instanceof Error ? err.message : 'Unknown error';
     const status =
+      err?.code === 'MISSION_NOT_FOUND'       ? 404 :
       err?.code === 'FLYTBASE_TIMEOUT'        ? 504 :
       err?.code === 'MISSION_LOCKED'          ? 422 :
       message.includes('No FlytBase')         ? 422 :

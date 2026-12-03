@@ -17,8 +17,8 @@ import { Building2, Plus, ShieldCheck, User as UserIcon } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { getOrgColumns, getUserColumns, Organization, UserWithAccess } from '../tables/ConfigColumns';
-import { DataTable, DeleteAlertDialog, EditUserDialog, OrgDialog, SearchBar } from './ConfigDialogs';
+import { getOrgColumns, getUserColumns, LinkableClient, Organization, UserWithAccess } from '../tables/ConfigColumns';
+import { DataTable, DeleteAlertDialog, EditUserDialog, OrgDialog, OrgForm, SearchBar } from './ConfigDialogs';
 
 export default function C2Config() {
   const { isDark } = useTheme();
@@ -28,7 +28,9 @@ export default function C2Config() {
 
   const [organizations, setOrganizations] = useState<Organization[]>([]);
   const [orgLoading, setOrgLoading] = useState(true);
+  const [clients, setClients] = useState<LinkableClient[]>([]);
   const [orgDialogOpen, setOrgDialogOpen] = useState(false);
+  const [editingOrg, setEditingOrg] = useState<Organization | null>(null);
   const [orgSearchTerm, setOrgSearchTerm] = useState('');
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
@@ -45,6 +47,7 @@ export default function C2Config() {
     try {
       const res = await axios.get('/api/admin/c2-config/organizations');
       setOrganizations(res.data.organizations || []);
+      setClients(res.data.clients || []);
     } catch (err: any) {
       toast.error(err?.response?.data?.message || t('flytbase.c2Config.organizations.toasts.loadFailed'));
     } finally {
@@ -69,9 +72,30 @@ export default function C2Config() {
     fetchUsers();
   }, [fetchOrganizations, fetchUsers]);
 
-  const handleOrgSubmit = async (form: Record<string, any>) => {
+  const handleOrgSubmit = async (form: OrgForm) => {
+    const clientId = form.clientId ? Number(form.clientId) : null;
+
+    if (editingOrg) {
+      // Send only what changed; a blank token keeps the stored one.
+      const payload: Record<string, unknown> = { id: editingOrg.id, clientId };
+      if (form.name.trim() !== editingOrg.name) payload.name = form.name.trim();
+      if (form.orgId.trim() !== editingOrg.org_id) payload.orgId = form.orgId.trim();
+      if (form.apiToken.trim()) payload.apiToken = form.apiToken.trim();
+      try {
+        await axios.put('/api/admin/c2-config/organizations', payload);
+        toast.success(t('flytbase.c2Config.organizations.toasts.updated'));
+        setOrgDialogOpen(false);
+        setEditingOrg(null);
+        fetchOrganizations();
+      } catch (err: any) {
+        toast.error(err?.response?.data?.message || t('flytbase.c2Config.organizations.toasts.updateFailed'));
+        throw err;
+      }
+      return;
+    }
+
     try {
-      await axios.post('/api/admin/c2-config/organizations', form);
+      await axios.post('/api/admin/c2-config/organizations', { ...form, clientId });
       toast.success(t('flytbase.c2Config.organizations.toasts.created'));
       setOrgDialogOpen(false);
       fetchOrganizations();
@@ -80,6 +104,21 @@ export default function C2Config() {
       toast.error(err?.response?.data?.message || t('flytbase.c2Config.organizations.toasts.createFailed'));
       throw err;
     }
+  };
+
+  const handleOrgEdit = (org: Organization) => {
+    setEditingOrg(org);
+    setOrgDialogOpen(true);
+  };
+
+  const handleOrgAdd = () => {
+    setEditingOrg(null);
+    setOrgDialogOpen(true);
+  };
+
+  const handleOrgDialogChange = (val: boolean) => {
+    setOrgDialogOpen(val);
+    if (!val) setEditingOrg(null);
   };
 
   const handleOrgDeleteRequest = (id: string) => {
@@ -170,7 +209,11 @@ export default function C2Config() {
     () =>
       organizations.filter((org) => {
         const s = orgSearchTerm.toLowerCase();
-        return org.name.toLowerCase().includes(s) || org.org_id.toLowerCase().includes(s);
+        return (
+          org.name.toLowerCase().includes(s) ||
+          org.org_id.toLowerCase().includes(s) ||
+          (org.client_name ?? '').toLowerCase().includes(s)
+        );
       }),
     [organizations, orgSearchTerm]
   );
@@ -187,7 +230,7 @@ export default function C2Config() {
   );
 
   const orgColumns = useMemo(
-    () => getOrgColumns({ isDark, t, onDelete: handleOrgDeleteRequest }),
+    () => getOrgColumns({ isDark, t, onEdit: handleOrgEdit, onDelete: handleOrgDeleteRequest }),
     [isDark, t]
   );
 
@@ -235,7 +278,7 @@ export default function C2Config() {
           {activeTab === 'organizations' && (
             <Button
               size="sm"
-              onClick={() => setOrgDialogOpen(true)}
+              onClick={handleOrgAdd}
               className={`h-8 gap-1.5 cursor-pointer text-xs font-semibold shadow-sm ${
                 isDark ? 'text-white hover:bg-slate-600/90 bg-slate-600/50 border border-slate-500' : 'bg-violet-600 hover:bg-violet-700 text-white'
               }`}
@@ -286,7 +329,7 @@ export default function C2Config() {
             <DataTable
               table={orgTable}
               loading={orgLoading}
-              colSpan={4}
+              colSpan={5}
               emptyIcon={<Building2 size={36} className="opacity-40" />}
               emptyText={t('flytbase.c2Config.organizations.noOrgs')}
               isDark={isDark}
@@ -351,8 +394,10 @@ export default function C2Config() {
 
       <OrgDialog
         open={orgDialogOpen}
-        onOpenChange={setOrgDialogOpen}
+        onOpenChange={handleOrgDialogChange}
         onSubmit={handleOrgSubmit}
+        editingOrg={editingOrg}
+        clients={clients}
         isDark={isDark}
       />
 

@@ -38,6 +38,8 @@ export async function POST(request: NextRequest) {
       fk_territorial_unit: parseInt(body.ownerTerritorialUnit || body.territorial_id || 0),
       owner_id: isSuperAdmin ? parseInt(body.owner_id) : session!.user.ownerId,
       flytrelay_access: body.flytrelay_access ?? false,
+      // Only an Admin may give an OPM Auto Auth; the service ignores it for other roles.
+      opm_auto_auth: ['ADMIN', 'SUPERADMIN'].includes(session!.user.role) && body.opm_auto_auth === true,
       department: body.department || null,
     };
 

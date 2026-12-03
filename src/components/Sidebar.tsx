@@ -980,7 +980,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isDark, role, isCollapsed, onToggleCo
       {showUserMenu && menuPos && (
         <div
           ref={userMenuPopupRef}
-          className={`fixed z-[200] w-64 rounded-xl border overflow-hidden ${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-200'
+          className={`fixed z-[500] w-64 rounded-xl border overflow-hidden ${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-200'
             }`}
           style={{
             bottom: menuPos.bottom,

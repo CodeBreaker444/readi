@@ -9,17 +9,25 @@ export interface Organization {
   name: string;
   org_id: string;
   api_token?: string;
+  client_id?: number | null;
+  client_name?: string | null;
   created_at?: string;
   updated_at?: string;
+}
+
+export interface LinkableClient {
+  client_id: number;
+  client_name: string;
 }
 
 interface OrgColumnsOptions {
   isDark: boolean;
   t: (key: string) => string;
-  onDelete: (id: string) => void;  
+  onEdit: (org: Organization) => void;
+  onDelete: (id: string) => void;
 }
 
-export function getOrgColumns({ isDark, t, onDelete }: OrgColumnsOptions): ColumnDef<Organization>[] {
+export function getOrgColumns({ isDark, t, onEdit, onDelete }: OrgColumnsOptions): ColumnDef<Organization>[] {
   return [
     {
       accessorKey: 'name',
@@ -43,6 +51,15 @@ export function getOrgColumns({ isDark, t, onDelete }: OrgColumnsOptions): Colum
           {String(getValue())}
         </span>
       ),
+    },
+    {
+      accessorKey: 'client_name',
+      header: t('flytbase.c2Config.organizations.table.client'),
+      cell: ({ getValue }) => {
+        const value = getValue();
+        if (!value) return <span className={`text-xs italic ${isDark ? 'text-slate-600' : 'text-slate-400'}`}>{t('flytbase.c2Config.organizations.noClient')}</span>;
+        return <span className={`text-sm ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>{String(value)}</span>;
+      },
     },
     {
       accessorKey: 'created_at',
@@ -69,17 +86,30 @@ export function getOrgColumns({ isDark, t, onDelete }: OrgColumnsOptions): Colum
       cell: ({ row }) => {
         const org = row.original;
         return (
-          <Button
-            onClick={() => onDelete(org.id)}
-            variant="ghost"
-            size="sm"
-            className={`h-7 w-7 p-0 rounded-md transition-colors ${isDark
-              ? 'text-slate-500 hover:text-red-400 hover:bg-red-500/10'
-              : 'text-slate-400 hover:text-red-500 hover:bg-red-50'
-            }`}
-          >
-            <Trash2 className="w-3.5 h-3.5" />
-          </Button>
+          <div className="flex items-center gap-1">
+            <Button
+              onClick={() => onEdit(org)}
+              variant="ghost"
+              size="sm"
+              className={`h-7 w-7 p-0 rounded-md transition-colors ${isDark
+                ? 'text-slate-400 hover:text-white hover:bg-slate-700'
+                : 'text-slate-400 hover:text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              <Edit className="w-3.5 h-3.5" />
+            </Button>
+            <Button
+              onClick={() => onDelete(org.id)}
+              variant="ghost"
+              size="sm"
+              className={`h-7 w-7 p-0 rounded-md transition-colors ${isDark
+                ? 'text-slate-500 hover:text-red-400 hover:bg-red-500/10'
+                : 'text-slate-400 hover:text-red-500 hover:bg-red-50'
+              }`}
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+            </Button>
+          </div>
         );
       },
     },

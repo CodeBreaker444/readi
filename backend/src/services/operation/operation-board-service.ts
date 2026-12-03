@@ -7,6 +7,7 @@ import { getToolMaintenanceStatusBatch } from './tool-maintenance-status';
 import { getAdminDecidedMissionIds } from './mission-approval-service';
 import { assertMissionEditable, assertDFlightAuthorized, assertDFlightNotStopped, assertOpmApproved } from './mission-lock';
 import { sendMissionStartedModuleEmail, sendMissionCompletedModuleEmail } from '../settings/module-email-notification-service';
+import { parseAutoApproval } from '@/lib/opm-auto-approval';
 
 // Local timezone conversion function
 function dateConversionUtcToLocal(utcDate: string | Date, timezone: string = 'UTC'): string {
@@ -387,6 +388,7 @@ function transformMissionRow(row: MissionRow | null): Mission | null {
       dflight_flight_clearance_status: row.dflight_flight_clearance_status ?? null,
       opm_approval_status: (row.opm_approval_status as Mission['opm_approval_status']) ?? null,
       opm_approval_decided_at: row.opm_approval_decided_at?.toISOString() ?? null,
+      opm_approval_auto: row.opm_approval_status === 'APPROVED' && !!parseAutoApproval(row.opm_approval_note),
     };
   } catch {
     return null;

@@ -55,18 +55,19 @@ export function EditMissionLogTab({ missionId, isDark }: { missionId: number; is
 
     useEffect(() => {
         setOrgLoading(true)
-        axios.get('/api/flytbase/my-organizations')
+        axios.get(`/api/flytbase/my-organizations?missionId=${missionId}`)
             .then(res => {
                 if (res.data.success) {
-                    setOrganizations(res.data.organizations ?? [])
-                    if (res.data.organizations?.length === 1) {
-                        setSelectedOrganization(res.data.organizations[0])
-                    }
+                    const orgs: FlytbaseOrganization[] = res.data.organizations ?? []
+                    setOrganizations(orgs)
+                    // Preselect the org linked to the mission's client; the user can still change it.
+                    const linked = orgs.find(o => o.organization_id === res.data.default_organization_id)
+                    setSelectedOrganization(linked ?? (orgs.length === 1 ? orgs[0] : null))
                 }
             })
             .catch(() => toast.error(localizeText('Failed to load organizations')))
             .finally(() => setOrgLoading(false))
-    }, [])
+    }, [missionId])
 
     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0]
@@ -93,12 +94,18 @@ export function EditMissionLogTab({ missionId, isDark }: { missionId: number; is
     }
 
     const handleFetchFlights = async () => {
+        if (!selectedOrganization) {
+            setFlightsError(localizeText('Select a FlytBase organization first.'))
+            return
+        }
         setLoadingFlights(true)
         setFlights([])
         setSelectedFlight(null)
         setFlightsError(null)
         try {
-            const { data } = await axios.get(`/api/flytbase/flights?window=${fbWindow}`)
+            const { data } = await axios.get(
+                `/api/flytbase/flights?window=${fbWindow}&organizationId=${selectedOrganization.organization_id}`
+            )
             if (data.success) {
                 setFlights(data.flights ?? [])
                 if ((data.flights ?? []).length === 0) setFlightsError('No flights found in this time window.')
@@ -114,12 +121,17 @@ export function EditMissionLogTab({ missionId, isDark }: { missionId: number; is
 
     const handleAttachFlight = async () => {
         if (!selectedFlight) return
+        if (!selectedOrganization) {
+            setFlightsError(localizeText('Select a FlytBase organization first.'))
+            return
+        }
         setAttachingFlight(true)
         setFlightsError(null)
         try {
             const { data } = await axios.post('/api/operation/board/flight-logs/flytbase', {
                 mission_id: missionId,
                 flight_id: selectedFlight,
+                organization_id: selectedOrganization.organization_id,
             })
             if (data.code === 1) {
                 toast.success(localizeText('Flight attached — mission start/end time and post-flight data synced'))
@@ -141,6 +153,9 @@ export function EditMissionLogTab({ missionId, isDark }: { missionId: number; is
     const handleOrganizationChange = (organizationId: number) => {
         const org = organizations.find(o => o.organization_id === organizationId)
         setSelectedOrganization(org ?? null)
+        setFlights([])
+        setSelectedFlight(null)
+        setFlightsError(null)
     }
 
     return (

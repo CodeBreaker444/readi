@@ -3490,7 +3490,8 @@ describeIntegration('Full Platform Integration Flow', () => {
   // ══════════════════════════════════════════════════════════════════════════
 
   it('FlytBase — my-organizations GET', async () => {
-    const res = await flytbaseMyOrganizationsGET();
+    const req = makeRequest('/api/flytbase/my-organizations', { method: 'GET' });
+    const res = await flytbaseMyOrganizationsGET(req);
     expect(res.status).not.toBe(401);
   });
 

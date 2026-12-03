@@ -62,8 +62,13 @@ Un volo archiviato può poi essere inviato a un DCC collegato come report di vol
 
 Ogni voce è un account Control Center (ad esempio "Ambiente di produzione").
 
-- **Aggiungi organizzazione:** inserisci un nome, l'ID organizzazione di Control Center e un API token. Readi controlla il token prima di salvare.
+- **Aggiungi organizzazione:** inserisci un nome, l'ID organizzazione di Control Center e un API token. Readi controlla il token prima di salvare. Puoi anche collegare l'organizzazione a un **cliente** (facoltativo).
+- **Modifica:** cambia il nome, l'ID organizzazione, l'API token o il cliente collegato. Lascia vuoto il token per mantenere quello attuale. Readi controlla di nuovo il token se cambi il token o l'ID organizzazione.
 - **Elimina:** rimuove l'account da Readi, quindi chiunque lo usasse perde l'accesso ai suoi voli.
+
+**Cliente collegato.** Quando colleghi un log di volo di Control Center a una missione (la scheda **Log di volo** della finestra di completamento missione sulla Daily Board, o la scheda **Log missione** di Modifica missione), Readi elenca solo le organizzazioni assegnate a te **e** collegate al cliente della missione, e seleziona la prima. Per una missione senza cliente sono elencate solo le organizzazioni non collegate ad alcun cliente. Se nessuna corrisponde, chiedi a un amministratore di collegarne una qui.
+
+La stessa regola vale quando importi un'operazione: dopo aver scelto il cliente, sono elencate solo le organizzazioni assegnate a te e collegate a quel cliente.
 
 ### Permessi
 

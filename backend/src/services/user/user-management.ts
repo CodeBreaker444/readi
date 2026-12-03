@@ -35,6 +35,7 @@ export interface UserCreateData {
   fk_territorial_unit?: number;
   owner_id: number;
   flytrelay_access?: boolean;
+  opm_auto_auth?: boolean;
   department?: string | null;
 }
 
@@ -55,6 +56,7 @@ export interface UserUpdateData {
   user_image?: string;
   user_signature?: string;
   flytrelay_access?: boolean;
+  opm_auto_auth?: boolean;
   department?: string | null;
 }
 
@@ -75,6 +77,8 @@ export async function getUserListByOwner(ownerId: number, userProfileId: number,
         user_active: true,
         user_role: true,
         department: true,
+        opm_auto_auth: true,
+        flytrelay_access: true,
         user_timezone: true,
         user_unique_code: true,
         auth_user_id: true,
@@ -107,6 +111,8 @@ export async function getUserListByOwner(ownerId: number, userProfileId: number,
         phone: user.phone || '',
         user_role: user.user_role || 'Unknown',
         department: user.department || null,
+        opm_auto_auth: user.user_role === 'OPM' && user.opm_auto_auth === true,
+        flytrelay_access: user.flytrelay_access === true,
         timezone: user.user_timezone || undefined,
         user_unique_code: user.user_unique_code || '',
         fk_user_profile_id: user.fk_user_profile_id || getRoleIdFromCode(user.user_role ?? '') || 0,
@@ -198,6 +204,8 @@ export async function createUser(userData: UserCreateData) {
         user_unique_code: uid,
         key_: key,
         flytrelay_access: userData.flytrelay_access ?? false,
+        // Auto Auth only means something for an OPM.
+        opm_auto_auth: getRoleCode(userData.fk_user_profile_id) === 'OPM' && userData.opm_auto_auth === true,
       },
       select: { user_id: true },
     });
@@ -306,6 +314,7 @@ export async function updateUser(userData: UserUpdateData) {
         fk_territorial_unit: toIntOrNull(userData.fk_territorial_unit),
         fk_client_id: toIntOrNull(userData.fk_client_id),
         flytrelay_access: userData.flytrelay_access,
+        ...(userData.opm_auto_auth !== undefined && { opm_auto_auth: userData.opm_auto_auth }),
         updated_at: new Date(),
       },
     });

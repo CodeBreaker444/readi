@@ -68,6 +68,7 @@ export interface Operation {
   opm_approval_note?: string | null;
   opm_approval_decided_at?: string | null;
   opm_approval_decided_by_admin?: boolean;
+  opm_approval_auto?: boolean;
   dflight_trajectory_data?: DFlightTrajectoryCircle | null;
   is_imported?: boolean;
   created_at: string;
@@ -281,6 +282,7 @@ export interface Mission {
   opm_approval_status?: 'PENDING' | 'APPROVED' | 'DENIED' | null;
   opm_approval_decided_at?: string | null;
   opm_approval_decided_by_admin?: boolean;
+  opm_approval_auto?: boolean;
 }
 
 export interface MissionBoardData {
