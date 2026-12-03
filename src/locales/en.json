@@ -182,6 +182,10 @@
     "monthsAgo": "{{count}} months ago"
   },
   "team": {
+    "autoAuth": "Auto Auth",
+    "autoAuthTooltip": "Auto Auth is on: every mission approval request sent to this OPM is approved automatically.",
+    "autoAuthInactiveTooltip": "Auto Auth is on but has no effect: this OPM is inactive, so their requests wait for another OPM.",
+    "autoAuthNoDepartmentTooltip": "Auto Auth is on but has no effect: this OPM has no department, so no request reaches them. Set a department to use it.",
     "rolesPermissionsToast": {
       "loadFailed": "Failed to load role permissions",
       "saved": "{{role}} permissions saved",
@@ -2569,15 +2573,18 @@
       },
       "autoNote": {
         "flightRequest": "Auto-approved: linked to flight request {{ref}}, whose location is inside the operation zones of the mission system.",
-        "geofence": "Auto-approved: the mission plan is inside the geofence of the system and clear of red and unsurveyed zones."
+        "geofence": "Auto-approved: the mission plan is inside the geofence of the system and clear of red and unsurveyed zones.",
+        "opmAutoAuth": "Auto-approved: Auto Auth is enabled for OPM {{name}}."
       },
       "submittedToast": "Mission submitted for OPM approval",
+      "autoAuthToast": "Mission approved automatically (OPM Auto Auth)",
       "modal": {
         "title": "OPM approval required",
         "willBeSubmitted": "This mission will be submitted to the OPMs of {{department}} ({{count}}). It appears on the daily board and can be started once one of them approves it.",
         "noOpm": "No OPM is assigned, so this request will be sent to active Admins. It stays pending (and off the daily board) until an Admin decides or an OPM is assigned to {{department}}.",
         "noDepartment": "You are not assigned to a department, so no OPM is assigned and this request will be sent to active Admins. It stays pending (and off the daily board) until an Admin decides.",
-        "submitButton": "Submit for approval"
+        "submitButton": "Submit for approval",
+        "autoAuth": "{{name}}, the OPM of your department, has Auto Auth enabled — this mission will be approved automatically."
       },
       "detail": {
         "pending": "Waiting for OPM approval ({{department}}). The mission cannot be started until approved.",

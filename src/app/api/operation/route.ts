@@ -4,7 +4,7 @@ import { notifyDccMissionCreation } from '@/backend/services/mission/dcc-callbac
 import { authorizeMissionWithDFlight, isReportableDFlightFailure } from '@/backend/services/integrations/dflight-mission-authorization-service';
 import { notifyPilotAssignment } from '@/backend/services/notification/notification-service';
 import { createOperation, deleteOperation, listOperations } from '@/backend/services/operation/operation-service';
-import { buildInitialApproval, notifyApprovalRequested } from '@/backend/services/operation/mission-approval-service';
+import { autoAuthDeciderId, buildInitialApproval, isAwaitingApproval, notifyApprovalRequested, notifyAutoAuthApproved } from '@/backend/services/operation/mission-approval-service';
 import {
   assertRequestLinkable,
   assertToolAllowedForRequest,
@@ -173,11 +173,10 @@ export async function POST(req: NextRequest) {
 
     let operation;
     let approvalRequired = false;
+    let autoAuthOpmId: number | null = null;
     let allOperations: any[] = [];
     try {
-      // Pilot-created missions are held for OPM approval; OPM/manager ones are not.
-      // A mission for a flight request whose location is inside the zones of the
-      // chosen system is already validated, so it needs no OPM authorization.
+     // Pilot-created missions require OPM approval, except validated flight requests within the selected system's zones.
       const zoneValidated = flightRequestId
         ? await requestSkipsOpmApproval(flightRequestId, ownerId, validated.fk_tool_id)
         : false;
@@ -186,8 +185,10 @@ export async function POST(req: NextRequest) {
       const planValidated = !zoneValidated && !flightRequestId
         ? await planSkipsOpmApproval(ownerId, validated.fk_tool_id, validated.fk_mission_planning_id)
         : false;
+      // A pilot whose department has an OPM with Auto Auth on gets the mission approved at once.
       const approval = zoneValidated || planValidated ? null : await buildInitialApproval(session.user);
-      approvalRequired = !!approval;
+      approvalRequired = isAwaitingApproval(approval);
+      autoAuthOpmId = autoAuthDeciderId(approval);
       operation = await createOperation({ ...validated }, ownerId, session.user.userId, approval);
       
       // If this is a recurrent mission, fetch all created missions with the same recurring group
@@ -293,6 +294,12 @@ export async function POST(req: NextRequest) {
       } catch (notifyErr) {
         console.error('[POST /api/operation] approval notification failed (non-fatal):', notifyErr);
       }
+    } else if (autoAuthOpmId) {
+      try {
+        await notifyAutoAuthApproved(session.user, autoAuthOpmId, allOperations);
+      } catch (notifyErr) {
+        console.error('[POST /api/operation] auto-auth notification failed (non-fatal):', notifyErr);
+      }
     }
 
     const [systemName, pilotName] = await Promise.all([
@@ -309,14 +316,14 @@ export async function POST(req: NextRequest) {
     logEvent({
       eventType: 'CREATE',
       entityType: 'operation',
-      description,
+      description: autoAuthOpmId ? `${description} — auto-approved (OPM Auto Auth)` : description,
       userId: session.user.userId,
       userName: session.user.fullname,
       userEmail: session.user.email,
       userRole: session.user.role,
       ownerId,
     });
-    
+
     return NextResponse.json({
       success: true,
       ...operation,
@@ -324,6 +331,7 @@ export async function POST(req: NextRequest) {
       created_missions: allOperations.length > 1 ? allOperations : undefined,
       dflight_errors: dflightErrors.length > 0 ? dflightErrors : undefined,
       approval_required: approvalRequired,
+      auto_approved: !!autoAuthOpmId,
       ...(flightRequestId && {
         flight_request: {
           request_id: flightRequestId,

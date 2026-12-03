@@ -150,6 +150,42 @@ Questa esenzione vale per le missioni create nella Tabella missione. Le missioni
 
 ---
 
+## Auto Auth (approvazione automatica da parte di un OPM)
+
+Un Admin può attivare l'**Auto Auth** per un OPM. Ogni richiesta di approvazione destinata a quell'OPM viene allora **approvata automaticamente**, appena il pilota la invia. Nessuno deve aprire Richieste di volo.
+
+### Come attivarla
+
+1. Vai su **Team → Personale** e crea o modifica un utente con il ruolo **Operation Manager (OPM)**.
+2. Spunta **Auto Auth** (sotto la sezione **Role & Access**).
+3. Salva.
+
+- Solo un **Admin** o un **Super Admin** vede e può modificare la casella. Un OPM non può attivarla per sé stesso.
+- La casella è mostrata solo per gli utenti OPM.
+- Ogni modifica viene registrata negli **Audit Log** (*Enabled / Disabled Auto Auth for OPM …*).
+- L'OPM deve avere un **reparto**: le richieste arrivano a un OPM tramite il suo reparto, quindi un OPM senza reparto non ne riceve e l'Auto Auth non ha effetto.
+
+### Cosa succede a una richiesta
+
+Quando un pilota del reparto crea una missione che richiede approvazione e **almeno un OPM attivo di quel reparto ha l'Auto Auth attiva**:
+
+- La missione viene creata **già approvata**, a nome di quell'OPM. Se più OPM del reparto hanno l'Auto Auth attiva, viene usato quello con l'account più vecchio.
+- La nota di approvazione dice *Approvata automaticamente: l'Auto Auth è attiva per l'OPM …*, nella lingua dell'utente. La missione mostra il badge **Approvata automaticamente** in Richieste di volo → Interne, nella Tabella missioni, nei dettagli della missione e nella Bacheca giornaliera.
+- La richiesta di **autorizzazione D-Flight** viene inviata subito, come dopo un'approvazione normale, e la missione compare nella Bacheca giornaliera.
+- Agli altri OPM e responsabili del reparto **non** viene chiesto di decidere. L'OPM con Auto Auth riceve una notifica nell'app (e un'email, se le notifiche email sono attive), **Mission auto-approved**, così sa cosa è stato approvato a suo nome.
+- All'ultimo passo del modulo **Nuova missione**, il pilota vede una nota verde che indica che la missione sarà approvata automaticamente, e una conferma dopo averla creata.
+
+Vale per le missioni create con **Nuova missione** e con **Crea missione e allega log di volo**. Le missioni ricorrenti vengono approvate come un'unica serie.
+
+### Cosa non cambia
+
+- Le richieste **già in attesa** quando l'Auto Auth viene attivata restano in attesa. Decidile come al solito (l'approvazione multipla è utile in questo caso).
+- Disattivare l'Auto Auth vale solo per le nuove richieste. Le missioni già approvate restano approvate.
+- Un OPM non attivo, o un OPM di un altro reparto, non approva mai automaticamente.
+- Le altre esenzioni (richieste di volo con zona verificata, piano dentro il geofence) vengono controllate prima. Una missione che non richiede alcuna approvazione non mostra alcuno stato di approvazione, come prima.
+
+---
+
 ## Correlati
 
 - [Vincoli di stato della missione](/docs/platform-rules/mission-status-gates)

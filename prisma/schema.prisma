@@ -3480,6 +3480,7 @@ model public_users {
   flytrelay_access                                                           Boolean?                                 @default(false)
   has_custom_permissions                                                     Boolean?                                 @default(false)
   department                                                                 String?                                  @db.VarChar(100)
+  opm_auto_auth                                                              Boolean                                  @default(false)
   alert_log_alert_log_acknowledged_by_user_idTousers                         alert_log[]                              @relation("alert_log_acknowledged_by_user_idTousers")
   alert_log_alert_log_assigned_to_user_idTousers                             alert_log[]                              @relation("alert_log_assigned_to_user_idTousers")
   alert_log_alert_log_resolved_by_user_idTousers                             alert_log[]                              @relation("alert_log_resolved_by_user_idTousers")

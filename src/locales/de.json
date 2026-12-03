@@ -182,6 +182,10 @@
     "monthsAgo": "Vor {{count}} Monaten"
   },
   "team": {
+    "autoAuth": "Auto Auth",
+    "autoAuthTooltip": "Auto Auth ist aktiv: jede an diesen OPM gesendete Missionsfreigabe-Anfrage wird automatisch freigegeben.",
+    "autoAuthInactiveTooltip": "Auto Auth ist aktiv, hat aber keine Wirkung: dieser OPM ist inaktiv, daher warten die Anfragen auf einen anderen OPM.",
+    "autoAuthNoDepartmentTooltip": "Auto Auth ist aktiv, hat aber keine Wirkung: dieser OPM hat keine Abteilung und erhält daher keine Anfragen. Legen Sie eine Abteilung fest, um sie zu nutzen.",
     "rolesPermissionsToast": {
       "loadFailed": "Rollenberechtigungen konnten nicht geladen werden",
       "saved": "Berechtigungen für {{role}} gespeichert",
@@ -2559,15 +2563,18 @@
       },
       "autoNote": {
         "flightRequest": "Automatisch freigegeben: mit der Fluganfrage {{ref}} verknüpft, deren Standort innerhalb der Betriebszonen des Missionssystems liegt.",
-        "geofence": "Automatisch freigegeben: der Missionsplan liegt innerhalb des Geofence des Systems und außerhalb roter und nicht vermessener Zonen."
+        "geofence": "Automatisch freigegeben: der Missionsplan liegt innerhalb des Geofence des Systems und außerhalb roter und nicht vermessener Zonen.",
+        "opmAutoAuth": "Automatisch freigegeben: Auto Auth ist für den OPM {{name}} aktiviert."
       },
       "submittedToast": "Mission zur OPM-Freigabe eingereicht",
+      "autoAuthToast": "Mission automatisch freigegeben (OPM Auto Auth)",
       "modal": {
         "title": "OPM-Freigabe erforderlich",
         "willBeSubmitted": "Diese Mission wird an die OPMs von {{department}} ({{count}}) gesendet. Sie erscheint im Tagesboard und kann gestartet werden, sobald einer von ihnen sie freigibt.",
         "noOpm": "Es ist kein OPM zugewiesen, daher wird diese Anfrage an aktive Administratoren gesendet. Sie bleibt ausstehend (und außerhalb des Tagesboards), bis ein Administrator entscheidet oder {{department}} ein OPM zugewiesen wird.",
         "noDepartment": "Sie sind keiner Abteilung zugewiesen, daher ist kein OPM zugewiesen und diese Anfrage wird an aktive Administratoren gesendet. Sie bleibt ausstehend (und außerhalb des Tagesboards), bis ein Administrator entscheidet.",
-        "submitButton": "Zur Freigabe einreichen"
+        "submitButton": "Zur Freigabe einreichen",
+        "autoAuth": "{{name}}, der OPM Ihrer Abteilung, hat Auto Auth aktiviert — diese Mission wird automatisch freigegeben."
       },
       "detail": {
         "pending": "Wartet auf OPM-Freigabe ({{department}}). Die Mission kann erst nach Freigabe gestartet werden.",
@@ -7095,6 +7102,9 @@
     "SS003": "Sitzung konnte nicht beendet werden"
   },
   "apiMessages": {
+    "Auto Auth": "Auto Auth",
+    "Automatically approve every mission authorization request sent to this OPM. Requests from pilots of the OPM’s department are approved as soon as they are submitted.": "Jede an diesen OPM gesendete Missionsfreigabe-Anfrage automatisch freigeben. Anfragen von Piloten der Abteilung des OPM werden sofort beim Einreichen freigegeben.",
+    "This OPM has no department, so no request reaches them and Auto Auth has no effect until a department is set.": "Dieser OPM hat keine Abteilung, erhält daher keine Anfragen, und Auto Auth bleibt wirkungslos, bis eine Abteilung gesetzt ist.",
     "Authentication required": "Authentifizierung erforderlich",
     "Email and password are required": "E-Mail und Passwort sind erforderlich",
     "Invalid email or password": "Ungültige E-Mail oder ungültiges Passwort",

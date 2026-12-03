@@ -64,6 +64,7 @@ export default function CreateUserPage() {
         user_manager: formData.is_manager,
         timezone: formData.timezone || 'Europe/Berlin',
         flytrelay_access: formData.flytrelay_access,
+        opm_auto_auth: formData.opm_auto_auth === true,
         department: formData.department || null,
         ...(isSuperAdmin && { owner_id: formData.owner_id }),
       });

@@ -150,6 +150,42 @@ This exemption applies to missions created on the Mission Table. Missions for cl
 
 ---
 
+## Auto Auth (automatic approval by an OPM)
+
+An Admin can switch on **Auto Auth** for an OPM. Every approval request that would go to that OPM is then **approved automatically**, as soon as the pilot submits it. Nobody has to open Flight Requests.
+
+### Switching it on
+
+1. Go to **Team → Personnel** and create or edit a user with the role **Operation Manager (OPM)**.
+2. Tick **Auto Auth** (below Role & Access).
+3. Save.
+
+- Only an **Admin** or **Super Admin** sees and can change the checkbox. An OPM cannot switch it on for themselves.
+- The checkbox is shown only for OPM users.
+- Every change is recorded in the **Audit Logs** (*Enabled / Disabled Auto Auth for OPM …*).
+- The OPM must have a **department**: requests reach an OPM through their department, so an OPM without one receives none, and Auto Auth has no effect.
+
+### What happens to a request
+
+When a pilot of the department creates a mission that needs approval, and **at least one active OPM of that department has Auto Auth on**:
+
+- The mission is created **already approved**, in the name of that OPM. If several OPMs of the department have Auto Auth on, the one whose account is the oldest is used.
+- The approval note says *Auto-approved: Auto Auth is enabled for OPM …*, in the user's language. The mission shows the **Auto-approved** badge in Flight Requests → Internal, the Mission Table, the mission details and the Daily Board.
+- The **D-Flight authorization** request is sent right away, as after a normal approval, and the mission appears on the Daily Board.
+- The other OPMs and managers of the department are **not** asked to decide. The Auto Auth OPM gets an in-app notification (and an email, if email notifications are on), **Mission auto-approved**, so they know what was approved in their name.
+- On the last step of the **New Mission** form, the pilot sees a green note that the mission will be approved automatically, and a confirmation after creating it.
+
+This applies to missions created with **New Mission** and with **Create mission and attach flight log**. Recurring missions are approved as a whole series.
+
+### What it does not change
+
+- Requests that were **already pending** when Auto Auth was switched on stay pending. Decide them as usual (bulk approve works well for this).
+- Switching Auto Auth **off** affects only new requests. Missions already approved stay approved.
+- An inactive OPM, or an OPM of another department, never approves automatically.
+- The other exemptions (zone-validated flight requests, plan inside the geofence) are checked first. A mission that needs no approval at all shows no approval status, as before.
+
+---
+
 ## Related
 
 - [Mission Status Gates](/docs/platform-rules/mission-status-gates)
