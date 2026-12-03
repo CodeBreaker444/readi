@@ -197,7 +197,7 @@ export function OperationDetailSheet({
                           : 'D-Flight: Pending'}
                       </Badge>
                     )}
-                    <OpmApprovalBadge status={operation.opm_approval_status} decidedByAdmin={operation.opm_approval_decided_by_admin} isDark={isDark} />
+                    <OpmApprovalBadge status={operation.opm_approval_status} decidedByAdmin={operation.opm_approval_decided_by_admin} autoApproved={operation.opm_approval_auto} isDark={isDark} />
                     {(operation.mission_group_label || operation.is_recurrent) && (
                       <Badge variant="secondary" className="px-1.5 py-0 text-[10px] font-normal">
                         {operation.mission_group_label && <Tag className="mr-0.5 h-2.5 w-2.5" />}

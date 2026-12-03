@@ -87,7 +87,7 @@ For missions that need approval, the D-Flight authorization request is **not** s
 ## Where it appears in the app
 
 - **New Mission, last step:** a notice that the mission will be submitted for approval, with the pilot's department and the number of OPMs. A warning is shown if the pilot has no department or the department has no OPM. The mission can still be created and stays pending, and admins are notified. The notice is not shown to users who are exempt.
-- **Flight Requests → Internal:** the list of requests with Approve and Deny actions, a filter (All, Pending, Approved, Denied) and a badge with the number of pending requests. **External** keeps the requests received from other systems.
+- **Flight Requests → Internal:** the list of requests with Approve and Deny actions, a filter (All, Pending, Approved, Denied) and a badge with the number of pending requests. Pending requests have a checkbox: the OPM can select several (or all pending ones on the page with the header checkbox) and decide them in one click with **Approve selected** or **Deny selected** (one optional reason, saved on every selected request). Each one is checked as if decided alone, so a request already decided by another OPM is skipped and reported. **External** keeps the requests received from other systems.
 - **Flight Requests → External (for PICs):** with Flight Requests access in the permission matrix, a PIC can acknowledge external requests and link them to a mission. The request status then follows the mission on the Daily Board. A PIC cannot deny a request and does not see the Internal tab.
 - **Daily Board, Mission Table and mission details:** the approval status, and the denial reason where one was given.
 
@@ -106,6 +106,47 @@ In that case:
 - **Linking an existing mission** that is waiting for approval approves it automatically. The approval note says it was approved by the zone validation of the request. D-Flight authorization is then requested, as after a normal approval.
 
 If the pilot picks a system whose zones do not cover the request, or the request could not be checked, the usual approval applies. So does a mission created with **New Mission** on the Mission Table.
+
+---
+
+## Exemption: missions with a plan inside the geofence
+
+A mission created with **New Mission** on the Mission Table needs **no OPM approval** when its **mission plan** is safe for the **selected system**. The plan is safe when all of these are true:
+
+1. The system has a **geofence**: a perimeter, or at least one green zone.
+2. The plan is **inside the geofence**: inside the perimeter and, if the system has green zones, inside a green zone.
+3. The plan does **not touch a red zone, a red line or an unsurveyed zone**.
+
+Readi checks the waypoints **and every leg between them** (about every 20 m), including the leg that closes an area. An area plan that fully surrounds a red or unsurveyed zone is not safe either.
+
+In that case:
+
+- The last step of the New Mission form shows a green note, *no OPM authorization needed*, and the button says **Create**. The note updates when you change the system or the plan.
+- The mission is created **without an approval status**, like one made by an OPM. No OPM is notified, and the D-Flight authorization request is sent right away.
+
+The usual approval applies when:
+
+| Situation | Approval |
+|---|---|
+| No plan chosen (for example an *Open* mission) | Required |
+| Plan has fewer than 2 points | Required |
+| Plan leaves the geofence, or touches a red or unsurveyed zone | Required |
+| The system has no operation zones, or no geofence | Required |
+| No system chosen | Required |
+
+### Editing a mission that is waiting for approval
+
+If a **pending** mission is edited so that its plan or system changes, and the new combination is safe, the mission is **approved automatically**. The approval note says why, and D-Flight authorization is requested as after a normal approval.
+
+- A **denied** mission is never approved this way.
+- An edit that does not change the plan or the system (for example, notes) leaves the mission pending.
+- Missions already waiting before this rule existed are not changed until someone edits them.
+
+### A mission can only use its own company's data
+
+When creating or editing a mission, the system and the mission plan must belong to the same company as the mission. Otherwise Readi refuses with **The selected system was not found** or **The selected mission plan was not found**.
+
+This exemption applies to missions created on the Mission Table. Missions for client flight requests follow the [flight request rule](#exemption-missions-for-zone-validated-flight-requests) above. OPMs and admins never need approval.
 
 ---
 

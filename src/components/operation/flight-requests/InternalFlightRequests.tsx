@@ -1,15 +1,19 @@
 'use client';
 
 import { OpmApprovalBadge } from '@/components/operation/OpmApprovalBadge';
+import { TablePagination } from '@/components/tables/Pagination';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { showDFlightErrorToast } from '@/lib/dflight-toast';
+import { autoApprovalText, parseAutoApproval } from '@/lib/opm-auto-approval';
 import { useTimezone } from '@/components/TimezoneProvider';
 import { cn, formatDateTimeInTz } from '@/lib/utils';
+import { ColumnDef, getCoreRowModel, getPaginationRowModel, PaginationState, useReactTable } from '@tanstack/react-table';
 import axios from 'axios';
-import { Check, ChevronLeft, ChevronRight, Inbox, Loader2, Repeat, X } from 'lucide-react';
+import { Check, CheckCheck, Inbox, Loader2, Repeat, X } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -48,17 +52,21 @@ interface Props {
 }
 
 const PAGE_SIZE = 8;
+const PAGING_COLUMNS: ColumnDef<InternalFlightRequest>[] = [{ id: 'request', accessorKey: 'request_id' }];
 const FILTERS = ['ALL', 'PENDING', 'APPROVED', 'DENIED'];
 
 export function InternalFlightRequests({ isDark, filter, onFilterChange, refreshKey, onPendingCountChange }: Props) {
   const { t } = useTranslation();
   const { timezone } = useTimezone();
-  const [page, setPage] = useState(0);
+  const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: PAGE_SIZE });
   const [items, setItems] = useState<InternalFlightRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<number | null>(null);
-  const [denyTarget, setDenyTarget] = useState<InternalFlightRequest | null>(null);
+  // A single request, or BULK to deny every selected request with one reason.
+  const [denyTarget, setDenyTarget] = useState<InternalFlightRequest | 'BULK' | null>(null);
   const [denyNote, setDenyNote] = useState('');
+  const [selected, setSelected] = useState<Set<number>>(new Set());
+  const [bulkBusy, setBulkBusy] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -66,7 +74,8 @@ export function InternalFlightRequests({ isDark, filter, onFilterChange, refresh
       const { data } = await axios.get('/api/operation/approvals', { params: { status: filter } });
       const list: InternalFlightRequest[] = data.items ?? [];
       setItems(list);
-      setPage(0);
+      setSelected(new Set());
+      setPagination((p) => ({ ...p, pageIndex: 0 }));
       if (filter === 'PENDING') onPendingCountChange?.(list.length);
     } catch {
       toast.error(t('operations.opmApproval.requests.loadError'));
@@ -77,8 +86,74 @@ export function InternalFlightRequests({ isDark, filter, onFilterChange, refresh
 
   useEffect(() => { load(); }, [load, refreshKey]);
 
-  const pageCount = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
-  const pageItems = items.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+  const table = useReactTable({
+    data: items,
+    columns: PAGING_COLUMNS,
+    getRowId: (r) => String(r.request_id),
+    getCoreRowModel: getCoreRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    state: { pagination },
+    onPaginationChange: setPagination,
+    autoResetPageIndex: false,
+  });
+  const pageItems = table.getRowModel().rows.map((row) => row.original);
+  const pagePendingIds = pageItems.filter((r) => r.approval_status === 'PENDING').map((r) => r.request_id);
+  const pageSelectedCount = pagePendingIds.filter((id) => selected.has(id)).length;
+  const headerChecked: boolean | 'indeterminate' =
+    pagePendingIds.length > 0 && pageSelectedCount === pagePendingIds.length ? true : pageSelectedCount > 0 ? 'indeterminate' : false;
+
+  function toggleOne(id: number, checked: boolean) {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (checked) next.add(id); else next.delete(id);
+      return next;
+    });
+  }
+
+  function togglePage(checked: boolean) {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      pagePendingIds.forEach((id) => (checked ? next.add(id) : next.delete(id)));
+      return next;
+    });
+  }
+
+  async function decideSelected(decision: 'APPROVED' | 'DENIED', note?: string) {
+    const ids = [...selected];
+    if (!ids.length) return;
+    setBulkBusy(true);
+    try {
+      const { data } = await axios.post('/api/operation/approvals/decide-bulk', {
+        mission_ids: ids,
+        decision,
+        ...(note?.trim() ? { note: note.trim() } : {}),
+      });
+      const doneCount: number = data.decided?.length ?? 0;
+      const failed: { mission_id: number; error: string }[] = data.failed ?? [];
+      const approved = decision === 'APPROVED';
+      if (doneCount > 0) {
+        toast.success(t(approved ? 'operations.opmApproval.requests.bulkApprovedToast' : 'operations.opmApproval.requests.bulkDeniedToast', { count: doneCount }));
+      }
+      if (failed.length > 0) {
+        const codes = failed.map((f) => items.find((i) => i.request_id === f.mission_id)?.mission_code ?? f.mission_id).join(', ');
+        toast.error(
+          t(approved ? 'operations.opmApproval.requests.bulkFailedToast' : 'operations.opmApproval.requests.bulkDenyFailedToast', { count: failed.length }),
+          { description: `${codes}: ${failed[0].error}` },
+        );
+      }
+      (data.dflight_errors ?? []).forEach((e: { missionCode: string; message: string }) =>
+        showDFlightErrorToast(t('operations.newOperation.toast.dflightAuthError', { missionCode: e.missionCode }), e.message),
+      );
+    } catch (err: any) {
+      toast.error(err?.response?.data?.error ?? t('operations.opmApproval.requests.decideError'));
+    } finally {
+      // The reload clears the selection, so the bulk deny dialog is closed either way.
+      setDenyTarget(null);
+      setDenyNote('');
+      setBulkBusy(false);
+      await load();
+    }
+  }
 
   async function decide(req: InternalFlightRequest, decision: 'APPROVED' | 'DENIED', note?: string) {
     setBusyId(req.request_id);
@@ -126,12 +201,54 @@ export function InternalFlightRequests({ isDark, filter, onFilterChange, refresh
             {t(`operations.opmApproval.requests.filters.${f}`)}
           </button>
         ))}
+        {selected.size > 0 && (
+          <div className="ml-auto flex items-center gap-2">
+            <span className={`text-xs ${muted}`}>{t('operations.opmApproval.requests.selectedCount', { count: selected.size })}</span>
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={bulkBusy}
+              onClick={() => setSelected(new Set())}
+              className={cn('h-7 text-xs cursor-pointer', isDark && 'text-slate-300 hover:bg-slate-700')}
+            >
+              {t('operations.opmApproval.requests.clearSelection')}
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={bulkBusy || busyId !== null}
+              onClick={() => { setDenyTarget('BULK'); setDenyNote(''); }}
+              className="h-7 gap-1 text-xs border-red-500/40 text-red-500 hover:bg-red-500/10 cursor-pointer"
+            >
+              <X className="h-3 w-3" />
+              {t('operations.opmApproval.requests.denySelected', { count: selected.size })}
+            </Button>
+            <Button
+              size="sm"
+              disabled={bulkBusy || busyId !== null}
+              onClick={() => decideSelected('APPROVED')}
+              className="h-7 gap-1 text-xs bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer"
+            >
+              {bulkBusy ? <Loader2 className="h-3 w-3 animate-spin" /> : <CheckCheck className="h-3 w-3" />}
+              {t('operations.opmApproval.requests.approveSelected', { count: selected.size })}
+            </Button>
+          </div>
+        )}
       </div>
       <div className={`rounded-xl border shadow-sm ${card}`}>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[900px]">
             <thead className={isDark ? 'bg-slate-700/50' : 'bg-gray-50/80'}>
               <tr>
+                <th className="w-10 pl-4 py-2.5 text-left">
+                  <Checkbox
+                    aria-label={t('operations.opmApproval.requests.selectAll')}
+                    checked={headerChecked}
+                    disabled={loading || bulkBusy || pagePendingIds.length === 0}
+                    onCheckedChange={(v) => togglePage(v === true)}
+                    className="cursor-pointer"
+                  />
+                </th>
                 {COLUMNS.map((c) => <th key={c} className={thCls}>{t(`operations.opmApproval.requests.columns.${c}`)}</th>)}
               </tr>
             </thead>
@@ -139,18 +256,36 @@ export function InternalFlightRequests({ isDark, filter, onFilterChange, refresh
               {loading ? (
                 Array.from({ length: 8 }).map((_, i) => (
                   <tr key={i}>
+                    <td className="pl-4 py-3"><Skeleton className="h-4 w-4 rounded" /></td>
                     {COLUMNS.map((c) => <td key={c} className="px-4 py-3"><Skeleton className="h-4 w-full rounded" /></td>)}
                   </tr>
                 ))
               ) : items.length === 0 ? (
                 <tr>
-                  <td colSpan={COLUMNS.length} className={`py-14 text-center text-sm ${muted}`}>
+                  <td colSpan={COLUMNS.length + 1}className={`py-14 text-center text-sm ${muted}`}>
                     <Inbox className="h-8 w-8 mx-auto mb-2 opacity-20" />
                     {t('operations.opmApproval.requests.empty')}
                   </td>
                 </tr>
               ) : pageItems.map((r) => (
-                <tr key={r.request_id} className={isDark ? 'hover:bg-slate-700/20' : 'hover:bg-gray-50/80'}>
+                <tr
+                  key={r.request_id}
+                  className={cn(
+                    isDark ? 'hover:bg-slate-700/20' : 'hover:bg-gray-50/80',
+                    selected.has(r.request_id) && (isDark ? 'bg-violet-500/10' : 'bg-violet-50/60'),
+                  )}
+                >
+                  <td className="w-10 pl-4 py-3 align-top">
+                    {r.approval_status === 'PENDING' && (
+                      <Checkbox
+                        aria-label={t('operations.opmApproval.requests.selectRow', { code: r.mission_code })}
+                        checked={selected.has(r.request_id)}
+                        disabled={bulkBusy || busyId === r.request_id}
+                        onCheckedChange={(v) => toggleOne(r.request_id, v === true)}
+                        className="cursor-pointer"
+                      />
+                    )}
+                  </td>
                   <td className={tdCls}>
                     <div className="font-semibold">{r.mission_code}</div>
                     <div className={muted}>{r.mission_name || r.mission_type || '—'}</div>
@@ -173,20 +308,31 @@ export function InternalFlightRequests({ isDark, filter, onFilterChange, refresh
                   </td>
                   <td className={tdCls}>{r.department ?? '—'}</td>
                   <td className={tdCls}>
-                    <OpmApprovalBadge status={r.approval_status} decidedByAdmin={r.decided_by_admin} isDark={isDark} />
-                    {r.approval_status !== 'PENDING' && r.decided_by_name && (
-                      <div className={`mt-1 ${muted}`}>
-                        {r.decided_by_name}{r.decided_at ? ` · ${formatDateTimeInTz(r.decided_at, timezone)}` : ''}
-                      </div>
-                    )}
-                    {r.decision_note && <div className={`mt-0.5 italic ${muted}`}>&ldquo;{r.decision_note}&rdquo;</div>}
+                    {(() => {
+                      const auto = r.approval_status === 'APPROVED' ? parseAutoApproval(r.decision_note) : null;
+                      return (
+                        <>
+                          <OpmApprovalBadge status={r.approval_status} decidedByAdmin={r.decided_by_admin} autoApproved={!!auto} isDark={isDark} />
+                          {r.approval_status !== 'PENDING' && (r.decided_by_name || auto) && (
+                            <div className={`mt-1 ${muted}`}>
+                              {[r.decided_by_name, r.decided_at ? formatDateTimeInTz(r.decided_at, timezone) : null].filter(Boolean).join(' · ')}
+                            </div>
+                          )}
+                          {auto ? (
+                            <div className={`mt-0.5 italic ${muted}`}>{autoApprovalText(t, auto)}</div>
+                          ) : r.decision_note && (
+                            <div className={`mt-0.5 italic ${muted}`}>&ldquo;{r.decision_note}&rdquo;</div>
+                          )}
+                        </>
+                      );
+                    })()}
                   </td>
                   <td className={tdCls}>
                     {r.approval_status === 'PENDING' && (
                       <div className="flex items-center gap-2">
                         <Button
                           size="sm"
-                          disabled={busyId === r.request_id}
+                          disabled={bulkBusy || busyId === r.request_id}
                           onClick={() => decide(r, 'APPROVED')}
                           className="h-7 gap-1 text-xs bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer"
                         >
@@ -196,7 +342,7 @@ export function InternalFlightRequests({ isDark, filter, onFilterChange, refresh
                         <Button
                           size="sm"
                           variant="outline"
-                          disabled={busyId === r.request_id}
+                          disabled={bulkBusy || busyId === r.request_id}
                           onClick={() => { setDenyTarget(r); setDenyNote(''); }}
                           className="h-7 gap-1 text-xs border-red-500/40 text-red-500 hover:bg-red-500/10 cursor-pointer"
                         >
@@ -212,25 +358,19 @@ export function InternalFlightRequests({ isDark, filter, onFilterChange, refresh
         </div>
       </div>
 
-      {items.length > PAGE_SIZE && (
-        <div className={`flex items-center justify-between pt-3 text-xs ${muted}`}>
-          <span>{t('operations.opmApproval.requests.pageOf', { page: page + 1, total: pageCount, count: items.length })}</span>
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" disabled={page === 0} onClick={() => setPage((p) => p - 1)} className={cn('h-7 gap-1 text-xs cursor-pointer', isDark && 'border-slate-600 text-slate-300 hover:bg-slate-700')}>
-              <ChevronLeft className="h-3.5 w-3.5" /> {t('operations.newOperation.buttons.previous')}
-            </Button>
-            <Button variant="outline" size="sm" disabled={page >= pageCount - 1} onClick={() => setPage((p) => p + 1)} className={cn('h-7 gap-1 text-xs cursor-pointer', isDark && 'border-slate-600 text-slate-300 hover:bg-slate-700')}>
-              {t('operations.newOperation.buttons.next')} <ChevronRight className="h-3.5 w-3.5" />
-            </Button>
-          </div>
-        </div>
-      )}
+      <TablePagination table={table} />
 
-      <Dialog open={!!denyTarget} onOpenChange={(open) => { if (!open) setDenyTarget(null); }}>
+      <Dialog open={!!denyTarget} onOpenChange={(open) => { if (!open && !bulkBusy) setDenyTarget(null); }}>
         <DialogContent className={isDark ? 'bg-slate-900 border-slate-700 text-slate-100' : ''}>
           <DialogHeader>
-            <DialogTitle>{t('operations.opmApproval.requests.denyTitle', { code: denyTarget?.mission_code })}</DialogTitle>
-            <DialogDescription>{t('operations.opmApproval.requests.denyDesc')}</DialogDescription>
+            <DialogTitle>
+              {denyTarget === 'BULK'
+                ? t('operations.opmApproval.requests.denySelectedTitle', { count: selected.size })
+                : t('operations.opmApproval.requests.denyTitle', { code: denyTarget?.mission_code })}
+            </DialogTitle>
+            <DialogDescription>
+              {t(denyTarget === 'BULK' ? 'operations.opmApproval.requests.denySelectedDesc' : 'operations.opmApproval.requests.denyDesc')}
+            </DialogDescription>
           </DialogHeader>
           <Textarea
             value={denyNote}
@@ -241,11 +381,14 @@ export function InternalFlightRequests({ isDark, filter, onFilterChange, refresh
           <DialogFooter>
             <Button variant="outline" onClick={() => setDenyTarget(null)} className="cursor-pointer">{t('common.cancel')}</Button>
             <Button
-              disabled={busyId !== null}
-              onClick={() => denyTarget && decide(denyTarget, 'DENIED', denyNote)}
+              disabled={busyId !== null || bulkBusy}
+              onClick={() => {
+                if (denyTarget === 'BULK') decideSelected('DENIED', denyNote);
+                else if (denyTarget) decide(denyTarget, 'DENIED', denyNote);
+              }}
               className="bg-red-600 hover:bg-red-700 text-white cursor-pointer"
             >
-              {busyId !== null && <Loader2 className="h-4 w-4 animate-spin mr-1" />}
+              {(busyId !== null || bulkBusy) && <Loader2 className="h-4 w-4 animate-spin mr-1" />}
               {t('operations.opmApproval.requests.deny')}
             </Button>
           </DialogFooter>

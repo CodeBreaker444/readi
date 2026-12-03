@@ -10,6 +10,7 @@ import { hasZones, readOperationZones } from '@/lib/operation-zones';
 import { buildS3Url, deleteFileFromS3, getPresignedDownloadUrl, REGION, uploadFileToS3 } from '@/lib/s3Client';
 import { sendMissionCreatedModuleEmail, sendMissionAssignedModuleEmail } from '../settings/module-email-notification-service';
 import { dateConversionUtcToLocal } from '@/backend/utils/date-utils';
+import { GEOFENCE_AUTO_APPROVAL_NOTE, parseAutoApproval } from '@/lib/opm-auto-approval';
 
 const STATUS_NAME_TO_ID: Record<string, number> = {
   PLANNED: 1,
@@ -136,6 +137,7 @@ opm_approval_status: true,
     tool: row.tool ? { tool_code: row.tool.tool_code, tool_name: row.tool.tool_name } : null,
     has_operation_zones: row.tool ? hasZones(readOperationZones(row.tool.tool_metadata)) : false,
     opm_approval_decided_by_admin: adminDecided.has(row.pilot_mission_id),
+    opm_approval_auto: row.opm_approval_status === 'APPROVED' && !!parseAutoApproval(row.opm_approval_note),
     actual_start: asUtc(row.actual_start),
     actual_end: asUtc(row.actual_end),
     pilot_name: row.users
@@ -664,7 +666,7 @@ export async function updateOperation(id: number, input: UpdateOperationSchema, 
         data: {
           opm_approval_status: 'APPROVED',
           opm_approval_decided_at: new Date(),
-          opm_approval_note: 'Auto-approved: the mission plan is inside the geofence of the system and clear of red and unsurveyed zones.',
+          opm_approval_note: GEOFENCE_AUTO_APPROVAL_NOTE,
         },
       });
     }

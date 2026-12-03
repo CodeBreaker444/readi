@@ -2564,7 +2564,12 @@
         "approved": "OPM approved",
         "denied": "OPM denied",
         "admin_approved": "Admin approved",
-        "admin_denied": "Admin denied"
+        "admin_denied": "Admin denied",
+        "auto_approved": "Auto-approved"
+      },
+      "autoNote": {
+        "flightRequest": "Auto-approved: linked to flight request {{ref}}, whose location is inside the operation zones of the mission system.",
+        "geofence": "Auto-approved: the mission plan is inside the geofence of the system and clear of red and unsurveyed zones."
       },
       "submittedToast": "Mission submitted for OPM approval",
       "modal": {
@@ -2610,7 +2615,18 @@
         "denyTitle": "Deny mission {{code}}?",
         "denyDesc": "The pilot is notified. You can add a reason.",
         "denyPlaceholder": "Reason (optional)",
-        "pageOf": "Page {{page}} of {{total}} · {{count}} requests"
+        "approveSelected": "Approve selected ({{count}})",
+        "selectedCount": "{{count}} selected",
+        "clearSelection": "Clear",
+        "selectAll": "Select all pending requests on this page",
+        "selectRow": "Select request {{code}}",
+        "bulkApprovedToast": "{{count}} request(s) approved",
+        "bulkFailedToast": "{{count}} request(s) could not be approved",
+        "denySelected": "Deny selected ({{count}})",
+        "denySelectedTitle": "Deny {{count}} selected request(s)?",
+        "denySelectedDesc": "Each pilot is notified. The reason, if you add one, is saved on every selected request.",
+        "bulkDeniedToast": "{{count}} request(s) denied",
+        "bulkDenyFailedToast": "{{count}} request(s) could not be denied"
       }
     }
   },

@@ -2554,7 +2554,12 @@
         "approved": "Von OPM freigegeben",
         "denied": "Von OPM abgelehnt",
         "admin_approved": "Von Admin freigegeben",
-        "admin_denied": "Von Admin abgelehnt"
+        "admin_denied": "Von Admin abgelehnt",
+        "auto_approved": "Automatisch freigegeben"
+      },
+      "autoNote": {
+        "flightRequest": "Automatisch freigegeben: mit der Fluganfrage {{ref}} verknüpft, deren Standort innerhalb der Betriebszonen des Missionssystems liegt.",
+        "geofence": "Automatisch freigegeben: der Missionsplan liegt innerhalb des Geofence des Systems und außerhalb roter und nicht vermessener Zonen."
       },
       "submittedToast": "Mission zur OPM-Freigabe eingereicht",
       "modal": {
@@ -2600,7 +2605,18 @@
         "denyTitle": "Mission {{code}} ablehnen?",
         "denyDesc": "Der Pilot wird benachrichtigt. Sie können einen Grund angeben.",
         "denyPlaceholder": "Grund (optional)",
-        "pageOf": "Seite {{page}} von {{total}} · {{count}} Anfragen"
+        "approveSelected": "Ausgewählte genehmigen ({{count}})",
+        "selectedCount": "{{count}} ausgewählt",
+        "clearSelection": "Aufheben",
+        "selectAll": "Alle offenen Anfragen auf dieser Seite auswählen",
+        "selectRow": "Anfrage {{code}} auswählen",
+        "bulkApprovedToast": "{{count}} Anfrage(n) genehmigt",
+        "bulkFailedToast": "{{count}} Anfrage(n) konnten nicht genehmigt werden",
+        "denySelected": "Ausgewählte ablehnen ({{count}})",
+        "denySelectedTitle": "{{count}} ausgewählte Anfrage(n) ablehnen?",
+        "denySelectedDesc": "Jeder Pilot wird benachrichtigt. Ein angegebener Grund wird bei jeder ausgewählten Anfrage gespeichert.",
+        "bulkDeniedToast": "{{count}} Anfrage(n) abgelehnt",
+        "bulkDenyFailedToast": "{{count}} Anfrage(n) konnten nicht abgelehnt werden"
       }
     }
   },

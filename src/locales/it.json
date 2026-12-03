@@ -2558,7 +2558,12 @@
         "approved": "Approvata da OPM",
         "denied": "Rifiutata da OPM",
         "admin_approved": "Approvata da Admin",
-        "admin_denied": "Rifiutata da Admin"
+        "admin_denied": "Rifiutata da Admin",
+        "auto_approved": "Approvata automaticamente"
+      },
+      "autoNote": {
+        "flightRequest": "Approvata automaticamente: collegata alla richiesta di volo {{ref}}, la cui posizione è all'interno delle zone operative del sistema della missione.",
+        "geofence": "Approvata automaticamente: il piano di missione è all'interno del geofence del sistema e fuori dalle zone rosse e non rilevate."
       },
       "submittedToast": "Missione inviata per approvazione OPM",
       "modal": {
@@ -2604,7 +2609,18 @@
         "denyTitle": "Rifiutare la missione {{code}}?",
         "denyDesc": "Il pilota viene avvisato. Puoi aggiungere un motivo.",
         "denyPlaceholder": "Motivo (facoltativo)",
-        "pageOf": "Pagina {{page}} di {{total}} · {{count}} richieste"
+        "approveSelected": "Approva selezionate ({{count}})",
+        "selectedCount": "{{count}} selezionate",
+        "clearSelection": "Annulla",
+        "selectAll": "Seleziona tutte le richieste in attesa di questa pagina",
+        "selectRow": "Seleziona la richiesta {{code}}",
+        "bulkApprovedToast": "{{count}} richieste approvate",
+        "bulkFailedToast": "{{count}} richieste non approvate",
+        "denySelected": "Rifiuta selezionate ({{count}})",
+        "denySelectedTitle": "Rifiutare {{count}} richieste selezionate?",
+        "denySelectedDesc": "Ogni pilota viene avvisato. Il motivo, se lo aggiungi, viene salvato su ogni richiesta selezionata.",
+        "bulkDeniedToast": "{{count}} richieste rifiutate",
+        "bulkDenyFailedToast": "{{count}} richieste non rifiutate"
       }
     }
   },
