@@ -5,7 +5,7 @@ import { E } from "@/lib/error-codes";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(req: NextRequest) {
-  const { error } = await requirePermission("view_operations");
+  const { session, error } = await requirePermission("view_operations");
   if (error) return error;
 
   const missionId = parseInt(req.nextUrl.searchParams.get("mission_id") ?? "", 10);
@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const data = await getMissionMaintenanceLog(missionId);
+    const data = await getMissionMaintenanceLog(missionId, session!.user.ownerId);
     return NextResponse.json({ code: 1, message: "Success", data });
   } catch (err) {
     return internalError(E.SV001, err);

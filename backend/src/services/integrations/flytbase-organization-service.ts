@@ -247,13 +247,16 @@ export async function getAllUsersWithFlytbaseAccess(companyId: number): Promise<
   }));
 }
 /**
- * Get FlytBase credentials for a specific organization
+ * Get FlytBase credentials for a specific organization, scoped to the caller's
+ * company. organizationId comes from the client, so an org belonging to another
+ * company must resolve to null rather than hand out that company's API token.
  */
 export async function getOrganizationCredentials(
   organizationId: number,
+  ownerId: number,
 ): Promise<{ token: string; orgId: string } | null> {
-  const organization = await prisma.flytbase_organizations.findUnique({
-    where: { id: organizationId },
+  const organization = await prisma.flytbase_organizations.findFirst({
+    where: { id: organizationId, fk_owner_id: ownerId },
     select: { api_token: true, org_id: true },
   });
 

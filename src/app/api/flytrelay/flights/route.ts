@@ -24,7 +24,7 @@ export async function GET(req: NextRequest) {
           { status: 400 },
         );
       }
-      const orgCreds = await getOrganizationCredentials(organizationId);
+      const orgCreds = await getOrganizationCredentials(organizationId, session!.user.ownerId);
       if (!orgCreds) {
         return NextResponse.json(
           { success: false, message: 'Organization not found or has no credentials' },
