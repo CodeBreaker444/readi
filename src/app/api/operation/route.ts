@@ -12,6 +12,7 @@ import {
   FlightRequestLinkError,
   linkFlightRequestToMission,
 } from '@/backend/services/mission/flight-request-mission-service';
+import { planSkipsOpmApproval } from '@/backend/services/mission/mission-plan-zone-service';
 import { assertToolNotInMaintenance, assertToolNotNonOperational } from '@/backend/services/system/maintenance-ticket-guards';
 import { CreateOperationSchema, DFLIGHT_CIRCLE_MAX_RADIUS_M, ListOperationsQuerySchema } from '@/config/types/operation';
 import { apiError, internalError } from '@/lib/api-error';
@@ -180,7 +181,12 @@ export async function POST(req: NextRequest) {
       const zoneValidated = flightRequestId
         ? await requestSkipsOpmApproval(flightRequestId, ownerId, validated.fk_tool_id)
         : false;
-      const approval = zoneValidated ? null : await buildInitialApproval(session.user);
+      // An internal mission whose plan is inside the system's geofence and clear of red /
+      // unsurveyed zones needs none either. No plan (open mission) => approval applies.
+      const planValidated = !zoneValidated && !flightRequestId
+        ? await planSkipsOpmApproval(ownerId, validated.fk_tool_id, validated.fk_mission_planning_id)
+        : false;
+      const approval = zoneValidated || planValidated ? null : await buildInitialApproval(session.user);
       approvalRequired = !!approval;
       operation = await createOperation({ ...validated }, ownerId, session.user.userId, approval);
       
@@ -208,6 +214,13 @@ export async function POST(req: NextRequest) {
         allOperations = [operation];
       }
     } catch (appErr: any) {
+      // Database errors carry internals (queries, constraint names): log them, show a plain message.
+      const isDbError = typeof appErr?.name === 'string' && appErr.name.startsWith('PrismaClient')
+        || /^Pd{4}$/.test(String(appErr?.code ?? '')) || appErr?.code === '23503';
+      if (isDbError) {
+        console.error('[POST /api/operation] create failed:', appErr);
+        return NextResponse.json({ error: 'The mission could not be created. Check the selected system, plan and other fields.' }, { status: 400 });
+      }
       return NextResponse.json({ error: appErr.message }, { status: 400 });
     }
 

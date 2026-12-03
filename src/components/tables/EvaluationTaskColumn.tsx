@@ -154,7 +154,7 @@ export const getEvaluationTaskColumns = (
       if (!onOpenAction) return null;
 
       const actionLabels: Record<string, string> = {
-        checklist:     t('planning.actions.edit'),
+        checklist:     t('planning.actions.complete'),
         assignment:    t('planning.assignment.assign'),
         communication: t('planning.actions.send'),
       };
@@ -172,7 +172,7 @@ export const getEvaluationTaskColumns = (
           onClick={() => onOpenAction(task)}
         >
           <ExternalLink className="h-3 w-3" />
-          {actionLabels[task.task_type] ?? t('planning.actions.edit')}
+          {actionLabels[task.task_type] ?? t('planning.actions.complete')}
         </Button>
       );
     },

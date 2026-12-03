@@ -1048,7 +1048,8 @@
       "searchLogbook": "Logbuch durchsuchen",
       "edit": "Bearbeiten",
       "delete": "Löschen",
-      "view": "Ansehen"
+      "view": "Ansehen",
+      "complete": "Abschließen"
     },
     "modal": {
       "addPlanningTitle": "Planungsantrag hinzufügen",
@@ -2542,6 +2543,7 @@
       "requestedFor": "Angefragt für",
       "receivedAt": "Empfangen",
       "noOpmNeeded": "Der Standort der Anfrage liegt in den Einsatzzonen des gewählten Systems — keine OPM-Genehmigung nötig.",
+      "noOpmNeededPlan": "Der Missionsplan liegt innerhalb des Geofence des gewählten Systems und frei von roten und nicht vermessenen Zonen — keine OPM-Genehmigung nötig.",
       "createdLinked": "Mission erstellt und mit Fluganfrage {{request}} verknüpft",
       "linkFailed": "Mission erstellt, aber die Verknüpfung mit der Fluganfrage ist fehlgeschlagen: {{error}}",
       "loadError": "Fluganfrage konnte nicht geladen werden"

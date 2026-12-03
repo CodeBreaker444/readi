@@ -1048,7 +1048,8 @@
       "searchLogbook": "Cerca nel Registro",
       "edit": "Modifica",
       "delete": "Elimina",
-      "view": "Visualizza"
+      "view": "Visualizza",
+      "complete": "Completa"
     },
     "modal": {
       "addPlanningTitle": "Aggiungi Richiesta di Pianificazione",
@@ -2546,6 +2547,7 @@
       "requestedFor": "Richiesta per",
       "receivedAt": "Ricevuta",
       "noOpmNeeded": "La posizione della richiesta è nelle zone operative del sistema selezionato — non serve l’autorizzazione OPM.",
+      "noOpmNeededPlan": "Il piano della missione è dentro il geofence del sistema selezionato e libero da zone rosse e non rilevate — non serve l’autorizzazione OPM.",
       "createdLinked": "Missione creata e collegata alla richiesta {{request}}",
       "linkFailed": "Missione creata, ma il collegamento alla richiesta non è riuscito: {{error}}",
       "loadError": "Impossibile caricare la richiesta di volo"

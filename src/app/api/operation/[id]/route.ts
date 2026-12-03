@@ -3,7 +3,7 @@ import { notifyDccAcceptance } from '@/backend/services/mission/dcc-callback-ser
 import { notifyClientMissionStatus, type MissionStatusName } from '@/backend/services/mission/dcc-client-status-service';
 import { syncFlightRequestsForMission } from '@/backend/services/mission/flight-request-mission-service';
 import { notifyPilotAssignment } from '@/backend/services/notification/notification-service';
-import { deleteOperation, getOperation, updateOperation } from '@/backend/services/operation/operation-service';
+import { deleteOperation, getOperation, MissionLinkError, updateOperation } from '@/backend/services/operation/operation-service';
 import { prisma } from '@/lib/prisma';
 import { revertMissionMaintenance } from '@/backend/services/operation/maintenance-cycle-service';
 import { DFLIGHT_CIRCLE_MAX_RADIUS_M, UpdateOperationSchema } from '@/config/types/operation';
@@ -175,6 +175,7 @@ export async function PUT(req: NextRequest, { params }: Params) {
   } catch (err: any) {
     const msg = err instanceof Error ? err.message : '';
     if (msg === 'OPERATION_NOT_FOUND') return notFound(E.NF004);
+    if (err instanceof MissionLinkError) return NextResponse.json({ error: msg }, { status: 400 });
     const pgCode: string | undefined = err?.code;
     if (pgCode === 'MISSION_LOCKED') return apiError(E.BL003, 422);
     if (pgCode === 'DFLIGHT_NOT_AUTHORIZED' || pgCode === 'DFLIGHT_ABORTED' || pgCode === 'OPM_APPROVAL_REQUIRED') return NextResponse.json({ code: 0, error: msg, errorCode: pgCode }, { status: 422 });

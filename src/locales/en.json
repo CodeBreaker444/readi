@@ -1051,7 +1051,8 @@
       "searchLogbook": "Search Logbook",
       "edit": "Edit",
       "delete": "Delete",
-      "view": "View"
+      "view": "View",
+      "complete": "Complete"
     },
     "modal": {
       "addPlanningTitle": "Add Planning Request",
@@ -2552,6 +2553,7 @@
       "requestedFor": "Requested for",
       "receivedAt": "Received",
       "noOpmNeeded": "The flight request location is inside the operation zones of the selected system — no OPM authorization is needed.",
+      "noOpmNeededPlan": "The mission plan is inside the geofence of the selected system and clear of red and unsurveyed zones — no OPM authorization is needed.",
       "createdLinked": "Mission created and linked to flight request {{request}}",
       "linkFailed": "Mission created, but linking the flight request failed: {{error}}",
       "loadError": "Could not load the flight request"
