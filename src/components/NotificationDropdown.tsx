@@ -96,6 +96,8 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ isDark }) =
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading]         = useState(false);
+  const [hasLoaded, setHasLoaded]     = useState(false);
+  const fetchingRef                   = useRef(false);
   const [markingAll, setMarkingAll]   = useState(false);
   const [groupedToasts, setGroupedToasts] = useState<GroupedToast[]>([]);
   const dropdownRef     = useRef<HTMLDivElement>(null);
@@ -103,6 +105,8 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ isDark }) =
   const lastFullFetchRef = useRef<number>(0);
 
   const fetchNotifications = useCallback(async (silent = false) => {
+    if (fetchingRef.current) return;  
+    fetchingRef.current = true;
     if (!silent) setLoading(true);
     try {
       const res = await fetch('/api/notification/list', {
@@ -124,6 +128,8 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ isDark }) =
       }
     } catch {
     } finally {
+      fetchingRef.current = false;
+      setHasLoaded(true);
       if (!silent) setLoading(false);
     }
   }, []);
@@ -256,6 +262,7 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ isDark }) =
   const bg     = isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-200';
   const subtext = isDark ? 'text-gray-400' : 'text-gray-500';
   const divider = isDark ? 'border-slate-700' : 'border-gray-100';
+  const skel    = isDark ? 'bg-slate-700' : 'bg-gray-200';
 
   return (
     <>
@@ -309,8 +316,8 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ isDark }) =
 
             {/* Recent 5 notifications */}
             <div className="overflow-y-auto flex-1">
-              {loading ? (
-                <ul>
+              {loading || !hasLoaded ? (
+                <ul aria-busy="true" aria-label={t('notifications.title')}>
                   {Array.from({ length: 5 }).map((_, i) => (
                     <li
                       key={i}
@@ -318,14 +325,15 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ isDark }) =
                         i !== 0 ? `border-t ${divider}` : ''
                       }`}
                     >
-                      <Skeleton className="mt-0.5 w-7 h-7 rounded-lg shrink-0" />
-                      <div className="flex-1 space-y-1.5">
+                      <Skeleton className={`mt-0.5 w-7 h-7 rounded-lg shrink-0 ${skel}`} />
+                      <div className="flex-1 min-w-0 space-y-1.5">
                         <div className="flex items-center justify-between">
-                          <Skeleton className="h-3.5 w-20 rounded" />
-                          <Skeleton className="h-3 w-8 rounded" />
+                          <Skeleton className={`h-4 w-16 rounded ${skel}`} />
+                          <Skeleton className={`h-3 w-10 rounded ${skel}`} />
                         </div>
-                        <Skeleton className="h-3 w-full rounded" />
-                        <Skeleton className="h-3 w-2/3 rounded" />
+                        <Skeleton className={`h-3 w-full rounded ${skel}`} />
+                        <Skeleton className={`h-3 ${i % 2 ? 'w-1/2' : 'w-3/4'} rounded ${skel}`} />
+                        {i % 2 === 0 && <Skeleton className={`h-2.5 w-20 rounded ${skel}`} />}
                       </div>
                     </li>
                   ))}

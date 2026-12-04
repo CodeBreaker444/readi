@@ -146,7 +146,9 @@ function NotificationsInner() {
   );
 
   const [data, setData] = useState<Notification[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  // Which tabs exist depends on the data, so tabs render as skeletons until the first load settles
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Notification | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 8 });
@@ -176,6 +178,7 @@ function NotificationsInner() {
         toast.error(err.message ?? t("notifications.errors.load"));
       } finally {
         setLoading(false);
+        setHasLoaded(true);
       }
     },
     []
@@ -378,12 +381,23 @@ function NotificationsInner() {
           }`}
           style={{ scrollbarWidth: "none" }}
         >
-          {TABS.map((tab) => {
+          {!hasLoaded && (
+            <div className="flex items-center gap-1" aria-busy="true">
+              {["w-12", "w-24", "w-20", "w-28"].map((w, i) => (
+                <div key={i} className="flex items-center gap-1.5 px-4 py-2.5 shrink-0">
+                  <Skeleton className={`h-3.5 w-3.5 rounded ${isDark ? "bg-slate-700" : "bg-slate-200"}`} />
+                  <Skeleton className={`h-3.5 ${w} rounded ${isDark ? "bg-slate-700" : "bg-slate-200"}`} />
+                  <Skeleton className={`h-4 w-5 rounded-full ${isDark ? "bg-slate-700" : "bg-slate-200"}`} />
+                </div>
+              ))}
+            </div>
+          )}
+          {hasLoaded && TABS.map((tab) => {
             const counts = tabCounts[tab.key] ?? { total: 0, unread: 0 };
             const isActive = activeTab === tab.key;
             const TabIcon = tab.icon;
-            // Hide tabs with no data (except "All")
-            if (tab.key !== "all" && counts.total === 0 && !loading) return null;
+            // Hide tabs with no data (except "All" and the tab currently open)
+            if (tab.key !== "all" && counts.total === 0 && !isActive) return null;
             return (
               <button
                 key={tab.key}
