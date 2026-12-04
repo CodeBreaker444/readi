@@ -13,6 +13,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import {
+    Building2,
     CheckCircle2,
     FileUp,
     Loader2,
@@ -64,6 +65,9 @@ interface ImportLogFileStepProps {
     organizationId: string;
     setOrganizationId: (v: string) => void;
     loadingOrgs: boolean;
+    /** true: every organization assigned to the user; false: only those linked to the selected client */
+    showAllOrgs: boolean;
+    onToggleShowAllOrgs: () => void;
     fbWindow: string;
     setFbWindow: (v: string) => void;
     loadingFlights: boolean;
@@ -85,6 +89,7 @@ export function ImportLogFileStep({
     t, ns,
     platform, setPlatform,
     organizations, organizationId, setOrganizationId, loadingOrgs,
+    showAllOrgs, onToggleShowAllOrgs,
     fbWindow, setFbWindow,
     loadingFlights, fetchFlytbaseFlights,
     flightsFetched, flightSearchQuery, setFlightSearchQuery,
@@ -111,11 +116,27 @@ export function ImportLogFileStep({
                     {platform === 'FLYTBASE' && (
                         <>
                             <div>
-                                <Label className="mb-1.5 block">{t(ns + '.fields.organization')} <span className="text-red-500">*</span></Label>
-                                <p className="text-[11px] text-muted-foreground mb-1.5">{t(ns + '.orgClientScopeNote')}</p>
+                                <div className="mb-1.5 flex items-center justify-between gap-2">
+                                    <Label>{t(ns + '.fields.organization')} <span className="text-red-500">*</span></Label>
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="outline"
+                                        onClick={onToggleShowAllOrgs}
+                                        disabled={loadingOrgs}
+                                        aria-pressed={showAllOrgs}
+                                        className="h-7 px-2 cursor-pointer text-xs"
+                                    >
+                                        <Building2 className="h-3.5 w-3.5" />
+                                        <span className="ml-1">{showAllOrgs ? t(ns + '.showClientOrgs') : t(ns + '.showAllOrgs')}</span>
+                                    </Button>
+                                </div>
+                                <p className="text-[11px] text-muted-foreground mb-1.5">
+                                    {showAllOrgs ? t(ns + '.orgAllScopeNote') : t(ns + '.orgClientScopeNote')}
+                                </p>
                                 {!loadingOrgs && organizations.length === 0 ? (
                                     <div className="rounded-md border px-3 py-2 text-xs bg-amber-50 border-amber-200 text-amber-700 dark:bg-amber-950/20 dark:border-amber-800/30 dark:text-amber-300">
-                                        {t(ns + '.noClientOrganizations')}
+                                        {showAllOrgs ? t(ns + '.noAssignedOrganizations') : t(ns + '.noClientOrganizations')}
                                     </div>
                                 ) : (
                                 <Select value={organizationId} onValueChange={setOrganizationId} disabled={loadingOrgs}>
