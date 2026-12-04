@@ -93,6 +93,7 @@ export interface FlytbaseOrganization {
   organization_id: number;
   org_name: string;
   org_id: string;
+  client_id?: number | null;
 }
 
 interface Props {
@@ -317,16 +318,19 @@ export function MissionCompleteModal({ open, onClose, onSkip, toolId, missionId,
   const loadOrganizations = useCallback(async () => {
     setOrgLoading(true);
     try {
-      const { data } = await axios.get('/api/flytbase/my-organizations');
+      const { data } = await axios.get(`/api/flytbase/my-organizations?missionId=${missionId}`);
       const orgs: FlytbaseOrganization[] = data.organizations || [];
       setOrganizations(orgs);
-      setSelectedOrganization((prev) => prev ?? (orgs.length > 0 ? orgs[0] : null));
+      // Preselect the org linked to the mission's client (runs on each open, so a
+      // previous mission's choice doesn't carry over); the user can still change it.
+      const linked = orgs.find((o) => o.organization_id === data.default_organization_id);
+      setSelectedOrganization(linked ?? (orgs.length > 0 ? orgs[0] : null));
     } catch (err) {
       console.error('Failed to fetch organizations:', err);
     } finally {
       setOrgLoading(false);
     }
-  }, []);
+  }, [missionId]);
 
   useEffect(() => {
     if (open && toolId > 0) {

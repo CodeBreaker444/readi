@@ -17,6 +17,7 @@ import { authorizeMissionWithDFlight } from '@/backend/services/integrations/dfl
 import { logEvent } from '@/backend/services/auditLog/audit-log';
 import { listClientSystemZones } from '@/backend/services/system/system-service';
 import { boundsOf } from '@/lib/operation-zones';
+import { flightRequestAutoApprovalNote } from '@/lib/opm-auto-approval';
 import { prisma } from '@/lib/prisma';
 import type { DccCallbackResult } from '@/types/dcc-callback';
 
@@ -322,7 +323,7 @@ export async function linkFlightRequestToMission(params: {
       data: {
         opm_approval_status: 'APPROVED',
         opm_approval_decided_at: new Date(),
-        opm_approval_note: `Auto-approved: linked to flight request ${request.external_mission_id}, whose location is inside the operation zones of the mission system.`,
+        opm_approval_note: flightRequestAutoApprovalNote(String(request.external_mission_id)),
         updated_at: new Date(),
       },
     });

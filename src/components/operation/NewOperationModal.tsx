@@ -130,7 +130,7 @@ export function NewOperationModal({ open, onClose, onSuccess, isDark, editOperat
     const [step, setStep] = useState(1)
     const [isSubmitting, setIsSubmitting] = useState(false)
     // Pilot-created missions need OPM approval; null until the final step loads it.
-    const [approval, setApproval] = useState<{ required: boolean; department: string | null; opmCount: number; zoneValidated?: boolean } | null>(null)
+    const [approval, setApproval] = useState<{ required: boolean; department: string | null; opmCount: number; zoneValidated?: boolean; planValidated?: boolean; autoAuthOpm?: string | null } | null>(null)
     const [submittingMaint, setSubmittingMaint] = useState(false)
     const [editTab, setEditTab] = useState<EditTab>('data')
 
@@ -359,7 +359,7 @@ export function NewOperationModal({ open, onClose, onSuccess, isDark, editOperat
     }, [open, isEdit, createPrefill])
 
     // OPM approval may depend on the system (zone-validated flight requests skip it).
-    useEffect(() => { if (fr) setApproval(null) }, [droneId])
+    useEffect(() => { setApproval(null) }, [droneId, missionPlanningId])
 
     // Pre-select the PIC themselves (they are the only pilot they can choose).
     useEffect(() => {
@@ -453,9 +453,11 @@ export function NewOperationModal({ open, onClose, onSuccess, isDark, editOperat
     useEffect(() => {
         if (step !== 4 || isEdit || approval) return
         axios.get('/api/operation/approvals/eligibility', {
-            params: fr && droneId ? { flight_request_id: fr.request_id, tool_id: droneId } : undefined,
+            params: fr && droneId
+                ? { flight_request_id: fr.request_id, tool_id: droneId }
+                : droneId && missionPlanningId ? { tool_id: droneId, mission_planning_id: missionPlanningId } : undefined,
         })
-            .then(({ data }) => setApproval({ required: !!data.required, department: data.department ?? null, opmCount: data.opmCount ?? 0, zoneValidated: !!data.zone_validated }))
+            .then(({ data }) => setApproval({ required: !!data.required, department: data.department ?? null, opmCount: data.opmCount ?? 0, zoneValidated: !!data.zone_validated, planValidated: !!data.plan_validated, autoAuthOpm: data.autoAuthOpm ?? null }))
             .catch(() => {})
     }, [step, isEdit, approval])
 
@@ -741,6 +743,8 @@ export function NewOperationModal({ open, onClose, onSuccess, isDark, editOperat
             }
             if (res.data.approval_required) {
                 toast.success(t('operations.opmApproval.submittedToast'))
+            } else if (res.data.auto_approved) {
+                toast.success(t('operations.opmApproval.autoAuthToast'))
             } else if (res.data.created_missions && res.data.created_missions.length > 1) {
                 toast.success(t('operations.newOperation.toast.createRecurrentSuccess', { count: res.data.created_missions.length }))
             } else {
@@ -1075,6 +1079,18 @@ export function NewOperationModal({ open, onClose, onSuccess, isDark, editOperat
                         <div className={cn('mx-4 my-2 sm:mx-6 mb-2 flex items-start gap-2 rounded-lg border px-3 py-2 text-xs', isDark ? 'border-green-500/30 bg-green-500/10 text-green-300' : 'border-green-200 bg-green-50 text-green-700')}>
                             <ShieldCheck className="h-4 w-4 shrink-0 mt-px" />
                             <span>{t('operations.flightRequestMission.noOpmNeeded')}</span>
+                        </div>
+                    )}
+                    {!isEdit && step === 4 && !fr && approval?.planValidated && (
+                        <div className={cn('mx-4 my-2 sm:mx-6 mb-2 flex items-start gap-2 rounded-lg border px-3 py-2 text-xs', isDark ? 'border-green-500/30 bg-green-500/10 text-green-300' : 'border-green-200 bg-green-50 text-green-700')}>
+                            <ShieldCheck className="h-4 w-4 shrink-0 mt-px" />
+                            <span>{t('operations.flightRequestMission.noOpmNeededPlan')}</span>
+                        </div>
+                    )}
+                    {!isEdit && step === 4 && !approval?.zoneValidated && !approval?.planValidated && approval?.autoAuthOpm && (
+                        <div className={cn('mx-4 my-2 sm:mx-6 mb-2 flex items-start gap-2 rounded-lg border px-3 py-2 text-xs', isDark ? 'border-green-500/30 bg-green-500/10 text-green-300' : 'border-green-200 bg-green-50 text-green-700')}>
+                            <ShieldCheck className="h-4 w-4 shrink-0 mt-px" />
+                            <span>{t('operations.opmApproval.modal.autoAuth', { name: approval.autoAuthOpm })}</span>
                         </div>
                     )}
                     {!isEdit && step === 4 && approval?.required && (

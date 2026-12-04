@@ -1,5 +1,5 @@
 import { createAndAttachMission } from '@/backend/services/operation/mission-service';
-import { buildInitialApproval, notifyApprovalRequested } from '@/backend/services/operation/mission-approval-service';
+import { autoAuthDeciderId, buildInitialApproval, isAwaitingApproval, notifyApprovalRequested, notifyAutoAuthApproved } from '@/backend/services/operation/mission-approval-service';
 import { requirePermission } from '@/lib/auth/api-auth';
 import { apiError, internalError } from '@/lib/api-error';
 import { canChangePilot } from '@/lib/auth/pilot-assignment';
@@ -48,7 +48,8 @@ export async function POST(req: NextRequest) {
 
     // Pilots' missions need OPM approval; they cannot be created already started.
     const approval = await buildInitialApproval(session!.user);
-    if (approval && status_name === 'IN_PROGRESS') {
+    // An OPM with Auto Auth in the pilot's department approves it at once (status APPROVED).
+    if (isAwaitingApproval(approval) && status_name === 'IN_PROGRESS') {
       return NextResponse.json(
         { code: 0, message: 'This mission needs OPM approval before it can be started.', errorCode: 'OPM_APPROVAL_REQUIRED' },
         { status: 422 }
@@ -80,11 +81,19 @@ export async function POST(req: NextRequest) {
       approval
     );
 
-    if (approval) {
+    const created = [{ pilot_mission_id: result.mission_id, mission_code: result.mission_code }];
+    const autoAuthOpmId = autoAuthDeciderId(approval);
+    if (isAwaitingApproval(approval)) {
       try {
-        await notifyApprovalRequested(session!.user, [{ pilot_mission_id: result.mission_id, mission_code: result.mission_code }]);
+        await notifyApprovalRequested(session!.user, created);
       } catch (notifyErr) {
         console.warn('[create-and-attach] approval notification failed (non-fatal):', notifyErr);
+      }
+    } else if (autoAuthOpmId) {
+      try {
+        await notifyAutoAuthApproved(session!.user, autoAuthOpmId, created);
+      } catch (notifyErr) {
+        console.warn('[create-and-attach] auto-auth notification failed (non-fatal):', notifyErr);
       }
     }
 

@@ -23,12 +23,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ code: 0, message: 'file is required' }, { status: 400 });
     }
 
-    await uploadManualFlightLog(missionId, session!.user.userId, file);
+    await uploadManualFlightLog(missionId, session!.user.userId, session!.user.ownerId, file);
     return NextResponse.json({ code: 1, message: 'Flight log uploaded successfully' });
   } catch (err) {
     console.error('[flight-logs/upload] POST error:', err);
     const message = err instanceof Error ? err.message : 'Unknown error';
     const status = message.includes('too large') ? 413
+      : (err as any)?.code === 'MISSION_NOT_FOUND' ? 404
       : (err as any)?.code === 'MISSION_LOCKED' ? 422
       : message.startsWith('No system is present') ? 400
       : 500;

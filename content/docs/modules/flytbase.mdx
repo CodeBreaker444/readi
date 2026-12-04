@@ -62,8 +62,13 @@ An archived flight can then be sent to a connected DCC as the mission's flight r
 
 Each entry is a Control Center account (for example "Production Environment").
 
-- **Add Organization:** enter a name, the Control Center Organization ID and an API token. Readi checks the token before saving.
+- **Add Organization:** enter a name, the Control Center Organization ID and an API token. Readi checks the token before saving. You can also link the organization to a **client** (optional).
+- **Edit:** change the name, the Organization ID, the API token or the linked client. Leave the token blank to keep the current one. Readi checks the token again if you change it or the Organization ID.
 - **Delete:** removes the account from Readi, so anyone who used it loses access to its flights.
+
+**Linked client.** When you attach a Control Center flight log to a mission (the **Flight Logs** tab of the mission complete window on the Daily Board, or the **Mission Log** tab of Edit Mission), Readi lists only the organizations assigned to you **and** linked to the mission's client, and selects the first one. For a mission without a client, only organizations not linked to any client are listed. If none match, ask an admin to link one here.
+
+The same rule applies when you import an operation: after you pick the client, only the organizations assigned to you and linked to that client are listed.
 
 ### Permissions
 

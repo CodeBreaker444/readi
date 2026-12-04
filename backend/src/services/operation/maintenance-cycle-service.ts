@@ -113,9 +113,9 @@ export interface MissionMaintenanceLogEntry {
   applied_at: string;
 }
 
-export async function getMissionMaintenanceLog(missionId: number): Promise<MissionMaintenanceLogEntry[]> {
+export async function getMissionMaintenanceLog(missionId: number, ownerId: number): Promise<MissionMaintenanceLogEntry[]> {
   const rows = await prisma.mission_maintenance_log.findMany({
-    where: { fk_mission_id: missionId },
+    where: { fk_mission_id: missionId, pilot_mission: { fk_owner_id: ownerId } },
     select: {
       add_hours: true,
       add_flights: true,

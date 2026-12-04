@@ -21,6 +21,17 @@ export default function DccErrorToast({ toastId, title, dcc }: Props) {
   const [reported, setReported] = useState(false);
   const [isSuperAdmin, setIsSuperAdmin] = useState(false);
 
+  // With the VPN on, say which side failed: the proxy/tunnel, or the client's own server behind it.
+  const failedAt = dcc.proxyError
+    ? t('dccToast.failedAtVpn')
+    : dcc.viaVpn && dcc.outcome === 'network_error'
+      ? t('dccToast.failedAtVpnNetwork')
+      : dcc.viaVpn && dcc.outcome === 'http_error' && [502, 503, 504].includes(dcc.httpStatus ?? 0)
+        ? t('dccToast.failedAtGateway')
+        : dcc.viaVpn && dcc.outcome === 'http_error'
+          ? t('dccToast.failedAtClient')
+          : null;
+
   useEffect(() => {
     fetch('/api/owner')
       .then((r) => r.json())
@@ -55,7 +66,7 @@ export default function DccErrorToast({ toastId, title, dcc }: Props) {
         <div className="flex-1 min-w-0">
           <p className="text-sm font-semibold text-amber-900 leading-snug">{title}</p>
           <p className="text-xs text-amber-700 mt-0.5">
-            DCC {dcc.outcome} · <span className="font-mono">{dcc.path}</span>
+            {dcc.proxyError ? t('dccToast.vpnProxyError') : `DCC ${dcc.outcome}`} · <span className="font-mono">{dcc.path}</span>
           </p>
           <p className="text-[11px] text-amber-600 mt-0.5 underline underline-offset-2">
             {t('dccToast.clickForDetails')}
@@ -84,6 +95,8 @@ export default function DccErrorToast({ toastId, title, dcc }: Props) {
             <Row label={t('dccToast.labelAction')} value={title} />
             <Row label={t('dccToast.labelEndpoint')} value={dcc.path} mono />
             <Row label={t('dccToast.labelOutcome')} value={dcc.outcome} />
+            {failedAt && <Row label={t('dccToast.labelFailedAt')} value={failedAt} />}
+            {dcc.proxyError && <Row label={t('dccToast.labelProxyError')} value={dcc.proxyError} />}
             <Row label={t('dccToast.labelMessage')} value={dcc.message} />
             {dcc.httpStatus != null && (
               <Row label={t('dccToast.labelHttpStatus')} value={String(dcc.httpStatus)} />

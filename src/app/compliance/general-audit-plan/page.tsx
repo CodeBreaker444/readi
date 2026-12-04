@@ -2,6 +2,7 @@
 
 
 import { useAuthorization } from '@/components/authorization/AuthorizationProvider';
+import { StatCard } from '@/components/dashboard/StatCard';
 import { ComplianceRequirement, getComplianceRequirementsColumns } from '@/components/tables/ComplianceReqColumn';
 import { TablePagination } from '@/components/tables/Pagination';
 import { Button } from '@/components/ui/button';
@@ -439,50 +440,44 @@ export default function GeneralAuditPlanPage() {
           </div>
         )}
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {(
             [
               {
                 labelKey: 'compliance.generalAuditPlan.stats.totalRequirements',
                 value: stats.total,
                 icon: ShieldCheck,
-                color: 'text-violet-400',
-                iconBg: isDark ? 'bg-violet-500/10' : 'bg-violet-50',
+                accent: '#8b5cf6',
+                iconBg: 'bg-violet-500/10',
+                iconColor: 'text-violet-500',
               },
               {
                 labelKey: 'compliance.generalAuditPlan.stats.compliant',
                 value: stats.compliant,
                 icon: CheckCircle2,
-                color: 'text-emerald-400',
-                iconBg: isDark ? 'bg-emerald-500/10' : 'bg-emerald-50',
+                accent: '#10b981',
+                iconBg: 'bg-emerald-500/10',
+                iconColor: 'text-emerald-500',
               },
               {
                 labelKey: 'compliance.generalAuditPlan.stats.partialNonCompliant',
                 value: stats.partial + stats.non_compliant,
                 icon: AlertTriangle,
-                color: 'text-amber-400',
-                iconBg: isDark ? 'bg-amber-500/10' : 'bg-amber-50',
+                accent: '#f59e0b',
+                iconBg: 'bg-amber-500/10',
+                iconColor: 'text-amber-500',
               },
               {
                 labelKey: 'compliance.generalAuditPlan.stats.notApplicable',
                 value: stats.not_applicable,
                 icon: MinusCircle,
-                color: 'text-slate-400',
-                iconBg: isDark ? 'bg-slate-500/10' : 'bg-slate-100',
+                accent: '#64748b',
+                iconBg: 'bg-slate-500/10',
+                iconColor: 'text-slate-500',
               },
             ] as const
-          ).map(({ labelKey, value, icon: Icon, color, iconBg }) => (
-            <div key={labelKey} className={`rounded-xl border p-4 ${cardBg}`}>
-              <div className="flex items-center justify-between mb-3">
-                <p className={`text-[11px] font-medium uppercase tracking-wider ${textMuted}`}>
-                  {t(labelKey)}
-                </p>
-                <div className={`w-7 h-7 rounded-lg flex items-center justify-center ${iconBg}`}>
-                  <Icon size={14} className={color} />
-                </div>
-              </div>
-              <p className={`text-2xl font-bold ${textPrimary}`}>{value}</p>
-            </div>
+          ).map(({ labelKey, ...card }) => (
+            <StatCard key={labelKey} label={t(labelKey)} isDark={isDark} loading={loading} {...card} />
           ))}
         </div>
 

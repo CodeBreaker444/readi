@@ -23,7 +23,7 @@ async function fetchFlytbaseGutmaFile(
   organizationId: number | null
 ): Promise<File> {
   const creds = organizationId
-    ? await getOrganizationCredentials(organizationId)
+    ? await getOrganizationCredentials(organizationId, ownerId)
     : (await getFlytbaseCredentials(userId)) ?? (await getFlytbaseCredentialsForCompany(ownerId, userId));
   if (!creds) throw new Error('No FlytBase integration configured.');
 

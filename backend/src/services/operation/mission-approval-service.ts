@@ -2,6 +2,7 @@ import { env } from '@/backend/config/env';
 import { authorizeMissionWithDFlight, isReportableDFlightFailure } from '@/backend/services/integrations/dflight-mission-authorization-service';
 import type { SessionUser } from '@/lib/auth/server-session';
 import { prisma } from '@/lib/prisma';
+import { opmAutoAuthApprovalNote } from '@/lib/opm-auto-approval';
 import { sendNotificationEmail } from '../../../../lib/resend/mail';
 
 export type OpmApprovalStatus = 'PENDING' | 'APPROVED' | 'DENIED';
@@ -40,30 +41,83 @@ async function listDepartmentOpms(ownerId: number, department: string | null) {
   });
 }
 
+export interface AutoAuthOpm {
+  user_id: number;
+  email: string | null;
+  name: string;
+}
+
+/**
+ * The active OPM of the department who has Auto Auth enabled, if any. Requests from that
+ * department are approved in their name as soon as they arrive. With several, the oldest
+ * account decides, so the choice is stable.
+ */
+export async function findAutoAuthOpm(ownerId: number, department: string | null): Promise<AutoAuthOpm | null> {
+  if (!department) return null;
+  const opm = await prisma.public_users.findFirst({
+    where: { fk_owner_id: ownerId, user_active: 'Y', user_role: { in: DECIDER_ROLES }, department, opm_auto_auth: true },
+    orderBy: { user_id: 'asc' },
+    select: { user_id: true, email: true, first_name: true, last_name: true, username: true },
+  });
+  if (!opm) return null;
+  const name = `${opm.first_name ?? ''} ${opm.last_name ?? ''}`.trim() || opm.username || `#${opm.user_id}`;
+  return { user_id: opm.user_id, email: opm.email, name };
+}
+
 export interface ApprovalEligibility {
   required: boolean;
   department: string | null;
   opmCount: number;
+  /** Name of the department's OPM with Auto Auth on: the mission will be approved at once. */
+  autoAuthOpm?: string | null;
 }
 
 /** Drives the warning shown at the end of the mission creation modal. */
 export async function getApprovalEligibility(user: Requester): Promise<ApprovalEligibility> {
   if (!missionNeedsOpmApproval(user)) return { required: false, department: null, opmCount: 0 };
   const department = await getUserDepartment(user.userId);
+  const autoAuth = await findAutoAuthOpm(user.ownerId, department);
+  if (autoAuth) return { required: false, department, opmCount: 0, autoAuthOpm: autoAuth.name };
   const opms = await listDepartmentOpms(user.ownerId, department);
   return { required: true, department, opmCount: opms.length };
 }
 
-/** Values to persist on a mission row at creation time. */
+/**
+ * Values to persist on a mission row at creation time. When the pilot's department has an OPM
+ * with Auto Auth enabled, the mission is created already approved in that OPM's name.
+ */
 export async function buildInitialApproval(user: Requester) {
   if (!missionNeedsOpmApproval(user)) return null;
   const department = await getUserDepartment(user.userId);
-  return {
-    opm_approval_status: 'PENDING' as const,
+  const now = new Date();
+  const base = {
     opm_approval_department: department,
     opm_approval_requested_by_user_id: user.userId,
-    opm_approval_requested_at: new Date(),
+    opm_approval_requested_at: now,
   };
+  const autoAuth = await findAutoAuthOpm(user.ownerId, department);
+  if (autoAuth) {
+    return {
+      ...base,
+      opm_approval_status: 'APPROVED' as const,
+      opm_approval_decided_by_user_id: autoAuth.user_id,
+      opm_approval_decided_at: now,
+      opm_approval_note: opmAutoAuthApprovalNote(autoAuth.name),
+    };
+  }
+  return { ...base, opm_approval_status: 'PENDING' as const };
+}
+
+/** True when the approval built by `buildInitialApproval` still waits for an OPM decision. */
+export function isAwaitingApproval(approval: { opm_approval_status: string } | null | undefined): boolean {
+  return approval?.opm_approval_status === 'PENDING';
+}
+
+/** Id of the Auto Auth OPM who approved the mission at creation, if it was approved that way. */
+export function autoAuthDeciderId(approval: Record<string, unknown> | null | undefined): number | null {
+  if (approval?.opm_approval_status !== 'APPROVED') return null;
+  const id = approval.opm_approval_decided_by_user_id;
+  return typeof id === 'number' ? id : null;
 }
 
 async function notifyUsers(
@@ -143,6 +197,28 @@ export async function notifyApprovalRequested(
     'Mission approval requested',
     `${user.fullname} submitted mission ${label} for approval${department ? ` (${department})` : ' — no department/OPM is set for this pilot'}.`,
     { mission_id: first.pilot_mission_id, task_code: first.mission_code, from_user_id: user.userId, department },
+  );
+}
+
+/** Tell the Auto Auth OPM which mission was approved in their name (nothing to decide). */
+export async function notifyAutoAuthApproved(
+  user: Requester,
+  opmUserId: number,
+  missions: { pilot_mission_id: number; mission_code: string | null }[],
+) {
+  if (!missions.length) return;
+  const opm = await prisma.public_users.findUnique({ where: { user_id: opmUserId }, select: { user_id: true, email: true } });
+  if (!opm) return;
+  const first = missions[0];
+  const label = missions.length > 1
+    ? `${first.mission_code} (+${missions.length - 1} recurring)`
+    : first.mission_code ?? `#${first.pilot_mission_id}`;
+  await notifyUsers(
+    user.ownerId,
+    [opm],
+    'Mission auto-approved',
+    `Mission ${label} submitted by ${user.fullname} was approved automatically because Auto Auth is enabled for you.`,
+    { mission_id: first.pilot_mission_id, task_code: first.mission_code, from_user_id: user.userId, auto_auth: true },
   );
 }
 

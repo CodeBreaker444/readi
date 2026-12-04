@@ -75,7 +75,21 @@ export interface FlightLog {
   download_url: string;
 }
 
-export async function getFlightLogsForMission(missionId: number): Promise<FlightLog[]> {
+/**
+ * mission_flight_logs has no owner column, so every lookup by a client-supplied
+ * mission id must first confirm the mission belongs to the caller's company.
+ */
+async function assertMissionOwned(missionId: number, ownerId: number) {
+  const mission = await prisma.pilot_mission.findFirst({
+    where: { pilot_mission_id: missionId, fk_owner_id: ownerId },
+    select: { status_name: true },
+  });
+  if (!mission) throw Object.assign(new Error('Mission not found'), { code: 'MISSION_NOT_FOUND' });
+  return mission;
+}
+
+export async function getFlightLogsForMission(missionId: number, ownerId: number): Promise<FlightLog[]> {
+  await assertMissionOwned(missionId, ownerId);
   const data = await prisma.mission_flight_logs.findMany({
     where: { fk_mission_id: BigInt(missionId) },
     orderBy: { uploaded_at: 'desc' },
@@ -111,7 +125,8 @@ export interface FlightLogWaypointsResult {
  * Reads the most recently attached/uploaded flight log for a mission 
  * and parses its GUTMA waypoints for use in the Flight Path Map.
  */
-export async function getFlightLogWaypoints(missionId: number): Promise<FlightLogWaypointsResult | null> {
+export async function getFlightLogWaypoints(missionId: number, ownerId: number): Promise<FlightLogWaypointsResult | null> {
+  await assertMissionOwned(missionId, ownerId);
   const log = await prisma.mission_flight_logs.findFirst({
     where: { fk_mission_id: BigInt(missionId) },
     orderBy: { uploaded_at: 'desc' },
@@ -359,6 +374,7 @@ async function extractSerialNumberFromFile(file: File): Promise<string | null> {
 export async function uploadManualFlightLog(
   missionId: number,
   userId: number,
+  ownerId: number,
   file: File
 ): Promise<void> {
   const MAX_SIZE = 50 * 1024 * 1024;
@@ -369,11 +385,8 @@ export async function uploadManualFlightLog(
     throw new Error(`Invalid file type. Allowed: ${ALLOWED_EXTENSIONS.join(', ')}`);
   }
 
-  const mission = await prisma.pilot_mission.findUnique({
-    where: { pilot_mission_id: missionId },
-    select: { status_name: true },
-  });
-  assertMissionEditable(mission?.status_name);
+  const mission = await assertMissionOwned(missionId, ownerId);
+  assertMissionEditable(mission.status_name);
 
   // Validate serial number from log matches one of the mission's drone components
   const missionDroneSerials = await getDroneSerialNumbersForMission(missionId);
@@ -427,11 +440,8 @@ export async function attachFlytbaseFlightLog(
   flightId: string,
   organizationId: number | null = null
 ): Promise<{ missionCode: string | null }> {
-  const mission = await prisma.pilot_mission.findUnique({
-    where: { pilot_mission_id: missionId },
-    select: { status_name: true },
-  });
-  assertMissionEditable(mission?.status_name);
+  const mission = await assertMissionOwned(missionId, ownerId);
+  assertMissionEditable(mission.status_name);
 
   // A flight log can only ever be attached to one mission — reject if it's already linked
   // to a mission within this same company (mission_flight_logs has no owner column of its
@@ -451,7 +461,7 @@ export async function attachFlytbaseFlightLog(
   }
 
   const creds = organizationId
-    ? await getOrganizationCredentials(organizationId)
+    ? await getOrganizationCredentials(organizationId, ownerId)
     : (await getFlytbaseCredentials(userId)) ?? (await getFlytbaseCredentialsForCompany(ownerId, userId));
   if (!creds) throw new Error('No FlytBase integration configured. Please add your API token first.');
 

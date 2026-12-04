@@ -1,4 +1,16 @@
 {
+  "authModal": {
+    "title": "Authorization Required",
+    "enterPin": "Enter your 6-digit authorization PIN",
+    "signedNote": "This action will be cryptographically signed",
+    "noPin": "You have not set up your authorization PIN yet. Please go to Settings → Security to configure it before authorizing actions.",
+    "loadingKey": "Loading authorization key...",
+    "signing": "Signing transaction…",
+    "cancel": "Cancel",
+    "loadFailed": "Failed to load authorization data. Please try again.",
+    "incorrectPin": "Incorrect PIN. Please try again.",
+    "failed": "Authorization failed. Please try again."
+  },
   "common": {
     "save": "Save",
     "cancel": "Cancel",
@@ -170,6 +182,10 @@
     "monthsAgo": "{{count}} months ago"
   },
   "team": {
+    "autoAuth": "Auto Auth",
+    "autoAuthTooltip": "Auto Auth is on: every mission approval request sent to this OPM is approved automatically.",
+    "autoAuthInactiveTooltip": "Auto Auth is on but has no effect: this OPM is inactive, so their requests wait for another OPM.",
+    "autoAuthNoDepartmentTooltip": "Auto Auth is on but has no effect: this OPM has no department, so no request reaches them. Set a department to use it.",
     "rolesPermissionsToast": {
       "loadFailed": "Failed to load role permissions",
       "saved": "{{role}} permissions saved",
@@ -196,6 +212,7 @@
     "sending": "Sending…",
     "pending": "Pending",
     "pendingActivation": "Pending Activation",
+    "you": "You",
     "manager": "Manager",
     "viewer": "Viewer",
     "username": "Username",
@@ -1039,7 +1056,8 @@
       "searchLogbook": "Search Logbook",
       "edit": "Edit",
       "delete": "Delete",
-      "view": "View"
+      "view": "View",
+      "complete": "Complete"
     },
     "modal": {
       "addPlanningTitle": "Add Planning Request",
@@ -1993,6 +2011,8 @@
         "manualUpload": "Manual Upload",
         "chooseFile": "Choose GUTMA file (.zip, .json, .xml)",
         "uploading": "Uploading…",
+        "orgClientScopeNote": "Only organizations assigned to you and linked to this mission's client are listed.",
+        "noClientOrganizations": "No organization assigned to you is linked to this mission's client. Ask an admin to link one in C2 Config.",
         "fetchFromFlytbase": "Fetch from Control Center",
         "fetchFlights": "Fetch Flights",
         "attachFlight": "Attach Selected Flight Log",
@@ -2197,6 +2217,8 @@
     },
     "importOperation": {
       "dialogTitle": "Import Mission from ccPlatform",
+      "orgClientScopeNote": "Only organizations assigned to you and linked to the selected client are listed.",
+      "noClientOrganizations": "No organization assigned to you is linked to this client. Ask an admin to link one in C2 Config.",
       "steps": {
         "client": "Client",
         "logFile": "Log File",
@@ -2540,6 +2562,7 @@
       "requestedFor": "Requested for",
       "receivedAt": "Received",
       "noOpmNeeded": "The flight request location is inside the operation zones of the selected system — no OPM authorization is needed.",
+      "noOpmNeededPlan": "The mission plan is inside the geofence of the selected system and clear of red and unsurveyed zones — no OPM authorization is needed.",
       "createdLinked": "Mission created and linked to flight request {{request}}",
       "linkFailed": "Mission created, but linking the flight request failed: {{error}}",
       "loadError": "Could not load the flight request"
@@ -2550,15 +2573,23 @@
         "approved": "OPM approved",
         "denied": "OPM denied",
         "admin_approved": "Admin approved",
-        "admin_denied": "Admin denied"
+        "admin_denied": "Admin denied",
+        "auto_approved": "Auto-approved"
+      },
+      "autoNote": {
+        "flightRequest": "Auto-approved: linked to flight request {{ref}}, whose location is inside the operation zones of the mission system.",
+        "geofence": "Auto-approved: the mission plan is inside the geofence of the system and clear of red and unsurveyed zones.",
+        "opmAutoAuth": "Auto-approved: Auto Auth is enabled for OPM {{name}}."
       },
       "submittedToast": "Mission submitted for OPM approval",
+      "autoAuthToast": "Mission approved automatically (OPM Auto Auth)",
       "modal": {
         "title": "OPM approval required",
         "willBeSubmitted": "This mission will be submitted to the OPMs of {{department}} ({{count}}). It appears on the daily board and can be started once one of them approves it.",
         "noOpm": "No OPM is assigned, so this request will be sent to active Admins. It stays pending (and off the daily board) until an Admin decides or an OPM is assigned to {{department}}.",
         "noDepartment": "You are not assigned to a department, so no OPM is assigned and this request will be sent to active Admins. It stays pending (and off the daily board) until an Admin decides.",
-        "submitButton": "Submit for approval"
+        "submitButton": "Submit for approval",
+        "autoAuth": "{{name}}, the OPM of your department, has Auto Auth enabled — this mission will be approved automatically."
       },
       "detail": {
         "pending": "Waiting for OPM approval ({{department}}). The mission cannot be started until approved.",
@@ -2596,7 +2627,18 @@
         "denyTitle": "Deny mission {{code}}?",
         "denyDesc": "The pilot is notified. You can add a reason.",
         "denyPlaceholder": "Reason (optional)",
-        "pageOf": "Page {{page}} of {{total}} · {{count}} requests"
+        "approveSelected": "Approve selected ({{count}})",
+        "selectedCount": "{{count}} selected",
+        "clearSelection": "Clear",
+        "selectAll": "Select all pending requests on this page",
+        "selectRow": "Select request {{code}}",
+        "bulkApprovedToast": "{{count}} request(s) approved",
+        "bulkFailedToast": "{{count}} request(s) could not be approved",
+        "denySelected": "Deny selected ({{count}})",
+        "denySelectedTitle": "Deny {{count}} selected request(s)?",
+        "denySelectedDesc": "Each pilot is notified. The reason, if you add one, is saved on every selected request.",
+        "bulkDeniedToast": "{{count}} request(s) denied",
+        "bulkDenyFailedToast": "{{count}} request(s) could not be denied"
       }
     }
   },
@@ -2701,7 +2743,14 @@
     "reportHint": "Report this error to the admin team.",
     "reported": "Reported ✓",
     "reporting": "Reporting…",
-    "reportBug": "Report Bug"
+    "reportBug": "Report Bug",
+    "vpnProxyError": "VPN proxy error",
+    "labelFailedAt": "Where it failed",
+    "labelProxyError": "VPN proxy error",
+    "failedAtVpn": "VPN proxy, not the client's server. The client never received the request.",
+    "failedAtVpnNetwork": "VPN proxy or tunnel unreachable, not the client's server.",
+    "failedAtClient": "Client's server (the request passed through the VPN proxy).",
+    "failedAtGateway": "VPN tunnel or client's server unreachable (gateway error). Check the VPN first."
   },
   "dflightErrorToast": {
     "title": "D-Flight Error Details",
@@ -4015,6 +4064,13 @@
         "orgIdPlaceholder": "e.g. 68eb444ff8f677264bfd4cb4",
         "apiToken": "API Token",
         "apiTokenPlaceholder": "Paste your FlytBase API token",
+        "apiTokenKeepPlaceholder": "Leave blank to keep the current token",
+        "client": "Linked Client (optional)",
+        "clientPlaceholder": "Select a client",
+        "clientHint": "Flight logs for this client's missions will preselect this organization.",
+        "noClient": "No client",
+        "edit": "Edit Organization",
+        "save": "Save Changes",
         "create": "Create Organization",
         "creating": "Creating...",
         "verifying": "Verifying...",
@@ -4024,12 +4080,15 @@
         "table": {
           "name": "Name",
           "orgId": "Org ID",
+          "client": "Client",
           "createdAt": "Created",
           "actions": "Actions"
         },
         "toasts": {
           "created": "Organization created successfully",
           "createFailed": "Failed to create organization",
+          "updated": "Organization updated",
+          "updateFailed": "Failed to update organization",
           "deleted": "Organization deleted",
           "deleteFailed": "Failed to delete organization",
           "loadFailed": "Failed to load organizations"
@@ -4406,7 +4465,12 @@
     "usernameTaken": "Username is already taken",
     "usernameInvalid": "Username must be at least 3 characters (lowercase, numbers, underscores only)",
     "emailInvalid": "Please enter a valid email address",
-    "contractDatesInvalid": "Contract end date must be after start date"
+    "contractDatesInvalid": "Contract end date must be after start date",
+    "websiteInvalid": "Please enter a valid website URL (e.g. https://example.com)",
+    "phoneInvalid": "Please enter a valid phone number (6–15 digits; +, spaces, dashes and brackets allowed)",
+    "postalCodeInvalid": "Postal code may only contain letters, numbers, spaces and dashes",
+    "clientCodeInvalid": "Client code may only contain letters, numbers, dashes and underscores",
+    "creditLimitInvalid": "Credit limit must be a positive number"
   },
   "reportIssueToast": {
     "openTicketExists": "This system already has an open maintenance ticket.",
@@ -6096,6 +6160,14 @@
           "resend": "Resend",
           "resent": "Callback delivered",
           "resendFailed": "Resend failed"
+        },
+        "vpn": {
+          "title": "VPN Proxy",
+          "subtitle": "DCC traffic for this company goes through the VPN proxy. Every call carries the X-Proxy-Key header, and flight requests that arrive without it are rejected. The administrator manages the key.",
+          "proxy": "Proxy",
+          "key": "Key",
+          "callbackHint": "Use the proxy address as the client's callback / status URL.",
+          "noProxyYet": "No client callback / status URL yet. Set it to the VPN proxy address below."
         },
         "integrations": {
           "title": "Client Integrations",

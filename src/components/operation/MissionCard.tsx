@@ -225,15 +225,17 @@ export function MissionCard({ mission, draggable, onDragStart, onViewDetails, on
                 {mission.op_type}
               </Badge>
             )}
-            <Badge
+             {mission.client_name&&(
+               <Badge
               variant="outline"
               className={isDark
                 ? "border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0 text-[10px] text-emerald-400"
                 : "border-emerald-200 bg-emerald-50 px-1.5 py-0 text-[10px] text-emerald-700"
               }
             >
-              {mission.client_name || "—"}
+              {mission.client_name}
             </Badge>
+             )}
             {mission.mission_group_label && (
               <Badge variant="secondary" className="px-1.5 py-0 text-[10px]">
                 <Tag className="mr-0.5 h-2.5 w-2.5" />
@@ -279,7 +281,7 @@ export function MissionCard({ mission, draggable, onDragStart, onViewDetails, on
             <span className={cn("h-1.5 w-1.5 rounded-full", statusCfg.dot)} />
             {t(STATUS_LABEL_KEY[mission.mission_status_code] ?? STATUS_LABEL_KEY["00"])}
           </span>
-          <OpmApprovalBadge status={mission.opm_approval_status} decidedByAdmin={mission.opm_approval_decided_by_admin} isDark={isDark} />
+          <OpmApprovalBadge status={mission.opm_approval_status} decidedByAdmin={mission.opm_approval_decided_by_admin} autoApproved={mission.opm_approval_auto} isDark={isDark} />
           {dflightBadge && (
             <span className={cn("inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-medium", dflightBadge.className)}>
               {dflightBadge.label}

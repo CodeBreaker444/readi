@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
     Table,
@@ -28,9 +29,9 @@ import {
 } from '@/components/ui/table';
 import { flexRender, type Table as ReactTable } from '@tanstack/react-table';
 import { Eye, EyeOff, Loader2, Search } from 'lucide-react';
-import { ReactNode, useState } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Organization, UserWithAccess } from '../tables/ConfigColumns';
+import { LinkableClient, Organization, UserWithAccess } from '../tables/ConfigColumns';
 
 export interface DeleteAlertDialogProps {
   open: boolean;
@@ -43,14 +44,23 @@ export interface OrgDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSubmit: (form: OrgForm) => Promise<void>;
+  /** When set, the dialog edits this organization instead of creating one. */
+  editingOrg?: Organization | null;
+  clients: LinkableClient[];
   isDark: boolean;
 }
- 
+
 export interface OrgForm {
   name: string;
   orgId: string;
+  /** Blank in edit mode means keep the stored token. */
   apiToken: string;
+  /** '' means no client linked. */
+  clientId: string;
 }
+
+const NO_CLIENT = '__none__';
+const EMPTY_ORG_FORM: OrgForm = { name: '', orgId: '', apiToken: '', clientId: '' };
  
 export interface EditUserDialogProps {
   open: boolean;
@@ -109,11 +119,27 @@ export function DeleteAlertDialog({ open, onOpenChange, onConfirm, isDark }: Del
 }
 
 
-export function OrgDialog({ open, onOpenChange, onSubmit, isDark }: OrgDialogProps) {
+export function OrgDialog({ open, onOpenChange, onSubmit, editingOrg, clients, isDark }: OrgDialogProps) {
   const { t } = useTranslation();
-  const [form, setForm] = useState({ name: '', orgId: '', apiToken: '' });
+  const isEdit = !!editingOrg;
+  const [form, setForm] = useState<OrgForm>(EMPTY_ORG_FORM);
   const [showToken, setShowToken] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    setForm(
+      editingOrg
+        ? {
+            name: editingOrg.name,
+            orgId: editingOrg.org_id,
+            apiToken: '',
+            clientId: editingOrg.client_id ? String(editingOrg.client_id) : '',
+          }
+        : EMPTY_ORG_FORM,
+    );
+    setShowToken(false);
+  }, [open, editingOrg]);
 
   const inputClass = isDark
     ? 'bg-slate-800/60 border-slate-700 text-white placeholder:text-slate-500 focus-visible:ring-violet-500/40 focus-visible:border-violet-500'
@@ -124,14 +150,16 @@ export function OrgDialog({ open, onOpenChange, onSubmit, isDark }: OrgDialogPro
     setSubmitting(true);
     try {
       await onSubmit(form);
-      setForm({ name: '', orgId: '', apiToken: '' });
+      setForm(EMPTY_ORG_FORM);
+    } catch {
+      // parent already surfaced the error; keep the form so the user can fix it
     } finally {
       setSubmitting(false);
     }
   };
 
   const handleOpenChange = (val: boolean) => {
-    if (!val) setForm({ name: '', orgId: '', apiToken: '' });
+    if (!val) setForm(EMPTY_ORG_FORM);
     onOpenChange(val);
   };
 
@@ -140,7 +168,7 @@ export function OrgDialog({ open, onOpenChange, onSubmit, isDark }: OrgDialogPro
       <DialogContent className={`max-w-md ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white'}`}>
         <DialogHeader>
           <DialogTitle className={`text-base font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-            {t('flytbase.c2Config.organizations.add')}
+            {isEdit ? t('flytbase.c2Config.organizations.edit') : t('flytbase.c2Config.organizations.add')}
           </DialogTitle>
         </DialogHeader>
 
@@ -183,9 +211,13 @@ export function OrgDialog({ open, onOpenChange, onSubmit, isDark }: OrgDialogPro
                 type={showToken ? 'text' : 'password'}
                 value={form.apiToken}
                 onChange={(e) => setForm({ ...form, apiToken: e.target.value.trim() })}
-                placeholder={t('flytbase.c2Config.organizations.apiTokenPlaceholder')}
+                placeholder={
+                  isEdit
+                    ? t('flytbase.c2Config.organizations.apiTokenKeepPlaceholder')
+                    : t('flytbase.c2Config.organizations.apiTokenPlaceholder')
+                }
                 className={`h-9 pr-10 text-sm font-mono ${inputClass}`}
-                required
+                required={!isEdit}
               />
               <button
                 type="button"
@@ -195,6 +227,31 @@ export function OrgDialog({ open, onOpenChange, onSubmit, isDark }: OrgDialogPro
                 {showToken ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="orgClient" className={`text-xs font-medium ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+              {t('flytbase.c2Config.organizations.client')}
+            </Label>
+            <Select
+              value={form.clientId || NO_CLIENT}
+              onValueChange={(v) => setForm({ ...form, clientId: v === NO_CLIENT ? '' : v })}
+            >
+              <SelectTrigger id="orgClient" className={`h-9 w-full text-sm ${inputClass}`}>
+                <SelectValue placeholder={t('flytbase.c2Config.organizations.clientPlaceholder')} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={NO_CLIENT}>{t('flytbase.c2Config.organizations.noClient')}</SelectItem>
+                {clients.map((c) => (
+                  <SelectItem key={c.client_id} value={String(c.client_id)}>
+                    {c.client_name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p className={`text-[11px] ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+              {t('flytbase.c2Config.organizations.clientHint')}
+            </p>
           </div>
 
           <div className="flex gap-2 justify-end pt-2">
@@ -218,6 +275,8 @@ export function OrgDialog({ open, onOpenChange, onSubmit, isDark }: OrgDialogPro
                   <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
                   {t('flytbase.c2Config.organizations.verifying')}
                 </>
+              ) : isEdit ? (
+                t('flytbase.c2Config.organizations.save')
               ) : (
                 t('flytbase.c2Config.organizations.create')
               )}

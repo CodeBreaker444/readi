@@ -1,4 +1,16 @@
 {
+  "authModal": {
+    "title": "Autorizzazione richiesta",
+    "enterPin": "Inserisci il tuo PIN di autorizzazione a 6 cifre",
+    "signedNote": "Questa azione verrà firmata crittograficamente",
+    "noPin": "Non hai ancora impostato il PIN di autorizzazione. Vai su Impostazioni → Sicurezza per configurarlo prima di autorizzare le azioni.",
+    "loadingKey": "Caricamento della chiave di autorizzazione...",
+    "signing": "Firma della transazione in corso…",
+    "cancel": "Annulla",
+    "loadFailed": "Impossibile caricare i dati di autorizzazione. Riprova.",
+    "incorrectPin": "PIN errato. Riprova.",
+    "failed": "Autorizzazione non riuscita. Riprova."
+  },
   "common": {
     "save": "Salva",
     "cancel": "Annulla",
@@ -170,6 +182,10 @@
     "monthsAgo": "{{count}} mesi fa"
   },
   "team": {
+    "autoAuth": "Auto Auth",
+    "autoAuthTooltip": "Auto Auth attiva: ogni richiesta di approvazione di missione inviata a questo OPM viene approvata automaticamente.",
+    "autoAuthInactiveTooltip": "L’Auto Auth è attiva ma non ha effetto: questo OPM non è attivo, quindi le richieste attendono un altro OPM.",
+    "autoAuthNoDepartmentTooltip": "L’Auto Auth è attiva ma non ha effetto: questo OPM non ha un reparto, quindi non riceve richieste. Imposta un reparto per usarla.",
     "rolesPermissionsToast": {
       "loadFailed": "Impossibile caricare i permessi dei ruoli",
       "saved": "Permessi di {{role}} salvati",
@@ -196,6 +212,7 @@
     "sending": "Invio in corso…",
     "pending": "In attesa",
     "pendingActivation": "Attivazione in attesa",
+    "you": "Tu",
     "manager": "Manager",
     "viewer": "Visualizzatore",
     "username": "Nome utente",
@@ -1036,7 +1053,8 @@
       "searchLogbook": "Cerca nel Registro",
       "edit": "Modifica",
       "delete": "Elimina",
-      "view": "Visualizza"
+      "view": "Visualizza",
+      "complete": "Completa"
     },
     "modal": {
       "addPlanningTitle": "Aggiungi Richiesta di Pianificazione",
@@ -1988,6 +2006,8 @@
         "manualUpload": "Caricamento manuale",
         "chooseFile": "Scegli file GUTMA (.zip, .json, .xml)",
         "uploading": "Caricamento…",
+        "orgClientScopeNote": "Sono elencate solo le organizzazioni assegnate a te e collegate al cliente di questa missione.",
+        "noClientOrganizations": "Nessuna organizzazione assegnata a te è collegata al cliente di questa missione. Chiedi a un amministratore di collegarne una in C2 Config.",
         "fetchFromFlytbase": "Recupera da Control Center",
         "fetchFlights": "Recupera voli",
         "attachFlight": "Allega log di volo selezionato",
@@ -2192,6 +2212,8 @@
     },
     "importOperation": {
       "dialogTitle": "Importa Missione da ccPlatform",
+      "orgClientScopeNote": "Sono elencate solo le organizzazioni assegnate a te e collegate al cliente selezionato.",
+      "noClientOrganizations": "Nessuna organizzazione assegnata a te è collegata a questo cliente. Chiedi a un amministratore di collegarne una in C2 Config.",
       "steps": {
         "client": "Cliente",
         "logFile": "File Log",
@@ -2534,6 +2556,7 @@
       "requestedFor": "Richiesta per",
       "receivedAt": "Ricevuta",
       "noOpmNeeded": "La posizione della richiesta è nelle zone operative del sistema selezionato — non serve l’autorizzazione OPM.",
+      "noOpmNeededPlan": "Il piano della missione è dentro il geofence del sistema selezionato e libero da zone rosse e non rilevate — non serve l’autorizzazione OPM.",
       "createdLinked": "Missione creata e collegata alla richiesta {{request}}",
       "linkFailed": "Missione creata, ma il collegamento alla richiesta non è riuscito: {{error}}",
       "loadError": "Impossibile caricare la richiesta di volo"
@@ -2544,15 +2567,23 @@
         "approved": "Approvata da OPM",
         "denied": "Rifiutata da OPM",
         "admin_approved": "Approvata da Admin",
-        "admin_denied": "Rifiutata da Admin"
+        "admin_denied": "Rifiutata da Admin",
+        "auto_approved": "Approvata automaticamente"
+      },
+      "autoNote": {
+        "flightRequest": "Approvata automaticamente: collegata alla richiesta di volo {{ref}}, la cui posizione è all'interno delle zone operative del sistema della missione.",
+        "geofence": "Approvata automaticamente: il piano di missione è all'interno del geofence del sistema e fuori dalle zone rosse e non rilevate.",
+        "opmAutoAuth": "Approvata automaticamente: l’Auto Auth è attiva per l’OPM {{name}}."
       },
       "submittedToast": "Missione inviata per approvazione OPM",
+      "autoAuthToast": "Missione approvata automaticamente (Auto Auth OPM)",
       "modal": {
         "title": "Approvazione OPM richiesta",
         "willBeSubmitted": "Questa missione sarà inviata agli OPM di {{department}} ({{count}}). Comparirà nella daily board e potrà essere avviata non appena uno di loro la approva.",
         "noOpm": "Nessun OPM è assegnato, quindi questa richiesta verrà inviata agli amministratori attivi. Resterà in attesa (e fuori dalla daily board) finché un amministratore non decide o viene assegnato un OPM a {{department}}.",
         "noDepartment": "Non sei assegnato a un reparto, quindi nessun OPM è assegnato e questa richiesta verrà inviata agli amministratori attivi. Resterà in attesa (e fuori dalla daily board) finché un amministratore non decide.",
-        "submitButton": "Invia per approvazione"
+        "submitButton": "Invia per approvazione",
+        "autoAuth": "{{name}}, l’OPM del tuo reparto, ha l’Auto Auth attiva — questa missione sarà approvata automaticamente."
       },
       "detail": {
         "pending": "In attesa di approvazione OPM ({{department}}). La missione non può essere avviata finché non è approvata.",
@@ -2590,7 +2621,18 @@
         "denyTitle": "Rifiutare la missione {{code}}?",
         "denyDesc": "Il pilota viene avvisato. Puoi aggiungere un motivo.",
         "denyPlaceholder": "Motivo (facoltativo)",
-        "pageOf": "Pagina {{page}} di {{total}} · {{count}} richieste"
+        "approveSelected": "Approva selezionate ({{count}})",
+        "selectedCount": "{{count}} selezionate",
+        "clearSelection": "Annulla",
+        "selectAll": "Seleziona tutte le richieste in attesa di questa pagina",
+        "selectRow": "Seleziona la richiesta {{code}}",
+        "bulkApprovedToast": "{{count}} richieste approvate",
+        "bulkFailedToast": "{{count}} richieste non approvate",
+        "denySelected": "Rifiuta selezionate ({{count}})",
+        "denySelectedTitle": "Rifiutare {{count}} richieste selezionate?",
+        "denySelectedDesc": "Ogni pilota viene avvisato. Il motivo, se lo aggiungi, viene salvato su ogni richiesta selezionata.",
+        "bulkDeniedToast": "{{count}} richieste rifiutate",
+        "bulkDenyFailedToast": "{{count}} richieste non rifiutate"
       }
     }
   },
@@ -2695,7 +2737,14 @@
     "reportHint": "Segnala questo errore al team amministrativo.",
     "reported": "Segnalato ✓",
     "reporting": "Segnalazione…",
-    "reportBug": "Segnala bug"
+    "reportBug": "Segnala bug",
+    "vpnProxyError": "Errore del proxy VPN",
+    "labelFailedAt": "Dove si è verificato l'errore",
+    "labelProxyError": "Errore del proxy VPN",
+    "failedAtVpn": "Proxy VPN, non il server del cliente. Il cliente non ha ricevuto la richiesta.",
+    "failedAtVpnNetwork": "Proxy VPN o tunnel non raggiungibile, non il server del cliente.",
+    "failedAtClient": "Server del cliente (la richiesta è passata dal proxy VPN).",
+    "failedAtGateway": "Tunnel VPN o server del cliente non raggiungibile (errore di gateway). Controlla prima la VPN."
   },
   "dflightErrorToast": {
     "title": "Dettagli errore D-Flight",
@@ -4010,6 +4059,13 @@
         "orgIdPlaceholder": "es. 68eb444ff8f677264bfd4cb4",
         "apiToken": "Token API",
         "apiTokenPlaceholder": "Incolla il tuo token API FlytBase",
+        "apiTokenKeepPlaceholder": "Lascia vuoto per mantenere il token attuale",
+        "client": "Cliente collegato (facoltativo)",
+        "clientPlaceholder": "Seleziona un cliente",
+        "clientHint": "I log di volo delle missioni di questo cliente preselezioneranno questa organizzazione.",
+        "noClient": "Nessun cliente",
+        "edit": "Modifica Organizzazione",
+        "save": "Salva modifiche",
         "create": "Crea Organizzazione",
         "creating": "Creazione...",
         "verifying": "Verifica...",
@@ -4019,12 +4075,15 @@
         "table": {
           "name": "Nome",
           "orgId": "ID Org",
+          "client": "Cliente",
           "createdAt": "Creato",
           "actions": "Azioni"
         },
         "toasts": {
           "created": "Organizzazione creata con successo",
           "createFailed": "Impossibile creare l'organizzazione",
+          "updated": "Organizzazione aggiornata",
+          "updateFailed": "Impossibile aggiornare l'organizzazione",
           "deleted": "Organizzazione eliminata",
           "deleteFailed": "Impossibile eliminare l'organizzazione",
           "loadFailed": "Impossibile caricare le organizzazioni"
@@ -4401,7 +4460,12 @@
     "usernameTaken": "Il nome utente è già in uso",
     "usernameInvalid": "Il nome utente deve contenere almeno 3 caratteri (solo minuscole, numeri e trattini bassi)",
     "emailInvalid": "Inserisci un indirizzo email valido",
-    "contractDatesInvalid": "La data di fine contratto deve essere successiva alla data di inizio"
+    "contractDatesInvalid": "La data di fine contratto deve essere successiva alla data di inizio",
+    "websiteInvalid": "Inserisci un URL del sito web valido (es. https://example.com)",
+    "phoneInvalid": "Inserisci un numero di telefono valido (6–15 cifre; sono ammessi +, spazi, trattini e parentesi)",
+    "postalCodeInvalid": "Il codice postale può contenere solo lettere, numeri, spazi e trattini",
+    "clientCodeInvalid": "Il codice cliente può contenere solo lettere, numeri, trattini e trattini bassi",
+    "creditLimitInvalid": "Il limite di credito deve essere un numero positivo"
   },
   "reportIssueToast": {
     "openTicketExists": "Questo sistema ha già un ticket di manutenzione aperto.",
@@ -6087,6 +6151,14 @@
           "resent": "Callback consegnato",
           "resendFailed": "Reinvio non riuscito"
         },
+        "vpn": {
+          "title": "Proxy VPN",
+          "subtitle": "Il traffico DCC di questa azienda passa dal proxy VPN. Ogni chiamata include l'header X-Proxy-Key e le richieste di volo che arrivano senza di esso vengono rifiutate. La chiave è gestita dall'amministratore.",
+          "proxy": "Proxy",
+          "key": "Chiave",
+          "callbackHint": "Usa l'indirizzo del proxy come URL di callback / stato del cliente.",
+          "noProxyYet": "Nessun URL di callback / stato del cliente. Impostalo sull'indirizzo del proxy VPN qui sotto."
+        },
         "integrations": {
           "title": "Integrazioni cliente",
           "subtitle": "Un'integrazione per cliente: dove vanno gli aggiornamenti, quali missioni riceve e la chiave API che Readi invia a ogni chiamata.",
@@ -7192,6 +7264,9 @@
     "SS003": "Impossibile terminare la sessione"
   },
   "apiMessages": {
+    "Auto Auth": "Auto Auth",
+    "Automatically approve every mission authorization request sent to this OPM. Requests from pilots of the OPM’s department are approved as soon as they are submitted.": "Approva automaticamente ogni richiesta di autorizzazione di missione inviata a questo OPM. Le richieste dei piloti del reparto dell’OPM sono approvate appena vengono inviate.",
+    "This OPM has no department, so no request reaches them and Auto Auth has no effect until a department is set.": "Questo OPM non ha un reparto, quindi non riceve richieste e l’Auto Auth non ha effetto finché non viene impostato un reparto.",
     "Authentication required": "Autenticazione richiesta",
     "Email and password are required": "Email e password sono obbligatorie",
     "Invalid email or password": "Email o password non valide",

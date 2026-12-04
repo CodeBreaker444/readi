@@ -1,6 +1,7 @@
 'use client';
 
 import { localizeText } from '@/lib/api-error-message';
+import DccVpnSettingsCard from '@/components/company/DccVpnSettingsCard';
 import DeleteOwnerDialog from '@/components/company/DeleteOwnerDialog';
 import LogoCropDialog from '@/components/company/LogoCropDialog';
 import { OwnerData } from '@/components/tables/OwnerColumn';
@@ -860,6 +861,11 @@ export default function CompanyDetailPage() {
                                         : <p className={fieldClass}>{featuresForm.daily_email_limit}</p>}
                                 </div>
                             </div>
+                        </div>
+
+                        {/* DCC VPN proxy: saved on its own, never through the generic company PUT */}
+                        <div className="mt-4">
+                            <DccVpnSettingsCard ownerId={id} isDark={isDark} cardClass={cardClass} />
                         </div>
                     </TabsContent>
 

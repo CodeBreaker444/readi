@@ -1,0 +1,2 @@
+ALTER TABLE public.dcc_callback_outbox
+  ADD COLUMN IF NOT EXISTS target VARCHAR(10) NOT NULL DEFAULT 'CALLBACK';

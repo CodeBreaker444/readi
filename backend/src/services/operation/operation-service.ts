@@ -4,11 +4,13 @@ import { assertMissionEditable, assertDFlightAuthorized, assertOpmApproved } fro
 import { AttachmentUploadResponse, CreateOperationSchema, ListOperationsQuerySchema, Operation, OperationAttachment, OperationsListResponse, UpdateOperationSchema } from '@/config/types/operation';
 import { getAdminDecidedMissionIds } from '@/backend/services/operation/mission-approval-service';
 import { unlinkFlightRequestsForMission } from '@/backend/services/mission/flight-request-mission-service';
+import { planSkipsOpmApproval } from '@/backend/services/mission/mission-plan-zone-service';
 import { prisma } from '@/lib/prisma';
 import { hasZones, readOperationZones } from '@/lib/operation-zones';
 import { buildS3Url, deleteFileFromS3, getPresignedDownloadUrl, REGION, uploadFileToS3 } from '@/lib/s3Client';
 import { sendMissionCreatedModuleEmail, sendMissionAssignedModuleEmail } from '../settings/module-email-notification-service';
 import { dateConversionUtcToLocal } from '@/backend/utils/date-utils';
+import { GEOFENCE_AUTO_APPROVAL_NOTE, parseAutoApproval } from '@/lib/opm-auto-approval';
 
 const STATUS_NAME_TO_ID: Record<string, number> = {
   PLANNED: 1,
@@ -135,6 +137,7 @@ opm_approval_status: true,
     tool: row.tool ? { tool_code: row.tool.tool_code, tool_name: row.tool.tool_name } : null,
     has_operation_zones: row.tool ? hasZones(readOperationZones(row.tool.tool_metadata)) : false,
     opm_approval_decided_by_admin: adminDecided.has(row.pilot_mission_id),
+    opm_approval_auto: row.opm_approval_status === 'APPROVED' && !!parseAutoApproval(row.opm_approval_note),
     actual_start: asUtc(row.actual_start),
     actual_end: asUtc(row.actual_end),
     pilot_name: row.users
@@ -225,6 +228,24 @@ export async function getOperation(id: number): Promise<Operation | null> {
   } as unknown as Operation;
 }
 
+/** The system or mission plan chosen for a mission does not exist or belongs to another company. */
+export class MissionLinkError extends Error {}
+
+/** A mission can only use a system and a mission plan of its own company. */
+async function assertOwnedLinks(ownerId: number, toolId?: number | null, missionPlanningId?: number | null) {
+  if (toolId) {
+    const tool = await prisma.tool.findFirst({ where: { tool_id: toolId, fk_owner_id: ownerId }, select: { tool_id: true } });
+    if (!tool) throw new MissionLinkError('The selected system was not found.');
+  }
+  if (missionPlanningId) {
+    const plan = await prisma.planning_logbook.findFirst({
+      where: { mission_planning_id: missionPlanningId, fk_owner_id: ownerId },
+      select: { mission_planning_id: true },
+    });
+    if (!plan) throw new MissionLinkError('The selected mission plan was not found.');
+  }
+}
+
 export async function createOperation(
   input: CreateOperationSchema,
   ownerId: number,
@@ -241,6 +262,8 @@ export async function createOperation(
   if (existing) {
     throw new Error(`An operation with code ${codeToChild} already exists.`);
   }
+
+  await assertOwnedLinks(ownerId, input.fk_tool_id, (input as any).fk_mission_planning_id);
 
   const fkLuc = input.fk_luc_procedure_id;
   if (!fkLuc) throw new Error('Procedure is required');
@@ -529,9 +552,15 @@ export async function updateOperation(id: number, input: UpdateOperationSchema, 
       dflight_skip_authorization: true,
       opm_approval_status: true,
       fk_mission_status_id: true,
+      fk_tool_id: true,
+      fk_mission_planning_id: true,
     },
   });
   assertMissionEditable(current?.status_name);
+
+  if (current?.fk_owner_id) {
+    await assertOwnedLinks(current.fk_owner_id, input.fk_tool_id, (input as any).fk_mission_planning_id);
+  }
 
   if (current?.opm_approval_status && current.opm_approval_status !== 'APPROVED') {
     const requestedStatus = (input as any).status_name as string | undefined;
@@ -624,6 +653,24 @@ export async function updateOperation(id: number, input: UpdateOperationSchema, 
     where: { pilot_mission_id: id },
     data: updatePayload,
   });
+
+  // A mission waiting for OPM approval that is moved onto a plan inside the system's geofence
+  // (clear of red / unsurveyed zones) needs no approval. A denied mission stays denied.
+  const linksChanged = input.fk_tool_id !== undefined || (input as any).fk_mission_planning_id !== undefined;
+  if (current?.fk_owner_id && current.opm_approval_status === 'PENDING' && linksChanged) {
+    const toolId = input.fk_tool_id !== undefined ? input.fk_tool_id : current.fk_tool_id;
+    const planId = (input as any).fk_mission_planning_id !== undefined ? (input as any).fk_mission_planning_id : current.fk_mission_planning_id;
+    if (await planSkipsOpmApproval(current.fk_owner_id, toolId, planId)) {
+      await prisma.pilot_mission.updateMany({
+        where: { pilot_mission_id: id, opm_approval_status: 'PENDING' },
+        data: {
+          opm_approval_status: 'APPROVED',
+          opm_approval_decided_at: new Date(),
+          opm_approval_note: GEOFENCE_AUTO_APPROVAL_NOTE,
+        },
+      });
+    }
+  }
 
   // Send mission assignment emails if pilot or observers changed
   const ownerId = current?.fk_owner_id;

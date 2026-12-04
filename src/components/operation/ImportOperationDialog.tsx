@@ -22,7 +22,7 @@ import { ImportStepIndicator } from './ImportStepIndicator';
 import { DroneComponent, MissionPlanningOption, OpType, PlanningOption } from './OperationModalTypes';
 import { PilotQualificationsSheet } from './PilotQualificationsSheet';
 import { ChevronLeft, ChevronRight, FileUp, Loader2 } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
@@ -36,7 +36,7 @@ interface DroneSystem   {
 }
 interface SelectOption  { id: number; name: string }
 interface Pilot         { user_id: number; first_name: string; last_name: string }
-interface FlytbaseOrganization { organization_id: number; org_name: string }
+interface FlytbaseOrganization { organization_id: number; org_name: string; client_id?: number | null }
 interface FlytbaseFlight {
     flight_id: string;
     flight_name?: string;
@@ -209,9 +209,7 @@ export default function ImportOperationDialog({ open, onClose, onSaved }: Import
         setLoadingOrgs(true);
         axios.get('/api/flytbase/my-organizations')
             .then((r) => {
-                const orgs = r.data.organizations ?? [];
-                setOrganizations(orgs);
-                if (orgs.length > 0) setOrganizationId(String(orgs[0].organization_id));
+                setOrganizations(r.data.organizations ?? []);
             })
             .catch(() => {})
             .finally(() => setLoadingOrgs(false));
@@ -226,6 +224,23 @@ export default function ImportOperationDialog({ open, onClose, onSaved }: Import
             .catch(() => toast.error(t(ns + '.toast.loadDronesError')))
             .finally(() => setLoadingDrones(false));
     }, [clientId]);
+
+    // Only the FlytBase orgs linked to the chosen client can be used for its import.
+    const clientOrganizations = useMemo(
+        () => organizations.filter((o) => o.client_id != null && String(o.client_id) === clientId),
+        [organizations, clientId],
+    );
+
+    // Select the first linked org whenever the client (or org list) changes, and
+    // drop a selection that belongs to another client. A manual pick among the
+    // client's own orgs is kept.
+    useEffect(() => {
+        setOrganizationId((prev) =>
+            clientOrganizations.some((o) => String(o.organization_id) === prev)
+                ? prev
+                : clientOrganizations[0] ? String(clientOrganizations[0].organization_id) : '',
+        );
+    }, [clientOrganizations]);
 
     const clientPlannings = plannings
         .filter((p) => String(p.fk_client_id) === clientId)
@@ -549,7 +564,7 @@ export default function ImportOperationDialog({ open, onClose, onSaved }: Import
                                 ns={ns}
                                 platform={platform}
                                 setPlatform={setPlatform}
-                                organizations={organizations}
+                                organizations={clientOrganizations}
                                 organizationId={organizationId}
                                 setOrganizationId={setOrganizationId}
                                 loadingOrgs={loadingOrgs}

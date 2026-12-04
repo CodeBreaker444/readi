@@ -208,9 +208,9 @@ async function dccPost(
     return { path, outcome: 'skipped', message: resolved.reason };
   }
 
-  const { url: base, apiKey } = resolved.endpoint;
+  const { url: base, apiKey, proxyKey } = resolved.endpoint;
   const url = `${base.replace(/\/$/, '')}${path}`;
-  const result = await sendDccRequest(url, path, body, apiKey);
+  const result = await sendDccRequest(url, path, body, apiKey, proxyKey);
 
   // Keep failures so they are retried by cron and can be resent manually.
   // Not for calls whose caller already aborts on failure (a late retry would contradict that).

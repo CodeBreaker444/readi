@@ -3,7 +3,7 @@ import 'server-only';
 import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import type { DccCallbackResult } from '@/types/dcc-callback';
-import { resolveDccEndpoint } from './dcc-settings-service';
+import { resolveDccEndpoint, resolveDccStatusEndpoint } from './dcc-settings-service';
 import { isRetryableResult, sendDccRequest } from './dcc-http';
 
 /** Seconds to wait after attempt N fails (index N-1). After the last entry the item is marked FAILED. */
@@ -12,9 +12,39 @@ const MAX_ATTEMPTS = BACKOFF_SECONDS.length + 1;
 /** Lease while a worker is sending, so two cron runs don't double-send. */
 const CLAIM_SECONDS = 120;
 
+/** CALLBACK = callback URL + path (DCC format); STATUS = the client's status URL (path is only a label). */
+export type DccOutboxTarget = 'CALLBACK' | 'STATUS';
+
 export interface DccTargetRef {
   clientId?: number | null;
   strict?: boolean;
+  target?: DccOutboxTarget;
+}
+
+/** Label stored as `path` for status-URL rows (shown in Undelivered callbacks). */
+export function statusOutboxLabel(status: string, missionId: string): string {
+  return `[status URL] ${status} · ${missionId}`.slice(0, 300);
+}
+
+/**
+ * A newer status for this mission is being sent: older queued status updates for it must never be
+ * delivered late (they would move the client's status backwards). Never throws.
+ */
+export async function supersedeStatusUpdates(ownerId: number, clientId: number, missionId: string): Promise<void> {
+  try {
+    await prisma.dcc_callback_outbox.updateMany({
+      where: {
+        fk_owner_id: ownerId,
+        fk_client_id: clientId,
+        target: 'STATUS',
+        status: { in: ['PENDING', 'FAILED'] },
+        body: { path: ['missionId'], equals: missionId },
+      },
+      data: { status: 'SUPERSEDED', next_attempt_at: null, updated_at: new Date() },
+    });
+  } catch (err: any) {
+    console.error('[DCC outbox] supersede failed:', err?.message ?? err);
+  }
 }
 
 function addSeconds(s: number): Date {
@@ -36,6 +66,7 @@ export async function enqueueFailedCallback(
         fk_owner_id: ownerId,
         fk_client_id: target.clientId ?? null,
         strict: target.strict ?? false,
+        target: target.target ?? 'CALLBACK',
         path,
         body: body === undefined ? Prisma.JsonNull : (body as Prisma.InputJsonValue),
         status: retry ? 'PENDING' : 'FAILED',
@@ -55,15 +86,20 @@ type OutboxRow = NonNullable<Awaited<ReturnType<typeof prisma.dcc_callback_outbo
 
 /** One send for an outbox row. Re-resolves the URL so config changes since the failure are honoured. */
 async function attempt(row: OutboxRow): Promise<DccCallbackResult> {
-  // Must never throw: one bad row (e.g. a key that can't be decrypted) would abort the whole cron batch.
   try {
-    const resolved = await resolveDccEndpoint(row.fk_owner_id, row.fk_client_id, row.strict ? 'EXTERNAL' : 'INTERNAL');
+    const origin = row.strict ? 'EXTERNAL' : 'INTERNAL';
+    const isStatus = row.target === 'STATUS';
+    const resolved = isStatus
+      ? await resolveDccStatusEndpoint(row.fk_owner_id, row.fk_client_id, origin)
+      : await resolveDccEndpoint(row.fk_owner_id, row.fk_client_id, origin);
     if (!resolved.ok) {
       return { path: row.path, outcome: 'skipped', message: resolved.reason };
     }
-    const { url: base, apiKey } = resolved.endpoint;
-    const url = `${base.replace(/\/$/, '')}${row.path}`;
-    return await sendDccRequest(url, row.path, row.body ?? undefined, apiKey);
+    // The proxy key is looked up again here (never stored in the queue), so a key change applies to retries.
+    const { url: base, apiKey, proxyKey } = resolved.endpoint;
+    // Status rows go to the status URL as is; their path is only a label.
+    const url = isStatus ? base : `${base.replace(/\/$/, '')}${row.path}`;
+    return await sendDccRequest(url, row.path, row.body ?? undefined, apiKey, proxyKey);
   } catch (err: any) {
     return { path: row.path, outcome: 'skipped', message: `Could not prepare the callback: ${err?.message ?? err}` };
   }
@@ -73,23 +109,23 @@ async function recordResult(row: OutboxRow, result: DccCallbackResult, auto: boo
   const attempts = row.attempts + 1;
   const base = { attempts, last_http_status: result.httpStatus ?? null, updated_at: new Date() };
 
+  // A status row superseded while it was being sent must stay SUPERSEDED (never re-scheduled).
+  const save = (data: Prisma.dcc_callback_outboxUpdateInput) =>
+    row.target === 'STATUS'
+      ? prisma.dcc_callback_outbox.updateMany({ where: { id: row.id, status: { not: 'SUPERSEDED' } }, data })
+      : prisma.dcc_callback_outbox.update({ where: { id: row.id }, data });
+
   if (result.outcome === 'success') {
-    await prisma.dcc_callback_outbox.update({
-      where: { id: row.id },
-      data: { ...base, status: 'SUCCESS', next_attempt_at: null, last_error: null },
-    });
+    await save({ ...base, status: 'SUCCESS', next_attempt_at: null, last_error: null });
     return;
   }
 
   const willRetry = auto && isRetryableResult(result) && attempts < MAX_ATTEMPTS;
-  await prisma.dcc_callback_outbox.update({
-    where: { id: row.id },
-    data: {
-      ...base,
-      status: willRetry ? 'PENDING' : 'FAILED',
-      next_attempt_at: willRetry ? addSeconds(BACKOFF_SECONDS[attempts - 1]) : null,
-      last_error: result.message,
-    },
+  await save({
+    ...base,
+    status: willRetry ? 'PENDING' : 'FAILED',
+    next_attempt_at: willRetry ? addSeconds(BACKOFF_SECONDS[attempts - 1]) : null,
+    last_error: result.message,
   });
 }
 

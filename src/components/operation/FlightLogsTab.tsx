@@ -212,6 +212,9 @@ export function FlightLogsTab({
             <Building2 className="h-3 w-3" />
             {t("operations.missionComplete.logs.organization", "Organization")}
           </label>
+          <p className={cn("text-[11px] mb-1.5", isDark ? "text-slate-500" : "text-slate-400")}>
+            {t("operations.missionComplete.logs.orgClientScopeNote", "Only organizations assigned to you and linked to this mission's client are listed.")}
+          </p>
           {orgLoading ? (
             <Skeleton className="h-9 w-full rounded-lg" />
           ) : organizations.length === 0 ? (
@@ -219,7 +222,7 @@ export function FlightLogsTab({
               "flex items-center gap-2 rounded-lg border px-3 py-2 text-xs",
               isDark ? "bg-amber-950/20 border-amber-800/30 text-amber-300" : "bg-amber-50 border-amber-200 text-amber-700"
             )}>
-              {t("operations.missionComplete.logs.noOrganizations", "No FlytBase organizations configured. Ask an admin to set one up.")}
+              {t("operations.missionComplete.logs.noClientOrganizations", "No organization assigned to you is linked to this mission's client. Ask an admin to link one in C2 Config.")}
             </div>
           ) : (
             <Select

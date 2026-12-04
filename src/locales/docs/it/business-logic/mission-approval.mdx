@@ -87,7 +87,7 @@ Per le missioni che richiedono approvazione, la richiesta di autorizzazione D-Fl
 ## Dove compare nell'app
 
 - **Nuova missione, ultimo passaggio:** un avviso che la missione sarà inviata per approvazione, con il reparto del pilota e il numero di OPM. Viene mostrato un avviso se il pilota non ha un reparto o il reparto non ha un OPM. La missione può comunque essere creata e resta in attesa, e gli admin vengono avvisati. L'avviso non viene mostrato agli utenti esenti.
-- **Richieste di volo → Interne:** l'elenco delle richieste con le azioni Approva e Rifiuta, un filtro (Tutte, In attesa, Approvate, Rifiutate) e un badge con il numero di richieste in attesa. **Esterne** conserva le richieste ricevute da altri sistemi.
+- **Richieste di volo → Interne:** l'elenco delle richieste con le azioni Approva e Rifiuta, un filtro (Tutte, In attesa, Approvate, Rifiutate) e un badge con il numero di richieste in attesa. Le richieste in attesa hanno una casella di selezione: l'OPM può selezionarne più di una (o tutte quelle in attesa della pagina con la casella dell'intestazione) e deciderle con un solo clic con **Approva selezionate** o **Rifiuta selezionate** (un solo motivo facoltativo, salvato su ogni richiesta selezionata). Ognuna viene verificata come se fosse decisa da sola, quindi una richiesta già decisa da un altro OPM viene saltata e segnalata. **Esterne** conserva le richieste ricevute da altri sistemi.
 - **Richieste di volo → Esterne (per i PIC):** con l'accesso a Richieste di volo nella matrice dei permessi, un PIC può riconoscere le richieste esterne e collegarle a una missione. Lo stato della richiesta segue poi la missione sulla Bacheca giornaliera. Un PIC non può rifiutare una richiesta e non vede la scheda Interne.
 - **Bacheca giornaliera, Tabella missione e dettagli della missione:** lo stato di approvazione e il motivo del rifiuto, se indicato.
 
@@ -106,6 +106,83 @@ In questo caso:
 - **Collegando una missione esistente** in attesa di approvazione, questa viene approvata automaticamente. La nota di approvazione indica che è stata approvata dalla verifica della zona della richiesta. Poi viene richiesta l'autorizzazione D-Flight, come dopo una normale approvazione.
 
 Se il pilota sceglie un sistema le cui zone non coprono la richiesta, oppure la richiesta non è stata verificata, si applica l'approvazione normale. Lo stesso vale per una missione creata con **Nuova missione** nella Tabella missione.
+
+---
+
+## Esenzione: missioni con piano dentro il geofence
+
+Una missione creata con **Nuova missione** nella Tabella missione **non richiede l'approvazione OPM** quando il suo **piano di missione** è sicuro per il **sistema selezionato**. Il piano è sicuro quando valgono tutte queste condizioni:
+
+1. Il sistema ha un **geofence**: un perimetro, oppure almeno una zona verde.
+2. Il piano è **dentro il geofence**: dentro il perimetro e, se il sistema ha zone verdi, dentro una zona verde.
+3. Il piano **non tocca una zona rossa, una linea rossa o una zona non rilevata**.
+
+Readi controlla i waypoint **e ogni tratto tra di essi** (circa ogni 20 m), compreso il tratto che chiude un'area. Anche un piano ad area che circonda completamente una zona rossa o non rilevata non è sicuro.
+
+In questo caso:
+
+- L'ultimo passo del modulo Nuova missione mostra una nota verde, *non serve l'autorizzazione OPM*, e il pulsante indica **Crea**. La nota si aggiorna quando si cambia il sistema o il piano.
+- La missione viene creata **senza stato di approvazione**, come quella di un OPM. Nessun OPM viene avvisato e la richiesta di autorizzazione D-Flight viene inviata subito.
+
+Si applica l'approvazione normale quando:
+
+| Situazione | Approvazione |
+|---|---|
+| Nessun piano scelto (per esempio una missione *Open*) | Richiesta |
+| Il piano ha meno di 2 punti | Richiesta |
+| Il piano esce dal geofence o tocca una zona rossa o non rilevata | Richiesta |
+| Il sistema non ha zone operative o non ha un geofence | Richiesta |
+| Nessun sistema scelto | Richiesta |
+
+### Modifica di una missione in attesa di approvazione
+
+Se una missione **in attesa** viene modificata in modo che cambino il piano o il sistema, e la nuova combinazione è sicura, la missione viene **approvata automaticamente**. La nota di approvazione ne indica il motivo e viene richiesta l'autorizzazione D-Flight, come dopo una normale approvazione.
+
+- Una missione **rifiutata** non viene mai approvata in questo modo.
+- Una modifica che non cambia il piano né il sistema (per esempio le note) lascia la missione in attesa.
+- Le missioni già in attesa prima di questa regola non cambiano finché qualcuno non le modifica.
+
+### Una missione può usare solo i dati della propria azienda
+
+Quando si crea o si modifica una missione, il sistema e il piano di missione devono appartenere alla stessa azienda della missione. Altrimenti Readi rifiuta con **Il sistema selezionato non è stato trovato** o **Il piano di missione selezionato non è stato trovato**.
+
+Questa esenzione vale per le missioni create nella Tabella missione. Le missioni per le richieste di volo dei clienti seguono la [regola delle richieste di volo](#esenzione-missioni-per-richieste-di-volo-con-zona-verificata) descritta sopra. OPM e admin non hanno mai bisogno di approvazione.
+
+---
+
+## Auto Auth (approvazione automatica da parte di un OPM)
+
+Un Admin può attivare l'**Auto Auth** per un OPM. Ogni richiesta di approvazione destinata a quell'OPM viene allora **approvata automaticamente**, appena il pilota la invia. Nessuno deve aprire Richieste di volo.
+
+### Come attivarla
+
+1. Vai su **Team → Personale** e crea o modifica un utente con il ruolo **Operation Manager (OPM)**.
+2. Spunta **Auto Auth** (sotto la sezione **Role & Access**).
+3. Salva.
+
+- Solo un **Admin** o un **Super Admin** vede e può modificare la casella. Un OPM non può attivarla per sé stesso.
+- La casella è mostrata solo per gli utenti OPM.
+- Ogni modifica viene registrata negli **Audit Log** (*Enabled / Disabled Auto Auth for OPM …*).
+- L'OPM deve avere un **reparto**: le richieste arrivano a un OPM tramite il suo reparto, quindi un OPM senza reparto non ne riceve e l'Auto Auth non ha effetto.
+
+### Cosa succede a una richiesta
+
+Quando un pilota del reparto crea una missione che richiede approvazione e **almeno un OPM attivo di quel reparto ha l'Auto Auth attiva**:
+
+- La missione viene creata **già approvata**, a nome di quell'OPM. Se più OPM del reparto hanno l'Auto Auth attiva, viene usato quello con l'account più vecchio.
+- La nota di approvazione dice *Approvata automaticamente: l'Auto Auth è attiva per l'OPM …*, nella lingua dell'utente. La missione mostra il badge **Approvata automaticamente** in Richieste di volo → Interne, nella Tabella missioni, nei dettagli della missione e nella Bacheca giornaliera.
+- La richiesta di **autorizzazione D-Flight** viene inviata subito, come dopo un'approvazione normale, e la missione compare nella Bacheca giornaliera.
+- Agli altri OPM e responsabili del reparto **non** viene chiesto di decidere. L'OPM con Auto Auth riceve una notifica nell'app (e un'email, se le notifiche email sono attive), **Mission auto-approved**, così sa cosa è stato approvato a suo nome.
+- All'ultimo passo del modulo **Nuova missione**, il pilota vede una nota verde che indica che la missione sarà approvata automaticamente, e una conferma dopo averla creata.
+
+Vale per le missioni create con **Nuova missione** e con **Crea missione e allega log di volo**. Le missioni ricorrenti vengono approvate come un'unica serie.
+
+### Cosa non cambia
+
+- Le richieste **già in attesa** quando l'Auto Auth viene attivata restano in attesa. Decidile come al solito (l'approvazione multipla è utile in questo caso).
+- Disattivare l'Auto Auth vale solo per le nuove richieste. Le missioni già approvate restano approvate.
+- Un OPM non attivo, o un OPM di un altro reparto, non approva mai automaticamente.
+- Le altre esenzioni (richieste di volo con zona verificata, piano dentro il geofence) vengono controllate prima. Una missione che non richiede alcuna approvazione non mostra alcuno stato di approvazione, come prima.
 
 ---
 

@@ -1,4 +1,5 @@
 import { requestSkipsOpmApproval } from '@/backend/services/mission/flight-request-mission-service';
+import { planSkipsOpmApproval } from '@/backend/services/mission/mission-plan-zone-service';
 import { getApprovalEligibility } from '@/backend/services/operation/mission-approval-service';
 import { internalError } from '@/lib/api-error';
 import { requirePermission } from '@/lib/auth/api-auth';
@@ -21,6 +22,12 @@ export async function GET(req: NextRequest) {
     if (Number.isInteger(flightRequestId) && flightRequestId > 0 && Number.isInteger(toolId) && toolId > 0) {
       const covered = await requestSkipsOpmApproval(flightRequestId, session!.user.ownerId, toolId);
       if (covered) return NextResponse.json({ code: 1, required: false, department: null, opmCount: 0, zone_validated: true });
+    }
+
+    const planId = Number(params.get('mission_planning_id'));
+    if (Number.isInteger(toolId) && toolId > 0 && Number.isInteger(planId) && planId > 0
+      && await planSkipsOpmApproval(session!.user.ownerId, toolId, planId)) {
+      return NextResponse.json({ code: 1, required: false, department: null, opmCount: 0, zone_validated: false, plan_validated: true });
     }
 
     const eligibility = await getApprovalEligibility(session!.user);

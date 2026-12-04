@@ -1,9 +1,13 @@
+import { logEvent } from '@/backend/services/auditLog/audit-log';
 import { updateUser } from '@/backend/services/user/user-management';
 import { requireFeatureAccess, requirePermission } from '@/lib/auth/api-auth';
 import { apiError, dbError, internalError, notFound, zodError } from '@/lib/api-error';
 import { E } from '@/lib/error-codes';
+import { prisma } from '@/lib/prisma';
 import { NextRequest, NextResponse } from 'next/server';
 import z from 'zod';
+
+const AUTO_AUTH_EDITORS = ['ADMIN', 'SUPERADMIN'];
 
 const UpdateUserSchema = z.object({
   user_id: z.number().int().positive('Invalid user ID'),
@@ -26,6 +30,7 @@ const UpdateUserSchema = z.object({
   user_image: z.string().optional().nullable(),
   user_signature: z.string().optional().nullable(),
   flytrelay_access: z.boolean().optional(),
+  opm_auto_auth: z.boolean().optional(),
   department: z.string().max(100).optional().nullable(),
   timezone: z.string().max(64).optional(),
 });
@@ -46,6 +51,21 @@ export async function POST(request: NextRequest) {
 
     const d = parsed.data;
 
+    // Auto Auth approves requests in the OPM's name, so only an Admin can switch it, and only
+    // for an OPM. Anyone else sending the field leaves it unchanged.
+    let opmAutoAuth: boolean | undefined;
+    let autoAuthBefore: { opm_auto_auth: boolean; first_name: string | null; last_name: string | null } | null = null;
+    if (d.opm_auto_auth !== undefined && AUTO_AUTH_EDITORS.includes(user.role)) {
+      const target = await prisma.public_users.findFirst({
+        where: { user_id: d.user_id, ...(user.role === 'SUPERADMIN' ? {} : { fk_owner_id: user.ownerId }) },
+        select: { user_role: true, opm_auto_auth: true, first_name: true, last_name: true },
+      });
+      if (target?.user_role === 'OPM') {
+        opmAutoAuth = d.opm_auto_auth;
+        autoAuthBefore = target;
+      }
+    }
+
     const result = await updateUser({
       user_id: d.user_id,
       owner_id: d.owner_id || user.ownerId,
@@ -62,9 +82,26 @@ export async function POST(request: NextRequest) {
       user_image: d.user_image || undefined,
       user_signature: d.user_signature || undefined,
       flytrelay_access: d.flytrelay_access,
+      opm_auto_auth: opmAutoAuth,
       department: d.department,
       timezone: d.timezone,
     });
+
+    if (autoAuthBefore && opmAutoAuth !== undefined && autoAuthBefore.opm_auto_auth !== opmAutoAuth) {
+      const name = `${autoAuthBefore.first_name ?? ''} ${autoAuthBefore.last_name ?? ''}`.trim() || `#${d.user_id}`;
+      logEvent({
+        eventType: 'UPDATE',
+        entityType: 'user',
+        entityId: d.user_id,
+        description: `${opmAutoAuth ? 'Enabled' : 'Disabled'} Auto Auth for OPM '${name}'`,
+        userId: user.userId,
+        userName: user.fullname,
+        userEmail: user.email,
+        userRole: user.role,
+        ownerId: user.ownerId,
+        metadata: { opm_auto_auth: opmAutoAuth },
+      });
+    }
 
     return NextResponse.json({
       code: 1,

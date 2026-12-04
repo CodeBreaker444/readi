@@ -2,11 +2,12 @@ import 'server-only';
 
 import { decryptToken, encryptToken } from '@/backend/utils/token-encryption';
 import { prisma } from '@/lib/prisma';
-import { assertSafeCallbackUrl } from '@/lib/safe-url';
 import { randomBytes } from 'crypto';
-import { buildDccAuthHeaders } from './dcc-http';
+import { sendDccRequest } from './dcc-http';
 import { notifyDccInternalMissionStatus } from './dcc-callback-service';
 import { scopeAllows, type MissionScope } from './dcc-settings-service';
+import { getDccVpnProxyKey } from './dcc-vpn-service';
+import { enqueueFailedCallback, statusOutboxLabel, supersedeStatusUpdates } from './dcc-outbox-service';
 
 export type MissionStatusName = 'PLANNED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED' | 'ABORTED';
 
@@ -212,21 +213,28 @@ export async function notifyClientMissionStatus(
       sentAt: new Date().toISOString(),
     };
 
-    await assertSafeCallbackUrl(endpoint.status_url);
-
-    const bodyText = JSON.stringify(payload);
     const apiKey = endpoint.api_key_encrypted ? decryptToken(endpoint.api_key_encrypted) : null;
-    const res = await fetch(endpoint.status_url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...buildDccAuthHeaders(apiKey, bodyText) },
-      body: bodyText,
-      redirect: 'manual',
-      signal: AbortSignal.timeout(10_000),
-    });
+    // Same sender as the DCC callbacks: SSRF check, signed auth headers and, with the VPN on, X-Proxy-Key.
+    const proxyKey = await getDccVpnProxyKey(mission.fk_owner_id);
+    const label = statusOutboxLabel(status, payload.missionId);
 
-    if (!res.ok) {
-      const text = await res.text().catch(() => '');
-      console.error(`[DCC client status] mission ${missionId} → HTTP ${res.status}: ${text.slice(0, 300)}`);
+    // This status is now the latest: an older one still waiting in the queue must never arrive after it.
+    await supersedeStatusUpdates(mission.fk_owner_id, mission.fk_client_id, payload.missionId);
+
+    const result = await sendDccRequest(endpoint.status_url, label, payload, apiKey, proxyKey);
+
+    if (result.outcome === 'http_error' || result.outcome === 'network_error') {
+      console.error(`[DCC client status] mission ${missionId} → ${result.outcome}${result.httpStatus ? ` HTTP ${result.httpStatus}` : ''}: ${result.message}`);
+      // Listed in Undelivered callbacks and retried like the callback-URL updates.
+      await enqueueFailedCallback(
+        mission.fk_owner_id,
+        label,
+        payload,
+        { clientId: mission.fk_client_id, strict: !!flightRequest, target: 'STATUS' },
+        result,
+      );
+    } else if (result.outcome === 'skipped') {
+      console.error(`[DCC client status] mission ${missionId} → skipped: ${result.message}`);
     }
   } catch (err: any) {
     console.error('[DCC client status] failed:', err?.message ?? err);
