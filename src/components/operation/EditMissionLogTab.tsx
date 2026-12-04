@@ -5,7 +5,7 @@ import { localizeText } from '@/lib/api-error-message';
 import axios from 'axios'
 
 import { FlightLogsTab } from '@/components/operation/FlightLogsTab'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import type { FlytbaseOrganization } from './MissionCompleteModal'
 
@@ -44,6 +44,14 @@ export function EditMissionLogTab({ missionId, isDark }: { missionId: number; is
     const [organizations, setOrganizations] = useState<FlytbaseOrganization[]>([])
     const [selectedOrganization, setSelectedOrganization] = useState<FlytbaseOrganization | null>(null)
     const [orgLoading, setOrgLoading] = useState(false)
+    // false: only the orgs linked to the mission's client; true: every org assigned to the user
+    const [showAllOrgs, setShowAllOrgs] = useState(false)
+    // Bumped on every organizations request so a slower, older response can't overwrite a newer one
+    const orgRequestRef = useRef(0)
+    const selectedOrgIdRef = useRef<number | null>(null)
+    useEffect(() => {
+        selectedOrgIdRef.current = selectedOrganization?.organization_id ?? null
+    }, [selectedOrganization])
 
     useEffect(() => {
         setLoadingLogs(true)
@@ -53,21 +61,56 @@ export function EditMissionLogTab({ missionId, isDark }: { missionId: number; is
             .finally(() => setLoadingLogs(false))
     }, [missionId])
 
-    useEffect(() => {
+    /**
+     * Load the organization list.
+     * all=false: orgs assigned to the user and linked to the mission's client.
+     * all=true:  every org assigned to the user.
+     * keepSelection: keep the current org if it is still listed (used when toggling).
+     */
+    const loadOrganizations = useCallback(async (all: boolean, keepSelection: boolean) => {
+        const requestId = ++orgRequestRef.current
         setOrgLoading(true)
-        axios.get(`/api/flytbase/my-organizations?missionId=${missionId}`)
-            .then(res => {
-                if (res.data.success) {
-                    const orgs: FlytbaseOrganization[] = res.data.organizations ?? []
-                    setOrganizations(orgs)
-                    // Preselect the org linked to the mission's client; the user can still change it.
-                    const linked = orgs.find(o => o.organization_id === res.data.default_organization_id)
-                    setSelectedOrganization(linked ?? (orgs.length === 1 ? orgs[0] : null))
-                }
-            })
-            .catch(() => toast.error(localizeText('Failed to load organizations')))
-            .finally(() => setOrgLoading(false))
+        try {
+            const url = all
+                ? '/api/flytbase/my-organizations'
+                : `/api/flytbase/my-organizations?missionId=${missionId}`
+            const res = await axios.get(url)
+            if (requestId !== orgRequestRef.current) return
+            if (!res.data.success) throw new Error('Failed to load organizations')
+            const orgs: FlytbaseOrganization[] = res.data.organizations ?? []
+            const currentId = keepSelection ? selectedOrgIdRef.current : null
+            const kept = currentId != null ? orgs.find(o => o.organization_id === currentId) : undefined
+            // Otherwise preselect the org linked to the mission's client; the user can still change it.
+            const linked = orgs.find(o => o.organization_id === res.data.default_organization_id)
+            const next = kept ?? linked ?? (orgs.length === 1 ? orgs[0] : null)
+            setOrganizations(orgs)
+            setShowAllOrgs(all)
+            setSelectedOrganization(next)
+            // Flights listed so far belong to the previous org: drop them if the org changed.
+            if ((next?.organization_id ?? null) !== selectedOrgIdRef.current) {
+                setFlights([])
+                setSelectedFlight(null)
+                setFlightsError(null)
+            }
+        } catch {
+            if (requestId !== orgRequestRef.current) return
+            toast.error(localizeText('Failed to load organizations'))
+        } finally {
+            if (requestId === orgRequestRef.current) setOrgLoading(false)
+        }
     }, [missionId])
+
+    useEffect(() => {
+        // A new mission starts from the client-scoped list with nothing carried over.
+        setShowAllOrgs(false)
+        setOrganizations([])
+        setSelectedOrganization(null)
+        loadOrganizations(false, false)
+    }, [loadOrganizations])
+
+    const handleToggleShowAllOrgs = () => {
+        loadOrganizations(!showAllOrgs, true)
+    }
 
     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0]
@@ -175,6 +218,8 @@ export function EditMissionLogTab({ missionId, isDark }: { missionId: number; is
             organizations={organizations}
             selectedOrganization={selectedOrganization}
             orgLoading={orgLoading}
+            showAllOrgs={showAllOrgs}
+            onToggleShowAllOrgs={handleToggleShowAllOrgs}
             onOrganizationChange={handleOrganizationChange}
             onFileChange={handleFileChange}
             onWindowChange={setFbWindow}

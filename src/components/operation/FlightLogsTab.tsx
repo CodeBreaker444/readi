@@ -78,6 +78,9 @@ interface FlightLogsTabProps {
   organizations: FlytbaseOrganization[];
   selectedOrganization: FlytbaseOrganization | null;
   orgLoading: boolean;
+  /** true: every organization assigned to the user; false: only those linked to the mission's client */
+  showAllOrgs: boolean;
+  onToggleShowAllOrgs: () => void;
   onOrganizationChange: (organizationId: number) => void;
   onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onWindowChange: (minutes: number) => void;
@@ -102,6 +105,8 @@ export function FlightLogsTab({
   organizations,
   selectedOrganization,
   orgLoading,
+  showAllOrgs,
+  onToggleShowAllOrgs,
   onOrganizationChange,
   onFileChange,
   onWindowChange,
@@ -208,12 +213,30 @@ export function FlightLogsTab({
 
         {/* Organization selector */}
         <div className="mb-3">
-          <label className={cn("flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider mb-1.5", isDark ? "text-slate-500" : "text-slate-400")}>
-            <Building2 className="h-3 w-3" />
-            {t("operations.missionComplete.logs.organization", "Organization")}
-          </label>
+          <div className="flex items-center justify-between gap-2 mb-1.5">
+            <label className={cn("flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider", isDark ? "text-slate-500" : "text-slate-400")}>
+              <Building2 className="h-3 w-3" />
+              {t("operations.missionComplete.logs.organization", "Organization")}
+            </label>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={onToggleShowAllOrgs}
+              disabled={orgLoading}
+              aria-pressed={showAllOrgs}
+              className={cn("h-6 px-2 gap-1 text-[11px] cursor-pointer", isDark ? "border-slate-600 text-slate-300 hover:bg-slate-700" : "")}
+            >
+              <Building2 className="h-3 w-3" />
+              {showAllOrgs
+                ? t("operations.missionComplete.logs.showClientOrgs", "Show client's organizations only")
+                : t("operations.missionComplete.logs.showAllOrgs", "Show all my organizations")}
+            </Button>
+          </div>
           <p className={cn("text-[11px] mb-1.5", isDark ? "text-slate-500" : "text-slate-400")}>
-            {t("operations.missionComplete.logs.orgClientScopeNote", "Only organizations assigned to you and linked to this mission's client are listed.")}
+            {showAllOrgs
+              ? t("operations.missionComplete.logs.orgAllScopeNote", "All organizations assigned to you are listed, including those not linked to this mission's client.")
+              : t("operations.missionComplete.logs.orgClientScopeNote", "Only organizations assigned to you and linked to this mission's client are listed.")}
           </p>
           {orgLoading ? (
             <Skeleton className="h-9 w-full rounded-lg" />
@@ -222,7 +245,9 @@ export function FlightLogsTab({
               "flex items-center gap-2 rounded-lg border px-3 py-2 text-xs",
               isDark ? "bg-amber-950/20 border-amber-800/30 text-amber-300" : "bg-amber-50 border-amber-200 text-amber-700"
             )}>
-              {t("operations.missionComplete.logs.noClientOrganizations", "No organization assigned to you is linked to this mission's client. Ask an admin to link one in C2 Config.")}
+              {showAllOrgs
+                ? t("operations.missionComplete.logs.noAssignedOrganizations", "No organization is assigned to you. Ask an admin to assign one in C2 Config.")
+                : t("operations.missionComplete.logs.noClientOrganizations", "No organization assigned to you is linked to this mission's client. Ask an admin to link one in C2 Config.")}
             </div>
           ) : (
             <Select

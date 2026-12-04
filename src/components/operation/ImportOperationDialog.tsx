@@ -88,6 +88,8 @@ export default function ImportOperationDialog({ open, onClose, onSaved }: Import
     const [organizations, setOrganizations] = useState<FlytbaseOrganization[]>([]);
     const [organizationId, setOrganizationId] = useState('');
     const [loadingOrgs, setLoadingOrgs] = useState(false);
+    // false: only orgs linked to the selected client; true: every org assigned to the user
+    const [showAllOrgs, setShowAllOrgs] = useState(false);
     const [fbWindow, setFbWindow] = useState('1440');
     const [flights, setFlights] = useState<FlytbaseFlight[]>([]);
     const [loadingFlights, setLoadingFlights] = useState(false);
@@ -231,16 +233,24 @@ export default function ImportOperationDialog({ open, onClose, onSaved }: Import
         [organizations, clientId],
     );
 
-    // Select the first linked org whenever the client (or org list) changes, and
-    // drop a selection that belongs to another client. A manual pick among the
-    // client's own orgs is kept.
+    // A different client starts again from its own organizations.
+    useEffect(() => {
+        setShowAllOrgs(false);
+    }, [clientId]);
+
+    // The list shown in the picker: the client's orgs, or every org assigned to the user.
+    const visibleOrganizations = showAllOrgs ? organizations : clientOrganizations;
+
+    // Select the first listed org whenever the client, the org list or the scope
+    // changes, and drop a selection that is no longer listed. A manual pick that is
+    // still listed is kept.
     useEffect(() => {
         setOrganizationId((prev) =>
-            clientOrganizations.some((o) => String(o.organization_id) === prev)
+            visibleOrganizations.some((o) => String(o.organization_id) === prev)
                 ? prev
-                : clientOrganizations[0] ? String(clientOrganizations[0].organization_id) : '',
+                : visibleOrganizations[0] ? String(visibleOrganizations[0].organization_id) : '',
         );
-    }, [clientOrganizations]);
+    }, [visibleOrganizations]);
 
     const clientPlannings = plannings
         .filter((p) => String(p.fk_client_id) === clientId)
@@ -350,7 +360,7 @@ export default function ImportOperationDialog({ open, onClose, onSaved }: Import
     function resetForm() {
         setStep(1); setImportedIds([]); setSkippedList([]);
         setClientId(''); setPlatform('FLYTBASE'); setLogFile(null);
-        setOrganizations([]); setOrganizationId(''); setLoadingOrgs(false);
+        setOrganizations([]); setOrganizationId(''); setLoadingOrgs(false); setShowAllOrgs(false);
         setVehicleId(''); setMissionCode(''); setCategoryId(''); setTypeId(''); setPlanId(''); setMissionPlanningId('');
         setOpType('OPEN'); setFlightMode('RC');
         setLucProcedureId(''); setLocation(''); setGroupLabel(''); setNotes(''); setPilotId(''); setVisualObserverIds([]);
@@ -564,10 +574,12 @@ export default function ImportOperationDialog({ open, onClose, onSaved }: Import
                                 ns={ns}
                                 platform={platform}
                                 setPlatform={setPlatform}
-                                organizations={clientOrganizations}
+                                organizations={visibleOrganizations}
                                 organizationId={organizationId}
                                 setOrganizationId={setOrganizationId}
                                 loadingOrgs={loadingOrgs}
+                                showAllOrgs={showAllOrgs}
+                                onToggleShowAllOrgs={() => setShowAllOrgs((v) => !v)}
                                 fbWindow={fbWindow}
                                 setFbWindow={setFbWindow}
                                 loadingFlights={loadingFlights}
