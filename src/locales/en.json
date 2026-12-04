@@ -212,6 +212,7 @@
     "sending": "Sending…",
     "pending": "Pending",
     "pendingActivation": "Pending Activation",
+    "you": "You",
     "manager": "Manager",
     "viewer": "Viewer",
     "username": "Username",
@@ -4464,7 +4465,12 @@
     "usernameTaken": "Username is already taken",
     "usernameInvalid": "Username must be at least 3 characters (lowercase, numbers, underscores only)",
     "emailInvalid": "Please enter a valid email address",
-    "contractDatesInvalid": "Contract end date must be after start date"
+    "contractDatesInvalid": "Contract end date must be after start date",
+    "websiteInvalid": "Please enter a valid website URL (e.g. https://example.com)",
+    "phoneInvalid": "Please enter a valid phone number (6–15 digits; +, spaces, dashes and brackets allowed)",
+    "postalCodeInvalid": "Postal code may only contain letters, numbers, spaces and dashes",
+    "clientCodeInvalid": "Client code may only contain letters, numbers, dashes and underscores",
+    "creditLimitInvalid": "Credit limit must be a positive number"
   },
   "reportIssueToast": {
     "openTicketExists": "This system already has an open maintenance ticket.",

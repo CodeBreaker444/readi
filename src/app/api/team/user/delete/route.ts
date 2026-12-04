@@ -1,7 +1,7 @@
 import { logEvent } from '@/backend/services/auditLog/audit-log';
 import { deleteUser } from '@/backend/services/user/user-management';
 import { requireFeatureAccess, requirePermission } from '@/lib/auth/api-auth';
-import { internalError, notFound, zodError } from '@/lib/api-error';
+import { forbidden, internalError, notFound, zodError } from '@/lib/api-error';
 import { E } from '@/lib/error-codes';
 import { NextRequest, NextResponse } from 'next/server';
 import z from 'zod';
@@ -21,6 +21,7 @@ export async function DELETE(request: NextRequest) {
     const body = await request.json();
     const parsed = DeleteUserSchema.safeParse(body);
     if (!parsed.success) return zodError(E.VL014, parsed.error);
+    if (parsed.data.user_id === session!.user.userId) return forbidden(E.PX008);
 
     const isSuperAdmin = session!.user.role === 'SUPERADMIN';
     const deleted = await deleteUser(parsed.data.user_id, session!.user.ownerId, isSuperAdmin);

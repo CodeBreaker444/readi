@@ -224,7 +224,7 @@ export default function UserManagement({ session }: UserManagementProps) {
     return matchesSearch && matchesRole && matchesStatus && matchesCompany && matchesDepartment;
   }), [users, searchTerm, roleFilter, statusFilter, companyFilter, departmentFilter, isSuperAdmin]);
 
-  const columns = useMemo(() => getUserColumns({ isDark, onEdit: handleEdit, onDelete: handleDelete, onResendInvite: handleResendInvite, onUpdatePassword: handleUpdatePassword, resendingUserId, t }), [isDark, handleEdit, handleDelete, handleResendInvite, handleUpdatePassword, resendingUserId, t]);
+  const columns = useMemo(() => getUserColumns({ isDark, onEdit: handleEdit, onDelete: handleDelete, onResendInvite: handleResendInvite, onUpdatePassword: handleUpdatePassword, resendingUserId, currentUserId: session.user.userId, t }), [isDark, handleEdit, handleDelete, handleResendInvite, handleUpdatePassword, resendingUserId, session.user.userId, t]);
 
   const table = useReactTable({
     data: filteredData,

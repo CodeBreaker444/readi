@@ -44,6 +44,7 @@ import {
 import { TablePagination } from '@/components/tables/Pagination';
 import { useTheme } from '../useTheme';
 import DashboardSkeleton from './DashboardSkeleton';
+import { StatCard } from './StatCard';
 
 interface DashboardClientProps {
   ownerId: number;
@@ -81,31 +82,6 @@ function getBarColor(index: number): string {
   if (index < BAR_COLORS.length) return BAR_COLORS[index];
   const hue = (index * 137.508) % 360; // golden-angle spacing avoids repeats/clashes
   return `hsl(${hue.toFixed(1)}, 65%, 55%)`;
-}
-
-// Animates a numeric string from 0 to its value; non-numeric values render as-is.
-function CountUp({ value, duration = 1200 }: { value: string; duration?: number }) {
-  const target = Number(value);
-  const valid = Number.isFinite(target);
-  const [display, setDisplay] = useState(0);
-
-  useEffect(() => {
-    if (!valid) return;
-    let raf = 0;
-    const start = performance.now();
-    const tick = (now: number) => {
-      const p = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - p, 3);
-      setDisplay(target * eased);
-      if (p < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [target, valid, duration]);
-
-  if (!valid) return <>{value}</>;
-  const decimals = (value.split('.')[1] || '').length;
-  return <>{display.toFixed(decimals)}</>;
 }
 
 const STATS = (data: any, t: any) => [
@@ -444,28 +420,18 @@ export default function DashboardClient({ ownerId, userProfileCode, userId, init
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
-        {stats.map((s, i) => {
-          const Icon = s.icon;
-          return (
-            <div key={i} className={cn(card, 'relative overflow-hidden p-5 flex flex-col gap-3')}>
-              <div className="absolute left-0 top-0 h-full w-0.5 rounded-l-xl" style={{ backgroundColor: s.accent }} />
-              <div className="absolute -right-4 -bottom-4 w-20 h-20 rounded-full opacity-10" style={{ backgroundColor: s.accent }} />
-
-              <div className="flex items-center justify-between">
-                <span className={cn('text-xs font-medium tracking-wide uppercase', isDark ? 'text-slate-400' : 'text-gray-500')}>
-                  {s.label}
-                </span>
-                <div className={cn('p-2 rounded-lg', s.iconBg)}>
-                  <Icon className={cn('h-4 w-4', s.iconColor)} />
-                </div>
-              </div>
-
-              <div className={cn('text-3xl font-bold tabular-nums tracking-tight', isDark ? 'text-white' : 'text-gray-900')}>
-                <CountUp value={s.value} />
-              </div>
-            </div>
-          );
-        })}
+        {stats.map((s, i) => (
+          <StatCard
+            key={i}
+            label={s.label}
+            value={s.value}
+            icon={s.icon}
+            accent={s.accent}
+            iconBg={s.iconBg}
+            iconColor={s.iconColor}
+            isDark={isDark}
+          />
+        ))}
       </div>
 
       {/* Charts row */}

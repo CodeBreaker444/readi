@@ -59,6 +59,68 @@ const USERNAME_STRIP = /[^a-z0-9_.@+-]/g;
 
 type UsernameStatus = 'idle' | 'checking' | 'available' | 'taken' | 'invalid';
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const PHONE_REGEX = /^\+?[0-9\s\-().]+$/;
+const POSTAL_REGEX = /^[A-Za-z0-9][A-Za-z0-9\s-]*$/;
+const CLIENT_CODE_REGEX = /^[A-Za-z0-9_-]+$/;
+
+/** Adds https:// when the user typed a bare domain such as "example.com". */
+const normalizeWebsite = (value: string) => {
+  const v = value.trim();
+  if (!v) return '';
+  return /^[a-z][a-z0-9+.-]*:\/\//i.test(v) ? v : `https://${v}`;
+};
+
+const isValidWebsite = (value: string) => {
+  try {
+    const url = new URL(normalizeWebsite(value));
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return false;
+    // Needs a real hostname: labels of letters/digits/hyphens and a 2+ letter TLD (or localhost)
+    return url.hostname === 'localhost'
+      || /^(?!-)([a-z0-9-]{1,63}(?<!-)\.)+[a-z]{2,63}$/i.test(url.hostname);
+  } catch {
+    return false;
+  }
+};
+
+type FieldErrors = Partial<Record<keyof FormState, string>>;
+
+/** Returns the i18n key of the field's error, or '' when the value is valid. */
+const validateField = (key: keyof FormState, form: FormState, mode: 'add' | 'edit'): string => {
+  const value = (form[key] ?? '').toString().trim();
+  switch (key) {
+    case 'client_name':
+      return value ? '' : 'clientFormToast.nameRequired';
+    case 'client_email':
+      if (mode !== 'add') return '';
+      if (!value) return 'clientFormToast.emailRequired';
+      return EMAIL_REGEX.test(value) ? '' : 'clientFormToast.emailInvalid';
+    case 'client_website':
+      return !value || isValidWebsite(value) ? '' : 'clientFormToast.websiteInvalid';
+    case 'client_phone': {
+      if (!value) return '';
+      const digits = value.replace(/\D/g, '').length;
+      return PHONE_REGEX.test(value) && digits >= 6 && digits <= 15 ? '' : 'clientFormToast.phoneInvalid';
+    }
+    case 'client_postal_code':
+      return !value || POSTAL_REGEX.test(value) ? '' : 'clientFormToast.postalCodeInvalid';
+    case 'client_code':
+      return !value || CLIENT_CODE_REGEX.test(value) ? '' : 'clientFormToast.clientCodeInvalid';
+    case 'credit_limit':
+      return !value || (Number.isFinite(Number(value)) && Number(value) >= 0) ? '' : 'clientFormToast.creditLimitInvalid';
+    case 'contract_end_date':
+      return form.contract_start_date && form.contract_end_date && form.contract_end_date < form.contract_start_date
+        ? 'clientFormToast.contractDatesInvalid' : '';
+    default:
+      return '';
+  }
+};
+
+const VALIDATED_FIELDS: (keyof FormState)[] = [
+  'client_name', 'client_code', 'client_website', 'client_email', 'client_phone',
+  'client_postal_code', 'contract_end_date', 'credit_limit',
+];
+
 type FormState = {
   client_name: string;
   client_legal_name: string;
@@ -132,6 +194,16 @@ export function ClientFormModal({ isOpen, onClose, mode, clientData, onSubmit, i
   const [portalEmail, setPortalEmail] = useState('');
   const [portalBusy, setPortalBusy] = useState<'save' | 'reset' | null>(null);
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
+  const [errors, setErrors] = useState<FieldErrors>({});
+
+  const setFieldError = (key: keyof FormState, form: FormState) =>
+    setErrors((prev) => ({ ...prev, [key]: validateField(key, form, mode) }));
+
+  /** Validates on blur; the end date is re-checked too when the start date changes. */
+  const blur = (key: keyof FormState) => () => {
+    setFieldError(key, formData);
+    if (key === 'contract_start_date') setFieldError('contract_end_date', formData);
+  };
 
   const makePassword = () =>
     Array.from(crypto.getRandomValues(new Uint8Array(12)))
@@ -149,6 +221,7 @@ export function ClientFormModal({ isOpen, onClose, mode, clientData, onSubmit, i
       setGeneratedPassword(mode === 'add' ? makePassword() : '');
       setShowPassword(false);
       setCopied(false);
+      setErrors({});
     }
   }, [isOpen, clientData]);
 
@@ -178,7 +251,11 @@ export function ClientFormModal({ isOpen, onClose, mode, clientData, onSubmit, i
 
   const set = (key: keyof FormState) => (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
+    const next = { ...formData, [key]: value };
     setFormData((prev) => ({ ...prev, [key]: value }));
+    // Once a field shows an error, re-check it as the user types so it clears when fixed
+    if (errors[key]) setFieldError(key, next);
+    if (key === 'contract_start_date' && errors.contract_end_date) setFieldError('contract_end_date', next);
     // Portal user defaults to the contact email until the admin edits it themselves
     if (key === 'client_email' && mode === 'add' && !usernameTouched.current) {
       const v = value.trim().toLowerCase().replace(USERNAME_STRIP, '').slice(0, 100);
@@ -225,15 +302,19 @@ export function ClientFormModal({ isOpen, onClose, mode, clientData, onSubmit, i
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!formData.client_name.trim()) {
-      toast.error(t('clientFormToast.nameRequired'));
+    const nextErrors: FieldErrors = {};
+    for (const key of VALIDATED_FIELDS) {
+      const err = validateField(key, formData, mode);
+      if (err) nextErrors[key] = err;
+    }
+    setErrors(nextErrors);
+    const firstError = VALIDATED_FIELDS.map((k) => nextErrors[k]).find(Boolean);
+    if (firstError) {
+      toast.error(t(firstError));
       return;
     }
+
     if (mode === 'add') {
-      if (!formData.client_email) {
-        toast.error(t('clientFormToast.emailRequired'));
-        return;
-      }
       if (!formData.username) {
         toast.error(t('clientFormToast.usernameRequired'));
         return;
@@ -247,25 +328,19 @@ export function ClientFormModal({ isOpen, onClose, mode, clientData, onSubmit, i
         return;
       }
     }
-    if (mode === 'add' && formData.client_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.client_email)) {
-      toast.error(t('clientFormToast.emailInvalid'));
-      return;
-    }
-    if (formData.contract_start_date && formData.contract_end_date && formData.contract_end_date < formData.contract_start_date) {
-      toast.error(t('clientFormToast.contractDatesInvalid'));
-      return;
-    }
-
     setIsSubmitting(true);
     try {
       await onSubmit({
         ...formData,
+        client_name: formData.client_name.trim(),
+        client_phone: formData.client_phone.trim(),
+        client_postal_code: formData.client_postal_code.trim(),
         password: mode === 'add' ? generatedPassword : undefined,
         credit_limit: formData.credit_limit ? parseFloat(formData.credit_limit) : undefined,
         contract_start_date: formData.contract_start_date || undefined,
         contract_end_date: formData.contract_end_date || undefined,
-        client_email: mode === 'add' ? (formData.client_email || undefined) : undefined,
-        client_website: formData.client_website || undefined,
+        client_email: mode === 'add' ? (formData.client_email.trim() || undefined) : undefined,
+        client_website: normalizeWebsite(formData.client_website) || undefined,
       });
     } finally {
       setIsSubmitting(false);
@@ -280,6 +355,15 @@ export function ClientFormModal({ isOpen, onClose, mode, clientData, onSubmit, i
 
   const inputClass = `h-9 text-sm ${isDark ? 'bg-slate-900 border-slate-700 text-slate-200 placeholder:text-slate-600' : ''}`;
   const labelClass = `text-xs font-medium pb-1.5 block ${isDark ? 'text-slate-400' : 'text-slate-600'}`;
+
+  const fieldClass = (key: keyof FormState) =>
+    `${inputClass} ${errors[key] ? 'border-rose-500 focus-visible:ring-rose-500/30' : ''}`;
+
+  const fieldError = (key: keyof FormState) => errors[key] ? (
+    <span className="flex items-center gap-1 text-rose-500 text-[11px] mt-1">
+      <XCircle size={11} className="shrink-0" /> {t(errors[key]!)}
+    </span>
+  ) : null;
 
   const usernameHint = () => {
     if (mode === 'edit') return null;
@@ -315,7 +399,7 @@ export function ClientFormModal({ isOpen, onClose, mode, clientData, onSubmit, i
           </DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-5 mt-1">
+        <form onSubmit={handleSubmit} noValidate className="space-y-5 mt-1">
 
           {/* Basic Info */}
           <div>
@@ -323,19 +407,33 @@ export function ClientFormModal({ isOpen, onClose, mode, clientData, onSubmit, i
             <div className="grid grid-cols-2 gap-4">
               <div className="col-span-2 md:col-span-1">
                 <label className={labelClass}>Client Name *</label>
-                <Input className={inputClass} value={formData.client_name} onChange={set('client_name')} placeholder="Acme Corporation" required />
+                <Input className={fieldClass('client_name')} value={formData.client_name} onChange={set('client_name')} onBlur={blur('client_name')} placeholder="Acme Corporation" maxLength={255} aria-invalid={!!errors.client_name} />
+                {fieldError('client_name')}
               </div>
               <div className="col-span-2 md:col-span-1">
                 <label className={labelClass}>Legal Name</label>
-                <Input className={inputClass} value={formData.client_legal_name} onChange={set('client_legal_name')} placeholder="Acme Corp Ltd." />
+                <Input className={inputClass} value={formData.client_legal_name} onChange={set('client_legal_name')} placeholder="Acme Corp Ltd." maxLength={255} />
               </div>
               <div>
                 <label className={labelClass}>Client Code</label>
-                <Input className={inputClass} value={formData.client_code} onChange={set('client_code')} placeholder="ACM-001" />
+                <Input className={fieldClass('client_code')} value={formData.client_code} onChange={set('client_code')} onBlur={blur('client_code')} placeholder="ACM-001" maxLength={50} aria-invalid={!!errors.client_code} />
+                {fieldError('client_code')}
               </div>
               <div>
                 <label className={labelClass}>Website</label>
-                <Input className={inputClass} value={formData.client_website} onChange={set('client_website')} placeholder="https://example.com" type="url" />
+                <Input
+                  className={fieldClass('client_website')}
+                  value={formData.client_website}
+                  onChange={set('client_website')}
+                  onBlur={blur('client_website')}
+                  placeholder="https://example.com"
+                  type="text"
+                  inputMode="url"
+                  autoComplete="url"
+                  maxLength={2048}
+                  aria-invalid={!!errors.client_website}
+                />
+                {fieldError('client_website')}
               </div>
             </div>
           </div>
@@ -347,18 +445,22 @@ export function ClientFormModal({ isOpen, onClose, mode, clientData, onSubmit, i
               <div>
                 <label className={labelClass}>Email {mode === 'add' && <span className="text-rose-500">*</span>}</label>
                 <Input
-                  className={inputClass}
+                  className={fieldClass('client_email')}
                   value={formData.client_email}
                   onChange={set('client_email')}
+                  onBlur={blur('client_email')}
                   type="email"
                   placeholder="contact@company.com"
-                  required={mode === 'add'}
+                  maxLength={255}
                   readOnly={mode === 'edit'}
+                  aria-invalid={!!errors.client_email}
                 />
+                {fieldError('client_email')}
               </div>
               <div>
                 <label className={labelClass}>Phone</label>
-                <Input className={inputClass} value={formData.client_phone} onChange={set('client_phone')} type="tel" placeholder="+1 555 000 0000" />
+                <Input className={fieldClass('client_phone')} value={formData.client_phone} onChange={set('client_phone')} onBlur={blur('client_phone')} type="tel" placeholder="+1 555 000 0000" maxLength={50} aria-invalid={!!errors.client_phone} />
+                {fieldError('client_phone')}
               </div>
             </div>
           </div>
@@ -381,7 +483,6 @@ export function ClientFormModal({ isOpen, onClose, mode, clientData, onSubmit, i
                       checkUsername(v);
                     }}
                     placeholder="Defaults to the contact email"
-                    required
                     autoComplete="off"
                   />
                   {usernameHint()}
@@ -496,15 +597,16 @@ export function ClientFormModal({ isOpen, onClose, mode, clientData, onSubmit, i
               <div className="grid grid-cols-3 gap-3">
                 <div>
                   <label className={labelClass}>City</label>
-                  <Input className={inputClass} value={formData.client_city} onChange={set('client_city')} placeholder="New York" />
+                  <Input className={inputClass} value={formData.client_city} onChange={set('client_city')} placeholder="New York" maxLength={100} />
                 </div>
                 <div>
                   <label className={labelClass}>State</label>
-                  <Input className={inputClass} value={formData.client_state} onChange={set('client_state')} placeholder="NY" />
+                  <Input className={inputClass} value={formData.client_state} onChange={set('client_state')} placeholder="NY" maxLength={100} />
                 </div>
                 <div>
                   <label className={labelClass}>Postal Code</label>
-                  <Input className={inputClass} value={formData.client_postal_code} onChange={set('client_postal_code')} placeholder="10001" />
+                  <Input className={fieldClass('client_postal_code')} value={formData.client_postal_code} onChange={set('client_postal_code')} onBlur={blur('client_postal_code')} placeholder="10001" maxLength={20} aria-invalid={!!errors.client_postal_code} />
+                  {fieldError('client_postal_code')}
                 </div>
               </div>
             </div>
@@ -516,11 +618,12 @@ export function ClientFormModal({ isOpen, onClose, mode, clientData, onSubmit, i
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className={labelClass}>Contract Start</label>
-                <Input className={inputClass} type="date" value={formData.contract_start_date} onChange={set('contract_start_date')} />
+                <Input className={inputClass} type="date" value={formData.contract_start_date} onChange={set('contract_start_date')} onBlur={blur('contract_start_date')} max={formData.contract_end_date || undefined} />
               </div>
               <div>
                 <label className={labelClass}>Contract End</label>
-                <Input className={inputClass} type="date" value={formData.contract_end_date} onChange={set('contract_end_date')} />
+                <Input className={fieldClass('contract_end_date')} type="date" value={formData.contract_end_date} onChange={set('contract_end_date')} onBlur={blur('contract_end_date')} min={formData.contract_start_date || undefined} aria-invalid={!!errors.contract_end_date} />
+                {fieldError('contract_end_date')}
               </div>
               <div>
                 <label className={labelClass}>Payment Terms</label>
@@ -535,7 +638,8 @@ export function ClientFormModal({ isOpen, onClose, mode, clientData, onSubmit, i
               </div>
               <div>
                 <label className={labelClass}>Credit Limit ($)</label>
-                <Input className={inputClass} type="number" value={formData.credit_limit} onChange={set('credit_limit')} placeholder="0.00" min="0" step="0.01" />
+                <Input className={fieldClass('credit_limit')} type="number" value={formData.credit_limit} onChange={set('credit_limit')} onBlur={blur('credit_limit')} placeholder="0.00" min="0" step="0.01" aria-invalid={!!errors.credit_limit} />
+                {fieldError('credit_limit')}
               </div>
             </div>
           </div>
