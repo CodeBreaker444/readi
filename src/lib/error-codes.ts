@@ -104,6 +104,9 @@ export const E = {
   /** A PIC (non-manager) tried to change a mission's pilot, or to add someone other than themselves. */
   PX007: { code: 'PX007', category: 'Permission', message: "Pilots can only add themselves to a mission that has no pilot; they cannot change a mission's pilot.", detail: 'pilot-assignment.ts: canChangePilot() denied a self-assign-only PIC (set-pilot, operation PUT/POST).' },
 
+  /** A user tried to delete their own account from Team › Personnel. */
+  PX008: { code: 'PX008', category: 'Permission', message: 'You cannot delete your own account', detail: 'team/user/delete: parsed user_id equals session.user.userId.' },
+
   // ── Validation (VL) ──────────────────────────────────────────────────────
 
   /** Generic Zod validation failure — fieldErrors forwarded to client. */

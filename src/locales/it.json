@@ -212,6 +212,7 @@
     "sending": "Invio in corso…",
     "pending": "In attesa",
     "pendingActivation": "Attivazione in attesa",
+    "you": "Tu",
     "manager": "Manager",
     "viewer": "Visualizzatore",
     "username": "Nome utente",
@@ -4459,7 +4460,12 @@
     "usernameTaken": "Il nome utente è già in uso",
     "usernameInvalid": "Il nome utente deve contenere almeno 3 caratteri (solo minuscole, numeri e trattini bassi)",
     "emailInvalid": "Inserisci un indirizzo email valido",
-    "contractDatesInvalid": "La data di fine contratto deve essere successiva alla data di inizio"
+    "contractDatesInvalid": "La data di fine contratto deve essere successiva alla data di inizio",
+    "websiteInvalid": "Inserisci un URL del sito web valido (es. https://example.com)",
+    "phoneInvalid": "Inserisci un numero di telefono valido (6–15 cifre; sono ammessi +, spazi, trattini e parentesi)",
+    "postalCodeInvalid": "Il codice postale può contenere solo lettere, numeri, spazi e trattini",
+    "clientCodeInvalid": "Il codice cliente può contenere solo lettere, numeri, trattini e trattini bassi",
+    "creditLimitInvalid": "Il limite di credito deve essere un numero positivo"
   },
   "reportIssueToast": {
     "openTicketExists": "Questo sistema ha già un ticket di manutenzione aperto.",

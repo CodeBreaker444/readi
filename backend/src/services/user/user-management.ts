@@ -65,7 +65,7 @@ export async function getUserListByOwner(ownerId: number, userProfileId: number,
     const users = await prisma.public_users.findMany({
       where: {
         ...(ownerId > 0 ? { fk_owner_id: ownerId } : {}),
-        NOT: [{ user_id: currentUserId }, EXCLUDE_SUPPORT_ADMIN.NOT],
+        NOT: [EXCLUDE_SUPPORT_ADMIN.NOT],
       },
       select: {
         user_id: true,

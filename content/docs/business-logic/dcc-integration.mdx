@@ -125,7 +125,7 @@ curl -X POST "https://<readi-domain>/api/missions" \
   -H "Content-Type: application/json" \
   -H "X-API-KEY: <client-api-key>" \
   -H "X-Proxy-Key: <x-proxy-key>" \
-  -H "X-Proxy-Source: movyon" \
+  -H "X-Proxy-Source: <source>" \
   -H "X-Proxy-Event-Id: aad342fsdcs" \
   -d '{
     "type": "ON-DEMAND",
@@ -161,7 +161,7 @@ curl -X POST "https://<readi-domain>/api/missions" \
   -H "Content-Type: application/json" \
   -H "X-API-KEY: <client-api-key>" \
   -H "X-Proxy-Key: <x-proxy-key>" \
-  -H "X-Proxy-Source: movyon" \
+  -H "X-Proxy-Source: <source>" \
   -H "X-Proxy-Event-Id: aad342fsdcs" \
   -d '{
     "missionId": "MOV-2026-0002",
@@ -177,7 +177,7 @@ curl -X DELETE "https://<readi-domain>/api/missions" \
   -H "Content-Type: application/json" \
   -H "X-API-KEY: <client-api-key>" \
   -H "X-Proxy-Key: <x-proxy-key>" \
-  -H "X-Proxy-Source: movyon" \
+  -H "X-Proxy-Source: <source>" \
   -H "X-Proxy-Event-Id: del-0001" \
   -d '{ "missionIds": ["MOV-2026-0001", "MOV-2026-0002"] }'
 ```

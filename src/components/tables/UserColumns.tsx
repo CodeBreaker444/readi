@@ -67,6 +67,7 @@ interface GetUserColumnsOptions {
   onResendInvite: (user: UserData) => void;
   onUpdatePassword: (user: UserData) => void;
   resendingUserId: number | null;
+  currentUserId?: number;
   t: (key: string) => string;
 }
 
@@ -77,6 +78,7 @@ export function getUserColumns({
   onResendInvite,
   onUpdatePassword,
   resendingUserId,
+  currentUserId,
   t,
 }: GetUserColumnsOptions): ColumnDef<UserData>[] {
   const headerClass = `text-[11px] font-semibold uppercase tracking-widest ${isDark ? 'text-gray-400' : 'text-gray-400'}`;
@@ -112,6 +114,7 @@ export function getUserColumns({
             <span className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
               {row.original.fullname}
             </span>
+             
           </div>
         );
       },
@@ -316,6 +319,7 @@ export function getUserColumns({
                 <TooltipContent side="top" className="text-xs">{t('team.updatePassword')}</TooltipContent>
               </Tooltip>
 
+              {currentUserId !== user.user_id && (
               <FeatureGate feature="team_personnel" require="delete">
                 <Tooltip>
                   <TooltipTrigger asChild>
@@ -333,10 +337,11 @@ export function getUserColumns({
                   <TooltipContent side="top" className="text-xs">{t('team.deleteUser')}</TooltipContent>
                 </Tooltip>
               </FeatureGate>
+              )}
             </div>
           </TooltipProvider>
         );
       },
     },
   ];
-}
+}

@@ -212,6 +212,7 @@
     "sending": "Senden…",
     "pending": "Ausstehend",
     "pendingActivation": "Aktivierung ausstehend",
+    "you": "Sie",
     "manager": "Manager",
     "viewer": "Betrachter",
     "username": "Benutzername",
@@ -4567,7 +4568,12 @@
     "usernameTaken": "Benutzername ist bereits vergeben",
     "usernameInvalid": "Der Benutzername muss mindestens 3 Zeichen lang sein (nur Kleinbuchstaben, Zahlen und Unterstriche)",
     "emailInvalid": "Bitte geben Sie eine gültige E-Mail-Adresse ein",
-    "contractDatesInvalid": "Das Vertragsende muss nach dem Vertragsbeginn liegen"
+    "contractDatesInvalid": "Das Vertragsende muss nach dem Vertragsbeginn liegen",
+    "websiteInvalid": "Bitte geben Sie eine gültige Website-URL ein (z. B. https://example.com)",
+    "phoneInvalid": "Bitte geben Sie eine gültige Telefonnummer ein (6–15 Ziffern; +, Leerzeichen, Bindestriche und Klammern erlaubt)",
+    "postalCodeInvalid": "Die Postleitzahl darf nur Buchstaben, Zahlen, Leerzeichen und Bindestriche enthalten",
+    "clientCodeInvalid": "Der Kundencode darf nur Buchstaben, Zahlen, Bindestriche und Unterstriche enthalten",
+    "creditLimitInvalid": "Das Kreditlimit muss eine positive Zahl sein"
   },
   "reportIssueToast": {
     "openTicketExists": "Für dieses System existiert bereits ein offenes Wartungsticket.",
