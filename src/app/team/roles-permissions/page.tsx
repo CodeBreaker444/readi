@@ -1,7 +1,7 @@
 'use client';
 
 import { useTheme } from '@/components/useTheme';
-import { AccessLevel, FEATURE_SECTIONS, FeatureKey, MATRIX_ROLES } from '@/lib/auth/feature-permissions-types';
+import { AccessLevel, FEATURE_SECTIONS, FeatureKey, MATRIX_ROLES, PORTAL_ONLY_ROLES } from '@/lib/auth/feature-permissions-types';
 import { Role } from '@/lib/auth/roles';
 import { Skeleton } from '@/components/ui/skeleton';
 import axios from 'axios';
@@ -58,7 +58,7 @@ export default function RolesPermissionsPage() {
     }
   };
 
-  const columns = useMemo(() => [...MATRIX_ROLES, ...LOCKED_FULL_ACCESS_ROLES], []);
+  const columns = useMemo(() => [...MATRIX_ROLES, ...LOCKED_FULL_ACCESS_ROLES, ...PORTAL_ONLY_ROLES], []);
 
   return (
     <div className={`min-h-screen ${isDark ? 'bg-slate-950' : 'bg-gray-50'}`}>
@@ -105,6 +105,9 @@ export default function RolesPermissionsPage() {
                     <th key={role} className={`px-3 py-2 text-center font-semibold text-xs ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
                       <div className="flex flex-col items-center gap-1">
                         <span>{role}</span>
+                        {PORTAL_ONLY_ROLES.includes(role) && (
+                          <span className={`text-[9px] font-normal ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>Portal only</span>
+                        )}
                         {!LOCKED_FULL_ACCESS_ROLES.includes(role) && dirty.has(role) && (
                           <button
                             onClick={() => saveRole(role)}
@@ -150,6 +153,13 @@ function FragmentSection({ section, matrix, columns, isDark, onToggle }: {
         <tr key={feature.key} className={`border-t ${isDark ? 'border-slate-800' : 'border-slate-100'}`}>
           <td className={`sticky left-0 px-4 py-1.5 whitespace-nowrap ${isDark ? 'bg-slate-900 text-slate-300' : 'bg-white text-slate-700'}`}>{feature.label}</td>
           {columns.map((role) => {
+            if (PORTAL_ONLY_ROLES.includes(role)) {
+              return (
+                <td key={role} className="px-3 py-1.5 text-center">
+                  <span className={`text-xs select-none ${isDark ? 'text-slate-700' : 'text-slate-300'}`} title="Client users can only access the client portal">—</span>
+                </td>
+              );
+            }
             const locked = LOCKED_FULL_ACCESS_ROLES.includes(role);
             if (locked) {
               return (
