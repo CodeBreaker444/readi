@@ -98,6 +98,25 @@ export async function shouldNotifyEmailLimitReached(ownerId: number): Promise<bo
 }
 
 /**
+ * Atomically claim today's "limit reached" notification. Returns true for exactly one caller
+ * per day, so concurrent sends can't notify the admins twice.
+ */
+export async function claimEmailLimitNotification(ownerId: number): Promise<boolean> {
+  const today = new Date(new Date().toISOString().split('T')[0]);
+  const { count } = await prisma.owner.updateMany({
+    where: {
+      owner_id: ownerId,
+      OR: [
+        { email_limit_notification_sent_date: null },
+        { email_limit_notification_sent_date: { lt: today } },
+      ],
+    },
+    data: { email_limit_notification_sent_date: today },
+  });
+  return count > 0;
+}
+
+/**
  * Mark that notification has been sent for today
  */
 export async function markEmailLimitNotificationSent(ownerId: number): Promise<void> {
