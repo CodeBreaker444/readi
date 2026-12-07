@@ -4576,7 +4576,8 @@
     "usernameTaken": "Benutzername ist bereits vergeben",
     "usernameInvalid": "Der Benutzername muss mindestens 3 Zeichen lang sein (nur Kleinbuchstaben, Zahlen und Unterstriche)",
     "emailInvalid": "Bitte geben Sie eine gültige E-Mail-Adresse ein",
-    "contractDatesInvalid": "Das Vertragsende muss nach dem Vertragsbeginn liegen",
+    "contractDatesInvalid": "Das Vertragsende muss nach dem Vertragsbeginn liegen"
+,
     "websiteInvalid": "Bitte geben Sie eine gültige Website-URL ein (z. B. https://example.com)",
     "phoneInvalid": "Bitte geben Sie eine gültige Telefonnummer ein (6–15 Ziffern; +, Leerzeichen, Bindestriche und Klammern erlaubt)",
     "postalCodeInvalid": "Die Postleitzahl darf nur Buchstaben, Zahlen, Leerzeichen und Bindestriche enthalten",
@@ -6056,7 +6057,7 @@
           "edit": "Bearbeiten",
           "delete": "Entfernen",
           "rotate": "Schlüssel erneuern",
-          "empty": "Noch keine Kunden-Integrationen. Wählen Sie unten einen Kunden und fügen Sie seine URLs hinzu.",
+          "empty": "Noch keine Kunden-Integrationen. Wählen Sie einen Kunden und fügen Sie seine URLs hinzu.",
           "keyNone": "Kein Schlüssel",
           "copy": "Kopieren",
           "copied": "Kopiert",
