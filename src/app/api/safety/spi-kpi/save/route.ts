@@ -38,7 +38,7 @@ const spiKpiUpdateSchema = spiKpiCreateSchema
 
 export async function POST(req: NextRequest) {
   try {
-    const { session: _session, error } = await requirePermission('view_safety_mgmt');
+    const { session, error } = await requirePermission('view_safety_mgmt');
     if (error) return error;
     const body = await req.json()
     const isUpdate = body.id && Number(body.id) > 0
@@ -51,14 +51,14 @@ export async function POST(req: NextRequest) {
       if (!parsed.success) {
         return zodError(E.VL001, parsed.error)
       }
-      const data = await updateSpiKpiDefinition(parsed.data)
+      const data = await updateSpiKpiDefinition(parsed.data, session!.user.ownerId)
       return NextResponse.json({ code: 1, data })
     } else {
       const parsed = spiKpiCreateSchema.safeParse(body)
       if (!parsed.success) {
         return zodError(E.VL001, parsed.error)
       }
-      const data = await createSpiKpiDefinition(parsed.data)
+      const data = await createSpiKpiDefinition(parsed.data, session!.user.ownerId)
       return NextResponse.json({ code: 1, data }, { status: 201 })
     }
   } catch (err) {

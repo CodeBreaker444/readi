@@ -15,7 +15,7 @@ const spiKpiListSchema = z.object({
 
 export async function GET(req: NextRequest) {
     try {
-        const { session: _session, error } = await requirePermission('view_safety_mgmt');
+        const { session, error } = await requirePermission('view_safety_mgmt');
         if (error) return error;
 
         const { searchParams } = new URL(req.url)
@@ -31,7 +31,7 @@ export async function GET(req: NextRequest) {
             return zodError(E.VL001, parsed.error)
         }
 
-        const data = await listSpiKpiDefinitions(parsed.data)
+        const data = await listSpiKpiDefinitions(parsed.data, session!.user.ownerId)
         return NextResponse.json({ code: 1, data })
     } catch (err) {
         return internalError(E.SV001, err)

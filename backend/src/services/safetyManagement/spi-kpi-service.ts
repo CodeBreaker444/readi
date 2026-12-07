@@ -22,8 +22,9 @@ export interface SpiKpiMeasurementInput {
 }
 
 export async function logSpiKpiMeasurement(input: SpiKpiMeasurementInput): Promise<{ kpi_id: number; status: 'GREEN' | 'YELLOW' | 'RED' }> {
-  const definition = await prisma.spi_kpi_definition.findUnique({
-    where: { definition_id: input.definition_id },
+  // Scoped to the caller's company so one company cannot log against another's definition.
+  const definition = await prisma.spi_kpi_definition.findFirst({
+    where: { definition_id: input.definition_id, fk_owner_id: input.owner_id },
     select: { target_direction: true },
   });
   if (!definition) throw new SpiKpiError('NOT_FOUND', `KPI definition ${input.definition_id} not found`);
@@ -75,9 +76,10 @@ function mapRow(row: any): SpiKpiDefinition {
   };
 }
 
-export async function listSpiKpiDefinitions(filters: SpiKpiListInput): Promise<SpiKpiDefinition[]> {
+export async function listSpiKpiDefinitions(filters: SpiKpiListInput, ownerId: number): Promise<SpiKpiDefinition[]> {
   const rows = await prisma.spi_kpi_definition.findMany({
     where: {
+      fk_owner_id: ownerId,
       ...(filters.q && {
         OR: [
           { kpi_code: { contains: filters.q, mode: 'insensitive' } },
@@ -98,10 +100,11 @@ export async function listSpiKpiDefinitions(filters: SpiKpiListInput): Promise<S
   return rows.map(mapRow);
 }
 
-export async function createSpiKpiDefinition(input: SpiKpiCreateInput): Promise<SpiKpiDefinition> {
+export async function createSpiKpiDefinition(input: SpiKpiCreateInput, ownerId: number): Promise<SpiKpiDefinition> {
   try {
     const row = await prisma.spi_kpi_definition.create({
       data: {
+        fk_owner_id: ownerId,
         kpi_code: input.indicator_code,
         kpi_type: input.indicator_type,
         kpi_category: input.indicator_area,
@@ -121,7 +124,16 @@ export async function createSpiKpiDefinition(input: SpiKpiCreateInput): Promise<
   }
 }
 
-export async function updateSpiKpiDefinition(input: SpiKpiUpdateInput): Promise<SpiKpiDefinition> {
+async function assertOwnedDefinition(definitionId: number, ownerId: number): Promise<void> {
+  const owned = await prisma.spi_kpi_definition.findFirst({
+    where: { definition_id: definitionId, fk_owner_id: ownerId },
+    select: { definition_id: true },
+  });
+  if (!owned) throw new SpiKpiError('NOT_FOUND', `KPI definition ${definitionId} not found`);
+}
+
+export async function updateSpiKpiDefinition(input: SpiKpiUpdateInput, ownerId: number): Promise<SpiKpiDefinition> {
+  await assertOwnedDefinition(input.id, ownerId);
   try {
     const row = await prisma.spi_kpi_definition.update({
       where: { definition_id: input.id },
@@ -143,7 +155,8 @@ export async function updateSpiKpiDefinition(input: SpiKpiUpdateInput): Promise<
   }
 }
 
-export async function toggleSpiKpiDefinition(input: SpiKpiToggleInput): Promise<SpiKpiDefinition> {
+export async function toggleSpiKpiDefinition(input: SpiKpiToggleInput, ownerId: number): Promise<SpiKpiDefinition> {
+  await assertOwnedDefinition(input.id, ownerId);
   try {
     const row = await prisma.spi_kpi_definition.update({
       where: { definition_id: input.id },

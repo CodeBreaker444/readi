@@ -12,7 +12,7 @@ const spiKpiToggleSchema = z.object({
 
 export async function POST(req: NextRequest) {
   try {
-    const { session: _session, error } = await requirePermission('view_safety_mgmt');
+    const { session, error } = await requirePermission('view_safety_mgmt');
     if (error) return error;
 
     const { error: featureError } = await requireFeatureAccess('safety_spi_kpi_definitions', 'edit');
@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
       return zodError(E.VL001, parsed.error);
     }
 
-    const data = await toggleSpiKpiDefinition(parsed.data)
+    const data = await toggleSpiKpiDefinition(parsed.data, session!.user.ownerId)
     return NextResponse.json({ code: 1, data })
   } catch (err) {
     if (err instanceof SpiKpiError) {
