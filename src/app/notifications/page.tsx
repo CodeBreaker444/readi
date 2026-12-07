@@ -52,6 +52,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { useRouter, useSearchParams } from "next/navigation";
 
+import { useAuthorization } from "@/components/authorization/AuthorizationProvider";
 import ExportButtons from "@/components/system/ExportButtons";
 import { getColumns } from "@/components/tables/NotificationColumn";
 import { TablePagination } from "@/components/tables/Pagination";
@@ -137,6 +138,7 @@ const TABS: TabDef[] = [
 
 function NotificationsInner() {
   const { t } = useTranslation();
+  const { requireAuthorization } = useAuthorization();
   const { isDark } = useTheme();
   const searchParams = useSearchParams();
 
@@ -242,6 +244,19 @@ function NotificationsInner() {
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
+
+    // Same PIN-signing step the other delete flows use; cancelling aborts the delete.
+    try {
+      await requireAuthorization({
+        actionType: "delete",
+        entityType: "notification",
+        entityId: String(deleteTarget.notification_id),
+        label: `Delete Notification: #${deleteTarget.notification_id}`,
+      });
+    } catch {
+      return;
+    }
+
     setDeleting(true);
     try {
       await axios.post("/api/notification/delete", {
@@ -699,7 +714,7 @@ function NotificationsInner() {
             <AlertDialogAction
               onClick={handleDelete}
               disabled={deleting}
-              className="bg-destructive hover:bg-destructive/90"
+              className="bg-red-600 hover:bg-red-500"
             >
               {deleting ? t("knowledge.deleting") : t("common.delete")}
             </AlertDialogAction>

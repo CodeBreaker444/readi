@@ -101,7 +101,7 @@ export function EvaluationTable({ onView, isDark }: { onView?: (ev: Evaluation) 
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
-    initialState: { pagination: { pageSize: 15 } },
+    initialState: { pagination: { pageSize: 8 } },
   });
 
   return (
