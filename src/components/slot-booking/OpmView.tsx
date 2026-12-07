@@ -50,14 +50,14 @@ export function OpmView({
 
   const [search, setSearch] = useState('');
   const query = search.trim().toLowerCase();
-  const [scope, setScope] = useState<GroupScope>('active');
+  const [scope, setScope] = useState<GroupScope>('all');
   const scoped = scope === 'all' ? groups : groups.filter((g) => !isGroupCompleted(g));
   const visibleGroups = query
     ? scoped.filter((g) => [g.name, g.description, g.createdByName].some((v) => v?.toLowerCase().includes(query)))
     : scoped;
 
   // "Today" is the day at each group's own site.
-  const approvalToday = groups.filter((g) => g.approvalDays.includes(weekdayOf(todayInZone(g.timezone))) && (g.stats?.pending ?? 0) > 0);
+  const approvalToday = groups.filter((g) => !isGroupCompleted(g) && g.approvalDays.includes(weekdayOf(todayInZone(g.timezone))) && (g.stats?.pending ?? 0) > 0);
   const pendingToday = approvalToday.reduce((n, g) => n + (g.stats?.pending ?? 0), 0);
 
   const openGroup = async (id: number) => {

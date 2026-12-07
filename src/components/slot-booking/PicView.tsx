@@ -77,7 +77,7 @@ export function PicView({ isDark, me, groups }: { isDark: boolean; me: SlotMe; g
   const [search, setSearch] = useState('');
   const [listTab, setListTab] = useState<'groups' | 'requests'>('groups');
   const query = search.trim().toLowerCase();
-  const [scope, setScope] = useState<GroupScope>('active');
+  const [scope, setScope] = useState<GroupScope>('all');
   const scoped = scope === 'all' ? groups : groups.filter((g) => !isGroupCompleted(g));
   const visibleGroups = query ? scoped.filter((g) => [g.name, g.description].some((v) => v?.toLowerCase().includes(query))) : scoped;
 

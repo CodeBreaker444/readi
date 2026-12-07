@@ -560,7 +560,7 @@ export function GroupScopeFilter({
   counts: Record<GroupScope, number>;
 }) {
   const { t } = useTranslation();
-  const options: GroupScope[] = ['active', 'all'];
+  const options: GroupScope[] = ['all', 'active'];
   return (
     <div
       role="tablist"
