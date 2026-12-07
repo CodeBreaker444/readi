@@ -1,12 +1,4 @@
-/**
- * Per-company email configuration: which module events send email and to whom.
- *
- *  - owner-level module switches (operation / system / training / default)
- *  - per-event config rows (module_email_notification_config)
- *  - recipient resolution (roles + specific users)
- *
- * Sending (daily limit, counters, admin warnings) lives in module-email-dispatch.ts.
- */
+ 
 import {
   AVAILABLE_ROLES,
   MAINTENANCE_EVENTS,
@@ -16,10 +8,8 @@ import {
 import { prisma } from "@/lib/prisma";
 import type { module_email_notification_config } from "@prisma/client";
 
-/** Derived from the Prisma model so schema changes can't drift from it. */
 export type ModuleEmailNotificationConfig = module_email_notification_config;
 
-/** Thrown for invalid config input (unknown module/event/role, or users outside the company). */
 export class ModuleEmailConfigError extends Error {
   constructor(message: string) {
     super(message);
@@ -189,7 +179,6 @@ export async function updateModuleEmailConfig(
     throw new ModuleEmailConfigError(`Unknown role(s): ${invalidRoles.join(', ')}`);
   }
 
-  // Specific recipients must belong to this company, otherwise another company's users could be emailed.
   const userIds = [...new Set(data.notification_user_ids)];
   if (userIds.length > 0) {
     const found = await prisma.public_users.count({
@@ -227,7 +216,6 @@ export async function updateModuleEmailConfig(
 
 /**
  * Emails of active users of this company, from an explicit list of user ids.
- * Ids that belong to another company, or to inactive users, are ignored.
  */
 export async function getActiveUserEmails(ownerId: number, userIds: number[]): Promise<string[]> {
   if (userIds.length === 0) return [];

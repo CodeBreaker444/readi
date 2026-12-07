@@ -218,52 +218,9 @@ export async function getPilotUsers(ownerId: number): Promise<PilotUser[]> {
   return data as unknown as PilotUser[];
 }
 
-export async function deleteMissionPlanningLogbook(
-  ownerId: number,
-  missionPlanningId: number
-): Promise<{ deletedId: number; hadTestEntries: boolean }> {
-  const existing = await prisma.planning_logbook.findFirst({
-    where: { mission_planning_id: missionPlanningId, fk_owner_id: ownerId },
-    select: {
-      mission_planning_id: true,
-      mission_planning_code: true,
-      mission_planning_folder: true,
-    },
-  });
-
-  if (!existing) {
-    throw new Error('Mission planning logbook entry not found or access denied');
-  }
-
-  const relatedTests = await prisma.planning_test_logbook.findMany({
-    where: { fk_mission_planning_id: missionPlanningId, fk_owner_id: ownerId },
-    select: { test_id: true, mission_test_s3_key: true },
-  });
-
-  const hadTestEntries = relatedTests.length > 0;
-
-  if (hadTestEntries) {
-    for (const test of relatedTests) {
-      if (test.mission_test_s3_key) {
-        try {
-          await deleteFileFromS3(test.mission_test_s3_key);
-        } catch (s3Err) {
-          console.error(`Failed to delete S3 file for test ${test.test_id}:`, s3Err);
-        }
-      }
-    }
-
-    await prisma.planning_test_logbook.deleteMany({
-      where: { fk_mission_planning_id: missionPlanningId, fk_owner_id: ownerId },
-    });
-  }
-
-  await prisma.planning_logbook.deleteMany({
-    where: { mission_planning_id: missionPlanningId, fk_owner_id: ownerId },
-  });
-
-  return { deletedId: missionPlanningId, hadTestEntries };
-}
+// Single implementation (planning-dashboard.ts): it also clears pilot_mission.fk_mission_planning_id,
+// which a separate copy used to skip.
+export { deleteMissionPlanningLogbook } from './planning-dashboard';
 
 export async function getMissionTestRepositoryFiles(
   ownerId: number,

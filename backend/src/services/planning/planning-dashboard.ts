@@ -35,6 +35,21 @@ type CreatePlanningInput = {
 };
 
 
+/**
+ * Planning year: planning_json.planning_year if set, else the planned date's year, else the current year.
+ * planning_json also holds task data (procedure_tasks), so its mere presence must not mean "no year".
+ */
+function resolvePlanningYear(planningJson: unknown, plannedDate: Date | null): number {
+  let meta: any = planningJson;
+  if (typeof meta === 'string') {
+    try { meta = JSON.parse(meta); } catch { meta = null; }
+  }
+  const fromJson = Number(meta?.planning_year);
+  if (Number.isInteger(fromJson) && fromJson > 0) return fromJson;
+  if (plannedDate) return new Date(plannedDate).getFullYear();
+  return new Date().getFullYear();
+}
+
 export async function addPlanningWithAssignment(
   input: CreatePlanningInput,
   userId: number,
@@ -126,18 +141,7 @@ export async function getPlanningList(ownerId: number) {
       } catch { /* ignore */ }
     }
 
-    // Get planning year from JSON field, planned_date, or current year
-    let planningYear = new Date().getFullYear();
-    if (row.planning_json) {
-      try {
-        const meta = typeof row.planning_json === 'string' ? JSON.parse(row.planning_json) : row.planning_json;
-        if (meta.planning_year) {
-          planningYear = meta.planning_year;
-        }
-      } catch { /* ignore */ }
-    } else if (row.planned_date) {
-      planningYear = new Date(row.planned_date).getFullYear();
-    }
+    const planningYear = resolvePlanningYear(row.planning_json, row.planned_date);
 
     return {
       planning_id: row.planning_id,
@@ -262,18 +266,7 @@ export async function getPlanningData(ownerId: number, planningId: number) {
     } catch { /* ignore */ }
   }
 
-  // Get planning year from JSON field, planned_date, or current year
-  let planningYear = new Date().getFullYear();
-  if (data.planning_json) {
-    try {
-      const meta = typeof data.planning_json === 'string' ? JSON.parse(data.planning_json) : data.planning_json;
-      if (meta.planning_year) {
-        planningYear = meta.planning_year;
-      }
-    } catch { /* ignore */ }
-  } else if (data.planned_date) {
-    planningYear = new Date(data.planned_date).getFullYear();
-  }
+  const planningYear = resolvePlanningYear(data.planning_json, data.planned_date);
 
   return {
     planning_id: data.planning_id,
@@ -313,13 +306,17 @@ export async function updatePlanning(
 ) {
   const { planning_id, ...updates } = payload;
 
-  const updateObj: Record<string, unknown> = {
-    planning_description: updates.planning_desc,
-    planning_name: updates.planning_desc,
-    planning_status: updates.planning_status,
-    planning_type: updates.planning_type ?? null,
-    planned_date: updates.planning_request_date ? new Date(updates.planning_request_date) : null,
-  };
+  // Only fields the caller actually sent are written; omitted fields keep their stored value.
+  const updateObj: Record<string, unknown> = {};
+  if (updates.planning_desc !== undefined) {
+    updateObj.planning_description = updates.planning_desc;
+    updateObj.planning_name = updates.planning_desc;
+  }
+  if (updates.planning_status !== undefined) updateObj.planning_status = updates.planning_status;
+  if (updates.planning_type !== undefined) updateObj.planning_type = updates.planning_type;
+  if (updates.planning_request_date !== undefined) {
+    updateObj.planned_date = updates.planning_request_date ? new Date(updates.planning_request_date) : null;
+  }
 
   if (updates.planning_active !== undefined) updateObj.planning_active = updates.planning_active;
   if (updates.fk_evaluation_id !== undefined) updateObj.fk_evaluation_id = updates.fk_evaluation_id;
@@ -328,8 +325,8 @@ export async function updatePlanning(
   
   // Update planning year in JSON field if provided
   if (updates.planning_year !== undefined) {
-    const existingPlanning = await prisma.planning.findUnique({
-      where: { planning_id },
+    const existingPlanning = await prisma.planning.findFirst({
+      where: { planning_id, fk_owner_id: ownerId },
       select: { planning_json: true },
     });
     
@@ -414,12 +411,19 @@ export async function getPlanningLogbookList(
         tool: { select: { tool_code: true, tool_description: true } },
       },
     }),
-    prisma.planning_test_logbook.count({
-      where: { fk_planning_id: planningId },
+    // Tests per mission planning (not the planning-wide total), scoped to the company.
+    prisma.planning_test_logbook.groupBy({
+      by: ['fk_mission_planning_id'],
+      where: { fk_planning_id: planningId, fk_owner_id: ownerId },
+      _count: { _all: true },
     }),
   ]);
 
   if (!data || data.length === 0) return [];
+
+  const testCountByMissionPlanning = new Map(
+    testCounts.map((c) => [c.fk_mission_planning_id, c._count._all])
+  );
 
   return data.map((row) => ({
     mission_planning_id: row.mission_planning_id,
@@ -437,7 +441,7 @@ export async function getPlanningLogbookList(
     planning_desc: row.planning?.planning_description ?? '',
     tool_code: row.tool?.tool_code ?? '',
     tool_desc: row.tool?.tool_description ?? '',
-    tot_test: testCounts,
+    tot_test: testCountByMissionPlanning.get(row.mission_planning_id) ?? 0,
   })) as PlanningLogbookRow[];
 }
 
@@ -591,6 +595,17 @@ export async function createCommunication(params: {
   evaluation_id: number;
   pic_id: number;
 }) {
+  // The planning must belong to the company before we link a communication to it.
+  const planning = await prisma.planning.findFirst({
+    where: { planning_id: params.planning_id, fk_owner_id: params.fk_owner_id },
+    select: { planning_id: true },
+  });
+  if (!planning) throw new Error('Planning not found');
+
+  // recipients is a Json array of user ids everywhere else; planning/evaluation/client are real
+  // columns so the row shows up in getCommunicationsByPlanning.
+  const recipients = params.pic_id > 0 ? [params.pic_id] : [];
+
   const data = await prisma.communication_general.create({
     data: {
       fk_owner_id: params.fk_owner_id,
@@ -598,12 +613,11 @@ export async function createCommunication(params: {
       message: `New communication for planning ${params.planning_id}`,
       communication_type: 'planning',
       status: 'NEW',
-      recipients: JSON.stringify({
-        client_id: params.client_id,
-        planning_id: params.planning_id,
-        evaluation_id: params.evaluation_id,
-        pic_id: params.pic_id,
-      }),
+      recipients,
+      communication_to: recipients,
+      fk_client_id: params.client_id || null,
+      fk_planning_id: params.planning_id,
+      fk_evaluation_id: params.evaluation_id || null,
     },
     select: { communication_id: true },
   });
@@ -949,77 +963,6 @@ export async function getChecklistList(
     checklist_code: row.checklist_code ?? '',
     checklist_desc: row.checklist_desc ?? '',
   }));
-}
-
-export async function addChecklistTaskToPlanning(
-  ownerId: number,
-  planningId: number,
-  checklistId: number,
-  taskTitle: string,
-  taskDescription: string
-) {
-  const planning = await prisma.planning.findFirst({
-    where: { fk_owner_id: ownerId, planning_id: planningId },
-    select: { planning_id: true, planning_json: true },
-  });
-
-  if (!planning) throw new Error('Planning not found');
-
-  let planningJson: any;
-  const raw = planning.planning_json;
-  if (raw) {
-    try {
-      planningJson = typeof raw === 'string' ? JSON.parse(raw) : raw;
-    } catch {
-      planningJson = { tasks: [] };
-    }
-  } else {
-    planningJson = { tasks: [] };
-  }
-
-  if (!Array.isArray(planningJson.tasks)) {
-    planningJson.tasks = [];
-  }
-
-  const checklist = await prisma.checklist.findFirst({
-    where: { checklist_id: checklistId, fk_owner_id: ownerId },
-    select: { checklist_id: true, checklist_code: true, checklist_desc: true },
-  });
-
-  if (!checklist) throw new Error('Checklist not found');
-
-  const existingIds = planningJson.tasks
-    .map((t: any) => Number(t?.task_id ?? t?.id ?? 0))
-    .filter((n: number) => !isNaN(n));
-  const nextId = existingIds.length > 0 ? Math.max(...existingIds) + 1 : 1;
-
-  const newTask = {
-    task_id: nextId,
-    title: taskTitle,
-    task_title: taskTitle,
-    name: taskTitle,
-    description: taskDescription,
-    task_completed: false,
-    completed: false,
-    checklist: [
-      {
-        checklist_id: checklist.checklist_id,
-        checklist_code: checklist.checklist_code ?? '',
-        checklist_name: checklist.checklist_desc ?? '',
-        checklist_completed: false,
-        completed: false,
-      },
-    ],
-  };
-
-  planningJson.tasks.push(newTask);
-
-  await prisma.planning.updateMany({
-    where: { planning_id: planningId, fk_owner_id: ownerId },
-    data: { planning_json: planningJson },
-  });
-
-  return { task_id: nextId, checklist_id: checklistId };
 }
 
 export async function movePlanningToTesting(ownerId: number, planningId: number) {
