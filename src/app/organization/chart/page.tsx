@@ -47,10 +47,10 @@ export default function OrganizationPage() {
   }, [fetchTree]);
 
   return (
-    <div className={`min-h-screen transition-colors duration-300 ${isDark ? 'bg-slate-800' : 'bg-white'}`}>
+    <div className={`min-h-screen transition-colors duration-300 ${isDark ? 'bg-slate-950' : 'bg-white'}`}>
 
       <header className={`top-0 z-10 backdrop-blur-md transition-colors ${isDark
-          ? "bg-slate-900/80 border-b border-slate-800 text-white"
+          ? "bg-[#0c0f1a] border-b border-slate-800 text-slate-100"
           : "bg-white/80 border-b border-slate-200 text-slate-900 shadow-[0_1px_3px_rgba(0,0,0,0.06)]"
         } px-6 py-4 mb-8`}>
         <div className="mx-auto max-w-[1800px] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
@@ -58,7 +58,7 @@ export default function OrganizationPage() {
             <div className="w-1 h-6 rounded-full bg-violet-600" />
 
             <div>
-              <h1 className={`font-semibold text-base tracking-tight ${isDark ? "text-white" : "text-slate-900"}`}>
+              <h1 className={`font-semibold text-base tracking-tight ${isDark ? "text-slate-100" : "text-slate-900"}`}>
                 {t('organization.chart.title')}
               </h1>
               <p className={`text-xs ${isDark ? "text-slate-500" : "text-slate-400"}`}>
@@ -77,10 +77,10 @@ export default function OrganizationPage() {
         </div>
       </header>
 
-      <div className={`mx-8 my-7 rounded-md border shadow-sm overflow-hidden transition-colors duration-300 ${isDark ? 'bg-[#111827] border-slate-800 shadow-black/40' : 'bg-white border-slate-200 shadow-slate-200/60'
+      <div className={`mx-8 my-7 rounded-md border shadow-sm overflow-hidden transition-colors duration-300 ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-slate-200 shadow-slate-200/60'
         }`}>
 
-        <div className={`flex items-center justify-between px-6 py-4 border-b ${isDark ? 'bg-white/5 border-slate-800' : 'bg-slate-50/50 border-slate-100'
+        <div className={`flex items-center justify-between px-6 py-4 border-b ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-slate-50/50 border-slate-100'
           }`}>
           <div className="flex items-center gap-3.5">
             <div className={`w-9 h-9 rounded-md   flex items-center justify-center ${isDark ? 'text-slate-100' : 'text-slate-900'} `}>

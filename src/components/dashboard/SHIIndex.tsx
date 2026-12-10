@@ -1,4 +1,5 @@
 'use client';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SessionUser } from '@/lib/auth/server-session';
 import { cn } from '@/lib/utils';
@@ -75,29 +76,25 @@ const SHIIndex: React.FC<shiIndexProps> = (user) => {
     load();
   }, [selectedIndicator]);
 
-  const card       = cn('rounded-xl border', isDark ? 'bg-slate-800/80 border-slate-700/60' : 'bg-white border-gray-200');
-  const cardHeader = cn('px-5 py-4 border-b', isDark ? 'border-slate-700/60' : 'border-gray-100');
-  const cardTitle  = cn('text-sm font-semibold mt-0.5', isDark ? 'text-white' : 'text-gray-800');
+  const card       = cn('rounded-xl border', isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200');
+  const cardHeader = cn('px-5 py-4 border-b', isDark ? 'border-slate-800' : 'border-gray-100');
+  const cardTitle  = cn('text-sm font-semibold mt-0.5', isDark ? 'text-slate-100' : 'text-gray-800');
   const eyebrow    = cn('text-xs font-semibold uppercase tracking-widest', isDark ? 'text-slate-500' : 'text-gray-400');
-  const selectCls  = cn(
-    'text-xs border rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-violet-500/40',
-    isDark ? 'bg-slate-700 border-slate-600 text-slate-200' : 'bg-gray-50 border-gray-200 text-gray-700'
-  );
 
   return (
-    <div className={`min-h-screen ${isDark ? 'text-white' : 'text-gray-900'}`}>
+    <div className={`min-h-screen ${isDark ? 'bg-slate-950 text-slate-100' : 'text-gray-900'}`}>
 
       <div className={cn(
         'top-0 z-10 backdrop-blur-md px-6 py-4 mb-6 transition-colors',
         isDark
-          ? 'bg-slate-900/80 border-b border-slate-800'
+          ? 'bg-[#0c0f1a] border-b border-slate-800'
           : 'bg-white/80 border-b border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.06)]'
       )}>
         <div className="mx-auto max-w-[1800px] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="w-1 h-6 rounded-full bg-violet-600" />
             <div>
-              <p className={`font-semibold text-base tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
+              <p className={`font-semibold text-base tracking-tight ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
                 {t('shi.safetyManagement')}
               </p>
               <h1 className={`text-xs ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
@@ -152,15 +149,41 @@ const SHIIndex: React.FC<shiIndexProps> = (user) => {
                 <p className={eyebrow}>{t('shi.trendAnalysis')}</p>
                 <h2 className={cardTitle}>{t('shi.indicatorTrend.title')}</h2>
               </div>
-              <select
-                value={selectedIndicator}
-                onChange={(e) => setSelectedIndicator(e.target.value)}
-                className={cn(selectCls, 'max-w-xs')}
-              >
-                {allIndicators.map((name) => (
-                  <option key={name} value={name}>{name}</option>
-                ))}
-              </select>
+              <Select value={selectedIndicator} onValueChange={setSelectedIndicator}>
+                <SelectTrigger
+                  className={cn(
+                    'h-8 w-64 max-w-full text-xs shadow-none focus-visible:ring-1',
+                    isDark
+                      ? 'bg-slate-800 border-slate-500 text-slate-100 hover:bg-slate-800 hover:border-slate-400 focus-visible:border-violet-500 focus-visible:ring-violet-500/40 [&_svg]:text-slate-400'
+                      : 'bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100 focus-visible:border-violet-400 focus-visible:ring-violet-400/30'
+                  )}
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent
+                  position="popper"
+                  align="end"
+                  className={cn(
+                    'max-h-72',
+                    isDark ? 'bg-slate-800 border-slate-500 text-slate-100' : 'bg-white border-slate-200 text-slate-900'
+                  )}
+                >
+                  {allIndicators.map((name) => (
+                    <SelectItem
+                      key={name}
+                      value={name}
+                      className={cn(
+                        'text-xs',
+                        isDark
+                          ? 'text-slate-200 focus:bg-slate-700 focus:text-white'
+                          : 'text-slate-700 focus:bg-violet-50 focus:text-slate-900'
+                      )}
+                    >
+                      {name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <div className="p-5">
               {indicatorTrend ? (

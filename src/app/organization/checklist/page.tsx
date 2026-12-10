@@ -1,5 +1,7 @@
 'use client'
 
+import { OrgFilterBar, type ActiveFilter } from '@/components/organization/OrgFilterBar'
+import { FileText } from 'lucide-react';
 import { useAuthorization } from '@/components/authorization/AuthorizationProvider';
 import { ChecklistPreview } from '@/components/checklist/ChecklistUi';
 import { ChecklistForm, Modal } from '@/components/organization/ChecklistUi';
@@ -49,6 +51,7 @@ export default function ChecklistPage() {
   const [confirmDelete, setConfirmDelete] = useState<Checklist | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [search, setSearch] = useState('')
+  const [activeFilter, setActiveFilter] = useState<ActiveFilter>('ALL')
   const [globalFilter, setGlobalFilter] = useState('');
 
   const load = useCallback(async () => {
@@ -80,10 +83,17 @@ export default function ChecklistPage() {
     }
   ), [isDark]);
 
+  // Must be referentially stable: a fresh array each render makes the table
+  // recompute, reset the page index and re-render forever.
+  const columnFilters = useMemo(
+    () => (activeFilter === 'ALL' ? [] : [{ id: 'checklist_active', value: activeFilter }]),
+    [activeFilter],
+  )
+
   const table = useReactTable({
     data: checklists,
     columns,
-    state: { globalFilter },
+    state: { globalFilter, columnFilters },
     onGlobalFilterChange: setGlobalFilter,
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
@@ -150,17 +160,17 @@ export default function ChecklistPage() {
 
 
   return (
-    <div className={`min-h-screen ${isDark ? 'bg-slate-950 text-slate-300' : 'bg-slate-100 text-slate-700'}`}>
+    <div className={`flow-root min-h-screen ${isDark ? 'bg-slate-950 text-slate-300' : 'bg-slate-100 text-slate-700'}`}>
       <div className="mx-auto">
         <div className={`top-0 z-10 backdrop-blur-md transition-colors w-full ${isDark
-          ? "bg-slate-900/80 border-b border-slate-800 text-white"
+          ? "bg-[#0c0f1a] border-b border-slate-800 text-slate-100"
           : "bg-white/80 border-b border-slate-200 text-slate-900 shadow-[0_1px_3px_rgba(0,0,0,0.06)]"
           } px-6 py-4 mb-8`}>
           <div className="mx-auto max-w-[1800px] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="w-1 h-6 rounded-full bg-violet-600" />
               <div>
-                <h1 className={`font-semibold text-base tracking-tight ${isDark ? "text-white" : "text-slate-900"}`}>
+                <h1 className={`font-semibold text-base tracking-tight ${isDark ? "text-slate-100" : "text-slate-900"}`}>
                   {t('organization.checklist.title')}
                 </h1>
                 <p className={`text-xs ${isDark ? "text-slate-500" : "text-slate-400"}`}>
@@ -176,7 +186,7 @@ export default function ChecklistPage() {
                 onClick={load}
                 disabled={loading}
                 className={`h-8 gap-1.5 text-xs transition-all ${isDark
-                  ? "border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white"
+                  ? "border-slate-800 bg-[#0c0f1a] text-slate-300 hover:bg-slate-700 hover:text-slate-100"
                   : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                   }`}
               >
@@ -196,52 +206,57 @@ export default function ChecklistPage() {
           </div>
         </div>
 
-        <div className="relative mb-4 mx-3">
-          <HiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input
-            value={globalFilter ?? ''}
-            onChange={e => setGlobalFilter(e.target.value)}
-            placeholder={t('organization.checklist.searchPlaceholder')}
-            className={`w-full h-10 pl-9 pr-4 rounded-lg border text-sm outline-none focus:ring-2 focus:ring-blue-500/20 ${isDark ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200'}`}
+        <div className="mx-3">
+          <OrgFilterBar
+            isDark={isDark}
+            search={globalFilter ?? ''}
+            onSearchChange={setGlobalFilter}
+            searchPlaceholder={t('organization.checklist.searchPlaceholder')}
+            active={activeFilter}
+            onActiveChange={setActiveFilter}
           />
         </div>
 
-        <div className={`rounded-xl mx-3 border overflow-hidden ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200 shadow-sm'}`}>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                {table.getHeaderGroups().map(headerGroup => (
-                  <tr key={headerGroup.id} className={`border-b text-xs uppercase tracking-wider ${isDark ? 'border-slate-800 bg-slate-800/50 text-slate-500' : 'border-slate-100 bg-slate-50 text-slate-400'}`}>
-                    {headerGroup.headers.map(header => (
-                      <th key={header.id} className="px-4 py-3 text-left font-semibold">
-                        {flexRender(header.column.columnDef.header, header.getContext())}
+        <div className={`rounded-xl mx-3 border shadow-sm ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200'}`}>
+          <div className="overflow-x-auto rounded-xl">
+            <table className="w-full min-w-[800px]">
+              <thead className={isDark ? 'bg-slate-900' : 'bg-gray-50'}>
+                {table.getHeaderGroups().map(hg => (
+                  <tr key={hg.id}>
+                    {hg.headers.map(header => (
+                      <th key={header.id} className={`px-2.5 py-2.5 text-left text-[10px] font-semibold uppercase tracking-wider ${isDark ? 'text-slate-500' : 'text-gray-400'}`}>
+                        {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
                       </th>
                     ))}
                   </tr>
                 ))}
               </thead>
-              <tbody className={`divide-y ${isDark ? 'divide-slate-800/60' : 'divide-slate-100'}`}>
+              <tbody className={`divide-y ${isDark ? 'divide-slate-700/40' : 'divide-gray-50'}`}>
                 {loading ? (
-                  Array.from({ length: 6 }).map((_, i) => (
-                    <tr key={i} className={`border-b ${isDark ? 'border-slate-800/60' : 'border-slate-100'}`}>
+                  Array.from({ length: 8 }).map((_, i) => (
+                    <tr key={i}>
                       {Array.from({ length: columns.length }).map((_, j) => (
-                        <td key={j} className="px-4 py-3.5">
-                          <Skeleton className={`h-4 rounded ${j === 0 ? 'w-6' : j === columns.length - 1 ? 'w-16' : 'w-full'} ${isDark ? 'bg-slate-800' : 'bg-slate-100'}`} />
-                        </td>
+                        <td key={j} className="px-4 py-3"><Skeleton className={`h-4 w-full rounded ${isDark ? 'bg-slate-800' : ''}`} /></td>
                       ))}
                     </tr>
                   ))
                 ) : table.getRowModel().rows.length === 0 ? (
-                  <tr><td colSpan={columns.length} className="py-20 text-center text-slate-500 italic">{t('organization.checklist.noResults')}</td></tr>
-                ) : table.getRowModel().rows.map(row => (
-                  <tr key={row.id} className={`transition-colors ${isDark ? 'hover:bg-slate-800/40' : 'hover:bg-slate-50'}`}>
-                    {row.getVisibleCells().map(cell => (
-                      <td key={cell.id} className="px-4 py-3">
-                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                      </td>
-                    ))}
+                  <tr>
+                    <td colSpan={columns.length} className={`py-14 text-center text-sm ${isDark ? 'text-slate-500' : 'text-gray-400'}`}>
+                      <FileText className="h-8 w-8 mx-auto mb-2 opacity-20" />{t('organization.checklist.noResults')}
+                    </td>
                   </tr>
-                ))}
+                ) : (
+                  table.getRowModel().rows.map(row => (
+                    <tr key={row.id} className={`group ${isDark ? 'hover:bg-slate-700/20' : 'hover:bg-gray-50/80'}`}>
+                      {row.getVisibleCells().map(cell => (
+                        <td key={cell.id} className={`px-2.5 py-3 text-xs ${isDark ? 'text-slate-300' : 'text-gray-700'}`}>
+                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                        </td>
+                      ))}
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
@@ -278,7 +293,7 @@ export default function ChecklistPage() {
         <div className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 sm:justify-end">
           <button
             onClick={() => setConfirmDelete(null)}
-            className={`px-4 py-2 cursor-pointer rounded-lg border text-sm transition-colors ${isDark ? 'border-slate-700 text-slate-400 hover:bg-slate-800' : 'border-slate-200 text-slate-500 hover:bg-slate-50'}`}
+            className={`px-4 py-2 cursor-pointer rounded-lg border text-sm transition-colors ${isDark ? 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-slate-100' : 'border-slate-200 text-slate-500 hover:bg-slate-50'}`}
           >
             {t('organization.common.cancel')}
           </button>

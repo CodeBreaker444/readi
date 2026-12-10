@@ -37,7 +37,7 @@ export function getTrainingCoursesColumns(
   t?: TFunction
 ): ColumnDef<FlatTrainingRecord>[] {
   const muted = isDark ? 'text-gray-400' : 'text-gray-600';
-  const dimmed = isDark ? 'text-gray-600' : 'text-gray-300';
+  const dimmed = isDark ? 'text-gray-400' : 'text-gray-300';
   const tr = (key: string, fallback: string) => t ? t(`training.courses.${key}`) : fallback;
 
   return [
@@ -46,7 +46,7 @@ export function getTrainingCoursesColumns(
       header: () => tr('columnUser', 'User'),
       cell: ({ row }) => (
         <div className="min-w-30">
-          <p className={`text-xs font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+          <p className={`text-xs font-medium ${isDark ? 'text-slate-100' : 'text-gray-900'}`}>
             {row.original.user_name ?? '—'}
           </p>
           {row.original.user_role && (
@@ -160,7 +160,7 @@ export function getTrainingCoursesColumns(
               variant="ghost"
               size="icon"
               onClick={() => onEdit(row.original)}
-              className={`h-7 w-7 ${isDark ? 'text-gray-500 hover:text-white hover:bg-white/8' : 'text-gray-400 hover:text-gray-700 hover:bg-gray-100'}`}
+              className={`h-7 w-7 ${isDark ? 'text-gray-500 hover:text-slate-100 hover:bg-white/8' : 'text-gray-400 hover:text-gray-700 hover:bg-gray-100'}`}
             >
               <Pencil size={13} />
             </Button>

@@ -113,7 +113,7 @@ function ProgressBar({ current, limit, label, icon: Icon, status, isDark, isHour
             </div>
             <p className={cn('text-xs tabular-nums', isDark ? 'text-slate-400' : 'text-slate-500')}>
                 {isHours ? formatHhmmHours(current) : current}
-                <span className={isDark ? 'text-slate-600' : 'text-slate-400'}> / {isHours ? formatHhmmHours(limit) : limit}</span>
+                <span className={isDark ? 'text-slate-400' : 'text-slate-400'}> / {isHours ? formatHhmmHours(limit) : limit}</span>
             </p>
         </div>
     )
@@ -283,7 +283,7 @@ export const OperationMaintenanceTab = forwardRef<OperationMaintenanceTabHandle,
         if (!toolId) {
             return (
                 <div className="py-12 text-center">
-                    <Loader2 className={cn('mx-auto mb-3 h-8 w-8', isDark ? 'text-slate-600' : 'text-slate-300')} />
+                    <Loader2 className={cn('mx-auto mb-3 h-8 w-8', isDark ? 'text-slate-400' : 'text-slate-300')} />
                     <p className={cn('text-sm', isDark ? 'text-slate-500' : 'text-slate-400')}>
                         No drone assigned to this operation.
                     </p>
@@ -294,7 +294,7 @@ export const OperationMaintenanceTab = forwardRef<OperationMaintenanceTabHandle,
         if (!hasComponents) {
             return (
                 <div className="py-12 text-center">
-                    <CheckCircle2 className={cn('mx-auto mb-3 h-8 w-8', isDark ? 'text-slate-600' : 'text-slate-300')} />
+                    <CheckCircle2 className={cn('mx-auto mb-3 h-8 w-8', isDark ? 'text-slate-400' : 'text-slate-300')} />
                     <p className={cn('text-sm', isDark ? 'text-slate-500' : 'text-slate-400')}>
                         {t('operations.missionComplete.maintenance.noComponents')}
                     </p>
@@ -361,7 +361,7 @@ export const OperationMaintenanceTab = forwardRef<OperationMaintenanceTabHandle,
                             </div>
 
                             {/* Last maintenance */}
-                            <p className={cn('text-[10px] mb-3', isDark ? 'text-slate-600' : 'text-slate-400')}>
+                            <p className={cn('text-[10px] mb-3', isDark ? 'text-slate-400' : 'text-slate-400')}>
                                 {t('operations.missionComplete.maintenance.lastUpdated')}{' '}
                                 <span className={cn('font-medium', isDark ? 'text-slate-400' : 'text-slate-500')}>{lastMaintLabel}</span>
                             </p>
@@ -436,7 +436,7 @@ export const OperationMaintenanceTab = forwardRef<OperationMaintenanceTabHandle,
                                                                 className={cn(
                                                                     'h-7 w-20 rounded-md text-xs font-semibold border text-center tabular-nums outline-none transition-colors',
                                                                     isDark
-                                                                        ? 'border-slate-600 bg-slate-700 text-slate-200 placeholder:text-slate-600 focus:border-violet-500'
+                                                                        ? 'border-slate-600 bg-slate-700 text-slate-200 placeholder:text-slate-400 focus:border-violet-500'
                                                                         : 'border-slate-200 bg-white text-slate-700 placeholder:text-slate-300 focus:border-violet-500'
                                                                 )}
                                                             />
@@ -482,11 +482,11 @@ export const OperationMaintenanceTab = forwardRef<OperationMaintenanceTabHandle,
                                                     className={cn(
                                                         'h-7 w-20 rounded-md text-xs font-semibold border text-center tabular-nums outline-none transition-colors',
                                                         isDark
-                                                            ? 'border-slate-600 bg-slate-700 text-slate-200 placeholder:text-slate-600 focus:border-violet-500'
+                                                            ? 'border-slate-600 bg-slate-700 text-slate-200 placeholder:text-slate-400 focus:border-violet-500'
                                                             : 'border-slate-200 bg-white text-slate-700 placeholder:text-slate-300 focus:border-violet-500'
                                                     )}
                                                 />
-                                                <span className={cn('text-[9px] uppercase tracking-wider', isDark ? 'text-slate-600' : 'text-slate-400')}>
+                                                <span className={cn('text-[9px] uppercase tracking-wider', isDark ? 'text-slate-400' : 'text-slate-400')}>
                                                     {t('operations.missionComplete.maintenance.hmin')}
                                                 </span>
                                                 {inp?.add_hours > 0 && (

@@ -25,7 +25,6 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
-import { Skeleton } from '../ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
 import { useTheme } from '../useTheme';
 import { getRepositoryColumns } from './DocumentColumn';
@@ -185,14 +184,14 @@ export default function RepositoryTable() {
 
             <div className={`top-0 z-10 backdrop-blur-md w-full px-6 py-4 transition-colors
     ${isDark
-                    ? 'bg-slate-900/80 border-b border-slate-700/60 text-white'
+                    ? 'bg-[#0c0f1a] border-b border-slate-800 text-slate-100'
                     : 'bg-white/80 border-b border-gray-200 text-slate-900 shadow-[0_1px_3px_rgba(0,0,0,0.06)]'
                 }`}>
                 <div className="mx-auto max-w-[1800px] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
                         <div className="w-1 h-6 rounded-full bg-violet-600" />
                         <div>
-                            <h1 className={`font-semibold text-base tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                            <h1 className={`font-semibold text-base tracking-tight ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
                                 {t('repository.title')}
                             </h1>
                             <p className={`text-xs ${isDark ? 'text-slate-500' : 'text-gray-400'}`}>
@@ -217,7 +216,7 @@ export default function RepositoryTable() {
             <div className="w-full px-6 pt-8 pb-8 mx-auto max-w-[1800px] space-y-6">
 
                 <div className={`rounded-xl border p-4 shadow-sm
-      ${isDark ? 'bg-slate-800/80 border-slate-700/60' : 'bg-white border-gray-200'}`}>
+      ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200'}`}>
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6">
                         <div className="relative lg:col-span-2">
                             <Search className={`absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2
@@ -228,7 +227,7 @@ export default function RepositoryTable() {
                                 placeholder={t('repository.searchPlaceholder')}
                                 className={`pl-9 text-sm
               ${isDark
-                                        ? 'bg-slate-700 border-slate-600 text-slate-200 placeholder:text-slate-500 focus:border-violet-500/60'
+                                        ? 'bg-[#0c0f1a] border-slate-800 text-slate-200 placeholder:text-slate-500 focus:border-violet-500/60'
                                         : 'bg-gray-50 border-gray-200 text-gray-900 placeholder:text-gray-400 focus:border-violet-500/60'
                                     }`}
                             />
@@ -237,12 +236,12 @@ export default function RepositoryTable() {
                         <Select value={filterArea} onValueChange={setFilterArea}>
                             <SelectTrigger className={`text-sm
             ${isDark
-                                    ? 'bg-slate-700 border-slate-600 text-slate-200'
+                                    ? 'bg-[#0c0f1a] border-slate-800 text-slate-200'
                                     : 'bg-gray-50 border-gray-200 text-gray-700'
                                 }`}>
                                 <SelectValue placeholder={t('repository.allAreas')} />
                             </SelectTrigger>
-                            <SelectContent className={isDark ? 'bg-slate-800 border-slate-700 text-slate-200' : ''}>
+                            <SelectContent className={isDark ? 'bg-[#0c0f1a] border-slate-800 text-slate-200' : ''}>
                                 <SelectItem value="all">{t('repository.allAreas')}</SelectItem>
                                 {AREA_OPTIONS.map((a) => <SelectItem key={a} value={a}>{a}</SelectItem>)}
                             </SelectContent>
@@ -251,12 +250,12 @@ export default function RepositoryTable() {
                         <Select value={filterStatus} onValueChange={setFilterStatus}>
                             <SelectTrigger className={`text-sm
             ${isDark
-                                    ? 'bg-slate-700 border-slate-600 text-slate-200'
+                                    ? 'bg-[#0c0f1a] border-slate-800 text-slate-200'
                                     : 'bg-gray-50 border-gray-200 text-gray-700'
                                 }`}>
                                 <SelectValue placeholder={t('repository.allStatuses')} />
                             </SelectTrigger>
-                            <SelectContent className={isDark ? 'bg-slate-800 border-slate-700 text-slate-200' : ''}>
+                            <SelectContent className={isDark ? 'bg-[#0c0f1a] border-slate-800 text-slate-200' : ''}>
                                 <SelectItem value="all">{t('repository.allStatuses')}</SelectItem>
                                 {statusOptions.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
                             </SelectContent>
@@ -265,12 +264,12 @@ export default function RepositoryTable() {
                         <Select value={filterConfidentiality} onValueChange={setFilterConfidentiality}>
                             <SelectTrigger className={`text-sm
             ${isDark
-                                    ? 'bg-slate-700 border-slate-600 text-slate-200'
+                                    ? 'bg-[#0c0f1a] border-slate-800 text-slate-200'
                                     : 'bg-gray-50 border-gray-200 text-gray-700'
                                 }`}>
                                 <SelectValue placeholder={t('repository.allConfidentiality')} />
                             </SelectTrigger>
-                            <SelectContent className={isDark ? 'bg-slate-800 border-slate-700 text-slate-200' : ''}>
+                            <SelectContent className={isDark ? 'bg-[#0c0f1a] border-slate-800 text-slate-200' : ''}>
                                 <SelectItem value="all">{t('repository.allConfidentiality')}</SelectItem>
                                 <SelectItem value="PUBLIC">{t('repository.confidentiality.PUBLIC')}</SelectItem>
                                 <SelectItem value="INTERNAL">{t('repository.confidentiality.INTERNAL')}</SelectItem>
@@ -284,7 +283,7 @@ export default function RepositoryTable() {
                             onClick={resetFilters}
                             className={`gap-2 text-xs h-9
             ${isDark
-                                    ? 'border-slate-600 text-slate-400 hover:bg-slate-700 hover:text-slate-200'
+                                    ? 'border-slate-800 bg-[#0c0f1a] text-slate-300 hover:bg-slate-700 hover:text-slate-100'
                                     : 'border-gray-200 text-gray-500 hover:bg-gray-50 hover:text-gray-700'
                                 }`}
                         >
@@ -294,16 +293,17 @@ export default function RepositoryTable() {
                 </div>
 
                 <div className={`rounded-xl border shadow-sm overflow-hidden
-      ${isDark ? 'bg-slate-800/80 border-slate-700/60' : 'bg-white border-gray-200'}`}>
+      ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200'}`}>
+                    <div className="overflow-x-auto">
                     <Table>
-                        <TableHeader className={isDark ? 'bg-slate-700/50' : 'bg-gray-50/80'}>
+                        <TableHeader className={isDark ? 'bg-slate-900' : 'bg-slate-50'}>
                             {table.getHeaderGroups().map((hg) => (
-                                <TableRow key={hg.id} className={isDark ? 'border-slate-700/60' : 'border-gray-100'}>
+                                <TableRow key={hg.id} className={`${isDark ? 'border-slate-800' : 'border-gray-100'} hover:bg-transparent`}>
                                     {hg.headers.map((header) => (
                                         <TableHead
                                             key={header.id}
                                             style={{ width: header.getSize() }}
-                                            className={`text-xs uppercase font-semibold
+                                            className={`px-2.5 py-2.5 text-left text-[10px] font-semibold uppercase tracking-wider
                     ${isDark ? 'text-slate-500' : 'text-gray-400'}`}
                                         >
                                             {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
@@ -317,13 +317,10 @@ export default function RepositoryTable() {
                             {loading ? (
                                 Array.from({ length: 8 }).map((_, rowIndex) => (
                                     <TableRow key={`skeleton-row-${rowIndex}`}
-                                        className={isDark ? 'border-slate-700/40' : 'border-gray-50'}>
+                                        className={isDark ? 'border-slate-800' : 'border-gray-50'}>
                                         {columns.map((_, cellIndex) => (
-                                            <TableCell key={`skeleton-cell-${cellIndex}`} className="py-4">
-                                                <Skeleton className={`h-4 rounded-md
-                      ${isDark ? 'bg-slate-700' : 'bg-gray-100'}
-                      ${cellIndex === 0 ? 'w-8' : cellIndex === 1 ? 'w-24' : 'w-[80%]'}`}
-                                                />
+                                            <TableCell key={`skeleton-cell-${cellIndex}`}>
+                                                <div className={`h-3 rounded animate-pulse ${isDark ? 'bg-slate-800' : 'bg-gray-100'}`} />
                                             </TableCell>
                                         ))}
                                     </TableRow>
@@ -347,12 +344,12 @@ export default function RepositoryTable() {
                                         className={`transition-colors
                   ${isNonOp ? 'opacity-50' : ''}
                   ${isDark
-                                                ? 'border-slate-700/40 hover:bg-slate-700/30'
+                                                ? 'border-slate-800 hover:bg-slate-700/20'
                                                 : 'border-gray-50 hover:bg-gray-50/80'
                                             }`}
                                     >
                                         {row.getVisibleCells().map((cell) => (
-                                            <TableCell key={cell.id} className={`py-3 text-sm
+                                            <TableCell key={cell.id} className={`px-2.5 py-3 text-xs
                     ${isDark ? 'text-slate-300' : 'text-gray-700'}`}>
                                                 {flexRender(cell.column.columnDef.cell, cell.getContext())}
                                             </TableCell>
@@ -363,6 +360,7 @@ export default function RepositoryTable() {
                             )}
                         </TableBody>
                     </Table>
+                    </div>
                 </div>
 
                 <div className="flex items-center justify-between gap-3">
@@ -396,9 +394,9 @@ export default function RepositoryTable() {
             </div>
 
             <AlertDialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
-                <AlertDialogContent className={`${isDark ? 'bg-slate-800 border-slate-700 text-white' : 'bg-white border-gray-200'}`}>
+                <AlertDialogContent className={`${isDark ? 'bg-[#0c0f1a] border-slate-800 text-slate-100' : 'bg-white border-gray-200'}`}>
                     <AlertDialogHeader>
-                        <AlertDialogTitle className={isDark ? 'text-white' : 'text-gray-900'}>
+                        <AlertDialogTitle className={isDark ? 'text-slate-100' : 'text-gray-900'}>
                             {t('repository.deleteTitle')}
                         </AlertDialogTitle>
                         <AlertDialogDescription className={isDark ? 'text-slate-400' : 'text-gray-500'}>
@@ -411,7 +409,7 @@ export default function RepositoryTable() {
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                         <AlertDialogCancel className={isDark
-                            ? 'bg-slate-700 border-slate-600 text-slate-200 hover:bg-slate-600'
+                            ? 'bg-[#0c0f1a] border-slate-800 text-slate-200 hover:bg-slate-700'
                             : 'border-gray-200 text-gray-700 hover:bg-gray-50'}>
                             {t('common.cancel')}
                         </AlertDialogCancel>

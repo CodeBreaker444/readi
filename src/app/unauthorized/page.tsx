@@ -35,7 +35,7 @@ export default function UnauthorizedPage() {
           </div>
 
           <h1
-            className="text-2xl font-bold text-slate-900 dark:text-white mb-2"
+            className="text-2xl font-bold text-slate-900 dark:text-slate-100 mb-2"
             style={{ fontFamily: "'DM Sans', system-ui, sans-serif" }}
           >
             Access Denied

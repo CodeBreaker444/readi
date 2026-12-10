@@ -129,7 +129,8 @@ const EvaluationForm: React.FC<EvaluationFormProps> = ({ onSubmit, isDark }) => 
   };
 
   const labelClass = `text-sm font-medium ${isDark ? 'text-gray-100' : 'text-gray-700'}`;
-  const inputClass = `cursor-text ${isDark ? 'bg-gray-800 border-gray-600 text-gray-100 placeholder:text-gray-500 focus:border-blue-500' : 'bg-white border-gray-300 text-gray-900 placeholder:text-gray-400 focus:border-blue-500'}`;
+  const inputClass = `cursor-text ${isDark ? 'bg-slate-950 border-slate-700 text-gray-100 placeholder:text-slate-400 data-[placeholder]:text-slate-400 focus:border-blue-500' : 'bg-white border-gray-300 text-gray-900 placeholder:text-gray-400 focus:border-blue-500'}`;
+  const itemHover = isDark ? 'text-gray-100 focus:bg-slate-800 focus:text-white data-[highlighted]:bg-slate-800 data-[highlighted]:text-white' : '';
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
@@ -143,16 +144,16 @@ const EvaluationForm: React.FC<EvaluationFormProps> = ({ onSubmit, isDark }) => 
             onValueChange={(value) => setFormData(prev => ({ ...prev, client_id: Number(value) }))}
             disabled={isDataLoading}
           >
-            <SelectTrigger className={`cursor-pointer ${inputClass} ${isDark ? 'bg-gray-800 border-gray-700 text-gray-100' : ''}`}>
+            <SelectTrigger className={`cursor-pointer ${inputClass} ${isDark ? 'bg-[#0c0f1a] border-slate-800 text-gray-100' : ''}`}>
               {isDataLoading ? (
                 <span className="text-gray-400 animate-pulse">{t('planning.form.loadingClients')}</span>
               ) : (
                 <SelectValue placeholder={t('planning.form.selectClient')} />
               )}
             </SelectTrigger>
-            <SelectContent className={isDark ? 'bg-gray-800 border-gray-700 text-gray-100' : ''}>
+            <SelectContent className={isDark ? 'bg-[#0c0f1a] border-slate-800 text-gray-100' : ''}>
               {clients.map(client => (
-                <SelectItem key={client.id} value={String(client.id)} disabled={isClientInactive(client.clientActive)} className="cursor-pointer">
+                <SelectItem key={client.id} value={String(client.id)} disabled={isClientInactive(client.clientActive)} className={`cursor-pointer ${itemHover}`}>
                   {client.name}<ClientStatusTag clientActive={client.clientActive} notActivated={client.notActivated} />
                 </SelectItem>
               ))}
@@ -176,9 +177,9 @@ const EvaluationForm: React.FC<EvaluationFormProps> = ({ onSubmit, isDark }) => 
                 <SelectValue placeholder={t('planning.form.selectLucProcedure')} />
               )}
             </SelectTrigger>
-            <SelectContent className={isDark ? 'bg-gray-800 border-gray-700 text-gray-100' : ''}>
+            <SelectContent className={isDark ? 'bg-[#0c0f1a] border-slate-800 text-gray-100' : ''}>
               {lucProcedures.map(procedure => (
-                <SelectItem key={procedure.id} value={String(procedure.id)} className="cursor-pointer">
+                <SelectItem key={procedure.id} value={String(procedure.id)} className={`cursor-pointer ${itemHover}`}>
                   {procedure.name}
                 </SelectItem>
               ))}
@@ -197,10 +198,10 @@ const EvaluationForm: React.FC<EvaluationFormProps> = ({ onSubmit, isDark }) => 
             <SelectTrigger className={`cursor-pointer ${inputClass}`}>
               <SelectValue placeholder={t('planning.form.selectStatus')} />
             </SelectTrigger>
-            <SelectContent className={isDark ? 'bg-gray-800 border-gray-700 text-gray-100' : ''}>
-              <SelectItem value="NEW" className="cursor-pointer">{t('planning.status.newTask')}</SelectItem>
-              <SelectItem value="IN_PROGRESS" className="cursor-pointer">{t('planning.status.inProgress')}</SelectItem>
-              <SelectItem value="COMPLETED" className="cursor-pointer">{t('planning.status.done')}</SelectItem>
+            <SelectContent className={isDark ? 'bg-[#0c0f1a] border-slate-800 text-gray-100' : ''}>
+              <SelectItem value="NEW" className={`cursor-pointer ${itemHover}`}>{t('planning.status.newTask')}</SelectItem>
+              <SelectItem value="IN_PROGRESS" className={`cursor-pointer ${itemHover}`}>{t('planning.status.inProgress')}</SelectItem>
+              <SelectItem value="COMPLETED" className={`cursor-pointer ${itemHover}`}>{t('planning.status.done')}</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -227,9 +228,9 @@ const EvaluationForm: React.FC<EvaluationFormProps> = ({ onSubmit, isDark }) => 
             <SelectTrigger className={`cursor-pointer ${inputClass}`}>
               <SelectValue placeholder={t('planning.form.selectYear')} />
             </SelectTrigger>
-            <SelectContent className={isDark ? 'bg-gray-800 border-gray-700 text-gray-100' : ''}>
+            <SelectContent className={isDark ? 'bg-[#0c0f1a] border-slate-800 text-gray-100' : ''}>
               {[currentYear - 1, currentYear, currentYear + 1, currentYear + 2].map(y => (
-                <SelectItem key={y} value={String(y)} className="cursor-pointer">{y}</SelectItem>
+                <SelectItem key={y} value={String(y)} className={`cursor-pointer ${itemHover}`}>{y}</SelectItem>
               ))}
             </SelectContent>
           </Select>

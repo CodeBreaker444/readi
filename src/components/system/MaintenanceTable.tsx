@@ -150,10 +150,10 @@ function CycleBadge({ model, isDark }: { model: MaintenanceComponent["model"]; i
   if (model.maintenance_cycle_flight > 0) parts.push(`${model.maintenance_cycle_flight}fl`);
   if (model.maintenance_cycle_day > 0) parts.push(`${model.maintenance_cycle_day}d`);
 
-  if (parts.length === 0) return <span className={`text-xs ${isDark ? "text-slate-600" : "text-slate-300"}`}>—</span>;
+  if (parts.length === 0) return <span className={`text-xs ${isDark ? "text-slate-400" : "text-slate-300"}`}>—</span>;
 
   return (
-    <span className={`inline-flex items-center gap-1 text-[11px] rounded px-1.5 py-0.5 font-medium ${isDark ? "text-slate-300 bg-slate-700" : "text-slate-500 bg-slate-100"}`}>
+    <span className={`inline-flex items-center gap-1 text-[11px] rounded px-1.5 py-0.5 font-medium ${isDark ? "text-slate-300 bg-white/[0.06]" : "text-slate-500 bg-slate-100"}`}>
       {parts.join(" · ")}
     </span>
   );
@@ -221,12 +221,12 @@ export function SummaryBar({ data, threshold }: { data: MaintenanceDrone[]; thre
     : t('systems.maintenanceDashboard.threshold.lenient');
   const thresholdColor = threshold < 70 ? "text-emerald-500" : threshold < 85 ? "text-amber-500" : "text-rose-500";
 
-  const card = isDark ? "bg-slate-800 border-slate-700" : "bg-white border-slate-200";
+  const card = isDark ? "bg-[#0f1320] border-white/[0.08]" : "bg-white border-slate-200";
   const label = isDark ? "text-slate-400" : "text-slate-500";
 
   return (
     <div className="grid grid-cols-2 sm:grid-cols-6 gap-3 mb-4">
-      <div className={`rounded-xl border-2 px-4 py-3 flex flex-col gap-1 ${isDark ? "bg-slate-800 border-violet-700" : "bg-white border-violet-200"}`}>
+      <div className={`rounded-xl border-2 px-4 py-3 flex flex-col gap-1 ${isDark ? "bg-[#0f1320] border-violet-700" : "bg-white border-violet-200"}`}>
         <p className={`text-xs ${label}`}>{t('systems.maintenanceDashboard.summary.alertThreshold')}</p>
         <div className="flex items-baseline gap-1.5">
           <p className={`text-2xl font-bold tabular-nums ${thresholdColor}`}>{threshold}%</p>
@@ -238,7 +238,7 @@ export function SummaryBar({ data, threshold }: { data: MaintenanceDrone[]; thre
               : "text-rose-600 bg-rose-50 border-rose-200"
           }`}>{thresholdLabel}</span>
         </div>
-        <div className={`relative h-1 w-full rounded-full mt-1 ${isDark ? "bg-slate-700" : "bg-slate-100"}`}>
+        <div className={`relative h-1 w-full rounded-full mt-1 ${isDark ? "bg-white/[0.06]" : "bg-slate-100"}`}>
           <div className="h-full rounded-full bg-violet-400" style={{ width: `${threshold}%` }} />
         </div>
       </div>
@@ -317,15 +317,15 @@ function FilterBar({
 
   return (
     <div className="flex flex-wrap items-center gap-2 mb-4">
-      <div className={`flex items-center rounded-lg border overflow-hidden ${isDark ? "border-slate-700 bg-slate-800" : "border-slate-200 bg-white"}`}>
+      <div className={`flex items-center rounded-lg border overflow-hidden ${isDark ? "border-white/[0.08] bg-[#0f1320]" : "border-slate-200 bg-white"}`}>
         {options.map((opt) => (
           <button
             key={opt.value}
             onClick={() => onChange(opt.value)}
             className={`px-3 py-1.5 text-sm font-medium transition-colors ${
               value === opt.value
-                ? isDark ? "bg-slate-600 text-white" : "bg-slate-900 text-white"
-                : isDark ? "text-slate-300 hover:bg-slate-700" : "text-slate-600 hover:bg-slate-50"
+                ? isDark ? "bg-white/[0.10] text-slate-100" : "bg-[#0a0e1a] text-white"
+                : isDark ? "text-slate-300 hover:bg-white/[0.06]" : "text-slate-600 hover:bg-slate-50"
             }`}
           >
             {opt.label}
@@ -347,11 +347,11 @@ function FilterBar({
           value={search}
           onChange={(e) => onSearch(e.target.value)}
           className={`w-full pl-9 pr-3 py-1.5 text-sm border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none ${
-            isDark ? "border-slate-700 bg-slate-800 text-slate-200 placeholder-slate-500" : "border-slate-200 bg-white text-slate-800"
+            isDark ? "border-white/[0.08] bg-[#0f1320] text-slate-200 placeholder-slate-500" : "border-slate-200 bg-white text-slate-800"
           }`}
         />
       </div>
-      <div className={`flex items-center gap-3 px-4 py-2 rounded-xl border ${isDark ? "border-slate-700 bg-slate-800" : "border-slate-200 bg-slate-50"}`}>
+      <div className={`flex items-center gap-3 px-4 py-2 rounded-xl border ${isDark ? "border-white/[0.08] bg-[#0f1320]" : "border-slate-200 bg-slate-50"}`}>
         <div className="flex items-center gap-1.5">
           <SlidersHorizontal className={`w-3.5 h-3.5 ${isDark ? "text-slate-400" : "text-slate-500"}`} />
           <span className={`text-xs font-medium ${isDark ? "text-slate-400" : "text-slate-500"}`}>{t('systems.maintenanceDashboard.threshold.label')}</span>
@@ -381,7 +381,7 @@ function FilterBar({
             onBlur={(e) => commit(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") commit(localInput); }}
             className={`w-12 text-center text-xs font-semibold rounded-md border px-1 py-1 focus:outline-none focus:ring-2 focus:ring-violet-400 ${
-              isDark ? "border-slate-600 bg-slate-700 text-slate-200" : "border-slate-300 bg-white text-slate-800"
+              isDark ? "border-white/[0.08] bg-white/[0.06] text-slate-200" : "border-slate-300 bg-white text-slate-800"
             }`}
           />
           <span className={`text-xs font-medium ${isDark ? "text-slate-400" : "text-slate-500"}`}>%</span>
@@ -405,10 +405,10 @@ function ComponentSubRow({ comp, threshold, isDark }: { comp: MaintenanceCompone
   const model = comp.model;
 
   return (
-    <tr className={`border-t text-sm ${isDark ? "border-slate-700 bg-slate-800/60" : "border-slate-100 bg-slate-50/60"}`}>
+    <tr className={`border-t text-sm ${isDark ? "border-white/[0.08] bg-[#0f1320]/60" : "border-slate-100 bg-slate-50/60"}`}>
       <td className="pl-10 pr-3 py-2.5">
         <div className="flex items-center gap-2">
-          <span className={`w-1 h-4 rounded-full shrink-0 ${isDark ? "bg-slate-600" : "bg-slate-300"}`} />
+          <span className={`w-1 h-4 rounded-full shrink-0 ${isDark ? "bg-white/[0.10]" : "bg-slate-300"}`} />
           <div>
             <span className={`inline-flex items-center gap-1.5 font-medium ${isDark ? "text-slate-300" : "text-slate-600"}`}>
               {comp.component_name ?? "—"}
@@ -441,7 +441,7 @@ function ComponentSubRow({ comp, threshold, isDark }: { comp: MaintenanceCompone
 
       <td className={`px-3 py-2.5 text-xs ${isDark ? "text-slate-300" : "text-slate-600"}`}>
         {[model.factory_serie, model.factory_model].filter(Boolean).join(" ").trim() || (
-          <span className={isDark ? "text-slate-600" : "text-slate-300"}>—</span>
+          <span className={isDark ? "text-slate-400" : "text-slate-300"}>—</span>
         )}
       </td>
 
@@ -460,7 +460,7 @@ function ComponentSubRow({ comp, threshold, isDark }: { comp: MaintenanceCompone
           const info = nextMaintenanceInfo(comp.last_maintenance, comp.model.maintenance_cycle_day, comp.activation_date);
           return info
             ? <span className={`font-medium ${info.cls}`}>{info.date}</span>
-            : <span className={isDark ? "text-slate-600" : "text-slate-300"}>—</span>;
+            : <span className={isDark ? "text-slate-400" : "text-slate-300"}>—</span>;
         })()}
       </td>
 
@@ -694,11 +694,11 @@ export default function MaintenanceTable({
         onApplyThreshold={onApplyThreshold ?? (() => {})}
       />
 
-      <div className={`rounded-xl border overflow-hidden ${isDark ? "bg-slate-800 border-slate-700" : "bg-white border-slate-200"}`}>
+      <div className={`rounded-xl border overflow-hidden ${isDark ? "bg-[#0f1320] border-white/[0.08]" : "bg-white border-slate-200"}`}>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className={`border-b ${isDark ? "bg-slate-900 border-slate-700" : "bg-slate-50 border-slate-200"}`}>
+              <tr className={`border-b ${isDark ? "bg-[#0a0e1a] border-white/[0.08]" : "bg-slate-50 border-slate-200"}`}>
                 {table.getFlatHeaders().map((header) => (
                   <th
                     key={header.id}
@@ -721,11 +721,11 @@ export default function MaintenanceTable({
                   <>
                     <tr
                       key={row.id}
-                      className={`border-t transition-colors ${isDark ? "border-slate-700" : "border-slate-200"} ${
+                      className={`border-t transition-colors ${isDark ? "border-white/[0.08]" : "border-slate-200"} ${
                         row.getCanExpand()
-                          ? isDark ? "cursor-pointer hover:bg-slate-700/50" : "cursor-pointer hover:bg-blue-50/40"
-                          : isDark ? "hover:bg-slate-700/30" : "hover:bg-slate-50/80"
-                      } ${row.getIsExpanded() ? isDark ? "bg-slate-700/40" : "bg-blue-50/30" : ""}`}
+                          ? isDark ? "cursor-pointer hover:bg-white/[0.06]" : "cursor-pointer hover:bg-blue-50/40"
+                          : isDark ? "hover:bg-white/[0.06]" : "hover:bg-slate-50/80"
+                      } ${row.getIsExpanded() ? isDark ? "bg-white/[0.06]" : "bg-blue-50/30" : ""}`}
                       onClick={() => row.getCanExpand() && row.toggleExpanded()}
                     >
                       {row.getVisibleCells().map((cell) => (
@@ -751,7 +751,7 @@ export default function MaintenanceTable({
           </table>
         </div>
 
-        <div className={`border-t px-2 flex items-center justify-between ${isDark ? "border-slate-700" : "border-slate-200"}`}>
+        <div className={`border-t px-2 flex items-center justify-between ${isDark ? "border-white/[0.08]" : "border-slate-200"}`}>
           <ExportButtons
             filename={t('systems.maintenanceDashboard.title')}
             headers={[

@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Communication } from "@/config/types/communication";
 import { type ColumnDef } from "@tanstack/react-table";
-import { HiPencil, HiTrash } from "react-icons/hi";
+import { Pencil, Trash2 } from "lucide-react";
 import { formatDateInTz } from '@/lib/utils';
 
 export function getCommunicationColumns(
@@ -15,16 +15,6 @@ export function getCommunicationColumns(
   timezone?: string,
 ): ColumnDef<Communication>[] {
   return [
-    {
-      accessorKey: "communication_id",
-      header: "#ID",
-      cell: ({ getValue }) => (
-        <span className="font-mono text-xs text-slate-700 dark:text-slate-200">
-          {String(getValue()).padStart(4, "0")}
-        </span>
-      ),
-      size: 70,
-    },
     {
       accessorKey: "communication_code",
       header: "Code",
@@ -79,7 +69,7 @@ export function getCommunicationColumns(
       header: "Last Update",
       cell: ({ getValue }) => {
         const val = getValue() as string | undefined;
-        if (!val) return <span className="text-slate-300 dark:text-slate-600">—</span>;
+        if (!val) return <span className="text-slate-300 dark:text-slate-400">—</span>;
         return (
           <div className="flex flex-col">
             <span className="text-xs font-medium text-slate-700 dark:text-slate-200">
@@ -102,10 +92,10 @@ export function getCommunicationColumns(
                 variant="ghost"
                 size="icon"
                 onClick={() => onEdit(comm)}
-                className="h-7 w-7 text-slate-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-500/10 transition-colors"
+                className="h-7 w-7 text-blue-600 hover:text-blue-600 hover:bg-blue-500/10 dark:text-blue-400 dark:hover:bg-blue-500/15 transition-colors"
                 title="Edit protocol"
               >
-                <HiPencil className="w-3.5 h-3.5" />
+                <Pencil className="h-3.5 w-3.5" />
               </Button>
             </FeatureGate>
 
@@ -114,10 +104,10 @@ export function getCommunicationColumns(
                 variant="ghost"
                 size="icon"
                 onClick={() => onDelete(comm.communication_id)}
-                className="h-7 w-7 text-slate-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors"
+                className="h-7 w-7 text-rose-600 hover:text-rose-600 hover:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/15 transition-colors"
                 title="Delete protocol"
               >
-                <HiTrash className="w-3.5 h-3.5" />
+                <Trash2 className="h-3.5 w-3.5" />
               </Button>
             </FeatureGate>
           </div>

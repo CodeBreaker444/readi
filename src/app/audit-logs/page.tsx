@@ -179,10 +179,10 @@ export default function AuditLogsPage() {
   const hasFilters = selectedOwner || selectedUser || selectedEvent || selectedEntity || dateFrom || dateTo || search;
 
   return (
-    <div className={`min-h-screen ${isDark ? 'bg-[#0a0e1a]' : 'bg-[#f4f6f9]'}`}>
+    <div className={`min-h-screen ${isDark ? 'bg-slate-950' : 'bg-[#f4f6f9]'}`}>
       <div
         className={`top-0 z-20 backdrop-blur-xl border-b transition-colors ${isDark
-            ? 'bg-[#0a0e1a]/90 border-white/[0.06]'
+            ? 'bg-[#0c0f1a] border-slate-800'
             : 'bg-white/80 border-black/[0.06] shadow-[0_1px_2px_rgba(0,0,0,0.04)]'
           }`}
       >
@@ -191,7 +191,7 @@ export default function AuditLogsPage() {
             <div className="w-1 h-6 rounded-full bg-violet-600" />
             <div>
               <h1
-                className={`text-[15px] font-semibold tracking-[-0.01em] ${isDark ? 'text-white' : 'text-gray-900'
+                className={`text-[15px] font-semibold tracking-[-0.01em] ${isDark ? 'text-slate-100' : 'text-gray-900'
                   }`}
               >
                 {t('auditLogs.title')}
@@ -205,7 +205,7 @@ export default function AuditLogsPage() {
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <div className={`flex items-center rounded-lg border overflow-hidden ${isDark ? 'border-white/[0.1]' : 'border-gray-200'}`}>
+            <div className={`flex items-center rounded-lg border overflow-hidden ${isDark ? 'border-slate-700' : 'border-gray-200'}`}>
               {([
                 { id: 'events', label: t('auditLogs.eventRecordsTab') },
                 { id: 'transactions', label: t('auditLogs.secureTransactionsTab') },
@@ -232,7 +232,7 @@ export default function AuditLogsPage() {
               onClick={handleRefresh}
               disabled={loading}
               className={`h-8 cursor-pointer gap-1.5 px-3.5 text-xs font-medium rounded-lg transition-all ${isDark
-                  ? 'border-white/[0.1] hover:bg-white/[0.05] text-white'
+                  ? 'border-slate-800 bg-[#0c0f1a] text-slate-300 hover:bg-slate-700 hover:text-slate-100'
                   : 'border-gray-200 hover:bg-gray-50'
                 }`}
             >
@@ -251,14 +251,14 @@ export default function AuditLogsPage() {
         {activeTab === 'events' && <>
           <div
             className={`mb-5 rounded-xl border p-4 ${isDark
-                ? 'bg-[#0f1320] border-white/[0.06] shadow-[0_0_0_1px_rgba(255,255,255,0.02)]'
+                ? 'bg-[#0c0f1a] border-slate-800'
                 : 'bg-white border-gray-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)]'
               }`}
           >
             <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
               {isSuperAdmin && (
                 <Select value={selectedOwner || 'all'} onValueChange={(v) => setSelectedOwner(v === 'all' ? '' : v)}>
-                  <SelectTrigger className="h-8 text-xs bg-transparent border-white/[0.08]">
+                  <SelectTrigger className="h-8 text-xs bg-transparent">
                     <SelectValue placeholder={t('auditLogs.allCompanies')} />
                   </SelectTrigger>
                   <SelectContent>
@@ -273,7 +273,7 @@ export default function AuditLogsPage() {
               )}
 
               <Select value={selectedUser || 'all'} onValueChange={(v) => setSelectedUser(v === 'all' ? '' : v)}>
-                <SelectTrigger className="h-8 text-xs bg-transparent border-white/[0.08]">
+                <SelectTrigger className="h-8 text-xs bg-transparent">
                   <SelectValue placeholder={t('auditLogs.allUsers')} />
                 </SelectTrigger>
                 <SelectContent>
@@ -287,7 +287,7 @@ export default function AuditLogsPage() {
               </Select>
 
               <Select value={selectedEvent || 'all'} onValueChange={(v) => setSelectedEvent(v === 'all' ? '' : v)}>
-                <SelectTrigger className="h-8 text-xs bg-transparent border-white/[0.08]">
+                <SelectTrigger className="h-8 text-xs bg-transparent">
                   <SelectValue placeholder={t('auditLogs.allEvents')} />
                 </SelectTrigger>
                 <SelectContent>
@@ -301,7 +301,7 @@ export default function AuditLogsPage() {
               </Select>
 
               <Select value={selectedEntity || 'all'} onValueChange={(v) => setSelectedEntity(v === 'all' ? '' : v)}>
-                <SelectTrigger className="h-8 text-xs bg-transparent border-white/[0.08]">
+                <SelectTrigger className="h-8 text-xs bg-transparent">
                   <SelectValue placeholder={t('auditLogs.allSections')} />
                 </SelectTrigger>
                 <SelectContent>
@@ -314,8 +314,8 @@ export default function AuditLogsPage() {
                 </SelectContent>
               </Select>
 
-              <Input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="h-8 text-xs bg-transparent border-white/[0.08]" />
-              <Input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="h-8 text-xs bg-transparent border-white/[0.08]" />
+              <Input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="h-8 text-xs bg-transparent" />
+              <Input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="h-8 text-xs bg-transparent" />
             </div>
 
             <div className="mt-3 flex items-center gap-3">
@@ -325,7 +325,7 @@ export default function AuditLogsPage() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder={t('auditLogs.searchPlaceholder')}
-                  className="h-8 pl-8 text-xs bg-transparent border-white/[0.08]"
+                  className="h-8 pl-8 text-xs bg-transparent"
                 />
               </div>
               {hasFilters && (
@@ -338,12 +338,12 @@ export default function AuditLogsPage() {
 
           <div
             className={`rounded-xl border overflow-hidden ${isDark
-                ? 'bg-[#0f1320] border-white/[0.06] shadow-[0_0_0_1px_rgba(255,255,255,0.02)]'
+                ? 'bg-[#0c0f1a] border-slate-800'
                 : 'bg-white border-gray-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)]'
               }`}
           >
-            <div className={`px-5 py-4 border-b ${isDark ? 'border-white/[0.06]' : 'border-gray-100'}`}>
-              <h2 className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>{t('auditLogs.eventRecordsTitle')}</h2>
+            <div className={`px-5 py-4 border-b ${isDark ? 'border-slate-800' : 'border-gray-100'}`}>
+              <h2 className={`text-sm font-semibold ${isDark ? 'text-slate-100' : 'text-gray-900'}`}>{t('auditLogs.eventRecordsTitle')}</h2>
               <p className={`text-[11px] mt-0.5 ${isDark ? 'text-gray-500' : 'text-gray-400'}`}>
                 {t('auditLogs.eventRecordsSubtitle')}
               </p>
@@ -355,7 +355,7 @@ export default function AuditLogsPage() {
                   {table.getHeaderGroups().map((headerGroup) => (
                     <TableRow
                       key={headerGroup.id}
-                      className={`${isDark ? 'border-white/[0.06] bg-white/[0.02]' : 'border-gray-100 bg-gray-50/50'}`}
+                      className={`${isDark ? 'border-slate-800 bg-slate-900 hover:bg-slate-900' : 'border-gray-100 bg-gray-50/50'}`}
                     >
                       {headerGroup.headers.map((header) => (
                         <TableHead
@@ -374,7 +374,7 @@ export default function AuditLogsPage() {
                 <TableBody>
                   {loading ? (
                     Array.from({ length: 8 }).map((_, i) => (
-                      <TableRow key={i} className={isDark ? 'border-white/[0.06]' : 'border-gray-100'}>
+                      <TableRow key={i} className={isDark ? 'border-slate-800' : 'border-gray-100'}>
                         {Array.from({ length: table.getAllColumns().length }).map((_, j) => (
                           <TableCell key={j}>
                             <Skeleton className="h-4 w-full opacity-20" />
@@ -402,7 +402,7 @@ export default function AuditLogsPage() {
                           <TableRow
                             key={row.id}
                             className={`group ${isDccReport ? 'cursor-pointer' : ''} ${isDark
-                                ? 'border-white/[0.06] hover:bg-white/[0.02]'
+                                ? 'border-slate-800 hover:bg-slate-700/20'
                                 : 'border-gray-50 hover:bg-gray-50/50'
                               }`}
                             onClick={isDccReport ? () => toggleRow(log.id) : undefined}
@@ -460,14 +460,14 @@ export default function AuditLogsPage() {
                             <TableCell>
                               <button
                                 onClick={(e) => { e.stopPropagation(); setDetailLog(log); }}
-                                className={`text-[10px] font-medium px-2.5 py-1 rounded-md border transition-colors cursor-pointer ${isDark ? 'border-white/[0.1] text-slate-400 hover:bg-white/[0.05] hover:text-white' : 'border-gray-200 text-gray-500 hover:bg-gray-50 hover:text-gray-800'}`}
+                                className={`text-[10px] font-medium px-2.5 py-1 rounded-md border transition-colors cursor-pointer ${isDark ? 'border-slate-700 text-slate-400 hover:bg-white/[0.05] hover:text-slate-100' : 'border-gray-200 text-gray-500 hover:bg-gray-50 hover:text-gray-800'}`}
                               >
                                 Details
                               </button>
                             </TableCell>
                           </TableRow>
                           {isDccReport && isExpanded && dcc && (
-                            <TableRow key={`${row.id}-dcc`} className={isDark ? 'border-white/[0.06]' : 'border-gray-50'}>
+                            <TableRow key={`${row.id}-dcc`} className={isDark ? 'border-slate-800' : 'border-gray-50'}>
                               <TableCell colSpan={colSpan} className="py-0 px-0">
                                 <div className={`mx-4 mb-3 rounded-lg border p-3 text-xs ${isDark ? 'bg-amber-950/20 border-amber-800/30' : 'bg-amber-50 border-amber-200'}`}>
                                   <p className={`text-[10px] font-bold uppercase tracking-wider mb-2 ${isDark ? 'text-amber-400' : 'text-amber-700'}`}>

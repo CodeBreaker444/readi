@@ -307,7 +307,7 @@ export function PicView({ isDark, me, groups }: { isDark: boolean; me: SlotMe; g
       )}
 
       <AlertDialog open={!!cancelTarget} onOpenChange={(o) => { if (!o && !cancelling) setCancelTarget(null); }}>
-        <AlertDialogContent className={isDark ? 'bg-[#0f1320] border-white/[0.08] text-white' : ''}>
+        <AlertDialogContent className={isDark ? 'bg-[#0f1320] border-white/[0.08] text-slate-100' : ''}>
           <AlertDialogHeader>
             <AlertDialogTitle>{t('slotBooking.pic.cancelTitle')}</AlertDialogTitle>
             <AlertDialogDescription>

@@ -79,9 +79,9 @@ export function QtbReportModal({ open, drone, onClose }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
-      <DialogContent className={`max-w-md ${isDark ? 'bg-slate-800 border-slate-700' : ''}`}>
+      <DialogContent className={`max-w-md ${isDark ? 'bg-[#0f1320] border-white/[0.08]' : ''}`}>
         <DialogHeader>
-          <DialogTitle className={`flex items-center gap-2 ${isDark ? 'text-white' : ''}`}>
+          <DialogTitle className={`flex items-center gap-2 ${isDark ? 'text-slate-100' : ''}`}>
             <FileText className="h-5 w-5 text-violet-600" />
             {t('systems.components.qtbReportModal.title')}
           </DialogTitle>
@@ -112,7 +112,7 @@ export function QtbReportModal({ open, drone, onClose }: Props) {
 
         <DialogFooter className="gap-2">
           <Button variant="outline" onClick={onClose} disabled={loading}
-            className={isDark ? 'border-slate-600 text-slate-300 hover:bg-slate-700' : ''}>
+            className={isDark ? 'border-white/[0.08] text-slate-300 hover:bg-white/[0.06]' : ''}>
             {t('systems.components.qtbReportModal.buttons.cancel')}
           </Button>
           <Button onClick={handleGenerate} disabled={loading || !startDate || !endDate}

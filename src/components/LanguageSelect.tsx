@@ -53,7 +53,7 @@ export function LanguageSelect({ isDark }: Props) {
         title={t('topbar.language')}
         className={`flex items-center gap-1 px-1.5 py-1.5 rounded-lg border text-[12px] font-medium transition-colors ${
           isDark
-            ? 'bg-slate-800/80 border-slate-700 text-slate-300 hover:bg-slate-700 hover:text-white'
+            ? 'bg-slate-800/80 border-slate-700 text-slate-300 hover:bg-slate-700 hover:text-slate-100'
             : 'bg-gray-50/80 border-gray-200 text-gray-600 hover:bg-gray-100 hover:text-gray-900'
         }`}
       >

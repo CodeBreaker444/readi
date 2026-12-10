@@ -18,7 +18,7 @@ interface StatItem {
 
 export function FlightRequestsStats({ isDark, requests }: FlightRequestsStatsProps) {
   const { t } = useTranslation();
-  const card = isDark ? 'bg-slate-800/80 border-slate-700/60' : 'bg-white border-gray-200';
+  const card = isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200';
 
   const stats: StatItem[] = [
     { key: 'total', value: requests.length, icon: Send, color: 'text-violet-500' },
@@ -34,7 +34,7 @@ export function FlightRequestsStats({ isDark, requests }: FlightRequestsStatsPro
           <div key={key} className={`rounded-xl border p-4 flex items-center gap-3 ${card}`}>
             <Icon className={`h-5 w-5 ${color}`} />
             <div>
-              <p className={`text-lg font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>{value}</p>
+              <p className={`text-lg font-bold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>{value}</p>
               <p className={`text-[11px] ${isDark ? 'text-slate-500' : 'text-gray-400'}`}>{t(`planning.flightRequests.${key}`)}</p>
             </div>
           </div>

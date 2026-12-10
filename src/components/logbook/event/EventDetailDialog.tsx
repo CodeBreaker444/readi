@@ -206,7 +206,7 @@ export function EventDetailDialog({ eventId, onClose, onChanged, isDark, detailU
     }
     return items;
   }, [eventTypes, detail]);
-  const fieldCls = 'border-slate-200 bg-white text-slate-800 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200';
+  const fieldCls = 'border-slate-200 bg-white text-slate-800 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200';
   const faint = ui.faint;
   const original = useMemo(() => (detail?.attachments ?? []).filter((a) => !a.is_supporting), [detail]);
   const supporting = useMemo(() => (detail?.attachments ?? []).filter((a) => a.is_supporting), [detail]);
@@ -230,7 +230,7 @@ export function EventDetailDialog({ eventId, onClose, onChanged, isDark, detailU
             <Film className="absolute left-1/2 top-1/2 h-7 w-7 -translate-x-1/2 -translate-y-1/2 text-white drop-shadow" />
           </div>
         ) : (
-          <div className={cn('flex h-28 items-center justify-center', isDark ? 'bg-slate-800' : 'bg-slate-100')}>
+          <div className={cn('flex h-28 items-center justify-center', isDark ? 'bg-[#0c0f1a]' : 'bg-slate-100')}>
             <FileText className={cn('h-7 w-7', faint)} />
           </div>
         );
@@ -281,7 +281,7 @@ export function EventDetailDialog({ eventId, onClose, onChanged, isDark, detailU
             </div>
           ) : editing ? (
             <>
-              <p className={cn('rounded-lg p-2.5 text-xs', isDark ? 'bg-slate-800' : 'bg-slate-100', faint)}>{d('noRenotify')}</p>
+              <p className={cn('rounded-lg p-2.5 text-xs', isDark ? 'bg-[#0c0f1a]' : 'bg-slate-100', faint)}>{d('noRenotify')}</p>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
@@ -381,7 +381,7 @@ export function EventDetailDialog({ eventId, onClose, onChanged, isDark, detailU
                 </p>
               </div>
 
-              <div className="flex items-center justify-between border-t border-slate-200 pt-3 dark:border-slate-700">
+              <div className="flex items-center justify-between border-t border-slate-200 pt-3 dark:border-slate-800">
                 <Button variant="outline" disabled={saving} onClick={() => setEditing(false)}>
                   {d('cancel')}
                 </Button>
@@ -483,7 +483,7 @@ export function EventDetailDialog({ eventId, onClose, onChanged, isDark, detailU
                 {supporting.length === 0 ? <p className={cn('text-sm', faint)}>{t('logbooks.eventLogbook.supportMedia.none')}</p> : renderTiles(supporting)}
               </div>
 
-              <div className="flex items-center justify-between border-t border-slate-200 pt-3 dark:border-slate-700">
+              <div className="flex items-center justify-between border-t border-slate-200 pt-3 dark:border-slate-800">
                 <Button variant="outline" onClick={onClose}>
                   {d('close')}
                 </Button>

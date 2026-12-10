@@ -119,14 +119,14 @@ export function SecureTransactionsTab({ isDark }: Props) {
     axios.patch('/api/authorization/verify', { id: sign.id, status }).catch(() => {});
   };
 
-  const row = cn('border-b transition-colors', isDark ? 'border-white/[0.06] hover:bg-white/[0.02]' : 'border-gray-100 hover:bg-gray-50/50');
+  const row = cn('border-b transition-colors', isDark ? 'border-slate-800 hover:bg-white/[0.02]' : 'border-gray-100 hover:bg-gray-50/50');
   const cell = 'px-4 py-3 text-[11px]';
 
   if (loading) {
     return (
-      <div className={cn('rounded-xl border overflow-hidden', isDark ? 'bg-[#0f1320] border-white/[0.06]' : 'bg-white border-gray-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)]')}>
+      <div className={cn('rounded-xl border overflow-hidden', isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)]')}>
         {/* Header skeleton */}
-        <div className={cn('px-5 py-4 border-b flex items-center justify-between', isDark ? 'border-white/[0.06]' : 'border-gray-100')}>
+        <div className={cn('px-5 py-4 border-b flex items-center justify-between', isDark ? 'border-slate-800' : 'border-gray-100')}>
           <div className="space-y-1.5">
             <Skeleton className={cn('h-4 w-44', isDark ? 'bg-white/[0.06]' : 'bg-gray-200')} />
             <Skeleton className={cn('h-3 w-64', isDark ? 'bg-white/[0.04]' : 'bg-gray-100')} />
@@ -135,7 +135,7 @@ export function SecureTransactionsTab({ isDark }: Props) {
         </div>
 
         {/* Table header skeleton */}
-        <div className={cn('px-4 py-2.5 border-b grid grid-cols-6 gap-4', isDark ? 'border-white/[0.06] bg-white/[0.02]' : 'border-gray-100 bg-gray-50/50')}>
+        <div className={cn('px-4 py-2.5 border-b grid grid-cols-6 gap-4', isDark ? 'border-slate-800 bg-white/[0.02]' : 'border-gray-100 bg-gray-50/50')}>
           {[8, 24, 24, 20, 20, 16].map((w, i) => (
             <Skeleton key={i} className={cn(`h-3 w-${w}`, isDark ? 'bg-white/[0.06]' : 'bg-gray-200')} />
           ))}
@@ -145,7 +145,7 @@ export function SecureTransactionsTab({ isDark }: Props) {
         {Array.from({ length: 8 }).map((_, i) => (
           <div
             key={i}
-            className={cn('px-4 py-3 border-b grid grid-cols-6 gap-4 items-center', isDark ? 'border-white/[0.06]' : 'border-gray-100')}
+            className={cn('px-4 py-3 border-b grid grid-cols-6 gap-4 items-center', isDark ? 'border-slate-800' : 'border-gray-100')}
           >
             <Skeleton className={cn('h-3 w-3 rounded', isDark ? 'bg-white/[0.06]' : 'bg-gray-200')} />
             <div className="space-y-1">
@@ -165,11 +165,11 @@ export function SecureTransactionsTab({ isDark }: Props) {
   if (signs.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-20 gap-3">
-        <ShieldCheck className={cn('h-10 w-10', isDark ? 'text-slate-600' : 'text-slate-300')} />
+        <ShieldCheck className={cn('h-10 w-10', isDark ? 'text-slate-400' : 'text-slate-300')} />
         <p className={cn('text-sm', isDark ? 'text-slate-500' : 'text-slate-400')}>
           {t('auditLogs.transactions.noRecords')}
         </p>
-        <p className={cn('text-xs', isDark ? 'text-slate-600' : 'text-slate-500')}>
+        <p className={cn('text-xs', isDark ? 'text-slate-400' : 'text-slate-500')}>
           {t('auditLogs.transactions.noRecordsHint')}
         </p>
       </div>
@@ -178,17 +178,17 @@ export function SecureTransactionsTab({ isDark }: Props) {
 
   return (
     <div>
-      <div className={cn('rounded-xl border overflow-hidden', isDark ? 'bg-[#0f1320] border-white/[0.06]' : 'bg-white border-gray-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)]')}>
-        <div className={cn('px-5 py-4 border-b flex items-center justify-between', isDark ? 'border-white/[0.06]' : 'border-gray-100')}>
+      <div className={cn('rounded-xl border overflow-hidden', isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)]')}>
+        <div className={cn('px-5 py-4 border-b flex items-center justify-between', isDark ? 'border-slate-800' : 'border-gray-100')}>
           <div>
-            <h2 className={cn('text-sm font-semibold', isDark ? 'text-white' : 'text-gray-900')}>{t('auditLogs.transactions.title')}</h2>
+            <h2 className={cn('text-sm font-semibold', isDark ? 'text-slate-100' : 'text-gray-900')}>{t('auditLogs.transactions.title')}</h2>
             <p className={cn('text-[11px] mt-0.5', isDark ? 'text-gray-500' : 'text-gray-400')}>
               {t('auditLogs.transactions.subtitle')}
             </p>
           </div>
           <button
             onClick={fetchSigns}
-            className={cn('cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs transition-colors', isDark ? 'border-white/[0.1] text-white hover:bg-white/[0.05]' : 'border-gray-200 hover:bg-gray-50')}
+            className={cn('cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs transition-colors', isDark ? 'border-slate-700 text-slate-100 hover:bg-white/[0.05]' : 'border-gray-200 hover:bg-gray-50')}
           >
             <RefreshCw size={12} /> {t('auditLogs.refresh')}
           </button>
@@ -197,7 +197,7 @@ export function SecureTransactionsTab({ isDark }: Props) {
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
-              <tr className={cn('text-[10px] font-bold uppercase tracking-wider', isDark ? 'border-b border-white/[0.06] bg-white/[0.02] text-slate-500' : 'border-b border-gray-100 bg-gray-50/50 text-gray-500')}>
+              <tr className={cn('text-[10px] font-bold uppercase tracking-wider', isDark ? 'border-b border-slate-800 bg-white/[0.02] text-slate-500' : 'border-b border-gray-100 bg-gray-50/50 text-gray-500')}>
                 <th className="px-4 py-2.5 text-left w-8" />
                 <th className="px-4 py-2.5 text-left">{t('auditLogs.transactions.colDateTime')}</th>
                 <th className="px-4 py-2.5 text-left">{t('auditLogs.transactions.colAction')}</th>
@@ -247,7 +247,7 @@ export function SecureTransactionsTab({ isDark }: Props) {
                       <td className={cn(cell, isDark ? 'text-slate-400' : 'text-slate-600')}>
                         <span className="capitalize">{sign.entity_type.replace(/_/g, ' ')}</span>
                         {sign.entity_id && (
-                          <span className={isDark ? 'text-slate-600' : 'text-slate-400'}> #{sign.entity_id}</span>
+                          <span className={isDark ? 'text-slate-400' : 'text-slate-400'}> #{sign.entity_id}</span>
                         )}
                       </td>
                       <td className={cell}>
@@ -286,7 +286,7 @@ export function SecureTransactionsTab({ isDark }: Props) {
                     </tr>
 
                     {isExpanded && (
-                      <tr key={`${sign.id}-detail`} className={isDark ? 'border-b border-white/[0.06]' : 'border-b border-gray-100'}>
+                      <tr key={`${sign.id}-detail`} className={isDark ? 'border-b border-slate-800' : 'border-b border-gray-100'}>
                         <td colSpan={6} className="px-4 pb-3 pt-0">
                           <div className={cn('rounded-lg border p-3 text-[11px] grid grid-cols-1 md:grid-cols-2 gap-4', isDark ? 'bg-slate-900/60 border-slate-700/60' : 'bg-slate-50 border-slate-200')}>
                             {/* Payload Preview */}

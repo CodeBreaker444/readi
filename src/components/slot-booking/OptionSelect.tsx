@@ -48,7 +48,7 @@ export function OptionSelect<T extends string>({
       </PopoverTrigger>
       <PopoverContent
         align="start"
-        className={cn('w-(--radix-popover-trigger-width) min-w-40 p-1.5', isDark && 'bg-[#0f1320] border-white/[0.1] text-white')}
+        className={cn('w-(--radix-popover-trigger-width) min-w-40 p-1.5', isDark && 'bg-[#0f1320] border-white/[0.1] text-slate-100')}
       >
         <div className="space-y-0.5 max-h-60 overflow-y-auto">
           {options.map((o) => {

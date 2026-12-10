@@ -112,13 +112,13 @@ export default function OperationLogbookPage() {
  return (
     <div
       className={`min-h-screen transition-colors duration-300 ${
-        isDark ? "bg-slate-950 text-white" : "bg-slate-50 text-gray-900"
+        isDark ? "bg-slate-950 text-slate-100" : "bg-slate-50 text-gray-900"
       } font-sans`}
     >
       <div
         className={`top-0 z-10 backdrop-blur-md transition-colors ${
           isDark
-            ? "bg-slate-900/80 border-b border-slate-800 text-white"
+            ? "bg-[#0c0f1a] border-b border-slate-800 text-slate-100"
             : "bg-white/80 border-b border-slate-200 text-slate-900 shadow-[0_1px_3px_rgba(0,0,0,0.06)]"
         } px-6 py-4`}
       >
@@ -128,7 +128,7 @@ export default function OperationLogbookPage() {
             <div>
               <h1
                 className={`font-semibold text-base tracking-tight ${
-                  isDark ? "text-white" : "text-slate-900"
+                  isDark ? "text-slate-100" : "text-slate-900"
                 }`}
               >
                 {t('logbooks.operationLogbook.title')}
@@ -149,7 +149,7 @@ export default function OperationLogbookPage() {
               disabled={loading}
               className={`h-8 gap-1.5 text-xs transition-all ${
                 isDark
-                  ? "border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white"
+                  ? "border-slate-800 bg-[#0c0f1a] text-slate-300 hover:bg-slate-800 hover:text-slate-100"
                   : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
               }`}
             >
@@ -169,7 +169,7 @@ export default function OperationLogbookPage() {
            <div
       className={`rounded-xl border p-5 ${
         isDark
-          ? "border-slate-800 bg-slate-900/60"
+          ? "border-slate-800 bg-slate-950"
           : "border-slate-200 bg-white shadow-sm"
       }`}
     >

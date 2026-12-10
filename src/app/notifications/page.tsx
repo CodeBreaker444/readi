@@ -315,12 +315,12 @@ function NotificationsInner() {
   const DM = "'DM Sans', system-ui, sans-serif";
 
   return (
-    <div className="flex flex-col min-h-screen" style={{ fontFamily: DM }}>
+    <div className={`flex flex-col min-h-screen ${isDark ? "bg-slate-950" : ""}`} style={{ fontFamily: DM }}>
       {/* ── Header ── */}
       <div
         className={`top-0 z-10 backdrop-blur-md transition-colors ${
           isDark
-            ? "bg-slate-900/80 border-b border-slate-800 text-white"
+            ? "bg-[#0c0f1a] border-b border-slate-800 text-slate-100"
             : "bg-white/80 border-b border-slate-200 text-slate-900 shadow-[0_1px_3px_rgba(0,0,0,0.06)]"
         } px-6 py-4 mb-4`}
       >
@@ -331,7 +331,7 @@ function NotificationsInner() {
               <div className="flex items-center gap-2">
                 <h1
                   className={`font-semibold text-base tracking-tight ${
-                    isDark ? "text-white" : "text-slate-900"
+                    isDark ? "text-slate-100" : "text-slate-900"
                   }`}
                 >
                   {t("notifications.title")}
@@ -363,7 +363,7 @@ function NotificationsInner() {
               disabled={loading || totalUnread === 0}
               className={`h-8 gap-1.5 text-xs cursor-pointer transition-all ${
                 isDark
-                  ? "border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white"
+                  ? "border-slate-800 bg-[#0c0f1a] text-slate-300 hover:bg-slate-700 hover:text-slate-100"
                   : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
               }`}
             >
@@ -377,7 +377,7 @@ function NotificationsInner() {
               disabled={loading}
               className={`h-8 gap-1.5 text-xs cursor-pointer transition-all ${
                 isDark
-                  ? "border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white"
+                  ? "border-slate-800 bg-[#0c0f1a] text-slate-300 hover:bg-slate-700 hover:text-slate-100"
                   : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
               }`}
             >
@@ -400,9 +400,9 @@ function NotificationsInner() {
             <div className="flex items-center gap-1" aria-busy="true">
               {["w-12", "w-24", "w-20", "w-28"].map((w, i) => (
                 <div key={i} className="flex items-center gap-1.5 px-4 py-2.5 shrink-0">
-                  <Skeleton className={`h-3.5 w-3.5 rounded ${isDark ? "bg-slate-700" : "bg-slate-200"}`} />
-                  <Skeleton className={`h-3.5 ${w} rounded ${isDark ? "bg-slate-700" : "bg-slate-200"}`} />
-                  <Skeleton className={`h-4 w-5 rounded-full ${isDark ? "bg-slate-700" : "bg-slate-200"}`} />
+                  <Skeleton className={`h-3.5 w-3.5 rounded ${isDark ? "bg-slate-800" : "bg-slate-200"}`} />
+                  <Skeleton className={`h-3.5 ${w} rounded ${isDark ? "bg-slate-800" : "bg-slate-200"}`} />
+                  <Skeleton className={`h-4 w-5 rounded-full ${isDark ? "bg-slate-800" : "bg-slate-200"}`} />
                 </div>
               ))}
             </div>
@@ -449,7 +449,7 @@ function NotificationsInner() {
       </div>
 
       {/* ── Filters ── */}
-      <Card className="mx-4 mb-2">
+      <Card className={`mx-4 mb-2 ${isDark ? "bg-[#0c0f1a] border-slate-800" : ""}`}>
         <CardContent className="pt-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
             <div className="flex flex-col gap-1">
@@ -553,7 +553,7 @@ function NotificationsInner() {
       </Card>
 
       {/* ── Table ── */}
-      <Card className="mx-4 mb-4">
+      <Card className={`mx-4 mb-4 ${isDark ? "bg-[#0c0f1a] border-slate-800" : ""}`}>
         <CardHeader>
           <div className="flex items-center justify-between flex-wrap gap-2">
             <CardTitle className="text-sm font-semibold">
@@ -579,7 +579,7 @@ function NotificationsInner() {
               <div
                 className={`flex items-center border-b ${
                   isDark
-                    ? "bg-slate-800/50 border-slate-700"
+                    ? "bg-white/4 border-slate-800"
                     : "bg-slate-50 border-slate-200"
                 } px-4 py-3`}
               >
@@ -617,7 +617,7 @@ function NotificationsInner() {
                 <Table>
                   <TableHeader>
                     {table.getHeaderGroups().map((hg) => (
-                      <TableRow key={hg.id} className="bg-muted/50 hover:bg-muted/50">
+                      <TableRow key={hg.id} className={isDark ? "bg-slate-900 hover:bg-slate-900 border-slate-800" : "bg-muted/50 hover:bg-muted/50"}>
                         {hg.headers.map((header) => (
                           <TableHead
                             key={header.id}
@@ -661,7 +661,7 @@ function NotificationsInner() {
                           onClick={(e) => handleRowClick(e, row.original)}
                           className={`${
                             row.original.is_read === "N"
-                              ? "bg-amber-50/60 hover:bg-amber-50"
+                              ? isDark ? "bg-amber-500/5 hover:bg-amber-500/10" : "bg-amber-50/60 hover:bg-amber-50"
                               : "hover:bg-muted/20"
                           } ${row.original.action_url?.startsWith("/") ? "cursor-pointer" : ""}`}
                         >

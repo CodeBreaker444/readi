@@ -48,11 +48,11 @@ export function KanbanColumn({
       className={cn(
         "flex h-[calc(100vh-220px)] flex-col rounded-xl border transition-all duration-200",
         isDark
-          ? "border-white/[0.06] bg-slate-950/50"
+          ? "border-slate-800 bg-slate-950/50"
           : "border-slate-200 bg-white shadow-sm",
         isDragOver &&
         (isDark
-          ? "border-white/20 bg-slate-800/40 shadow-xl shadow-black/30"
+          ? "border-white/20 bg-slate-950 shadow-xl shadow-black/30"
           : "border-slate-400/50 bg-slate-100 shadow-lg shadow-slate-200/60")
       )}
       onDragOver={onDragOver}

@@ -82,7 +82,7 @@ export default function ClientMissionsPage() {
         className={cn(
           'top-0 z-10 backdrop-blur-md transition-colors px-4 sm:px-6 py-4 mb-6',
           isDark
-            ? 'bg-slate-900/80 border-b border-slate-800 text-white'
+            ? 'bg-slate-900/80 border-b border-slate-800 text-slate-100'
             : 'bg-white/80 border-b border-slate-200 text-slate-900 shadow-[0_1px_3px_rgba(0,0,0,0.06)]',
         )}
       >
@@ -90,7 +90,7 @@ export default function ClientMissionsPage() {
           <div className="flex items-center gap-3">
             <div className="w-1 h-6 rounded-full bg-violet-600 shrink-0" />
             <div>
-              <h1 className={cn('font-semibold text-base tracking-tight', isDark ? 'text-white' : 'text-slate-900')}>
+              <h1 className={cn('font-semibold text-base tracking-tight', isDark ? 'text-slate-100' : 'text-slate-900')}>
                 {t('clientPortal.missionsTitle')}
               </h1>
               <p className={cn('text-xs', isDark ? 'text-slate-500' : 'text-slate-400')}>
@@ -111,11 +111,11 @@ export default function ClientMissionsPage() {
         <div className="flex flex-col sm:flex-row gap-3">
           <div className={cn(
             'flex items-center gap-2 px-3 py-2 rounded-lg border flex-1 min-w-0',
-            isDark ? 'bg-white/5 border-white/10' : 'bg-white border-slate-200',
+            isDark ? 'bg-white/5 border-slate-700' : 'bg-white border-slate-200',
           )}>
             <Search className={cn('h-4 w-4 shrink-0', textSub)} />
             <input
-              className={cn('bg-transparent text-sm outline-none flex-1 min-w-0', isDark ? 'text-white' : 'text-slate-900')}
+              className={cn('bg-transparent text-sm outline-none flex-1 min-w-0', isDark ? 'text-slate-100' : 'text-slate-900')}
               placeholder={t('clientPortal.searchPlaceholder')}
               value={search}
               onChange={(e) => handleSearch(e.target.value)}
@@ -137,7 +137,7 @@ export default function ClientMissionsPage() {
                   statusFilter === s
                     ? 'bg-violet-600 border-violet-600 text-white'
                     : isDark
-                      ? 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'
+                      ? 'bg-white/5 border-slate-700 text-slate-300 hover:bg-white/10'
                       : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50',
                 )}
               >
@@ -148,12 +148,12 @@ export default function ClientMissionsPage() {
         </div>
 
         {/* Table */}
-        <div className={cn('rounded-xl border overflow-hidden', isDark ? 'bg-[#1a1f2e] border-white/10' : 'bg-white border-slate-200 shadow-sm')}>
+        <div className={cn('rounded-xl border overflow-hidden', isDark ? 'bg-[#1a1f2e] border-slate-700' : 'bg-white border-slate-200 shadow-sm')}>
           {loading ? (
             <div className="overflow-x-auto">
               <table className="w-full text-sm min-w-[700px]">
                 <thead>
-                  <tr className={cn('border-b', isDark ? 'border-white/10 bg-white/[0.03]' : 'border-slate-200 bg-slate-50')}>
+                  <tr className={cn('border-b', isDark ? 'border-slate-700 bg-white/[0.03]' : 'border-slate-200 bg-slate-50')}>
                     {Array.from({ length: 8 }).map((_, i) => (
                       <th key={i} className="px-4 py-3">
                         <Skeleton className="h-3 w-16" />
@@ -163,7 +163,7 @@ export default function ClientMissionsPage() {
                 </thead>
                 <tbody>
                   {Array.from({ length: 8 }).map((_, row) => (
-                    <tr key={row} className={cn('border-b last:border-0', isDark ? 'border-white/5' : 'border-slate-100')}>
+                    <tr key={row} className={cn('border-b last:border-0', isDark ? 'border-slate-800' : 'border-slate-100')}>
                       {Array.from({ length: 8 }).map((_, col) => (
                         <td key={col} className="px-4 py-3">
                           <Skeleton className={cn('h-4', col === 0 ? 'w-24' : col === 2 ? 'w-16 rounded-full' : 'w-20')} />
@@ -186,7 +186,7 @@ export default function ClientMissionsPage() {
               <table className="w-full text-sm min-w-[700px]">
                 <thead>
                   {table.getHeaderGroups().map((hg) => (
-                    <tr key={hg.id} className={cn('border-b', isDark ? 'border-white/10 bg-white/[0.03]' : 'border-slate-200 bg-slate-50')}>
+                    <tr key={hg.id} className={cn('border-b', isDark ? 'border-slate-700 bg-white/[0.03]' : 'border-slate-200 bg-slate-50')}>
                       {hg.headers.map((header) => (
                         <th key={header.id} className={cn('px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider', textSub)}>
                           {flexRender(header.column.columnDef.header, header.getContext())}
@@ -202,7 +202,7 @@ export default function ClientMissionsPage() {
                       onClick={() => setDetail(row.original)}
                       className={cn(
                         'border-b last:border-0 cursor-pointer transition-colors',
-                        isDark ? 'border-white/5 hover:bg-white/5' : 'border-slate-100 hover:bg-violet-50/50',
+                        isDark ? 'border-slate-800 hover:bg-white/5' : 'border-slate-100 hover:bg-violet-50/50',
                       )}
                     >
                       {row.getVisibleCells().map((cell) => (

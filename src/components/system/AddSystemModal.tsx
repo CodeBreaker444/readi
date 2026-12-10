@@ -112,28 +112,28 @@ export default function AddSystemModal({ open, onClose, onSuccess, models, clien
   const handleChange = (field: string, value: string) => setFormData(prev => ({ ...prev, [field]: value }));
 
   const inputCls = isDark
-    ? 'bg-slate-700 border-slate-600 text-slate-200 placeholder:text-slate-500'
+    ? 'bg-white/[0.06] border-white/[0.08] text-slate-200 placeholder:text-slate-400'
     : 'bg-gray-50 border-gray-200 text-gray-900';
-  const selectTriggerCls = isDark ? 'bg-slate-700 border-slate-600 text-slate-200' : '';
-  const selectContentCls = isDark ? 'bg-slate-800 border-slate-700 text-slate-200' : '';
+  const selectTriggerCls = isDark ? 'bg-white/[0.06] border-white/[0.08] text-slate-200' : '';
+  const selectContentCls = isDark ? 'bg-[#0f1320] border-white/[0.08] text-slate-200' : '';
   const labelCls = `pb-2 text-xs font-medium ${isDark ? 'text-slate-400' : 'text-gray-600'}`;
   const sectionLabelCls = `text-sm font-medium mb-2 ${isDark ? 'text-slate-400' : 'text-muted-foreground'}`;
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className={`max-w-225! w-[90vw] max-h-[90vh] overflow-y-auto
-        ${isDark ? 'bg-slate-800 border-slate-700' : ''}`}>
-        <DialogHeader className={`border-b pb-3 ${isDark ? 'border-slate-700/60' : 'border-gray-100'}`}>
-          <DialogTitle className={isDark ? 'text-white' : ''}>{t('systems.components.addSystem.title')}</DialogTitle>
+        ${isDark ? 'bg-[#0f1320] border-white/[0.08]' : ''}`}>
+        <DialogHeader className={`border-b pb-3 ${isDark ? 'border-white/[0.08]' : 'border-gray-100'}`}>
+          <DialogTitle className={isDark ? 'text-slate-100' : ''}>{t('systems.components.addSystem.title')}</DialogTitle>
         </DialogHeader>
-        <div className={`flex gap-1 p-1 rounded-lg w-fit ${isDark ? 'bg-slate-900' : 'bg-gray-100'}`} role="tablist">
+        <div className={`flex gap-1 p-1 rounded-lg w-fit ${isDark ? 'bg-[#0a0e1a]' : 'bg-gray-100'}`} role="tablist">
           {([
             ['details', t('systems.zones.tabDetails', 'Details')],
             ['zones', t('systems.zones.tabZones', 'Operation zones (optional)')],
           ] as const).map(([id, label]) => (
             <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
               className={`flex items-center gap-1.5 cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium transition-all ${tab === id
-                ? (isDark ? 'bg-slate-700 text-white' : 'bg-white text-slate-900 shadow-sm')
+                ? (isDark ? 'bg-white/[0.06] text-slate-100' : 'bg-white text-slate-900 shadow-sm')
                 : (isDark ? 'text-slate-400 hover:text-slate-200' : 'text-gray-500 hover:text-gray-700')}`}>
               {id === 'zones' && <Fence className="h-3.5 w-3.5" />}
               {label}
@@ -274,9 +274,9 @@ export default function AddSystemModal({ open, onClose, onSuccess, models, clien
           </div>
           </div>
 
-          <div className={`flex justify-end gap-2 pt-2 border-t ${isDark ? 'border-slate-700/60' : 'border-gray-100'}`}>
+          <div className={`flex justify-end gap-2 pt-2 border-t ${isDark ? 'border-white/[0.08]' : 'border-gray-100'}`}>
             <Button type="button" variant="outline" onClick={onClose}
-              className={isDark ? 'border-slate-600 text-slate-300 hover:bg-slate-700' : ''}>
+              className={isDark ? 'border-white/[0.08] text-slate-300 hover:bg-white/[0.06]' : ''}>
               {t('systems.components.addSystem.buttons.cancel')}
             </Button>
             <Button type="submit" disabled={loading}

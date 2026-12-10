@@ -91,7 +91,7 @@ export function PinSetup({ isDark, existingFingerprint, onSuccess }: Props) {
 
   const card = cn(
     'rounded-xl border p-6',
-    isDark ? 'bg-slate-800/60 border-slate-700/60' : 'bg-white border-slate-200'
+    isDark ? 'bg-[#0f1320] border-white/[0.08]' : 'bg-white border-slate-200'
   );
 
   if (step === 'done') {
@@ -102,7 +102,7 @@ export function PinSetup({ isDark, existingFingerprint, onSuccess }: Props) {
             <CheckCircle2 className={cn('h-6 w-6', isDark ? 'text-emerald-400' : 'text-emerald-600')} />
           </div>
           <div>
-            <h3 className={cn('font-semibold text-base', isDark ? 'text-white' : 'text-slate-900')}>
+            <h3 className={cn('font-semibold text-base', isDark ? 'text-slate-100' : 'text-slate-900')}>
               {t('settings.security.pin.configured')}
             </h3>
             <p className={cn('text-sm mt-1', isDark ? 'text-slate-400' : 'text-slate-500')}>
@@ -111,7 +111,7 @@ export function PinSetup({ isDark, existingFingerprint, onSuccess }: Props) {
           </div>
 
           {fingerprint && (
-            <div className={cn('w-full rounded-lg border p-3 text-left', isDark ? 'bg-slate-900/60 border-slate-700' : 'bg-slate-50 border-slate-200')}>
+            <div className={cn('w-full rounded-lg border p-3 text-left', isDark ? 'bg-[#0a0e1a]/60 border-white/[0.08]' : 'bg-slate-50 border-slate-200')}>
               <p className={cn('text-xs font-medium mb-1', isDark ? 'text-slate-400' : 'text-slate-500')}>{t('settings.security.pin.keyFingerprint')}</p>
               <p className={cn('text-xs font-mono break-all', isDark ? 'text-violet-400' : 'text-violet-700')}>
                 {fingerprint}
@@ -120,13 +120,13 @@ export function PinSetup({ isDark, existingFingerprint, onSuccess }: Props) {
           )}
 
           {publicKey && (
-            <div className={cn('w-full rounded-lg border p-3 text-left', isDark ? 'bg-slate-900/60 border-slate-700' : 'bg-slate-50 border-slate-200')}>
+            <div className={cn('w-full rounded-lg border p-3 text-left', isDark ? 'bg-[#0a0e1a]/60 border-white/[0.08]' : 'bg-slate-50 border-slate-200')}>
               <div className="flex items-center justify-between mb-1">
                 <p className={cn('text-xs font-medium', isDark ? 'text-slate-400' : 'text-slate-500')}>{t('settings.security.pin.publicKey')}</p>
                 <button
                   onClick={() => handleCopy(publicKey)}
                   className={cn('cursor-pointer flex items-center gap-1 text-xs px-2 py-0.5 rounded transition-colors',
-                    isDark ? 'text-slate-400 hover:text-white hover:bg-slate-700' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'
+                    isDark ? 'text-slate-400 hover:text-slate-100 hover:bg-white/[0.06]' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'
                   )}
                 >
                   <Copy className="h-3 w-3" />
@@ -143,7 +143,7 @@ export function PinSetup({ isDark, existingFingerprint, onSuccess }: Props) {
             onClick={handleReset}
             className={cn(
               'flex cursor-pointer items-center gap-2 text-sm px-4 py-2 rounded-lg border transition-colors',
-              isDark ? 'border-slate-600 text-slate-300 hover:bg-slate-700/50' : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+              isDark ? 'border-white/[0.08] text-slate-300 hover:bg-white/[0.06]' : 'border-slate-200 text-slate-600 hover:bg-slate-50'
             )}
           >
             <RefreshCw className="h-3.5 w-3.5" />
@@ -161,7 +161,7 @@ export function PinSetup({ isDark, existingFingerprint, onSuccess }: Props) {
           {step === 'enter' ? <KeyRound className="h-4.5 w-4.5" /> : <ShieldCheck className="h-4.5 w-4.5" />}
         </div>
         <div>
-          <h3 className={cn('font-semibold text-sm', isDark ? 'text-white' : 'text-slate-900')}>
+          <h3 className={cn('font-semibold text-sm', isDark ? 'text-slate-100' : 'text-slate-900')}>
             {existingFingerprint ? t('settings.security.pin.changePinTitle') : t('settings.security.pin.setupPinTitle')}
           </h3>
           <p className={cn('text-xs', isDark ? 'text-slate-400' : 'text-slate-500')}>
@@ -201,7 +201,7 @@ export function PinSetup({ isDark, existingFingerprint, onSuccess }: Props) {
               'w-full cursor-pointer rounded-lg py-2.5 text-sm font-medium transition-colors',
               pinFull
                 ? 'bg-violet-600 hover:bg-violet-500 text-white'
-                : isDark ? 'bg-slate-700 text-slate-500 cursor-not-allowed' : 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                : isDark ? 'bg-white/[0.06] text-slate-500 cursor-not-allowed' : 'bg-slate-100 text-slate-400 cursor-not-allowed'
             )}
           >
             {t('settings.security.pin.next')}
@@ -213,7 +213,7 @@ export function PinSetup({ isDark, existingFingerprint, onSuccess }: Props) {
               disabled={loading}
               className={cn(
                 'flex-1 cursor-pointer rounded-lg border py-2.5 text-sm font-medium transition-colors',
-                isDark ? 'border-slate-600 text-slate-300 hover:bg-slate-700/50' : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                isDark ? 'border-white/[0.08] text-slate-300 hover:bg-white/[0.06]' : 'border-slate-200 text-slate-600 hover:bg-slate-50'
               )}
             >
               {t('settings.security.pin.back')}
@@ -225,7 +225,7 @@ export function PinSetup({ isDark, existingFingerprint, onSuccess }: Props) {
                 'flex-1 cursor-pointer rounded-lg py-2.5 text-sm font-medium transition-colors flex items-center justify-center gap-2',
                 confirmPinFull && !loading
                   ? 'bg-violet-600 hover:bg-violet-500 text-white'
-                  : isDark ? 'bg-slate-700 text-slate-500 cursor-not-allowed' : 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                  : isDark ? 'bg-white/[0.06] text-slate-500 cursor-not-allowed' : 'bg-slate-100 text-slate-400 cursor-not-allowed'
               )}
             >
               {loading

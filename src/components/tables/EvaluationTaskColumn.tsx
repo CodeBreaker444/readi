@@ -98,10 +98,10 @@ export const getEvaluationTaskColumns = (
 
       const statusConfig: Record<string, { label: string; icon: React.ReactNode; className: string }> = isDark
         ? {
-            pending:     { label: t('planning.status.onHold'),    icon: <Circle className="h-3 w-3" />,                        className: 'border border-slate-600 text-slate-400 bg-transparent'         },
+            pending:     { label: t('planning.status.onHold'),    icon: <Circle className="h-3 w-3" />,                        className: 'border border-slate-700 text-slate-400 bg-transparent'         },
             in_progress: { label: t('planning.status.inProgress'), icon: <Clock className="h-3 w-3 text-amber-400" />,          className: 'border border-amber-500/30 text-amber-400 bg-amber-500/10'    },
             completed:   { label: t('planning.status.done'),       icon: <CheckCircle2 className="h-3 w-3 text-emerald-400" />, className: 'border border-emerald-500/30 text-emerald-400 bg-emerald-500/10' },
-            skipped:     { label: t('planning.status.suspended'),  icon: <SkipForward className="h-3 w-3 text-slate-500" />,    className: 'border border-slate-600 text-slate-500 bg-slate-700/30'        },
+            skipped:     { label: t('planning.status.suspended'),  icon: <SkipForward className="h-3 w-3 text-slate-500" />,    className: 'border border-slate-700 text-slate-500 bg-slate-800'        },
           }
         : {
             pending:     { label: t('planning.status.onHold'),    icon: <Circle className="h-3 w-3" />,                        className: 'border border-slate-300 text-slate-500 bg-white'       },
@@ -134,7 +134,7 @@ export const getEvaluationTaskColumns = (
               className={cn(
                 'h-6 text-xs gap-1 border',
                 isDark
-                  ? 'border-slate-600 text-slate-400 hover:bg-slate-700/50 hover:text-slate-200'
+                  ? 'border-slate-700 text-slate-400 hover:bg-slate-800 hover:text-slate-200'
                   : 'border-slate-200 text-slate-600 hover:bg-slate-50'
               )}
               onClick={() => onOpenAction(task)}
@@ -145,7 +145,7 @@ export const getEvaluationTaskColumns = (
           );
         }
         return (
-          <span className={cn('inline-flex items-center gap-1 text-xs', isDark ? 'text-slate-600' : 'text-slate-300')}>
+          <span className={cn('inline-flex items-center gap-1 text-xs', isDark ? 'text-slate-400' : 'text-slate-300')}>
             <CheckCircle2 className="h-3.5 w-3.5" />
             {t('planning.status.done')}
           </span>
@@ -166,7 +166,7 @@ export const getEvaluationTaskColumns = (
           className={cn(
             'h-6 text-xs gap-1 border',
             isDark
-              ? 'border-slate-600 text-slate-400 hover:bg-slate-700/50 hover:text-slate-200'
+              ? 'border-slate-700 text-slate-400 hover:bg-slate-800 hover:text-slate-200'
               : 'border-slate-200 text-slate-600 hover:bg-slate-50'
           )}
           onClick={() => onOpenAction(task)}

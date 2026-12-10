@@ -178,7 +178,7 @@ export function InternalFlightRequests({ isDark, filter, onFilterChange, refresh
     }
   }
 
-  const card = isDark ? 'bg-slate-800/80 border-slate-700/60' : 'bg-white border-gray-200';
+  const card = isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200';
   const muted = isDark ? 'text-slate-500' : 'text-gray-400';
   const thCls = `px-4 py-2.5 text-left text-[10px] font-semibold uppercase tracking-wider ${muted}`;
   const tdCls = `px-4 py-3 text-xs align-top ${isDark ? 'text-slate-300' : 'text-gray-700'}`;
@@ -195,7 +195,7 @@ export function InternalFlightRequests({ isDark, filter, onFilterChange, refresh
               'h-7 rounded-full px-3 text-xs font-medium border cursor-pointer transition-colors',
               filter === f
                 ? 'bg-violet-600 border-violet-600 text-white'
-                : isDark ? 'border-slate-600 text-slate-400 hover:bg-slate-700' : 'border-gray-200 text-gray-600 hover:bg-gray-50',
+                : isDark ? 'border-slate-700 text-slate-400 hover:bg-slate-800' : 'border-gray-200 text-gray-600 hover:bg-gray-50',
             )}
           >
             {t(`operations.opmApproval.requests.filters.${f}`)}
@@ -209,7 +209,7 @@ export function InternalFlightRequests({ isDark, filter, onFilterChange, refresh
               variant="ghost"
               disabled={bulkBusy}
               onClick={() => setSelected(new Set())}
-              className={cn('h-7 text-xs cursor-pointer', isDark && 'text-slate-300 hover:bg-slate-700')}
+              className={cn('h-7 text-xs cursor-pointer', isDark && 'text-slate-300 hover:bg-slate-800')}
             >
               {t('operations.opmApproval.requests.clearSelection')}
             </Button>
@@ -238,7 +238,7 @@ export function InternalFlightRequests({ isDark, filter, onFilterChange, refresh
       <div className={`rounded-xl border shadow-sm ${card}`}>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[900px]">
-            <thead className={isDark ? 'bg-slate-700/50' : 'bg-gray-50/80'}>
+            <thead className={isDark ? 'bg-slate-800' : 'bg-gray-50/80'}>
               <tr>
                 <th className="w-10 pl-4 py-2.5 text-left">
                   <Checkbox
@@ -252,7 +252,7 @@ export function InternalFlightRequests({ isDark, filter, onFilterChange, refresh
                 {COLUMNS.map((c) => <th key={c} className={thCls}>{t(`operations.opmApproval.requests.columns.${c}`)}</th>)}
               </tr>
             </thead>
-            <tbody className={`divide-y ${isDark ? 'divide-slate-700/40' : 'divide-gray-50'}`}>
+            <tbody className={`divide-y ${isDark ? 'divide-slate-800' : 'divide-gray-50'}`}>
               {loading ? (
                 Array.from({ length: 8 }).map((_, i) => (
                   <tr key={i}>
@@ -262,7 +262,11 @@ export function InternalFlightRequests({ isDark, filter, onFilterChange, refresh
                 ))
               ) : items.length === 0 ? (
                 <tr>
-                  <td colSpan={COLUMNS.length + 1}className={`py-14 text-center text-sm ${muted}`}>
+                  <td
+                    colSpan={COLUMNS.length + 1}
+                    style={{ height: PAGE_SIZE * 56 }}
+                    className={`text-center align-middle text-sm ${muted}`}
+                  >
                     <Inbox className="h-8 w-8 mx-auto mb-2 opacity-20" />
                     {t('operations.opmApproval.requests.empty')}
                   </td>
@@ -361,7 +365,7 @@ export function InternalFlightRequests({ isDark, filter, onFilterChange, refresh
       <TablePagination table={table} />
 
       <Dialog open={!!denyTarget} onOpenChange={(open) => { if (!open && !bulkBusy) setDenyTarget(null); }}>
-        <DialogContent className={isDark ? 'bg-slate-900 border-slate-700 text-slate-100' : ''}>
+        <DialogContent className={isDark ? 'bg-[#0c0f1a] border-slate-800 text-slate-100' : ''}>
           <DialogHeader>
             <DialogTitle>
               {denyTarget === 'BULK'

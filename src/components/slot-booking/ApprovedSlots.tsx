@@ -76,7 +76,7 @@ export function ApprovedSlots({ isDark, me }: { isDark: boolean; me: SlotMe }) {
         <tbody>
           {rows === null &&
             Array.from({ length: 4 }).map((_, i) => (
-              <tr key={i} className={cn('border-t', isDark ? 'border-white/[0.05]' : 'border-gray-100')}>
+              <tr key={i} className={cn('border-t', isDark ? 'border-slate-800' : 'border-gray-100')}>
                 {Array.from({ length: cols }).map((_, j) => (
                   <td key={j} className="px-4 py-5"><Skeleton className={cn('h-4 w-full max-w-[130px]', isDark && 'bg-white/[0.06]')} /></td>
                 ))}
@@ -90,7 +90,7 @@ export function ApprovedSlots({ isDark, me }: { isDark: boolean; me: SlotMe }) {
             </tr>
           )}
           {pageRows.map((r) => (
-            <tr key={r.bookingId} className={cn('border-t', isDark ? 'border-white/[0.05]' : 'border-gray-100')}>
+            <tr key={r.bookingId} className={cn('border-t', isDark ? 'border-slate-800' : 'border-gray-100')}>
               <td className={cn(td, 'font-medium', heading(isDark))}>{s.date(r.date)}</td>
               <td className={td}>{slotLabel(r)}</td>
               <td className={td}>{r.groupName}</td>

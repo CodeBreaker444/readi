@@ -206,7 +206,7 @@ export function ExportButton({
     .join(' ');
 
   const menuClass = isDark ? 'bg-slate-800 border-slate-700 text-slate-200' : '';
-  const itemClass = `text-xs gap-2 cursor-pointer ${isDark ? 'hover:bg-slate-700 focus:bg-slate-700 focus:text-white' : ''}`;
+  const itemClass = `text-xs gap-2 cursor-pointer ${isDark ? 'hover:bg-slate-700 hover:text-slate-50 focus:bg-slate-700 focus:text-slate-50 data-[highlighted]:bg-slate-700 data-[highlighted]:text-slate-50' : ''}`;
   const labelClass = `text-[10px] uppercase tracking-widest ${isDark ? 'text-slate-500' : 'text-slate-400'}`;
 
   return (

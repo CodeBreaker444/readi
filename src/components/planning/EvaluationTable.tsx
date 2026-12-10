@@ -108,14 +108,16 @@ export function EvaluationTable({ onView, isDark }: { onView?: (ev: Evaluation) 
     <>
       <div className="flex items-center justify-between gap-3 mb-3">
         <div className="relative max-w-sm flex-1">
-          <Search className={cn("absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5", isDark ? "text-slate-500" : "text-slate-400")} />
+          <Search className={cn("absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5", isDark ? "text-slate-400" : "text-slate-400")} />
           <Input
             placeholder={t('planning.evaluation.search')}
             value={globalFilter}
             onChange={(e) => setGlobalFilter(e.target.value)}
             className={cn(
               "pl-8 h-8 text-sm transition-colors",
-              isDark ? "bg-slate-800 border-slate-800 text-white  placeholder:text-white focus:ring-slate-700" : "bg-white border-slate-200"
+              isDark
+                ? "bg-slate-950 border-slate-600 text-slate-100 placeholder:text-slate-400 hover:border-slate-500 focus-visible:border-violet-500 focus-visible:ring-1 focus-visible:ring-violet-500/40"
+                : "bg-white border-slate-200"
             )}
           />
         </div>
@@ -131,7 +133,7 @@ export function EvaluationTable({ onView, isDark }: { onView?: (ev: Evaluation) 
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((hg) => (
-              <TableRow key={hg.id} className={cn("hover:bg-transparent border-b transition-colors", isDark ? "bg-slate-900/50 border-slate-800" : "bg-slate-50 border-slate-200")}>
+              <TableRow key={hg.id} className={cn("hover:bg-transparent border-b transition-colors", isDark ? "bg-slate-950 border-slate-800" : "bg-slate-50 border-slate-200")}>
                 {hg.headers.map((header) => (
                   <TableHead key={header.id} className={cn("text-xs font-semibold h-9 px-3", isDark ? "text-slate-400" : "text-slate-600")}>
                     {flexRender(header.column.columnDef.header, header.getContext())}
@@ -146,7 +148,7 @@ export function EvaluationTable({ onView, isDark }: { onView?: (ev: Evaluation) 
                 <TableRow key={i} className={isDark ? "border-slate-800" : ""}>
                   {columns.map((_, j) => (
                     <TableCell key={j} className="px-3 py-2">
-                      <Skeleton className={cn("h-4 w-full", isDark ? "bg-slate-800" : "bg-slate-100")} />
+                      <Skeleton className={cn("h-4 w-full", isDark ? "bg-[#0c0f1a]" : "bg-slate-100")} />
                     </TableCell>
                   ))}
                 </TableRow>
@@ -155,8 +157,8 @@ export function EvaluationTable({ onView, isDark }: { onView?: (ev: Evaluation) 
               <TableRow>
                 <TableCell colSpan={columns.length} className="h-75 text-center">
                   <div className="flex flex-col items-center justify-center space-y-3 animate-in fade-in zoom-in duration-300">
-                    <div className={cn("p-4 rounded-full", isDark ? "bg-slate-900" : "bg-slate-50")}>
-                      <FileX2 className={cn("h-10 w-10", isDark ? "text-slate-700" : "text-slate-300")} />
+                    <div className={cn("p-4 rounded-full", isDark ? "bg-slate-950" : "bg-slate-50")}>
+                      <FileX2 className={cn("h-10 w-10", isDark ? "text-slate-400" : "text-slate-300")} />
                     </div>
                     <div className="space-y-1">
                       <p className={cn("text-sm font-medium", isDark ? "text-slate-300" : "text-slate-600")}>{t('planning.evaluation.noEvaluations')}</p>
@@ -173,8 +175,8 @@ export function EvaluationTable({ onView, isDark }: { onView?: (ev: Evaluation) 
                   key={row.id}
                   className={cn(
                     "transition-colors border-b",
-                    isDark ? "border-slate-800 hover:bg-slate-900/50" : "border-slate-200 hover:bg-slate-50/50",
-                    row.getIsSelected() && (isDark ? "bg-slate-800/80" : "bg-blue-50")
+                    isDark ? "border-slate-800 hover:bg-slate-900" : "border-slate-200 hover:bg-slate-50/50",
+                    row.getIsSelected() && (isDark ? "bg-[#0c0f1a]" : "bg-blue-50")
                   )}
                   onClick={() => row.toggleSelected()}
                 >
@@ -200,7 +202,7 @@ export function EvaluationTable({ onView, isDark }: { onView?: (ev: Evaluation) 
       </div>
 
       <AlertDialog open={!!deleteTarget} onOpenChange={(o) => !o && setDeleteTarget(null)}>
-        <AlertDialogContent className={isDark ? "bg-slate-900 border-slate-800" : ""}>
+        <AlertDialogContent className={isDark ? "bg-slate-950 border-slate-800" : ""}>
           <AlertDialogHeader>
             <AlertDialogTitle className={isDark ? "text-slate-100" : ""}>{t('planning.evaluation.deleteTitle')}</AlertDialogTitle>
             <AlertDialogDescription className={isDark ? "text-slate-400" : ""}>
@@ -209,7 +211,7 @@ export function EvaluationTable({ onView, isDark }: { onView?: (ev: Evaluation) 
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className={isDark ? "bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700 hover:text-white" : ""}>
+            <AlertDialogCancel className={isDark ? "bg-[#0c0f1a] border-slate-800 text-slate-300 hover:bg-slate-800 hover:text-slate-100" : ""}>
               {t('common.cancel')}
             </AlertDialogCancel>
             <AlertDialogAction

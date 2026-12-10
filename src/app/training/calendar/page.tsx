@@ -66,7 +66,7 @@ export default function TrainingCalendarPage() {
           <div className="flex items-center gap-3.5">
             <div className="w-1 h-6 rounded-full bg-violet-600" />
             <div>
-             <h1 className={`text-[15px] font-semibold tracking-[-0.01em] ${isDark ? 'text-white' : 'text-gray-900'}`}>
+             <h1 className={`text-[15px] font-semibold tracking-[-0.01em] ${isDark ? 'text-slate-100' : 'text-gray-900'}`}>
                 {t('training.title')}
               </h1>
               <p className={`text-[11px] mt-0.5 tracking-wide ${isDark ? 'text-gray-500' : 'text-gray-400'}`}>
@@ -79,7 +79,7 @@ export default function TrainingCalendarPage() {
             disabled={loading}
             className={`cursor-pointer h-8 flex items-center gap-1.5 px-3.5 text-xs font-medium rounded-lg border transition-all disabled:cursor-not-allowed disabled:opacity-50 ${
               isDark
-                ? 'border-white/[0.1] hover:bg-white/[0.05] text-white'
+                ? 'border-white/[0.1] hover:bg-white/[0.05] text-slate-100'
                 : 'border-gray-200 hover:bg-gray-50 text-gray-700'
             }`}
           >
@@ -198,7 +198,7 @@ export default function TrainingCalendarPage() {
               >
                 <CalendarDays size={18} style={{ color: selectedEvent.color }} />
               </div>
-              <h3 className={`text-sm font-semibold mb-3 ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              <h3 className={`text-sm font-semibold mb-3 ${isDark ? 'text-slate-100' : 'text-gray-900'}`}>
                 {selectedEvent.training_name}
               </h3>
               <div className="space-y-2">

@@ -1,11 +1,14 @@
 'use client'
 
+import { OrgFilterBar, type ActiveFilter } from '@/components/organization/OrgFilterBar'
+import { FileText } from 'lucide-react'
 import { useAuthorization } from '@/components/authorization/AuthorizationProvider'
 import { AssignmentForm, AssignmentModal } from '@/components/organization/AssignmentUi'
 import { getAssignmentColumns } from '@/components/tables/AssignmentColumn'
 import { TablePagination } from '@/components/tables/Pagination'
 import { useTimezone } from '@/components/TimezoneProvider'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useTheme } from '@/components/useTheme'
 import {
   flexRender,
@@ -43,6 +46,7 @@ export default function AssignmentPage() {
   const { timezone } = useTimezone()
   const [assignments, setAssignments] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
+  const [activeFilter, setActiveFilter] = useState<ActiveFilter>('ALL')
   const [globalFilter, setGlobalFilter] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
@@ -81,10 +85,17 @@ export default function AssignmentPage() {
     timezone,
   ), [isDark, timezone, t])
 
+  // Must be referentially stable: a fresh array each render makes the table
+  // recompute, reset the page index and re-render forever.
+  const columnFilters = useMemo(
+    () => (activeFilter === 'ALL' ? [] : [{ id: 'assignment_active', value: activeFilter }]),
+    [activeFilter],
+  )
+
   const table = useReactTable({
     data: assignments,
     columns,
-    state: { globalFilter },
+    state: { globalFilter, columnFilters },
     onGlobalFilterChange: setGlobalFilter,
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
@@ -171,17 +182,17 @@ export default function AssignmentPage() {
     : emptyForm
 
   return (
-    <div className={`min-h-screen ${isDark ? 'bg-slate-950 text-slate-300' : 'bg-slate-50 text-slate-700'}`}>
+    <div className={`flow-root min-h-screen ${isDark ? 'bg-slate-950 text-slate-300' : 'bg-slate-50 text-slate-700'}`}>
       <div className="mx-auto ">
         <div className={` top-0 z-10 backdrop-blur-md transition-colors w-full ${isDark
-          ? "bg-slate-900/80 border-b border-slate-800 text-white"
+          ? "bg-[#0c0f1a] border-b border-slate-800 text-slate-100"
           : "bg-white/80 border-b border-slate-200 text-slate-900 shadow-[0_1px_3px_rgba(0,0,0,0.06)]"
           } px-6 py-4 mb-8`}>
           <div className="mx-auto max-w-[1800px] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="w-1 h-6 rounded-full bg-violet-600" />
               <div>
-                <h1 className={`font-semibold text-base tracking-tight ${isDark ? "text-white" : "text-slate-900"}`}>
+                <h1 className={`font-semibold text-base tracking-tight ${isDark ? "text-slate-100" : "text-slate-900"}`}>
                   {t('organization.assignments.title')}
                 </h1>
                 <p className={`text-xs ${isDark ? "text-slate-500" : "text-slate-400"}`}>
@@ -197,7 +208,7 @@ export default function AssignmentPage() {
                 onClick={load}
                 disabled={loading}
                 className={`h-8 gap-1.5 text-xs transition-all ${isDark
-                  ? "border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white"
+                  ? "border-slate-800 bg-[#0c0f1a] text-slate-300 hover:bg-slate-700 hover:text-slate-100"
                   : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                   }`}
               >
@@ -217,89 +228,62 @@ export default function AssignmentPage() {
           </div>
         </div>
 
-        <div className="relative mb-4 mx-3">
-          <HiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input
-            value={globalFilter ?? ''}
-            onChange={e => setGlobalFilter(e.target.value)}
-            placeholder={t('organization.assignments.searchPlaceholder')}
-            className={`w-full h-10 pl-9 rounded-lg border outline-none focus:ring-2 focus:ring-blue-500/20 ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}
+        <div className="mx-3">
+          <OrgFilterBar
+            isDark={isDark}
+            search={globalFilter ?? ''}
+            onSearchChange={setGlobalFilter}
+            searchPlaceholder={t('organization.assignments.searchPlaceholder')}
+            active={activeFilter}
+            onActiveChange={setActiveFilter}
           />
         </div>
 
-        <div className={`rounded-xl mx-3 border overflow-hidden shadow-sm ${isDark ? 'bg-gray-900 border-gray-700/60' : 'bg-white border-gray-200'}`}>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className={`border-b ${isDark ? 'bg-gray-800/60 border-gray-700/60' : 'bg-gray-50 border-gray-200'}`}>
+        <div className={`rounded-xl mx-3 border shadow-sm ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200'}`}>
+          <div className="overflow-x-auto rounded-xl">
+            <table className="w-full min-w-[800px]">
+              <thead className={isDark ? 'bg-slate-900' : 'bg-gray-50'}>
                 {table.getHeaderGroups().map(hg => (
                   <tr key={hg.id}>
                     {hg.headers.map(header => (
-                      <th
-                        key={header.id}
-                        className={`px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider ${isDark ? 'text-gray-400' : 'text-gray-500'}`}
-                      >
-                        {flexRender(header.column.columnDef.header, header.getContext())}
+                      <th key={header.id} className={`px-2.5 py-2.5 text-left text-[10px] font-semibold uppercase tracking-wider ${isDark ? 'text-slate-500' : 'text-gray-400'}`}>
+                        {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
                       </th>
                     ))}
                   </tr>
                 ))}
               </thead>
-
-              <tbody className={`divide-y ${isDark ? 'divide-gray-700/60' : 'divide-gray-100'}`}>
+              <tbody className={`divide-y ${isDark ? 'divide-slate-700/40' : 'divide-gray-50'}`}>
                 {loading ? (
-                  Array.from({ length: 5 }).map((_, rowIndex) => (
-                    <tr key={`skeleton-row-${rowIndex}`} className={isDark ? 'bg-gray-900' : 'bg-white'}>
-                      {Array.from({ length: 7 }).map((_, cellIndex) => (
-                        <td key={`skeleton-cell-${cellIndex}`} className="px-4 py-3.5">
-                          <div
-                            className={`h-3.5 rounded-full animate-pulse ${isDark ? 'bg-gray-800' : 'bg-gray-100'}`}
-                            style={{
-                              width: cellIndex === 0 ? '24px' : cellIndex === 2 ? '75%' : '55%',
-                              opacity: 1 - rowIndex * 0.15,
-                            }}
-                          />
-                        </td>
+                  Array.from({ length: 8 }).map((_, i) => (
+                    <tr key={i}>
+                      {Array.from({ length: columns.length }).map((_, j) => (
+                        <td key={j} className="px-4 py-3"><Skeleton className={`h-4 w-full rounded ${isDark ? 'bg-slate-800' : ''}`} /></td>
                       ))}
                     </tr>
                   ))
-                ) : table.getRowModel().rows.length > 0 ? (
-                  table.getRowModel().rows.map((row) => (
-                    <tr
-                      key={row.id}
-                      className={`transition-colors ${isDark ? 'bg-gray-900 hover:bg-gray-800/50' : 'bg-white hover:bg-gray-50/70'}`}
-                    >
-                      {row.getVisibleCells().map((cell) => (
-                        <td key={cell.id} className="px-4 py-3">
+                ) : table.getRowModel().rows.length === 0 ? (
+                  <tr>
+                    <td colSpan={columns.length} className={`py-14 text-center text-sm ${isDark ? 'text-slate-500' : 'text-gray-400'}`}>
+                      <FileText className="h-8 w-8 mx-auto mb-2 opacity-20" />{t('organization.common.noResultsFound')}
+                    </td>
+                  </tr>
+                ) : (
+                  table.getRowModel().rows.map(row => (
+                    <tr key={row.id} className={`group ${isDark ? 'hover:bg-slate-700/20' : 'hover:bg-gray-50/80'}`}>
+                      {row.getVisibleCells().map(cell => (
+                        <td key={cell.id} className={`px-2.5 py-3 text-xs ${isDark ? 'text-slate-300' : 'text-gray-700'}`}>
                           {flexRender(cell.column.columnDef.cell, cell.getContext())}
                         </td>
                       ))}
                     </tr>
                   ))
-                ) : (
-                  <tr>
-                    <td colSpan={7} className="py-20 text-center">
-                      <div className="flex flex-col items-center gap-3">
-                        <div className={`w-12 h-12 rounded-full flex items-center justify-center ${isDark ? 'bg-gray-800' : 'bg-gray-100'}`}>
-                          <svg xmlns="http://www.w3.org/2000/svg" className={`w-5 h-5 ${isDark ? 'text-gray-600' : 'text-gray-400'}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
-                          </svg>
-                        </div>
-                        <div>
-                          <p className={`text-sm font-medium ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
-                            {t('organization.common.noResultsFound')}
-                          </p>
-                          <p className={`text-xs mt-0.5 ${isDark ? 'text-gray-600' : 'text-gray-400'}`}>
-                            {t('organization.common.tryAdjustingFilters')}
-                          </p>
-                        </div>
-                      </div>
-                    </td>
-                  </tr>
                 )}
               </tbody>
             </table>
           </div>
         </div>
+
           <div className='mx-2'>
         <TablePagination table={table} />
           </div>
@@ -360,7 +344,7 @@ export default function AssignmentPage() {
           <button
             onClick={() => setConfirmDelete(null)}
             className={`px-4 cursor-pointer py-2 rounded-lg border text-sm transition-colors ${isDark
-              ? 'border-slate-700 text-slate-400 hover:bg-slate-800'
+              ? 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-slate-100'
               : 'border-slate-200 text-slate-500 hover:bg-slate-50'
               }`}
           >

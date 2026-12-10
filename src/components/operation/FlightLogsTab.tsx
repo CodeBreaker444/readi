@@ -161,7 +161,7 @@ export function FlightLogsTab({
           </div>
         </div>
       ) : (
-        <p className={cn("text-xs text-center py-3", isDark ? "text-slate-600" : "text-slate-400")}>
+        <p className={cn("text-xs text-center py-3", isDark ? "text-slate-400" : "text-slate-400")}>
           {t("operations.missionComplete.logs.noLogs")}
         </p>
       )}
@@ -182,7 +182,7 @@ export function FlightLogsTab({
           className={cn(
             "w-full flex cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-dashed py-5 text-sm font-medium transition-colors",
             uploading || hasLog
-              ? isDark ? "border-slate-700 text-slate-600 cursor-not-allowed" : "border-slate-200 text-slate-400 cursor-not-allowed"
+              ? isDark ? "border-slate-700 text-slate-400 cursor-not-allowed" : "border-slate-200 text-slate-400 cursor-not-allowed"
               : isDark
                 ? "border-slate-700 text-slate-400 hover:border-violet-500/40 hover:text-violet-400"
                 : "border-slate-200 text-slate-500 hover:border-violet-300 hover:text-violet-600"
@@ -347,10 +347,10 @@ export function FlightLogsTab({
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="min-w-0 flex-1">
-                        <p className={cn("text-xs font-medium truncate", isDark ? "text-white" : "text-slate-900")}>
+                        <p className={cn("text-xs font-medium truncate", isDark ? "text-slate-100" : "text-slate-900")}>
                           {f.flight_name ?? f.flight_id}
                         </p>
-                        <p className={cn("text-[10px] font-mono truncate mt-0.5", isDark ? "text-slate-600" : "text-slate-400")}>
+                        <p className={cn("text-[10px] font-mono truncate mt-0.5", isDark ? "text-slate-400" : "text-slate-400")}>
                           {f.flight_id}
                         </p>
                         {f.drone_name && (

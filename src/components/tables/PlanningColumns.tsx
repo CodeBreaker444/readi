@@ -1,6 +1,7 @@
 "use client";
 
 import { Planning } from "@/config/types/evaluation-planning";
+import { cn } from "@/lib/utils";
 import { type ColumnDef } from "@tanstack/react-table";
 import { TFunction } from "i18next";
 import { Eye, FolderOpen, Trash2 } from "lucide-react";
@@ -25,13 +26,19 @@ export function getPlanningColumns({
   t,
   canDelete,
 }: ColumnOptions): ColumnDef<Planning, any>[] {
+  const actionBtn = cn(
+    "inline-flex cursor-pointer items-center justify-center p-1.5 rounded-md border transition-colors",
+    isDark
+      ? "border-slate-500 bg-slate-700/60 text-slate-100 hover:bg-slate-600 hover:border-slate-400"
+      : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
+  );
   return [
     {
       accessorKey: "planning_year",
       header: t("planning.columns.yearRef"),
       size: 70,
       cell: ({ getValue }) => (
-        <span className="font-mono text-[11px] tabular-nums font-medium">
+        <span className={cn("font-mono text-[11px] tabular-nums font-medium", isDark ? "text-slate-200" : "text-slate-700")}>
           {String(getValue() ?? "—")}
         </span>
       ),
@@ -42,7 +49,7 @@ export function getPlanningColumns({
       header: t("planning.columns.planCode"),
       size: 100,
       cell: ({ getValue }) => (
-        <span className="font-mono text-[11px] tabular-nums font-semibold text-violet-500">
+        <span className={cn("font-mono text-[11px] tabular-nums font-semibold", isDark ? "text-violet-300" : "text-violet-500")}>
           PLAN_{String(getValue())}
         </span>
       ),
@@ -53,7 +60,7 @@ export function getPlanningColumns({
       header: t("planning.columns.customer"),
       size: 140,
       cell: ({ getValue }) => (
-        <span className="truncate max-w-[130px] inline-block">{String(getValue() ?? "")}</span>
+        <span className={cn("truncate max-w-[130px] inline-block", isDark ? "text-slate-100" : "text-slate-800")}>{String(getValue() ?? "")}</span>
       ),
     },
 
@@ -62,7 +69,7 @@ export function getPlanningColumns({
       header: t("planning.form.description"),
       size: 240,
       cell: ({ getValue }) => (
-        <span className="truncate max-w-[230px] inline-block" title={String(getValue() ?? "")}>
+        <span className={cn("truncate max-w-[230px] inline-block", isDark ? "text-slate-300" : "text-slate-600")} title={String(getValue() ?? "")}>
           {String(getValue() ?? "")}
         </span>
       ),
@@ -94,14 +101,14 @@ export function getPlanningColumns({
         <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
           <button
             onClick={() => onViewDetails(row.original)}
-            className="inline-flex cursor-pointer items-center justify-center p-1.5 rounded-md border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 transition-colors dark:border-slate-700 dark:bg-transparent dark:text-slate-300 dark:hover:bg-slate-800"
+            className={actionBtn}
             title={t("common.viewDetails")}
           >
             <Eye className="w-4 h-4" />
           </button>
           <button
             onClick={() => onOpen(row.original)}
-            className="inline-flex cursor-pointer items-center justify-center p-1.5 rounded-md border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 transition-colors dark:border-slate-700 dark:bg-transparent dark:text-slate-300 dark:hover:bg-slate-800"
+            className={actionBtn}
             title={t("planning.columns.open")}
           >
             <FolderOpen className="w-4 h-4" />
@@ -110,7 +117,7 @@ export function getPlanningColumns({
             <button
               onClick={() => onDelete(row.original)}
               disabled={deleting}
-              className="inline-flex cursor-pointer items-center justify-center p-1.5 rounded-md border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 transition-colors disabled:opacity-40 dark:border-slate-700 dark:bg-transparent dark:text-slate-300 dark:hover:bg-slate-800"
+              className={cn(actionBtn, "disabled:opacity-40")}
               title={t("common.delete")}
             >
               <Trash2 className="w-4 h-4" />

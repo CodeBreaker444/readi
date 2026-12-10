@@ -268,7 +268,7 @@ export function OpmView({
       <CreateGroupDialog open={createOpen} onOpenChange={setCreateOpen} isDark={isDark} defaults={defaults} existingNames={groups.map((g) => g.name)} onCreated={reload} />
       <SlotSettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} isDark={isDark} defaults={defaults} onSaved={reload} />
       <AlertDialog open={!!deleteTarget} onOpenChange={(o) => { if (!o && !deleting) setDeleteTarget(null); }}>
-        <AlertDialogContent className={isDark ? 'bg-[#0f1320] border-white/[0.08] text-white' : ''}>
+        <AlertDialogContent className={isDark ? 'bg-[#0f1320] border-white/[0.08] text-slate-100' : ''}>
           <AlertDialogHeader>
             <AlertDialogTitle>{t('slotBooking.opm.deleteTitle')}</AlertDialogTitle>
             <AlertDialogDescription asChild>

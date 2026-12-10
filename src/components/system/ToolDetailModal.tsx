@@ -72,10 +72,10 @@ const tabs = [
     { key: "components" as const, label: t('systems.map.toolDetail.tabs.components', { count: components.length }) },
   ];
 
-  const cardBg = isDark ? "bg-slate-800 border-slate-700" : "bg-white";
-  const headerBg = isDark ? "bg-slate-800 border-slate-700/60" : "bg-white border-b";
+  const cardBg = isDark ? "bg-[#0f1320] border-white/[0.08]" : "bg-white";
+  const headerBg = isDark ? "bg-[#0f1320] border-white/[0.08]" : "bg-white border-b";
   const muteText = isDark ? "text-slate-500" : "text-gray-500";
-  const borderCls = isDark ? "border-slate-700/60" : "border-gray-200";
+  const borderCls = isDark ? "border-white/[0.08]" : "border-gray-200";
 
   return (
     <div className="fixed inset-0 flex items-center justify-center p-4" style={{ zIndex: 9999 }} onClick={onClose}>
@@ -87,7 +87,7 @@ const tabs = [
       >
         <div className={`flex items-center justify-between px-6 py-4 border-b sticky top-0 z-10 ${headerBg}`}>
           <div>
-            <h2 className={`text-lg font-bold ${isDark ? "text-white" : "text-gray-900"}`}>
+            <h2 className={`text-lg font-bold ${isDark ? "text-slate-100" : "text-gray-900"}`}>
               {t('systems.map.toolDetail.titleWithCode', { code: tool.tool_code || `#${tool.tool_id}` })}
             </h2>
             <div className="flex items-center gap-2 mt-1 flex-wrap">
@@ -102,7 +102,7 @@ const tabs = [
                 </span>
               )}
               <span className={`text-xs px-2 py-0.5 rounded
-                ${isDark ? "bg-slate-700 text-slate-400" : "bg-gray-100 text-gray-600"}`}>
+                ${isDark ? "bg-white/[0.06] text-slate-400" : "bg-gray-100 text-gray-600"}`}>
                 {tool.active === "Y" ? "Active" : "Inactive"}
               </span>
             </div>
@@ -190,7 +190,7 @@ const tabs = [
               <div className="space-y-3">
                 {components.map((comp) => (
                   <div key={comp.tool_component_id}
-                    className={`border rounded-lg p-4 ${isDark ? "border-slate-700/60 bg-slate-700/20" : "border-gray-200"}`}>
+                    className={`border rounded-lg p-4 ${isDark ? "border-white/[0.08] bg-white/[0.06]" : "border-gray-200"}`}>
                     <div className="flex justify-between items-start">
                       <div>
                         <h4 className={`font-semibold ${isDark ? "text-slate-200" : "text-gray-800"}`}>
@@ -204,7 +204,7 @@ const tabs = [
                       <span className={`text-xs px-2 py-0.5 rounded
                         ${comp.component_status === "OPERATIONAL"
                           ? isDark ? "bg-emerald-500/10 text-emerald-400" : "bg-green-100 text-green-700"
-                          : isDark ? "bg-slate-600 text-slate-400" : "bg-gray-100 text-gray-600"
+                          : isDark ? "bg-white/[0.10] text-slate-400" : "bg-gray-100 text-gray-600"
                         }`}>
                         {comp.component_status}
                       </span>
@@ -231,7 +231,7 @@ const tabs = [
           <button onClick={onClose}
             className={`cursor-pointer px-4 py-2 text-sm rounded-lg transition-colors
               ${isDark
-                ? "bg-slate-700 hover:bg-slate-600 text-slate-300"
+                ? "bg-white/[0.06] hover:bg-white/[0.10] text-slate-300"
                 : "bg-gray-100 hover:bg-gray-200 text-gray-700"
               }`}>
            {t('systems.map.toolDetail.close')}

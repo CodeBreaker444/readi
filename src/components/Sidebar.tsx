@@ -548,7 +548,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isDark, role, isCollapsed, onToggleCo
         flex flex-col h-screen overflow-hidden shrink-0
         transition-all duration-300 ease-in-out
         ${isCollapsed ? 'w-16' : 'w-60'}
-        ${isDark ? 'bg-slate-900 border-r border-slate-800' : 'bg-white border-r border-slate-200'}
+        ${isDark ? 'bg-[#0c0f1a] border-r border-slate-800' : 'bg-white border-r border-slate-200'}
       `}
     >
       <div
@@ -573,7 +573,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isDark, role, isCollapsed, onToggleCo
             {!isCollapsed && (
               <div>
                 <p
-                  className={`font-bold leading-none tracking-tight ${isDark ? 'text-white' : 'text-slate-900'
+                  className={`font-bold leading-none tracking-tight ${isDark ? 'text-slate-100' : 'text-slate-900'
                     }`}
                   style={{ fontSize: '0.9rem', fontFamily: "'DM Sans', system-ui, sans-serif" }}
                 >
@@ -753,7 +753,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isDark, role, isCollapsed, onToggleCo
               <div className={isClientRole ? '' : 'pt-4'}>
                 {!isClientRole && (
                   <p
-                    className={`px-3 pb-1.5 uppercase ${isDark ? 'text-slate-600' : 'text-slate-400'}`}
+                    className={`px-3 pb-1.5 uppercase ${isDark ? 'text-slate-400' : 'text-slate-400'}`}
                     style={{ fontSize: '0.6rem', letterSpacing: '0.12em', fontWeight: 600 }}
                   >
                     {t('clientPortal.sectionTitle')}
@@ -792,7 +792,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isDark, role, isCollapsed, onToggleCo
             {filteredConfigurationItems.length > 0 && (
               <div className="pt-4">
                 <p
-                  className={`px-3 pb-1.5 uppercase ${isDark ? 'text-slate-600' : 'text-slate-400'}`}
+                  className={`px-3 pb-1.5 uppercase ${isDark ? 'text-slate-400' : 'text-slate-400'}`}
                   style={{ fontSize: '0.6rem', letterSpacing: '0.12em', fontWeight: 600 }}
                 >
                   {t('sidebar.configuration')}
@@ -1006,7 +1006,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isDark, role, isCollapsed, onToggleCo
                 </div>
               ) : (
                 <>
-                  <p className={`text-xs font-semibold truncate ${isDark ? 'text-white' : 'text-slate-900'}`} style={{ fontFamily: "'DM Sans', system-ui, sans-serif" }}>
+                  <p className={`text-xs font-semibold truncate ${isDark ? 'text-slate-100' : 'text-slate-900'}`} style={{ fontFamily: "'DM Sans', system-ui, sans-serif" }}>
                     {userData.username}
                   </p>
                   <p className={`text-[11px] truncate mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`} style={{ fontFamily: "'DM Sans', system-ui, sans-serif" }}>
@@ -1021,7 +1021,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isDark, role, isCollapsed, onToggleCo
           <div className="p-1.5 space-y-0.5">
             <button
               onClick={() => { setShowUserMenu(false); router.push('/profile'); }}
-              className={`w-full cursor-pointer flex items-center gap-2.5 px-3 py-2.5 rounded-lg transition-colors ${isDark ? 'text-slate-300 hover:bg-slate-700 hover:text-white' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+              className={`w-full cursor-pointer flex items-center gap-2.5 px-3 py-2.5 rounded-lg transition-colors ${isDark ? 'text-slate-300 hover:bg-slate-700 hover:text-slate-100' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                 }`}
               style={{ fontSize: '0.78rem', fontFamily: "'DM Sans', system-ui, sans-serif" }}
             >
