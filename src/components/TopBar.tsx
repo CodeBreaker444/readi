@@ -17,6 +17,8 @@ interface ChatMessage {
   content: string;
   references?: Array<{ url: string; title: string; source: string }>;
   followUpQuestions?: string[];
+  /** Set when the assistant could not answer because the AI service is down/busy */
+  serviceDown?: boolean;
 }
 
 interface OpmUser {
@@ -121,7 +123,20 @@ const TopBar: React.FC<TopBarProps> = ({ isDark, toggleTheme, userData, loading 
         headers,
         body: JSON.stringify({ question }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+
+      if (res.status === 503 || data.serviceDown) {
+        setChatMessages(prev => [
+          ...prev,
+          {
+            role: 'assistant',
+            serviceDown: true,
+            content: data.error ?? 'The AI assistant is currently unavailable. Please try again later.',
+          },
+        ]);
+        return;
+      }
+
       setChatMessages(prev => [
         ...prev,
         {
@@ -134,7 +149,7 @@ const TopBar: React.FC<TopBarProps> = ({ isDark, toggleTheme, userData, loading 
     } catch {
       setChatMessages(prev => [
         ...prev,
-        { role: 'assistant', content: 'Failed to connect to the server.' },
+        { role: 'assistant', serviceDown: true, content: 'Failed to connect to the server. Please check your connection and try again.' },
       ]);
     } finally {
       setChatLoading(false);
@@ -468,8 +483,15 @@ const TopBar: React.FC<TopBarProps> = ({ isDark, toggleTheme, userData, loading 
                       <div className={`max-w-[78%] ${msg.role === 'user' ? '' : 'flex flex-col gap-1.5'}`}>
                         <div className={`text-sm leading-relaxed px-4 py-2.5 rounded-2xl ${msg.role === 'user'
                           ? 'bg-violet-600 text-white rounded-tr-sm whitespace-pre-wrap'
-                          : (isDark ? 'bg-slate-800 text-slate-200 rounded-tl-sm chat-md chat-md-dark' : 'bg-gray-100 text-gray-800 rounded-tl-sm chat-md chat-md-light')}`}>
-                          {msg.role === 'assistant' ? (
+                          : msg.serviceDown
+                            ? (isDark ? 'bg-amber-500/10 border border-amber-500/30 text-amber-200 rounded-tl-sm' : 'bg-amber-50 border border-amber-200 text-amber-800 rounded-tl-sm')
+                            : (isDark ? 'bg-slate-800 text-slate-200 rounded-tl-sm chat-md chat-md-dark' : 'bg-gray-100 text-gray-800 rounded-tl-sm chat-md chat-md-light')}`}>
+                          {msg.serviceDown ? (
+                            <div className="flex items-start gap-2">
+                              <AlertTriangle size={14} className="mt-0.5 shrink-0" />
+                              <span>{msg.content}</span>
+                            </div>
+                          ) : msg.role === 'assistant' ? (
                             <ReactMarkdown remarkPlugins={[remarkGfm]}>
                               {msg.content}
                             </ReactMarkdown>
