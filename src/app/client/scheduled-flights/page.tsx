@@ -80,7 +80,7 @@ export default function ClientScheduledFlightsPage() {
   );
   const count = (p: SlotPhase) => rows.filter((r) => r.phase === p).length;
 
-  const textMain = isDark ? 'text-white' : 'text-slate-900';
+  const textMain = isDark ? 'text-slate-100' : 'text-slate-900';
   const textSub = isDark ? 'text-slate-400' : 'text-slate-500';
   const cardCls = cn('rounded-2xl border', isDark ? 'bg-[#1a1f2e] border-white/10' : 'bg-white border-slate-200 shadow-sm');
   const frame = isDark ? 'border-white/10' : 'border-slate-200';
@@ -180,7 +180,7 @@ export default function ClientScheduledFlightsPage() {
         className={cn(
           'top-0 z-10 backdrop-blur-md transition-colors px-4 sm:px-6 py-4 mb-6',
           isDark
-            ? 'bg-slate-900/80 border-b border-slate-800 text-white'
+            ? 'bg-slate-900/80 border-b border-slate-800 text-slate-100'
             : 'bg-white/80 border-b border-slate-200 text-slate-900 shadow-[0_1px_3px_rgba(0,0,0,0.06)]',
         )}
       >
@@ -210,7 +210,7 @@ export default function ClientScheduledFlightsPage() {
             type="date"
             className={cn(
               'h-8 w-40 rounded-lg border px-2 text-xs outline-none',
-              isDark ? 'bg-white/[0.04] border-white/10 text-white [color-scheme:dark]' : 'bg-white border-slate-200 text-slate-900',
+              isDark ? 'bg-white/[0.04] border-white/10 text-slate-100 [color-scheme:dark]' : 'bg-white border-slate-200 text-slate-900',
             )}
             value={date}
             onChange={(e) => e.target.value && setDate(e.target.value)}

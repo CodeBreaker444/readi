@@ -170,7 +170,7 @@ export const getEvaluationColumns = (timezone?: string, isDark?: boolean): Colum
         <div className="max-w-65" title={val}>
           <p className={cn("text-[12.5px] leading-snug line-clamp-2", isDark ? "text-slate-300" : "text-slate-600")}>
             {val || (
-              <span className={cn("italic", isDark ? "text-slate-600" : "text-slate-300")}>No description</span>
+              <span className={cn("italic", isDark ? "text-slate-400" : "text-slate-300")}>No description</span>
             )}
           </p>
         </div>
@@ -186,7 +186,7 @@ export const getEvaluationColumns = (timezone?: string, isDark?: boolean): Colum
       const { display, relative } = formatDate(getValue(), timezone);
       return (
         <div className="flex items-center gap-1.5">
-          <Calendar className={cn("h-3 w-3 shrink-0", isDark ? "text-slate-600" : "text-slate-300")} />
+          <Calendar className={cn("h-3 w-3 shrink-0", isDark ? "text-slate-400" : "text-slate-300")} />
           <div className="flex flex-col leading-none">
             <span className={cn("text-[11px] font-mono tabular-nums", isDark ? "text-slate-300" : "text-slate-600")}>
               {display}
@@ -234,7 +234,12 @@ export const getEvaluationColumns = (timezone?: string, isDark?: boolean): Colum
             <Button
               variant="outline"
               size="sm"
-              className="h-7 gap-1.5 text-[11px] font-medium bg-violet-500/10 text-violet-600 border-violet-200 hover:bg-violet-500/20 hover:border-violet-300 transition-all"
+              className={cn(
+                "h-7 gap-1.5 text-[11px] font-medium transition-all",
+                isDark
+                  ? "bg-violet-500/15 text-violet-300 border-violet-400/40 hover:bg-violet-500/30 hover:text-violet-100 hover:border-violet-400/70"
+                  : "bg-violet-500/10 text-violet-600 border-violet-200 hover:bg-violet-500/20 hover:border-violet-300"
+              )}
             >
               <ExternalLink className="h-3 w-3" />
               Open

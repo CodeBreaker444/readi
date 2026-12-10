@@ -56,7 +56,7 @@ export function AssignmentModal({
 }) {
   return (
     <Dialog open={open} onOpenChange={(val) => !val && onClose()}>
-      <DialogContent className="w-[95vw] sm:w-full !max-w-3xl max-h-[95vh] sm:max-h-[90vh] flex flex-col p-0 overflow-hidden border-slate-800">
+      <DialogContent className="w-[95vw] sm:w-full !max-w-3xl max-h-[95vh] sm:max-h-[90vh] flex flex-col p-0 overflow-hidden border-slate-800 dark:bg-[#0c0f1a]">
         <DialogHeader className="px-4 sm:px-6 py-4 border-b border-slate-100 dark:border-slate-800 shrink-0">
           <DialogTitle className="text-lg font-semibold">{title}</DialogTitle>
         </DialogHeader>
@@ -178,7 +178,7 @@ export function AssignmentForm({
             onClick={handleJsonCheck}
             className={`h-7 px-3 text-xs gap-1.5 ${
               isDark
-                ? "border-gray-700 bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-gray-200"
+                ? "border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-slate-100"
                 : "border-gray-200 bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-700"
             }`}
           >

@@ -56,7 +56,7 @@ export function NotifyDropdown({ contacts, value, onChange, isDark }: Props) {
           type="button"
           className={cn(
             'flex h-9 w-full items-center justify-between gap-2 rounded-md border px-3 text-left text-sm',
-            isDark ? 'border-slate-700 bg-slate-800/60 text-slate-200 hover:bg-slate-800' : 'border-slate-200 bg-white text-slate-800 hover:bg-slate-50',
+            isDark ? 'border-slate-800 bg-slate-950 text-slate-200 hover:bg-slate-800' : 'border-slate-200 bg-white text-slate-800 hover:bg-slate-50',
           )}
         >
           <span className={cn('truncate', selected.length === 0 && 'text-slate-500 dark:text-slate-400')}>{summary}</span>
@@ -69,14 +69,14 @@ export function NotifyDropdown({ contacts, value, onChange, isDark }: Props) {
         avoidCollisions={false}
         className={cn(
           'w-[var(--radix-popover-trigger-width)] min-w-64 max-h-[min(22rem,var(--radix-popover-content-available-height))] overflow-y-auto p-2',
-          isDark ? 'border-slate-700 bg-slate-900 text-slate-200' : 'border-slate-200 bg-white text-slate-800',
+          isDark ? 'border-slate-800 bg-[#0c0f1a] text-slate-200' : 'border-slate-200 bg-white text-slate-800',
         )}
       >
         <p className="mb-1.5 px-1 text-[11px] text-slate-500 dark:text-slate-400">{w('notifyHint', { count: value.length })}</p>
         <div className="relative mb-2">
           <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
           <Input
-            className={cn('h-8 pl-8 text-xs', isDark ? 'border-slate-700 bg-slate-800/60 text-slate-200' : 'border-slate-200 bg-white text-slate-800')}
+            className={cn('h-8 pl-8 text-xs', isDark ? 'border-slate-800 bg-slate-950 text-slate-200' : 'border-slate-200 bg-white text-slate-800')}
             value={search}
             placeholder={w('notifySearch')}
             onChange={(e) => setSearch(e.target.value)}

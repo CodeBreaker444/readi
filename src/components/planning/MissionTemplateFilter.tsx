@@ -41,11 +41,11 @@ const MissionTemplateFilters: React.FC<MissionTemplateFiltersProps> = ({
             <div className="space-y-4">
                 <div>
                     <label className={`block mb-2 text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
-                        Client <span className="ml-2 px-2 py-1 text-xs rounded-full bg-gray-200 text-gray-800">{clients.length}</span>
+                        Client <span className={`ml-2 px-2 py-1 text-xs rounded-full ${isDark ? "bg-slate-800 text-slate-200" : "bg-gray-200 text-gray-800"}`}>{clients.length}</span>
                     </label>
                     <select
                         onChange={(e) => onClientChange(Number(e.target.value))}
-                        className={`w-full px-3 py-2 border rounded-md ${isDark ? 'bg-slate-700 border-slate-600 text-gray-100' : 'bg-white border-gray-300'}`}
+                        className={`w-full px-3 py-2 border rounded-md ${isDark ? 'bg-slate-950 border-slate-500 text-gray-100 [color-scheme:dark] focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500/40' : 'bg-white border-gray-300'}`}
                     >
                         <option value="0">Select</option>
                         {clients.map((client) => (
@@ -58,11 +58,11 @@ const MissionTemplateFilters: React.FC<MissionTemplateFiltersProps> = ({
 
                 <div>
                     <label className={`block mb-2 text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
-                        PiC <span className="ml-2 px-2 py-1 text-xs rounded-full bg-gray-200 text-gray-800">{pilots.length}</span>
+                        PiC <span className={`ml-2 px-2 py-1 text-xs rounded-full ${isDark ? "bg-slate-800 text-slate-200" : "bg-gray-200 text-gray-800"}`}>{pilots.length}</span>
                     </label>
                     <select
                         onChange={(e) => onPilotChange(Number(e.target.value))}
-                        className={`w-full px-3 py-2 border rounded-md ${isDark ? 'bg-slate-700 border-slate-600 text-gray-100' : 'bg-white border-gray-300'}`}
+                        className={`w-full px-3 py-2 border rounded-md ${isDark ? 'bg-slate-950 border-slate-500 text-gray-100 [color-scheme:dark] focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500/40' : 'bg-white border-gray-300'}`}
                     >
                         <option value="0">Select</option>
                         {pilots.map((pilot) => (
@@ -78,11 +78,11 @@ const MissionTemplateFilters: React.FC<MissionTemplateFiltersProps> = ({
             <div className="space-y-4">
                 <div>
                     <label className={`block mb-2 text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
-                        Evaluation List <span className="ml-2 px-2 py-1 text-xs rounded-full bg-gray-200 text-gray-800">{evaluations.length}</span>
+                        Evaluation List <span className={`ml-2 px-2 py-1 text-xs rounded-full ${isDark ? "bg-slate-800 text-slate-200" : "bg-gray-200 text-gray-800"}`}>{evaluations.length}</span>
                     </label>
                     <select
                         onChange={(e) => onEvaluationChange(Number(e.target.value))}
-                        className={`w-full px-3 py-2 border rounded-md ${isDark ? 'bg-slate-700 border-slate-600 text-gray-100' : 'bg-white border-gray-300'}`}
+                        className={`w-full px-3 py-2 border rounded-md ${isDark ? 'bg-slate-950 border-slate-500 text-gray-100 [color-scheme:dark] focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500/40' : 'bg-white border-gray-300'}`}
                     >
                         <option value="0">Select</option>
                         {evaluations.map((evaluation) => (
@@ -101,13 +101,13 @@ const MissionTemplateFilters: React.FC<MissionTemplateFiltersProps> = ({
                         <input
                             type="date"
                             onChange={(e) => onDateRangeChange(e.target.value, '')}
-                            className={`flex-1 px-3 py-2 border rounded-md ${isDark ? 'bg-slate-700 border-slate-600 text-gray-100' : 'bg-white border-gray-300'}`}
+                            className={`flex-1 px-3 py-2 border rounded-md ${isDark ? 'bg-slate-950 border-slate-500 text-gray-100 [color-scheme:dark] focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500/40' : 'bg-white border-gray-300'}`}
                         />
-                        <span className="self-center">to</span>
+                        <span className={`self-center ${isDark ? 'text-slate-300' : ''}`}>to</span>
                         <input
                             type="date"
                             onChange={(e) => onDateRangeChange('', e.target.value)}
-                            className={`flex-1 px-3 py-2 border rounded-md ${isDark ? 'bg-slate-700 border-slate-600 text-gray-100' : 'bg-white border-gray-300'}`}
+                            className={`flex-1 px-3 py-2 border rounded-md ${isDark ? 'bg-slate-950 border-slate-500 text-gray-100 [color-scheme:dark] focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500/40' : 'bg-white border-gray-300'}`}
                         />
                     </div>
                 </div>
@@ -117,11 +117,11 @@ const MissionTemplateFilters: React.FC<MissionTemplateFiltersProps> = ({
             <div className="space-y-4">
                 <div>
                     <label className={`block mb-2 text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
-                        Planning List <span className="ml-2 px-2 py-1 text-xs rounded-full bg-gray-200 text-gray-800">{plannings.length}</span>
+                        Planning List <span className={`ml-2 px-2 py-1 text-xs rounded-full ${isDark ? "bg-slate-800 text-slate-200" : "bg-gray-200 text-gray-800"}`}>{plannings.length}</span>
                     </label>
                     <select
                         onChange={(e) => onPlanningChange(Number(e.target.value))}
-                        className={`w-full px-3 py-2 border rounded-md ${isDark ? 'bg-slate-700 border-slate-600 text-gray-100' : 'bg-white border-gray-300'}`}
+                        className={`w-full px-3 py-2 border rounded-md ${isDark ? 'bg-slate-950 border-slate-500 text-gray-100 [color-scheme:dark] focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500/40' : 'bg-white border-gray-300'}`}
                     >
                         <option value="0">Select</option>
                         {plannings.map((planning) => (
@@ -138,7 +138,7 @@ const MissionTemplateFilters: React.FC<MissionTemplateFiltersProps> = ({
                     </label>
                     <button
                         onClick={onSearch}
-                        className={`w-full cursor-pointer px-4 py-2 rounded-md font-medium ${isDark ? 'bg-gray-700 hover:bg-gray-600 text-gray-100' : 'bg-gray-800 hover:bg-gray-900 text-white'}`}
+                        className={`w-full cursor-pointer px-4 py-2 rounded-md font-medium ${isDark ? 'bg-violet-600 hover:bg-violet-500 text-white' : 'bg-gray-800 hover:bg-gray-900 text-white'}`}
                     >
                         Search
                     </button>

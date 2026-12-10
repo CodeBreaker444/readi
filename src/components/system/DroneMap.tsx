@@ -1,7 +1,8 @@
 "use client";
 
 import type { ToolsResponse } from "@/config/types/types";
-import { LEAFLET_TILE_ATTRIBUTION, LEAFLET_TILE_BASE_MAX_NATIVE_ZOOM, LEAFLET_TILE_LIGHT, LEAFLET_TILE_LIGHT_LABELS, LEAFLET_TILE_SATELLITE, LEAFLET_TILE_SATELLITE_ATTRIBUTION } from "@/lib/leaflet-tiles";
+import { useTheme } from "@/components/useTheme";
+import { LEAFLET_TILE_ATTRIBUTION, LEAFLET_TILE_BASE_MAX_NATIVE_ZOOM, LEAFLET_TILE_DARK, LEAFLET_TILE_DARK_LABELS, LEAFLET_TILE_LIGHT, LEAFLET_TILE_LIGHT_LABELS, LEAFLET_TILE_SATELLITE, LEAFLET_TILE_SATELLITE_ATTRIBUTION } from "@/lib/leaflet-tiles";
 import { colorByStatus, isDock, isValidCoord } from "@/lib/mapUtils";
 import L from "leaflet";
 import "leaflet.markercluster";
@@ -127,6 +128,11 @@ const DroneMap = forwardRef<DroneMapHandle, DroneMapProps>(function DroneMap(
   const clusterRef = useRef<any>(null);
   const markersRef = useRef<Map<string, L.Marker>>(new Map());
   const focusMarkerRef = useRef<L.Marker | null>(null);
+  const { isDark } = useTheme();
+  const isDarkRef = useRef(isDark);
+  isDarkRef.current = isDark;
+  const baseTileRef = useRef<L.TileLayer | null>(null);
+  const labelTileRef = useRef<L.TileLayer | null>(null);
 
   useImperativeHandle(ref, () => ({
     panTo: (lat: number, lon: number, flyZoom = 16, popupHtml?: string) => {
@@ -182,19 +188,26 @@ const DroneMap = forwardRef<DroneMapHandle, DroneMapProps>(function DroneMap(
   }));
 
   useEffect(() => {
+    baseTileRef.current?.setUrl(isDark ? LEAFLET_TILE_DARK : LEAFLET_TILE_LIGHT);
+    labelTileRef.current?.setUrl(isDark ? LEAFLET_TILE_DARK_LABELS : LEAFLET_TILE_LIGHT_LABELS);
+  }, [isDark]);
+
+  useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
 
     const map = L.map(containerRef.current, { zoomControl: true }).setView(center, zoom);
 
-    const osmBase = L.tileLayer(LEAFLET_TILE_LIGHT, {
+    const osmBase = L.tileLayer(isDarkRef.current ? LEAFLET_TILE_DARK : LEAFLET_TILE_LIGHT, {
       maxZoom: 20,
       maxNativeZoom: LEAFLET_TILE_BASE_MAX_NATIVE_ZOOM,
       attribution: LEAFLET_TILE_ATTRIBUTION,
     });
-    const osmLabels = L.tileLayer(LEAFLET_TILE_LIGHT_LABELS, {
+    const osmLabels = L.tileLayer(isDarkRef.current ? LEAFLET_TILE_DARK_LABELS : LEAFLET_TILE_LIGHT_LABELS, {
       maxZoom: 20,
       maxNativeZoom: LEAFLET_TILE_BASE_MAX_NATIVE_ZOOM,
     });
+    baseTileRef.current = osmBase;
+    labelTileRef.current = osmLabels;
     const osm = L.layerGroup([osmBase, osmLabels]);
     const sat = L.tileLayer(
       LEAFLET_TILE_SATELLITE,

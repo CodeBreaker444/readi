@@ -169,20 +169,12 @@ export async function getMissionBoard(
   });
   const dflightGateActive = !!owner?.d_flight_enabled;
 
-  // updateMissionStatus writes the owner-specific status_id (not always 2/3), so the
-  // board must query by those same resolved ids or moved missions vanish from it.
-  const [inProgressStatusId, completedStatusId] = await Promise.all([
-    resolveOwnerStatusId(ownerId, IN_PROGRESS_STATUS_CODE_ALIASES, 2),
-    resolveOwnerStatusId(ownerId, COMPLETED_STATUS_CODE_ALIASES, 3),
-  ]);
-  const inProgressIds = [...new Set([2, inProgressStatusId])];
-  const completedIds = [...new Set([3, completedStatusId])];
-
+  // Columns are decided by pilot_mission.status_name only (PLANNED / IN_PROGRESS / COMPLETED).
   const [scheduledData, inProgressData, doneData] = await Promise.all([
     prisma.pilot_mission.findMany({
       where: {
         fk_owner_id: ownerId,
-        fk_mission_status_id: 1,
+        status_name: { equals: 'PLANNED', mode: 'insensitive' },
         mission_metadata: {
           not: {
             is_imported: true
@@ -209,7 +201,7 @@ export async function getMissionBoard(
     prisma.pilot_mission.findMany({
       where: {
         fk_owner_id: ownerId,
-        fk_mission_status_id: { in: inProgressIds },
+        status_name: { equals: 'IN_PROGRESS', mode: 'insensitive' },
         mission_metadata: {
           not: {
             is_imported: true
@@ -224,8 +216,7 @@ export async function getMissionBoard(
     prisma.pilot_mission.findMany({
       where: {
         fk_owner_id: ownerId,
-        fk_mission_status_id: { in: completedIds },
-        status_name: { not: 'IN_PROGRESS' },
+        status_name: { equals: 'COMPLETED', mode: 'insensitive' },
         mission_metadata: {
           not: {
             is_imported: true

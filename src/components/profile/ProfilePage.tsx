@@ -165,18 +165,18 @@ export default function Profile({ user }: { user: SessionUser }) {
   const displayAvatar = avatarPreview || currentAvatarUrl;
   const formatDate = (dateStr: string) => formatDateInTz(dateStr, timezone);
 
-  const textPrimary = isDark ? 'text-white' : 'text-slate-900';
+  const textPrimary = isDark ? 'text-slate-100' : 'text-slate-900';
   const textSecondary = isDark ? 'text-slate-400' : 'text-slate-500';
-  const cardClass = isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-200';
+  const cardClass = isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-slate-200';
   const inputClass = isDark
-    ? 'bg-slate-700/60 border-slate-600 text-white placeholder:text-slate-400'
+    ? 'bg-slate-950 border-slate-700 text-slate-100 placeholder:text-slate-400'
     : '';
   const labelClass = `text-sm font-medium ${isDark ? 'text-slate-300' : 'text-slate-700'}`;
 
   return (
-    <div className={`min-h-full ${isDark ? 'bg-slate-900' : 'bg-gray-50'}`}>
+    <div className={`min-h-full ${isDark ? 'bg-slate-950' : 'bg-gray-50'}`}>
       {/* Page header */}
-      <div className={`top-0 z-10 border-b px-4 sm:px-6 py-4 flex items-center gap-3 ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-200'}`}>
+      <div className={`top-0 z-10 border-b px-4 sm:px-6 py-4 flex items-center gap-3 ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200'}`}>
         <div className="w-1 h-6 rounded-full bg-violet-600" />
         <div>
           <h1 className={`text-base font-semibold ${textPrimary}`}>{t('profile.title')}</h1>
@@ -230,7 +230,7 @@ export default function Profile({ user }: { user: SessionUser }) {
                         <img src={displayAvatar} alt={t('profile.avatarAlt')} className="w-full h-full object-cover"
                           onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; (e.target as HTMLImageElement).nextElementSibling?.classList.remove('hidden'); }} />
                       ) : null}
-                      <div className={`${displayAvatar ? 'hidden' : ''} w-full h-full flex items-center justify-center ${isDark ? 'bg-slate-700' : 'bg-slate-100'}`}>
+                      <div className={`${displayAvatar ? 'hidden' : ''} w-full h-full flex items-center justify-center ${isDark ? 'bg-slate-800' : 'bg-slate-100'}`}>
                         <User className={`w-8 h-8 md:w-10 md:h-10 ${isDark ? 'text-slate-400' : 'text-slate-400'}`} />
                       </div>
                     </div>
@@ -250,8 +250,8 @@ export default function Profile({ user }: { user: SessionUser }) {
                   </div>
                 </div>
 
-                <Separator className={isDark ? 'bg-slate-700 md:hidden' : 'md:hidden'} />
-                <Separator orientation="vertical" className={`hidden md:block h-auto ${isDark ? 'bg-slate-700' : ''}`} />
+                <Separator className={isDark ? 'bg-slate-800 md:hidden' : 'md:hidden'} />
+                <Separator orientation="vertical" className={`hidden md:block h-auto ${isDark ? 'bg-slate-800' : ''}`} />
 
                 {/* Form fields */}
                 <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-4">
@@ -280,7 +280,7 @@ export default function Profile({ user }: { user: SessionUser }) {
                       <SelectTrigger id="timezone" className={inputClass}>
                         <SelectValue placeholder={t('profile.placeholders.timezone')} />
                       </SelectTrigger>
-                      <SelectContent className={isDark ? 'bg-slate-800 border-slate-700 text-white' : ''}>
+                      <SelectContent className={isDark ? 'bg-[#0c0f1a] border-slate-800 text-slate-100' : ''}>
                         <SelectItem value="Europe/Berlin">Central Europe (CET/CEST)</SelectItem>
                         <SelectItem value="Europe/London">UK / Ireland (GMT/BST)</SelectItem>
                         <SelectItem value="Europe/Paris">France / Belgium (CET/CEST)</SelectItem>
@@ -310,7 +310,7 @@ export default function Profile({ user }: { user: SessionUser }) {
                       <SelectTrigger id="department" className={inputClass}>
                         <SelectValue placeholder={t('profile.placeholders.department')} />
                       </SelectTrigger>
-                      <SelectContent className={isDark ? 'bg-slate-800 border-slate-700 text-white' : ''}>
+                      <SelectContent className={isDark ? 'bg-[#0c0f1a] border-slate-800 text-slate-100' : ''}>
                         {departments.map((d) => (
                           <SelectItem key={d.department_id} value={d.department_name}>{d.department_name}</SelectItem>
                         ))}
@@ -328,7 +328,7 @@ export default function Profile({ user }: { user: SessionUser }) {
                   </div>
 
                   <div className="flex items-end sm:col-span-2 lg:col-span-1">
-                    <Button onClick={handleSubmit} disabled={saving} className="w-full bg-violet-600 hover:bg-violet-700 cursor-pointer">
+                    <Button onClick={handleSubmit} disabled={saving} className="w-full bg-violet-600 hover:bg-violet-700 text-white cursor-pointer">
                       {saving && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
                       {saving ? t('profile.actions.updating') : t('profile.actions.update')}
                     </Button>
@@ -368,7 +368,7 @@ export default function Profile({ user }: { user: SessionUser }) {
                 <Button
                   onClick={handleEasaCodeSave}
                   disabled={savingEasa}
-                  className="bg-violet-600 hover:bg-violet-700 cursor-pointer shrink-0"
+                  className="bg-violet-600 hover:bg-violet-700 text-white cursor-pointer shrink-0"
                 >
                   {savingEasa && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
                   {savingEasa ? t('profile.actions.updating') : t('profile.actions.update')}
@@ -389,11 +389,11 @@ export default function Profile({ user }: { user: SessionUser }) {
               <Badge variant="secondary">{curriculum.length}</Badge>
             </div>
           </CardHeader>
-          <CardContent className="pt-0 space-y-5">
+          <CardContent className="pt-0 space-y-5 min-h-[340px]">
             {loading ? (
-              <div className="space-y-3">
-                {[1, 2, 3].map((n) => (
-                  <div key={n} className="flex flex-wrap items-center gap-3 sm:gap-4">
+              <div>
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <div key={n} className="flex h-[57px] items-center gap-3 sm:gap-4 border-b last:border-b-0">
                     <Skeleton className="h-4 w-32 sm:w-40" />
                     <Skeleton className="h-4 w-20 sm:w-24" />
                     <Skeleton className="h-4 w-16 sm:w-20" />

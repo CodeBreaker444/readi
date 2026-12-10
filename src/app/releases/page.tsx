@@ -244,13 +244,13 @@ export default function ReleasesPage() {
   const Skeleton = () => (
     <div className="space-y-2 p-2">
       {[1, 2, 3].map((i) => (
-        <div key={i} className={`h-20 rounded-xl animate-pulse ${isDark ? 'bg-slate-800' : 'bg-slate-100'}`} />
+        <div key={i} className={`h-20 rounded-xl animate-pulse ${isDark ? 'bg-[#0f1320]' : 'bg-slate-100'}`} />
       ))}
     </div>
   );
 
   return (
-    <div className={`flex flex-col h-screen overflow-hidden ${isDark ? 'bg-slate-950' : 'bg-slate-50'}`} style={{ fontFamily: DM }}>
+    <div className={`flex flex-col h-screen overflow-hidden ${isDark ? 'bg-[#0a0e1a]' : 'bg-[#f4f6f9]'}`} style={{ fontFamily: DM }}>
 
       <style>{`
         .releases-scroll::-webkit-scrollbar { width: 3px; }
@@ -264,12 +264,12 @@ export default function ReleasesPage() {
         }
       `}</style>
 
-      <div className={`shrink-0 border-b px-6 py-4 flex items-center justify-between ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.05)]'
+      <div className={`shrink-0 border-b px-6 py-4 flex items-center justify-between ${isDark ? 'bg-[#0a0e1a] border-white/[0.06]' : 'bg-white border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.05)]'
         }`}>
         <div className="flex items-center gap-3">
           <div className="w-1 h-6 rounded-full bg-amber-500" />
           <div>
-            <h1 className={`font-semibold text-base tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
+            <h1 className={`font-semibold text-base tracking-tight ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
               Release Logs
             </h1>
             <p className={`text-xs ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
@@ -278,7 +278,7 @@ export default function ReleasesPage() {
           </div>
         </div>
         {!loading && logs.length > 0 && (
-          <span className={`text-[11px] font-medium px-2.5 py-1 rounded-full border ${isDark ? 'bg-slate-800 border-slate-700 text-slate-400' : 'bg-slate-50 border-slate-200 text-slate-500'
+          <span className={`text-[11px] font-medium px-2.5 py-1 rounded-full border ${isDark ? 'bg-[#0f1320] border-white/[0.08] text-slate-400' : 'bg-slate-50 border-slate-200 text-slate-500'
             }`}>
             {logs.length} release{logs.length !== 1 ? 's' : ''}
           </span>
@@ -287,9 +287,9 @@ export default function ReleasesPage() {
 
       <div className="flex flex-1 overflow-hidden">
         <aside className={`shrink-0 flex-col border-r w-full md:w-64 lg:w-72 ${mobileView === 'list' ? 'flex' : 'hidden'
-          } md:flex ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
-          <div className={`p-3 border-b shrink-0 ${isDark ? 'border-slate-800' : 'border-slate-100'}`}>
-            <div className={`flex items-center gap-2 px-3 py-2 rounded-xl border ${isDark ? 'bg-slate-800 border-slate-700' : 'bg-slate-50 border-slate-200'
+          } md:flex ${isDark ? 'bg-[#0a0e1a] border-white/[0.06]' : 'bg-white border-slate-200'}`}>
+          <div className={`p-3 border-b shrink-0 ${isDark ? 'border-white/[0.06]' : 'border-slate-100'}`}>
+            <div className={`flex items-center gap-2 px-3 py-2 rounded-xl border ${isDark ? 'bg-[#0f1320] border-white/[0.08]' : 'bg-slate-50 border-slate-200'
               }`}>
               <Search size={13} className={isDark ? 'text-slate-500' : 'text-slate-400'} />
               <input
@@ -309,7 +309,7 @@ export default function ReleasesPage() {
 
           <div className="flex-1 overflow-y-auto releases-scroll p-2">
             {loading ? <Skeleton /> : filteredLogs.length === 0 ? (
-              <p className={`text-center text-[11px] mt-6 ${isDark ? 'text-slate-600' : 'text-slate-400'}`}>
+              <p className={`text-center text-[11px] mt-6 ${isDark ? 'text-slate-400' : 'text-slate-400'}`}>
                 No releases match your search.
               </p>
             ) : filteredLogs.map((log, index) => {
@@ -321,13 +321,13 @@ export default function ReleasesPage() {
                   onClick={() => { setSelected(log); setMobileView('detail'); }}
                   className={`w-full text-left px-3 py-3 rounded-xl mb-1 transition-all duration-150 border cursor-pointer ${isActive
                       ? isDark ? 'bg-violet-500/10 border-violet-500/25' : 'bg-violet-50 border-violet-200'
-                      : isDark ? 'hover:bg-slate-800/80 border-transparent' : 'hover:bg-slate-50 border-transparent'
+                      : isDark ? 'hover:bg-[#0f1320]/80 border-transparent' : 'hover:bg-slate-50 border-transparent'
                     }`}
                 >
                   <div className="flex items-center gap-2 mb-1">
                     <span className={`w-3 h-3 rounded-full border-2 shrink-0 flex items-center justify-center ${isActive
                         ? isDark ? 'border-violet-500 bg-violet-500' : 'border-violet-600 bg-violet-600'
-                        : isDark ? 'border-slate-600' : 'border-slate-300'
+                        : isDark ? 'border-white/[0.08]' : 'border-slate-300'
                       }`}>
                       {isActive && <span className="w-1 h-1 rounded-full bg-white" />}
                     </span>
@@ -339,11 +339,11 @@ export default function ReleasesPage() {
                       <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full tracking-wider ${isDark ? 'bg-emerald-500/15 text-emerald-400' : 'bg-emerald-50 text-emerald-600'
                         }`}>Latest</span>
                     )}
-                    <span className={`ml-auto text-[10px] tabular-nums ${isDark ? 'text-slate-600' : 'text-slate-400'}`}>
+                    <span className={`ml-auto text-[10px] tabular-nums ${isDark ? 'text-slate-400' : 'text-slate-400'}`}>
                       {new Date(log.date).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
                     </span>
                   </div>
-                  <p className={`text-[12px] font-semibold mb-0.5 truncate ${isActive ? isDark ? 'text-white' : 'text-slate-900' : isDark ? 'text-slate-300' : 'text-slate-700'
+                  <p className={`text-[12px] font-semibold mb-0.5 truncate ${isActive ? isDark ? 'text-slate-100' : 'text-slate-900' : isDark ? 'text-slate-300' : 'text-slate-700'
                     }`}>
                     {log.title}
                   </p>
@@ -357,7 +357,7 @@ export default function ReleasesPage() {
 
           {/* Footer count */}
           {!loading && (
-            <div className={`shrink-0 px-4 py-2.5 border-t text-[11px] ${isDark ? 'border-slate-800 text-slate-600' : 'border-slate-100 text-slate-400'
+            <div className={`shrink-0 px-4 py-2.5 border-t text-[11px] ${isDark ? 'border-white/[0.06] text-slate-400' : 'border-slate-100 text-slate-400'
               }`}>
               Showing {filteredLogs.length} of {logs.length} release{logs.length !== 1 ? 's' : ''}
             </div>
@@ -367,7 +367,7 @@ export default function ReleasesPage() {
         <main className={`flex-1 overflow-y-auto releases-scroll flex-col w-full ${mobileView === 'detail' ? 'flex' : 'hidden'
           } md:flex`}>
 
-          <div className={`shrink-0 flex items-center gap-2 px-4 py-3 border-b ${isDark ? 'bg-slate-900/60 border-slate-800' : 'bg-white border-slate-100'
+          <div className={`shrink-0 flex items-center gap-2 px-4 py-3 border-b ${isDark ? 'bg-[#0a0e1a]/60 border-white/[0.06]' : 'bg-white border-slate-100'
             }`}>
             {/* Mobile back button */}
             <button
@@ -383,14 +383,14 @@ export default function ReleasesPage() {
               <div className="relative" ref={versionDropRef}>
                 <button
                   onClick={() => { setShowVersionDrop((p) => !p); setShowFilterPanel(false); }}
-                  className={`flex items-center gap-1.5 text-[12px] font-medium px-3 py-1.5 rounded-lg border transition-colors cursor-pointer ${isDark ? 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                  className={`flex items-center gap-1.5 text-[12px] font-medium px-3 py-1.5 rounded-lg border transition-colors cursor-pointer ${isDark ? 'bg-[#0f1320] border-white/[0.08] text-slate-300 hover:bg-white/[0.06]' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
                     }`}
                 >
                   {activeTypeLabel}
                   <ChevronDown size={13} className={`transition-transform ${showVersionDrop ? 'rotate-180' : ''}`} />
                 </button>
                 {showVersionDrop && (
-                  <div className={`absolute right-0 mt-1.5 w-44 rounded-xl border shadow-lg z-30 overflow-hidden ${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-200'
+                  <div className={`absolute right-0 mt-1.5 w-44 rounded-xl border shadow-lg z-30 overflow-hidden ${isDark ? 'bg-[#0f1320] border-white/[0.08]' : 'bg-white border-slate-200'
                     }`}>
                     {TYPE_OPTIONS.map((t) => (
                       <button
@@ -398,7 +398,7 @@ export default function ReleasesPage() {
                         onClick={() => { setTypeFilter(t); setShowVersionDrop(false); }}
                         className={`w-full text-left px-3 py-2.5 text-[12px] flex items-center justify-between transition-colors cursor-pointer ${typeFilter === t
                             ? isDark ? 'bg-violet-500/15 text-violet-400' : 'bg-violet-50 text-violet-700'
-                            : isDark ? 'text-slate-300 hover:bg-slate-700' : 'text-slate-600 hover:bg-slate-50'
+                            : isDark ? 'text-slate-300 hover:bg-white/[0.06]' : 'text-slate-600 hover:bg-slate-50'
                           }`}
                       >
                         {t === 'all' ? 'All Versions' : `${t.charAt(0).toUpperCase() + t.slice(1)} only`}
@@ -415,7 +415,7 @@ export default function ReleasesPage() {
                   onClick={() => { setShowFilterPanel((p) => !p); setShowVersionDrop(false); }}
                   className={`flex items-center gap-1.5 text-[12px] font-medium px-3 py-1.5 rounded-lg border transition-colors cursor-pointer ${hasActiveFilter
                       ? isDark ? 'bg-violet-500/15 border-violet-500/30 text-violet-400' : 'bg-violet-50 border-violet-200 text-violet-700'
-                      : isDark ? 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                      : isDark ? 'bg-[#0f1320] border-white/[0.08] text-slate-300 hover:bg-white/[0.06]' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
                     }`}
                 >
                   <SlidersHorizontal size={13} />
@@ -424,9 +424,9 @@ export default function ReleasesPage() {
                 </button>
 
                 {showFilterPanel && (
-                  <div className={`absolute right-0 mt-1.5 w-52 rounded-xl border shadow-lg z-30 overflow-hidden ${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-200'
+                  <div className={`absolute right-0 mt-1.5 w-52 rounded-xl border shadow-lg z-30 overflow-hidden ${isDark ? 'bg-[#0f1320] border-white/[0.08]' : 'bg-white border-slate-200'
                     }`}>
-                    <div className={`flex items-center justify-between px-3 py-2.5 border-b ${isDark ? 'border-slate-700' : 'border-slate-100'}`}>
+                    <div className={`flex items-center justify-between px-3 py-2.5 border-b ${isDark ? 'border-white/[0.08]' : 'border-slate-100'}`}>
                       <span className={`text-[11px] font-semibold uppercase tracking-wider ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
                         Filter by Type
                       </span>
@@ -448,13 +448,13 @@ export default function ReleasesPage() {
                             onClick={() => { setTypeFilter(active ? 'all' : t); }}
                             className={`w-full text-left flex items-center justify-between px-3 py-2 rounded-lg text-[12px] transition-colors cursor-pointer ${active
                                 ? isDark ? 'bg-violet-500/15 text-violet-400' : 'bg-violet-50 text-violet-700'
-                                : isDark ? 'text-slate-300 hover:bg-slate-700' : 'text-slate-600 hover:bg-slate-50'
+                                : isDark ? 'text-slate-300 hover:bg-white/[0.06]' : 'text-slate-600 hover:bg-slate-50'
                               }`}
                           >
                             <span className="capitalize">{t} release</span>
                             <span className={`w-4 h-4 rounded border flex items-center justify-center ${active
                                 ? 'bg-violet-500 border-violet-500'
-                                : isDark ? 'border-slate-600' : 'border-slate-300'
+                                : isDark ? 'border-white/[0.08]' : 'border-slate-300'
                               }`}>
                               {active && <span className="w-2 h-2 rounded-sm bg-white" />}
                             </span>
@@ -470,11 +470,11 @@ export default function ReleasesPage() {
 
           {loading ? (
             <div className="flex-1 p-6">
-              <div className={`rounded-2xl border p-6 animate-pulse space-y-4 ${isDark ? 'bg-slate-800/40 border-slate-700' : 'bg-white border-slate-200'}`}>
-                <div className={`h-8 w-48 rounded-full ${isDark ? 'bg-slate-700' : 'bg-slate-100'}`} />
-                <div className={`h-4 w-3/4 rounded ${isDark ? 'bg-slate-700' : 'bg-slate-100'}`} />
+              <div className={`rounded-2xl border p-6 animate-pulse space-y-4 ${isDark ? 'bg-[#0f1320]/40 border-white/[0.08]' : 'bg-white border-slate-200'}`}>
+                <div className={`h-8 w-48 rounded-full ${isDark ? 'bg-white/[0.06]' : 'bg-slate-100'}`} />
+                <div className={`h-4 w-3/4 rounded ${isDark ? 'bg-white/[0.06]' : 'bg-slate-100'}`} />
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
-                  {[1, 2, 3, 4].map(i => <div key={i} className={`h-24 rounded-xl ${isDark ? 'bg-slate-700' : 'bg-slate-100'}`} />)}
+                  {[1, 2, 3, 4].map(i => <div key={i} className={`h-24 rounded-xl ${isDark ? 'bg-white/[0.06]' : 'bg-slate-100'}`} />)}
                 </div>
               </div>
             </div>
@@ -484,10 +484,10 @@ export default function ReleasesPage() {
             </div>
           ) : (
             <div className="flex-1 p-5">
-              <div className={`rounded-2xl border overflow-hidden ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200 shadow-sm'
+              <div className={`rounded-2xl border overflow-hidden ${isDark ? 'bg-[#0a0e1a] border-white/[0.06]' : 'bg-white border-slate-200 shadow-sm'
                 }`}>
 
-                <div className={`px-6 pt-5 pb-4 border-b ${isDark ? 'border-slate-800' : 'border-slate-100'}`}>
+                <div className={`px-6 pt-5 pb-4 border-b ${isDark ? 'border-white/[0.06]' : 'border-slate-100'}`}>
                   <div className="flex items-start justify-between gap-4 flex-wrap">
                     <div className="flex items-center gap-2.5 flex-wrap">
                       <span className={`text-[13px] font-bold px-3 py-1 rounded-full ${isDark ? 'bg-violet-500/15 text-violet-400' : 'bg-violet-50 text-violet-700'
@@ -495,10 +495,10 @@ export default function ReleasesPage() {
                         {vDisplay(selected.version)}
                       </span>
                       {selected.status === 'latest' && (
-                        <span className={`text-[10px] font-bold px-2 py-1 rounded-full tracking-wider ${isDark ? 'bg-slate-700 text-slate-300' : 'bg-slate-100 text-slate-600'
+                        <span className={`text-[10px] font-bold px-2 py-1 rounded-full tracking-wider ${isDark ? 'bg-white/[0.06] text-slate-300' : 'bg-slate-100 text-slate-600'
                           }`}>Latest</span>
                       )}
-                      <h2 className={`text-lg font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                      <h2 className={`text-lg font-bold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
                         {selected.title}
                       </h2>
                     </div>
@@ -515,13 +515,13 @@ export default function ReleasesPage() {
                 </div>
 
                 {selected.highlightCards.length > 0 && (
-                  <div className={`px-6 py-4 border-b grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 ${isDark ? 'border-slate-800' : 'border-slate-100'
+                  <div className={`px-6 py-4 border-b grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 ${isDark ? 'border-white/[0.06]' : 'border-slate-100'
                     }`}>
                     {selected.highlightCards.map((card) => {
                       const Icon = HIGHLIGHT_ICON[card.icon] ?? FileText;
                       const col = HIGHLIGHT_COLOR[card.color] ?? HIGHLIGHT_COLOR.blue;
                       return (
-                        <div key={card.title} className={`rounded-xl border p-3.5 flex items-start gap-3 ${isDark ? 'bg-slate-800/60 border-slate-700' : 'bg-slate-50 border-slate-200'
+                        <div key={card.title} className={`rounded-xl border p-3.5 flex items-start gap-3 ${isDark ? 'bg-[#0f1320]/60 border-white/[0.08]' : 'bg-slate-50 border-slate-200'
                           }`}>
                           <span className={`p-2 rounded-lg shrink-0 ${col.bg}`}>
                             <Icon size={15} className={col.text} />
@@ -537,7 +537,7 @@ export default function ReleasesPage() {
                   </div>
                 )}
 
-                <div className={`flex items-center border-b ${isDark ? 'border-slate-800' : 'border-slate-200'}`}>
+                <div className={`flex items-center border-b ${isDark ? 'border-white/[0.06]' : 'border-slate-200'}`}>
                   {TABS.map((tab) => {
                     if (!tabSections[tab].length) return null;
                     const isActive = activeTab === tab;
@@ -567,7 +567,7 @@ export default function ReleasesPage() {
                             <SectionIcon size={13} />
                             {sec.heading}
                           </span>
-                          <div className={`flex-1 h-px ${isDark ? 'bg-slate-800' : 'bg-slate-100'}`} />
+                          <div className={`flex-1 h-px ${isDark ? 'bg-[#0f1320]' : 'bg-slate-100'}`} />
                         </div>
 
                         {sec.subSections.length > 0 ? (
@@ -592,7 +592,7 @@ export default function ReleasesPage() {
                             {sec.items.map((item, idx) => (
                               <li key={idx} className={`flex items-start gap-2.5 text-[13px] leading-relaxed ${isDark ? 'text-slate-300' : 'text-slate-600'
                                 }`}>
-                                <span className={`mt-2 w-1.5 h-1.5 rounded-full shrink-0 ${isDark ? 'bg-slate-600' : 'bg-slate-300'}`} />
+                                <span className={`mt-2 w-1.5 h-1.5 rounded-full shrink-0 ${isDark ? 'bg-white/[0.10]' : 'bg-slate-300'}`} />
                                 {renderInline(item)}
                               </li>
                             ))}
@@ -604,11 +604,11 @@ export default function ReleasesPage() {
                 </div>
 
                 {/* ── Footer ── */}
-                <div className={`px-6 py-4 border-t flex items-center justify-between ${isDark ? 'border-slate-800 bg-slate-900/50' : 'border-slate-100 bg-slate-50/60'
+                <div className={`px-6 py-4 border-t flex items-center justify-between ${isDark ? 'border-white/[0.06] bg-[#0a0e1a]/50' : 'border-slate-100 bg-slate-50/60'
                   }`}>
                   <button
                     onClick={() => downloadMd(selected)}
-                    className={`flex items-center gap-1.5 text-[12px] font-medium px-3.5 py-2 rounded-md border transition-colors cursor-pointer ${isDark ? 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50 shadow-sm'
+                    className={`flex items-center gap-1.5 text-[12px] font-medium px-3.5 py-2 rounded-md border transition-colors cursor-pointer ${isDark ? 'bg-[#0f1320] border-white/[0.08] text-slate-300 hover:bg-white/[0.06]' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50 shadow-sm'
                       }`}
                   >
                     <Download size={13} />
@@ -622,7 +622,7 @@ export default function ReleasesPage() {
                         onClick={() => setHelpful(helpful === true ? null : true)}
                         className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${helpful === true
                             ? isDark ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400' : 'bg-emerald-50 border-emerald-200 text-emerald-600'
-                            : isDark ? 'border-slate-700 text-slate-500 hover:text-slate-300 hover:bg-slate-800' : 'border-slate-200 text-slate-400 hover:text-slate-600 hover:bg-slate-100'
+                            : isDark ? 'border-white/[0.08] text-slate-500 hover:text-slate-300 hover:bg-[#0f1320]' : 'border-slate-200 text-slate-400 hover:text-slate-600 hover:bg-slate-100'
                           }`}
                       >
                         <ThumbsUp size={13} />
@@ -631,7 +631,7 @@ export default function ReleasesPage() {
                         onClick={() => setHelpful(helpful === false ? null : false)}
                         className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${helpful === false
                             ? isDark ? 'bg-red-500/15 border-red-500/30 text-red-400' : 'bg-red-50 border-red-200 text-red-500'
-                            : isDark ? 'border-slate-700 text-slate-500 hover:text-slate-300 hover:bg-slate-800' : 'border-slate-200 text-slate-400 hover:text-slate-600 hover:bg-slate-100'
+                            : isDark ? 'border-white/[0.08] text-slate-500 hover:text-slate-300 hover:bg-[#0f1320]' : 'border-slate-200 text-slate-400 hover:text-slate-600 hover:bg-slate-100'
                           }`}
                       >
                         <ThumbsDown size={13} />

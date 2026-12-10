@@ -37,9 +37,9 @@ export function CurriculumTable({
   isDark?: boolean;
   muted?: boolean;
 }) {
-  const borderClass = isDark ? 'border-slate-700' : 'border-slate-200';
-  const headClass = isDark ? 'text-slate-400 bg-slate-800/50' : 'text-slate-500 bg-slate-50';
-  const rowClass = isDark ? 'border-slate-700 hover:bg-slate-700/30' : 'border-slate-100 hover:bg-slate-50';
+  const borderClass = isDark ? 'border-slate-800' : 'border-slate-200';
+  const headClass = isDark ? 'text-slate-400 bg-slate-900/50' : 'text-slate-500 bg-slate-50';
+  const rowClass = isDark ? 'border-slate-800 hover:bg-slate-900/50' : 'border-slate-100 hover:bg-slate-50';
   const cellText = isDark ? 'text-slate-200' : 'text-slate-800';
   const cellMuted = isDark ? 'text-slate-400' : 'text-slate-500';
 

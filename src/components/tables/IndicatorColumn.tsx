@@ -19,7 +19,7 @@ export const getIndicatorColumns = (
     columnHelper.accessor("indicator_code", {
       header: t('safety.spiKpi.table.indicatorCode'),
       cell: (info) => (
-        <span className={` text-sm font-medium ${isDark ? "text-gray-100" : "text-gray-900"} uppercase `}>
+        <span className={`text-xs font-semibold ${isDark ? "text-slate-300" : "text-gray-700"}`}>
           {info.getValue()}
         </span>
       ),
@@ -40,10 +40,10 @@ export const getIndicatorColumns = (
       header: t('safety.spiKpi.table.name'),
       cell: ({ row }) => (
         <div>
-          <p className={`text-sm font-medium ${isDark ? "text-gray-100" : "text-gray-900"}`}>
+          <p className={`text-xs font-semibold ${isDark ? "text-slate-300" : "text-gray-700"}`}>
             {row.original.indicator_name}
           </p>
-          <p className={`text-[11px] truncate max-w-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+          <p className={`text-xs truncate max-w-xs ${isDark ? "text-slate-500" : "text-gray-400"}`}>
             {row.original.indicator_desc}
           </p>
         </div>
@@ -55,8 +55,8 @@ export const getIndicatorColumns = (
       cell: ({ row }) => {
         const lowerIsBetter = row.original.target_direction === 'LOWER_IS_BETTER'
         return (
-          <div className="font-mono text-sm flex items-center gap-1">
-            <span className={isDark ? "text-gray-200" : "text-gray-700"}>{row.original.target_value}</span>
+          <div className="text-xs flex items-center gap-1">
+            <span className={isDark ? "text-slate-300" : "text-gray-700"}>{row.original.target_value}</span>
             <span className={`text-[10px] italic ${isDark ? "text-gray-500" : "text-gray-400"}`}>
               {row.original.unit}
             </span>
@@ -75,8 +75,8 @@ export const getIndicatorColumns = (
         const active = info.getValue() === 1;
         return (
           <div className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border ${active
-              ? "bg-green-50 text-green-700 border-green-200"
-              : "bg-gray-50 text-gray-600 border-gray-200"
+              ? "bg-green-50 text-green-700 border-green-200 dark:bg-green-500/15 dark:text-green-300 dark:border-green-500/30"
+              : "bg-gray-50 text-gray-600 border-gray-200 dark:bg-slate-800/50 dark:text-slate-300 dark:border-slate-700"
             }`}>
             <span className={`w-1.5 h-1.5 rounded-full ${active ? "bg-green-600 animate-pulse" : "bg-gray-400"}`} />
         {active ? t('safety.spiKpi.table.active') : t('safety.spiKpi.table.disabled')}

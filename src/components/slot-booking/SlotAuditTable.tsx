@@ -80,10 +80,10 @@ export function SlotAuditTable({ isDark, groupId, compact }: { isDark: boolean; 
 
   return (
     <div className={cn('rounded-xl border', card(isDark))}>
-      <div className={cn('flex flex-wrap items-end gap-2 p-3 border-b', isDark ? 'border-white/[0.06]' : 'border-gray-100')}>
+      <div className={cn('flex flex-wrap items-end gap-2 p-3 border-b', isDark ? 'border-slate-800' : 'border-gray-100')}>
         <h3 className={cn('text-xs font-semibold mr-auto', heading(isDark))}>{compact ? t('slotBooking.audit.titleCompact') : t('slotBooking.audit.title')}</h3>
         <Select value={eventType || 'all'} onValueChange={(v) => { setEventType(v === 'all' ? '' : v); setPage(1); }}>
-          <SelectTrigger className="h-8 text-xs bg-transparent border-white/[0.08] w-40" aria-label={t('slotBooking.audit.event')}>
+          <SelectTrigger className="h-8 text-xs bg-transparent w-40" aria-label={t('slotBooking.audit.event')}>
             <SelectValue placeholder={t('slotBooking.audit.allEvents')} />
           </SelectTrigger>
           <SelectContent>
@@ -94,7 +94,7 @@ export function SlotAuditTable({ isDark, groupId, compact }: { isDark: boolean; 
           </SelectContent>
         </Select>
         <Select value={entityType || 'all'} onValueChange={(v) => { setEntityType(v === 'all' ? '' : v); setPage(1); }}>
-          <SelectTrigger className="h-8 text-xs bg-transparent border-white/[0.08] w-44" aria-label={t('slotBooking.audit.section')}>
+          <SelectTrigger className="h-8 text-xs bg-transparent w-44" aria-label={t('slotBooking.audit.section')}>
             <SelectValue placeholder={t('slotBooking.audit.allSections')} />
           </SelectTrigger>
           <SelectContent>
@@ -104,8 +104,8 @@ export function SlotAuditTable({ isDark, groupId, compact }: { isDark: boolean; 
             ))}
           </SelectContent>
         </Select>
-        <Input type="date" className="h-8 text-xs bg-transparent border-white/[0.08] w-36" value={dateFrom} max={dateTo || undefined} onChange={(e) => { setDateFrom(e.target.value); setPage(1); }} aria-label={t('slotBooking.audit.fromDate')} />
-        <Input type="date" className="h-8 text-xs bg-transparent border-white/[0.08] w-36" value={dateTo} min={dateFrom || undefined} onChange={(e) => { setDateTo(e.target.value); setPage(1); }} aria-label={t('slotBooking.audit.toDate')} />
+        <Input type="date" className="h-8 text-xs bg-transparent w-36" value={dateFrom} max={dateTo || undefined} onChange={(e) => { setDateFrom(e.target.value); setPage(1); }} aria-label={t('slotBooking.audit.fromDate')} />
+        <Input type="date" className="h-8 text-xs bg-transparent w-36" value={dateTo} min={dateFrom || undefined} onChange={(e) => { setDateTo(e.target.value); setPage(1); }} aria-label={t('slotBooking.audit.toDate')} />
         {hasFilters && <Btn isDark={isDark} onClick={clearFilters}><FilterX size={12} /> {t('slotBooking.audit.clear')}</Btn>}
         <Btn isDark={isDark} onClick={load} disabled={loading}><RefreshCw size={12} className={loading ? 'animate-spin' : ''} /> {t('slotBooking.audit.refresh')}</Btn>
       </div>
@@ -128,7 +128,7 @@ export function SlotAuditTable({ isDark, groupId, compact }: { isDark: boolean; 
             <tbody>
               {loading && rows.length === 0 &&
                 Array.from({ length: 5 }).map((_, i) => (
-                  <tr key={i} className={cn('border-t', isDark ? 'border-white/[0.05]' : 'border-gray-100')}>
+                  <tr key={i} className={cn('border-t', isDark ? 'border-slate-800' : 'border-gray-100')}>
                     {Array.from({ length: 6 }).map((_, j) => (
                       <td key={j} className="px-4 py-3"><Skeleton className={cn('h-4', j === 0 ? 'w-4' : 'w-full', isDark && 'bg-white/[0.06]')} /></td>
                     ))}
@@ -147,7 +147,7 @@ export function SlotAuditTable({ isDark, groupId, compact }: { isDark: boolean; 
                 return (
                   <Fragment key={r.id}>
                     <tr
-                      className={cn('border-t cursor-pointer', isDark ? 'border-white/[0.05] hover:bg-white/[0.02]' : 'border-gray-100 hover:bg-gray-50/70')}
+                      className={cn('border-t cursor-pointer', isDark ? 'border-slate-800 hover:bg-white/[0.02]' : 'border-gray-100 hover:bg-gray-50/70')}
                       onClick={() => setOpen(expanded ? null : r.id)}
                     >
                       <td className={cn(td, 'pr-0')}>
@@ -192,7 +192,7 @@ export function SlotAuditTable({ isDark, groupId, compact }: { isDark: boolean; 
         </div>
       )}
 
-      <div className={cn('flex items-center justify-between px-4 py-2.5 border-t text-xs', muted(isDark), isDark ? 'border-white/[0.06]' : 'border-gray-100')}>
+      <div className={cn('flex items-center justify-between px-4 py-2.5 border-t text-xs', muted(isDark), isDark ? 'border-slate-800' : 'border-gray-100')}>
         <span>{t('slotBooking.audit.entries', { count: total })}</span>
         <div className="flex items-center gap-2">
           <Btn isDark={isDark} disabled={page <= 1 || loading} onClick={() => setPage((p) => p - 1)}><ChevronLeft size={12} /></Btn>

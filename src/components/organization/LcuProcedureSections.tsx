@@ -99,15 +99,15 @@ export function LcuEditModal({ open, procedure, onClose, onSave, saving }: EditM
   };
 
   const inputCls = isDark
-    ? 'bg-slate-700 border-slate-600 text-slate-200 placeholder:text-slate-500 focus:border-violet-500/60 focus:ring-violet-500/15'
+    ? 'bg-slate-950 border-slate-700 text-slate-200 placeholder:text-slate-400 focus:border-violet-500/50 focus:ring-violet-500/15'
     : 'bg-gray-50 border-gray-200 text-gray-900 placeholder:text-gray-400 focus:border-violet-500/60';
 
   const selectTriggerCls = isDark
-    ? 'bg-slate-700 border-slate-600 text-slate-200'
+    ? 'bg-slate-950 border-slate-700 text-slate-200'
     : 'bg-gray-50 border-gray-200 text-gray-700';
 
   const selectContentCls = isDark
-    ? 'bg-slate-800 border-slate-700 text-slate-200'
+    ? 'bg-[#0c0f1a] border-slate-800 text-slate-200'
     : '';
 
   const labelCls = `text-xs font-medium ${isDark ? 'text-slate-400' : 'text-slate-600'}`;
@@ -115,11 +115,11 @@ export function LcuEditModal({ open, procedure, onClose, onSave, saving }: EditM
   return (
     <Dialog open={open} onOpenChange={v => !v && onClose()}>
       <DialogContent className={`w-[95vw] sm:w-full !max-w-4xl gap-0 p-0 overflow-hidden flex flex-col max-h-[95vh] sm:max-h-[88vh]
-        ${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-200'}`}>
+        ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200'}`}>
 
         <DialogHeader className={`px-4 sm:px-6 py-4 border-b space-y-0.5 shrink-0
-          ${isDark ? 'bg-slate-800 border-slate-700/60' : 'bg-slate-50 border-slate-100'}`}>
-          <DialogTitle className={`text-base font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+          ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-slate-50 border-slate-100'}`}>
+          <DialogTitle className={`text-base font-semibold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
             {procedure ? 'Edit Procedure' : 'New Procedure'}
           </DialogTitle>
           {procedure && (
@@ -205,18 +205,18 @@ export function LcuEditModal({ open, procedure, onClose, onSave, saving }: EditM
                 onChange={e => set('procedure_steps_raw', e.target.value)}
                 className={`text-sm font-mono resize-none
                   ${isDark
-                    ? 'bg-slate-900/60 border-slate-600 text-slate-300 placeholder:text-slate-600'
+                    ? 'bg-slate-950 border-slate-700 text-slate-300 placeholder:text-slate-400'
                     : 'bg-slate-50 border-gray-200 text-gray-800'
                   }`} />
             </div>
           </div>
 
           <DialogFooter className={`px-4 sm:px-6 py-4 border-t shrink-0 flex-col-reverse sm:flex-row gap-2
-            ${isDark ? 'bg-slate-800 border-slate-700/60' : 'bg-slate-50 border-slate-100'}`}>
+            ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-slate-50 border-slate-100'}`}>
             <Button type="button" variant="outline" onClick={onClose}
               className={`h-9 text-sm w-full sm:w-auto cursor-pointer
                 ${isDark
-                  ? 'border-slate-600 text-slate-300 hover:bg-slate-700 hover:text-slate-100'
+                  ? 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-slate-100'
                   : 'border-gray-200 text-gray-700 hover:bg-gray-50'
                 }`}>
               Cancel
@@ -247,7 +247,7 @@ export function LcuDeleteDialog({ open, procedure, onClose, onConfirm }: DeleteD
   return (
     <Dialog open={open} onOpenChange={v => !v && onClose()}>
       <DialogContent className={`max-w-sm
-        ${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-200'}`}>
+        ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200'}`}>
         <DialogHeader>
           <div className="flex items-center gap-3 mb-1">
             <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0
@@ -255,7 +255,7 @@ export function LcuDeleteDialog({ open, procedure, onClose, onConfirm }: DeleteD
               <AlertTriangle className="h-5 w-5 text-red-500" />
             </div>
             <div>
-              <DialogTitle className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+              <DialogTitle className={`text-sm font-semibold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
                 Delete Procedure
               </DialogTitle>
               <p className={`text-xs ${isDark ? 'text-slate-500' : 'text-slate-500'}`}>
@@ -276,7 +276,7 @@ export function LcuDeleteDialog({ open, procedure, onClose, onConfirm }: DeleteD
           <Button variant="outline" onClick={onClose}
             className={`h-9 text-sm
               ${isDark
-                ? 'border-slate-600 text-slate-300 hover:bg-slate-700 hover:text-slate-100'
+                ? 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-slate-100'
                 : 'border-gray-200 text-gray-700 hover:bg-gray-50'
               }`}>
             Cancel

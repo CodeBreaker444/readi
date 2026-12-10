@@ -163,11 +163,11 @@ export default function EditPlanningRequestCard({
     }
   };
 
-  const labelColor = isDark ? "text-slate-400" : "text-slate-700";
-  const inputBg = isDark ? "bg-slate-950 border-slate-800 text-slate-200" : "bg-white";
+  const labelColor = isDark ? "text-slate-300" : "text-slate-700";
+  const inputBg = isDark ? "bg-slate-950 border-slate-800 text-slate-100 placeholder:text-slate-500 scheme-dark hover:bg-slate-950 focus-visible:border-violet-500 focus-visible:ring-violet-500/30" : "bg-white";
 
   return (
-    <div className={`p-4 space-y-4 ${isDark ? "bg-slate-900/50" : "bg-transparent"}`}>
+    <div className={`p-4 space-y-4 ${"bg-transparent"}`}>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="space-y-2">
@@ -179,7 +179,7 @@ export default function EditPlanningRequestCard({
               <SelectTrigger id="planning_status" className={inputBg}>
                 <SelectValue placeholder={t("planning.editPlanning.selectStatus")} />
               </SelectTrigger>
-              <SelectContent className={isDark ? "bg-slate-900 border-slate-800 text-slate-200" : ""}>
+              <SelectContent className={isDark ? "bg-slate-950 border-slate-800 text-slate-200 [&_[data-slot=select-item]]:focus:bg-slate-800 [&_[data-slot=select-item]]:focus:text-slate-50 [&_[data-slot=select-item]]:data-[highlighted]:bg-slate-800" : ""}>
                 <SelectItem value="NEW">{t("planning.status.newTask")}</SelectItem>
                 <SelectItem value="PROGRESS">{t("planning.status.inProgress")}</SelectItem>
                 <SelectItem value="REVIEW">{t("planning.status.feedbackRequest")}</SelectItem>
@@ -197,7 +197,7 @@ export default function EditPlanningRequestCard({
               <SelectTrigger id="planning_result" className={inputBg}>
                 <SelectValue placeholder={t("planning.editPlanning.selectResult")} />
               </SelectTrigger>
-              <SelectContent className={isDark ? "bg-slate-900 border-slate-800 text-slate-200" : ""}>
+              <SelectContent className={isDark ? "bg-slate-950 border-slate-800 text-slate-200 [&_[data-slot=select-item]]:focus:bg-slate-800 [&_[data-slot=select-item]]:focus:text-slate-50 [&_[data-slot=select-item]]:data-[highlighted]:bg-slate-800" : ""}>
                 <SelectItem value="PROGRESS">{t("planning.status.inProgress")}</SelectItem>
                 <SelectItem value="RESULT_POSITIVE">{t("planning.status.completedPositive")}</SelectItem>
                 <SelectItem value="RESULT_NEGATIVE">{t("planning.status.completedRefused")}</SelectItem>
@@ -213,7 +213,7 @@ export default function EditPlanningRequestCard({
               <SelectTrigger id="planning_active" className={inputBg}>
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className={isDark ? "bg-slate-900 border-slate-800 text-slate-200" : ""}>
+              <SelectContent className={isDark ? "bg-slate-950 border-slate-800 text-slate-200 [&_[data-slot=select-item]]:focus:bg-slate-800 [&_[data-slot=select-item]]:focus:text-slate-50 [&_[data-slot=select-item]]:data-[highlighted]:bg-slate-800" : ""}>
                 <SelectItem value="Y">{t("planning.form.yes")}</SelectItem>
                 <SelectItem value="N">{t("planning.form.no")}</SelectItem>
               </SelectContent>
@@ -227,7 +227,7 @@ export default function EditPlanningRequestCard({
             <Input
               value={form.client_name}
               readOnly
-              className={isDark ? "bg-slate-800 border-slate-700 text-slate-400" : "bg-muted"}
+              className={isDark ? "bg-[#0c0f1a] border-slate-800 text-slate-400 cursor-not-allowed" : "bg-muted"}
             />
           </div>
           <div className="space-y-2">

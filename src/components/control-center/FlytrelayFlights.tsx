@@ -135,7 +135,7 @@ export function FlytrelayFlights({
   }
 
   const card = isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-slate-200 shadow-sm';
-  const textPrimary = isDark ? 'text-white' : 'text-slate-900';
+  const textPrimary = isDark ? 'text-slate-100' : 'text-slate-900';
   const textSecondary = isDark ? 'text-slate-400' : 'text-slate-500';
   const rowHover = isDark ? 'hover:bg-slate-800/50' : 'hover:bg-slate-50';
   const rowSelected = isDark ? 'bg-violet-950/40 border-l-2 border-violet-500' : 'bg-violet-50 border-l-2 border-violet-500';
@@ -181,7 +181,7 @@ export function FlytrelayFlights({
                   <p className={`text-xs font-medium truncate ${textPrimary}`}>
                     {flight.drone_name}
                   </p>
-                  <p className={`text-[10px] font-mono truncate mt-0.5 ${isDark ? 'text-slate-600' : 'text-slate-400'}`}>
+                  <p className={`text-[10px] font-mono truncate mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-400'}`}>
                     {flight.flight_id}
                   </p>
                   <div className={`flex items-center gap-1.5 mt-0.5 text-[11px] ${textSecondary}`}>

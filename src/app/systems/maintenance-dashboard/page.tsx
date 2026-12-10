@@ -277,11 +277,11 @@ export default function MaintenancePage() {
   }
 
   return (
-    <div className={`min-h-screen ${isDark ? "bg-slate-900" : "bg-slate-50"}`}>
+    <div className={`min-h-screen ${isDark ? "bg-[#0a0e1a]" : "bg-[#f4f6f9]"}`}>
       <div
         className={`top-0 z-10 backdrop-blur-md transition-colors ${
           isDark
-            ? "bg-slate-900/90 border-b border-slate-800"
+            ? "bg-[#0a0e1a]/90 border-b border-white/[0.06]"
             : "bg-white/90 border-b border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.06)]"
         } px-6 py-3`}
       >
@@ -289,7 +289,7 @@ export default function MaintenancePage() {
           <div className="flex items-center gap-3">
             <div className="w-1 h-6 rounded-full bg-violet-600" />
             <div>
-              <h1 className={`font-semibold text-base tracking-tight ${isDark ? "text-white" : "text-slate-900"}`}>
+              <h1 className={`font-semibold text-base tracking-tight ${isDark ? "text-slate-100" : "text-slate-900"}`}>
                 {t('systems.maintenanceDashboard.title')}
               </h1>
               <p className={`text-xs ${isDark ? "text-slate-500" : "text-slate-400"}`}>
@@ -305,7 +305,7 @@ export default function MaintenancePage() {
             disabled={loading}
             className={`h-8 gap-1.5 text-xs transition-all ${
               isDark
-                ? "border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white"
+                ? "border-white/[0.08] bg-[#0f1320] text-slate-300 hover:bg-white/[0.06] hover:text-slate-100"
                 : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
             }`}
           >
@@ -320,7 +320,7 @@ export default function MaintenancePage() {
           <>
             <div className="grid grid-cols-2 sm:grid-cols-6 gap-3 mb-4">
               {[...Array(6)].map((_, i) => (
-                <div key={i} className={`rounded-xl border px-4 py-3 h-18.5 animate-pulse ${isDark ? "bg-slate-800 border-slate-700" : "bg-white border-slate-200"}`} />
+                <div key={i} className={`rounded-xl border px-4 py-3 h-18.5 animate-pulse ${isDark ? "bg-[#0f1320] border-white/[0.08]" : "bg-white border-slate-200"}`} />
               ))}
             </div>
             <MaintenanceTableSkeleton />

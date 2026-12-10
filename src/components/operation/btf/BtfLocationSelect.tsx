@@ -28,7 +28,7 @@ export function BtfLocationSelect({ systems, systemId, place, onSelectSystem, on
   const coords = place ? `${place.latitude.toFixed(2)}, ${place.longitude.toFixed(2)}` : ''
 
   return (
-    <div className={`flex h-9 w-[290px] items-center rounded-lg border ${isDark ? 'border-slate-600 bg-slate-700/40' : 'border-slate-200 bg-white'}`}>
+    <div className={`flex h-9 w-[290px] items-center rounded-lg border ${isDark ? 'border-slate-800 bg-slate-950' : 'border-slate-200 bg-white'}`}>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <button type="button" className="flex h-full min-w-0 flex-1 cursor-pointer items-center gap-2 px-2.5 text-left">
@@ -40,7 +40,7 @@ export function BtfLocationSelect({ systems, systemId, place, onSelectSystem, on
             <ChevronDown size={13} className={`shrink-0 ${muted}`} />
           </button>
         </PopoverTrigger>
-        <PopoverContent align="start" className="w-[340px] p-0">
+        <PopoverContent align="start" className="w-[340px] p-0 dark:bg-[#0c0f1a] dark:border-slate-800 dark:text-slate-100">
           <Command>
             <CommandInput placeholder={t('operations.calendar.btf.searchSystems')} />
             <CommandList className="max-h-72">
@@ -99,7 +99,7 @@ export function BtfLocationSelect({ systems, systemId, place, onSelectSystem, on
           title={t('operations.calendar.btf.clearLocation')}
           aria-label={t('operations.calendar.btf.clearLocation')}
           className={`flex h-full w-8 shrink-0 cursor-pointer items-center justify-center border-l transition-colors ${
-            isDark ? 'border-slate-700 text-slate-400 hover:bg-slate-700 hover:text-slate-100' : 'border-slate-200 text-slate-400 hover:bg-slate-100 hover:text-slate-700'
+            isDark ? 'border-slate-800 text-slate-400 hover:bg-slate-800 hover:text-slate-100' : 'border-slate-200 text-slate-400 hover:bg-slate-100 hover:text-slate-700'
           }`}
         >
           <X size={14} />
@@ -110,7 +110,7 @@ export function BtfLocationSelect({ systems, systemId, place, onSelectSystem, on
         onClick={onLocate}
         title={t('operations.calendar.btf.useMyLocation')}
         aria-label={t('operations.calendar.btf.useMyLocation')}
-        className={`flex h-full w-9 shrink-0 cursor-pointer items-center justify-center rounded-r-lg border-l text-violet-500 transition-colors hover:bg-violet-500/10 ${isDark ? 'border-slate-700' : 'border-slate-200'}`}
+        className={`flex h-full w-9 shrink-0 cursor-pointer items-center justify-center rounded-r-lg border-l text-violet-500 transition-colors hover:bg-violet-500/10 ${isDark ? 'border-slate-800' : 'border-slate-200'}`}
       >
         <Crosshair size={15} />
       </button>

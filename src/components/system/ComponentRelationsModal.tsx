@@ -41,9 +41,9 @@ export default function ComponentRelationsModal({ open, onClose, toolId, toolCod
   const bg = isDark ? 'bg-[#0f1419] border-white/[0.08]' : 'bg-white';
   const text = isDark ? 'text-slate-200' : 'text-slate-800';
   const muted = isDark ? 'text-slate-500' : 'text-slate-400';
-  const rowBg = isDark ? 'bg-slate-900/40 border-white/[0.06]' : 'bg-slate-50 border-slate-200';
-  const selectCls = isDark ? 'bg-slate-800 border-slate-600 text-slate-200' : '';
-  const selectContentCls = isDark ? 'bg-slate-800 border-slate-700 text-slate-200' : '';
+  const rowBg = isDark ? 'bg-[#0a0e1a]/40 border-white/[0.06]' : 'bg-slate-50 border-slate-200';
+  const selectCls = isDark ? 'bg-[#0f1320] border-white/[0.08] text-slate-200' : '';
+  const selectContentCls = isDark ? 'bg-[#0f1320] border-white/[0.08] text-slate-200' : '';
 
   const [selectedTid, setSelectedTid] = useState<number | null>(toolId ?? null);
   const [selectedTCode, setSelectedTCode] = useState<string>(toolCode ?? '');
@@ -203,7 +203,7 @@ export default function ComponentRelationsModal({ open, onClose, toolId, toolCod
             <div>
               <DialogTitle className={`text-sm font-semibold ${text}`}>
                 {t('systems.components.relations.title')}
-                {selectedTCode && <span className={`ml-2 font-mono text-xs px-2 py-0.5 rounded ${isDark ? 'bg-slate-700 text-slate-400' : 'bg-slate-100 text-slate-500'}`}>{selectedTCode}</span>}
+                {selectedTCode && <span className={`ml-2 font-mono text-xs px-2 py-0.5 rounded ${isDark ? 'bg-white/[0.06] text-slate-400' : 'bg-slate-100 text-slate-500'}`}>{selectedTCode}</span>}
               </DialogTitle>
               <p className={`text-xs mt-0.5 ${muted}`}>{t('systems.components.relations.subtitle')}</p>
             </div>
@@ -240,7 +240,7 @@ export default function ComponentRelationsModal({ open, onClose, toolId, toolCod
         )}
 
         <div className="flex flex-1 overflow-hidden min-h-0">
-          <div className="flex-1 overflow-y-auto px-5 py-4 space-y-2 border-r border-dashed border-slate-200 dark:border-slate-700">
+          <div className="flex-1 overflow-y-auto px-5 py-4 space-y-2 border-r border-dashed border-slate-200 dark:border-white/[0.08]">
             {components.length > 0 && (
               <div className={`rounded-lg border px-3 py-2.5 mb-3 ${isDark ? 'bg-violet-900/20 border-violet-700/40' : 'bg-violet-50 border-violet-200'}`}>
                 <p className={`text-[10px] uppercase tracking-widest font-semibold mb-2 ${isDark ? 'text-violet-400' : 'text-violet-600'}`}>
@@ -303,7 +303,7 @@ export default function ComponentRelationsModal({ open, onClose, toolId, toolCod
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className={`text-xs font-semibold truncate ${text}`}>{label(c)}</span>
-                        <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${isDark ? 'bg-slate-700 text-slate-400' : 'bg-slate-100 text-slate-500'}`}>
+                        <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${isDark ? 'bg-white/[0.06] text-slate-400' : 'bg-slate-100 text-slate-500'}`}>
                           {c.component_type}
                         </span>
                         {cHasChildren && (
@@ -364,7 +364,7 @@ export default function ComponentRelationsModal({ open, onClose, toolId, toolCod
             )}
           </div>
 
-          <div className={`w-64 shrink-0 overflow-y-auto px-4 py-4 ${isDark ? 'bg-slate-900/30' : 'bg-slate-50/60'}`}>
+          <div className={`w-64 shrink-0 overflow-y-auto px-4 py-4 ${isDark ? 'bg-[#0a0e1a]/30' : 'bg-slate-50/60'}`}>
             <p className={`text-[10px] uppercase tracking-widest font-semibold mb-3 ${muted}`}>
               {t('systems.components.relations.livePreview')}
             </p>
@@ -376,7 +376,7 @@ export default function ComponentRelationsModal({ open, onClose, toolId, toolCod
                   const kids = childrenOf(c.tool_component_id);
                   return (
                     <div key={c.tool_component_id}>
-                      <div className={`flex items-center gap-2 rounded-md px-2 py-1.5 ${isDark ? 'bg-slate-800 border border-slate-700' : 'bg-white border border-slate-200'}`}>
+                      <div className={`flex items-center gap-2 rounded-md px-2 py-1.5 ${isDark ? 'bg-[#0f1320] border border-white/[0.08]' : 'bg-white border border-slate-200'}`}>
                         <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${kids.length > 0 ? 'bg-violet-500' : 'bg-slate-300'}`} />
                         <span className={`text-[11px] font-medium truncate ${text}`}>{label(c)}</span>
                         {primaryId === c.tool_component_id && (
@@ -387,7 +387,7 @@ export default function ComponentRelationsModal({ open, onClose, toolId, toolCod
                       </div>
                       {kids.map(kid => (
                         <div key={kid.tool_component_id} className="ml-4 mt-1">
-                          <div className={`flex items-center gap-2 rounded-md px-2 py-1.5 border-l-2 border-violet-400 ${isDark ? 'bg-slate-800/60 border border-slate-700' : 'bg-violet-50/60 border border-violet-100'}`}>
+                          <div className={`flex items-center gap-2 rounded-md px-2 py-1.5 border-l-2 border-violet-400 ${isDark ? 'bg-[#0f1320]/60 border border-white/[0.08]' : 'bg-violet-50/60 border border-violet-100'}`}>
                             <span className="text-violet-400 text-[10px] shrink-0">↳</span>
                             <span className={`text-[11px] truncate ${text}`}>{label(kid)}</span>
                           </div>
@@ -402,14 +402,14 @@ export default function ComponentRelationsModal({ open, onClose, toolId, toolCod
         </div>
 
         {/* Footer */}
-        <div className={`flex items-center justify-between gap-3 px-5 py-3 border-t shrink-0 ${isDark ? 'border-white/[0.06] bg-slate-900/30' : 'border-slate-200 bg-white'}`}>
+        <div className={`flex items-center justify-between gap-3 px-5 py-3 border-t shrink-0 ${isDark ? 'border-white/[0.06] bg-[#0a0e1a]/30' : 'border-slate-200 bg-white'}`}>
           <p className={`text-xs ${muted}`}>
             {dirtyCount > 0
               ? <span className="text-amber-500 font-medium">{t('systems.components.relations.unsavedChanges', { count: dirtyCount })}</span>
               : t('systems.components.relations.noChanges')}
           </p>
           <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={onClose} className={isDark ? 'border-slate-600 text-slate-300 hover:bg-slate-700' : ''}>
+            <Button variant="outline" size="sm" onClick={onClose} className={isDark ? 'border-white/[0.08] text-slate-300 hover:bg-white/[0.06]' : ''}>
               {t('systems.components.relations.buttons.cancel')}
             </Button>
             <Button

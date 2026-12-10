@@ -59,7 +59,7 @@ interface UserManagementProps {
 const ASSIGNABLE_ROLES = ['ADMIN', 'PIC', 'OPM', 'SM', 'AM', 'CMM', 'RM', 'TM', 'DC', 'SLA', 'OM', 'MM', 'VM'];
 
 const STAT_CONFIG = [
-  { key: 'total', accent: { dark: 'from-slate-800 to-slate-900 border-slate-700', light: 'from-white to-slate-50 border-slate-200' }, valueColor: { dark: 'text-white', light: 'text-slate-800' } },
+  { key: 'total', accent: { dark: 'from-slate-800 to-slate-900 border-white/[0.08]', light: 'from-white to-slate-50 border-slate-200' }, valueColor: { dark: 'text-slate-100', light: 'text-slate-800' } },
   { key: 'active', accent: { dark: 'from-emerald-900/40 to-emerald-900/10 border-emerald-900/30', light: 'from-emerald-50 to-white border-emerald-100' }, valueColor: { dark: 'text-emerald-400', light: 'text-emerald-600' } },
   { key: 'inactive', accent: { dark: 'from-rose-900/40 to-rose-900/10 border-rose-900/30', light: 'from-rose-50 to-white border-rose-100' }, valueColor: { dark: 'text-rose-400', light: 'text-rose-600' } },
   { key: 'managers', accent: { dark: 'from-violet-900/40 to-violet-900/10 border-violet-900/30', light: 'from-violet-50 to-white border-violet-100' }, valueColor: { dark: 'text-violet-400', light: 'text-violet-600' } },
@@ -240,21 +240,21 @@ export default function UserManagement({ session }: UserManagementProps) {
   });
 
   return (
-    <div className={`min-h-screen ${isDark ? 'bg-slate-900 text-white' : 'bg-gray-50 text-gray-900'}`}>
+    <div className={`min-h-screen ${isDark ? 'bg-[#0a0e1a] text-slate-100' : 'bg-[#f4f6f9] text-gray-900'}`}>
 
-      <div className={`top-0 z-10 backdrop-blur-md transition-colors ${isDark ? 'bg-slate-900/80 border-b border-slate-800' : 'bg-white/80 border-b border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.06)]'} px-6 py-4`}>
+      <div className={`top-0 z-10 backdrop-blur-md transition-colors ${isDark ? 'bg-[#0a0e1a]/80 border-b border-white/[0.06]' : 'bg-white/80 border-b border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.06)]'} px-6 py-4`}>
         <div className="mx-auto max-w-[1800px] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="w-1 h-6 rounded-full bg-violet-600" />
             <div>
-              <h1 className={`font-semibold text-base tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>{t('team.personnel.title')}</h1>
+              <h1 className={`font-semibold text-base tracking-tight ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>{t('team.personnel.title')}</h1>
               <p className={`text-xs ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>{t('team.personnel.subtitle')}</p>
             </div>
           </div>
           <Button
             size="sm"
             onClick={() => router.push('/team/personnel/create')}
-            className={`h-8 gap-1.5 text-xs font-semibold shadow-sm ${isDark ? 'bg-white hover:bg-white/90 text-black' : 'bg-violet-600 hover:bg-violet-700 text-white'}`}
+            className={`h-8 gap-1.5 text-xs font-semibold shadow-sm ${isDark ? 'bg-violet-600 hover:bg-violet-500 text-white' : 'bg-violet-600 hover:bg-violet-700 text-white'}`}
           >
             <Plus size={14} />
             <span>{t('team.personnel.addNew')}</span>
@@ -279,7 +279,7 @@ export default function UserManagement({ session }: UserManagementProps) {
           }
         </div>
 
-        <div className={`rounded-xl border p-4 ${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-200'}`}>
+        <div className={`rounded-xl border p-4 ${isDark ? 'bg-[#0f1320] border-white/[0.08]' : 'bg-white border-gray-200'}`}>
           <div className={`grid grid-cols-1 sm:grid-cols-2 gap-3 ${isSuperAdmin ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}>
 
             <div className="space-y-1.5">
@@ -293,7 +293,7 @@ export default function UserManagement({ session }: UserManagementProps) {
                 type="search"
                 name="personnel-search"
                 autoComplete="off"
-                className={`h-8 text-sm ${isDark ? 'bg-gray-900 border-gray-700 text-gray-200 placeholder:text-gray-600' : ''}`}
+                className={`h-8 text-sm ${isDark ? 'bg-gray-900 border-gray-700 text-gray-200 placeholder:text-slate-400' : ''}`}
               />
             </div>
 
@@ -305,7 +305,7 @@ export default function UserManagement({ session }: UserManagementProps) {
                 <SelectTrigger className={`h-8 text-sm ${isDark ? 'bg-gray-900 border-gray-700 text-gray-200' : ''}`}>
                   <SelectValue placeholder={t('team.personnel.allRoles')} />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className={isDark ? "bg-[#0f1320] border-white/[0.08] text-slate-200" : ""}>
                   <SelectItem value="ALL">{t('team.personnel.allRoles')}</SelectItem>
                   {uniqueRoles.map((role) => <SelectItem key={role} value={role}>{role}</SelectItem>)}
                 </SelectContent>
@@ -318,7 +318,7 @@ export default function UserManagement({ session }: UserManagementProps) {
                 <SelectTrigger className={`h-8 text-sm ${isDark ? 'bg-gray-900 border-gray-700 text-gray-200' : ''}`}>
                   <SelectValue placeholder={t('team.personnel.allStatus')} />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className={isDark ? "bg-[#0f1320] border-white/[0.08] text-slate-200" : ""}>
                   <SelectItem value="ALL">{t('team.personnel.allStatus')}</SelectItem>
                   <SelectItem value="ACTIVE">{t('common.active')}</SelectItem>
                   <SelectItem value="PENDING">{t('team.pendingActivation')}</SelectItem>
@@ -335,7 +335,7 @@ export default function UserManagement({ session }: UserManagementProps) {
                 <SelectTrigger className={`h-8 text-sm ${isDark ? 'bg-gray-900 border-gray-700 text-gray-200' : ''}`}>
                   <SelectValue placeholder={t('team.personnel.allDepartments')} />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className={isDark ? "bg-[#0f1320] border-white/[0.08] text-slate-200" : ""}>
                   <SelectItem value="ALL">{t('team.personnel.allDepartments')}</SelectItem>
                   {departmentOptions.map((dept) => (
                     <SelectItem key={dept.department_id} value={dept.department_name}>{dept.department_name}</SelectItem>
@@ -353,7 +353,7 @@ export default function UserManagement({ session }: UserManagementProps) {
                   <SelectTrigger className={`h-8 text-sm ${isDark ? 'bg-gray-900 border-gray-700 text-gray-200' : ''}`}>
                     <SelectValue placeholder={t('team.personnel.allCompanies')} />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className={isDark ? "bg-[#0f1320] border-white/[0.08] text-slate-200" : ""}>
                     <SelectItem value="ALL">{t('team.personnel.allCompanies')}</SelectItem>
                     {uniqueCompanies.map((name) => (
                       <SelectItem key={name} value={name}>{name}</SelectItem>
@@ -366,11 +366,11 @@ export default function UserManagement({ session }: UserManagementProps) {
           </div>
         </div>
 
-        <div className={`rounded-xl border overflow-hidden shadow-sm ${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-200'}`}>
+        <div className={`rounded-xl border overflow-hidden shadow-sm ${isDark ? 'bg-[#0f1320] border-white/[0.08]' : 'bg-white border-gray-200'}`}>
           <Table>
-            <TableHeader className={isDark ? 'bg-slate-700' : 'bg-linear-to-r from-blue-50 to-indigo-50'}>
+            <TableHeader className={isDark ? 'bg-white/[0.06]' : 'bg-linear-to-r from-blue-50 to-indigo-50'}>
               {table.getHeaderGroups().map((hg) => (
-                <TableRow key={hg.id} className={isDark ? 'border-slate-600 hover:bg-transparent' : 'hover:bg-transparent'}>
+                <TableRow key={hg.id} className={isDark ? 'border-white/[0.08] hover:bg-transparent' : 'hover:bg-transparent'}>
                   {hg.headers.map((header) => (
                     <TableHead key={header.id} className={isDark ? 'text-slate-300' : 'text-gray-700'}>
                       {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
@@ -395,7 +395,7 @@ export default function UserManagement({ session }: UserManagementProps) {
                 </TableRow>
               ) : (
                 table.getRowModel().rows.map((row) => (
-                  <TableRow key={row.id} className={`transition-colors ${isDark ? 'border-slate-700 hover:bg-slate-700/50' : 'hover:bg-gray-50'}`}>
+                  <TableRow key={row.id} className={`transition-colors ${isDark ? 'border-white/[0.08] hover:bg-white/[0.06]' : 'hover:bg-gray-50'}`}>
                     {row.getVisibleCells().map((cell) => (
                       <TableCell key={cell.id}>
                         {flexRender(cell.column.columnDef.cell, cell.getContext())}

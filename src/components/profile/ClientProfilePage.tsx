@@ -128,13 +128,13 @@ export default function ClientProfilePage({ user }: { user: SessionUser }) {
 
   const displayAvatar = avatarPreview || currentAvatarUrl;
   const sub = isDark ? 'text-slate-400' : 'text-slate-500';
-  const card = isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-200';
+  const card = isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-slate-200';
 
   const InfoRow = ({ icon: Icon, label, value }: { icon: React.ElementType; label: string; value: string | null | undefined }) => {
     if (!value) return null;
     return (
       <div className="flex items-start gap-3">
-        <div className={`mt-0.5 p-1.5 rounded-md ${isDark ? 'bg-slate-700' : 'bg-slate-100'}`}>
+        <div className={`mt-0.5 p-1.5 rounded-md ${isDark ? 'bg-slate-800' : 'bg-slate-100'}`}>
           <Icon className={`h-3.5 w-3.5 ${sub}`} />
         </div>
         <div className="min-w-0">
@@ -146,12 +146,12 @@ export default function ClientProfilePage({ user }: { user: SessionUser }) {
   };
 
   return (
-    <div className={`min-h-full ${isDark ? 'bg-slate-900' : 'bg-gray-50'}`}>
+    <div className={`min-h-full ${isDark ? 'bg-slate-950' : 'bg-gray-50'}`}>
       {/* Header */}
-      <div className={`border-b px-4 sm:px-6 py-4 flex items-center gap-3 ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-200'}`}>
+      <div className={`border-b px-4 sm:px-6 py-4 flex items-center gap-3 ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200'}`}>
         <div className="w-1 h-6 rounded-full bg-violet-600" />
         <div>
-          <h1 className={`text-base font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>My Profile</h1>
+          <h1 className={`text-base font-semibold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>My Profile</h1>
           {!loading && <p className={`text-xs ${sub}`}>{fullName || email}</p>}
         </div>
       </div>
@@ -194,7 +194,7 @@ export default function ClientProfilePage({ user }: { user: SessionUser }) {
                       {displayAvatar ? (
                         <img src={displayAvatar} alt="Avatar" className="w-full h-full object-cover" />
                       ) : (
-                        <div className={`w-full h-full flex items-center justify-center ${isDark ? 'bg-slate-700' : 'bg-slate-100'}`}>
+                        <div className={`w-full h-full flex items-center justify-center ${isDark ? 'bg-slate-800' : 'bg-slate-100'}`}>
                           <User className={`w-8 h-8 ${sub}`} />
                         </div>
                       )}
@@ -217,7 +217,7 @@ export default function ClientProfilePage({ user }: { user: SessionUser }) {
                   </div>
                 </div>
 
-                <Separator className={isDark ? 'bg-slate-700' : ''} />
+                <Separator className={isDark ? 'bg-slate-800' : ''} />
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
@@ -227,7 +227,7 @@ export default function ClientProfilePage({ user }: { user: SessionUser }) {
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="Your name"
-                      className={isDark ? 'bg-slate-900 border-slate-700 text-slate-200' : ''}
+                      className={isDark ? 'bg-slate-950 border-slate-700 text-slate-200' : ''}
                     />
                   </div>
 
@@ -239,7 +239,7 @@ export default function ClientProfilePage({ user }: { user: SessionUser }) {
                       value={email}
                       readOnly
                       disabled
-                      className={`opacity-60 cursor-not-allowed ${isDark ? 'bg-slate-900 border-slate-700 text-slate-400' : ''}`}
+                      className={`opacity-60 cursor-not-allowed ${isDark ? 'bg-slate-950 border-slate-700 text-slate-400' : ''}`}
                     />
                   </div>
                 </div>
@@ -271,7 +271,7 @@ export default function ClientProfilePage({ user }: { user: SessionUser }) {
                   value={user.username}
                   readOnly
                   disabled
-                  className={`opacity-60 cursor-not-allowed font-mono ${isDark ? 'bg-slate-900 border-slate-700 text-slate-400' : ''}`}
+                  className={`opacity-60 cursor-not-allowed font-mono ${isDark ? 'bg-slate-950 border-slate-700 text-slate-400' : ''}`}
                 />
               </div>
               <div className="space-y-1.5">
@@ -280,7 +280,7 @@ export default function ClientProfilePage({ user }: { user: SessionUser }) {
                   value="Client"
                   readOnly
                   disabled
-                  className={`opacity-60 cursor-not-allowed ${isDark ? 'bg-slate-900 border-slate-700 text-slate-400' : ''}`}
+                  className={`opacity-60 cursor-not-allowed ${isDark ? 'bg-slate-950 border-slate-700 text-slate-400' : ''}`}
                 />
               </div>
             </div>
@@ -343,7 +343,7 @@ export default function ClientProfilePage({ user }: { user: SessionUser }) {
                     )}
                   </div>
 
-                  <Separator className={isDark ? 'bg-slate-700' : ''} />
+                  <Separator className={isDark ? 'bg-slate-800' : ''} />
 
                   {/* Editable phone */}
                   <form onSubmit={handleSavePhone}>
@@ -358,7 +358,7 @@ export default function ClientProfilePage({ user }: { user: SessionUser }) {
                           value={clientPhone}
                           onChange={(e) => setClientPhone(e.target.value)}
                           placeholder="+1 555 000 0000"
-                          className={isDark ? 'bg-slate-900 border-slate-700 text-slate-200' : ''}
+                          className={isDark ? 'bg-slate-950 border-slate-700 text-slate-200' : ''}
                         />
                       </div>
                       <Button type="submit" disabled={savingPhone} className="bg-violet-600 hover:bg-violet-700 text-white gap-2 shrink-0">

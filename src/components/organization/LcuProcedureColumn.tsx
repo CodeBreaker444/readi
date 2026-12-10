@@ -7,16 +7,16 @@ import { ColumnDef } from '@tanstack/react-table';
 import { Pencil, Trash2 } from 'lucide-react';
 
 const STATUS_STYLE: Record<string, string> = {
-  EVALUATION: 'bg-violet-100 text-violet-700 border-violet-200 hover:bg-violet-100',
-  PLANNING:   'bg-sky-100 text-sky-700 border-sky-200 hover:bg-sky-100',
-  MISSION:    'bg-amber-100 text-amber-700 border-amber-200 hover:bg-amber-100',
+  EVALUATION: 'bg-violet-100 text-violet-700 border-violet-200 hover:bg-violet-100 dark:bg-violet-500/15 dark:text-violet-300 dark:border-violet-500/30 dark:hover:bg-violet-500/15',
+  PLANNING:   'bg-sky-100 text-sky-700 border-sky-200 hover:bg-sky-100 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30 dark:hover:bg-sky-500/15',
+  MISSION:    'bg-amber-100 text-amber-700 border-amber-200 hover:bg-amber-100 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30 dark:hover:bg-amber-500/15',
 };
 
 function StatusBadge({ status }: { status: string }) {
   return (
     <Badge
       variant="outline"
-      className={`text-xs font-semibold tracking-wide ${STATUS_STYLE[status] ?? 'bg-slate-100 text-slate-600 border-slate-200'}`}
+      className={`text-[10px] font-semibold ${STATUS_STYLE[status] ?? 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'}`}
     >
       {status}
     </Badge>
@@ -25,12 +25,12 @@ function StatusBadge({ status }: { status: string }) {
 
 function ActiveBadge({ active }: { active: 'Y' | 'N' }) {
   return active === 'Y' ? (
-    <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-50 gap-1.5">
+    <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-50 gap-1.5 text-[10px] font-semibold dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/30">
       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
       Active
     </Badge>
   ) : (
-    <Badge variant="outline" className="bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-100 gap-1.5">
+    <Badge variant="outline" className="bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-100 gap-1.5 text-[10px] font-semibold dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700 dark:hover:bg-slate-800">
       <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
       Inactive
     </Badge>
@@ -48,7 +48,7 @@ export function getLucProcedureColumns(
       size: 60,
       enableSorting: true,
       cell: ({ getValue }) => (
-        <span className="font-mono text-xs text-slate-400">{String(getValue())}</span>
+        <span className="font-mono text-[11px] text-slate-400">{String(getValue())}</span>
       ),
     },
     {
@@ -57,9 +57,9 @@ export function getLucProcedureColumns(
       enableSorting: true,
       cell: ({ row }) => (
         <div className="min-w-0">
-          <p className="text-sm font-medium text-slate-800 truncate">{row.original.procedure_name}</p>
+          <p className="text-xs font-medium text-slate-800 dark:text-slate-200 truncate">{row.original.procedure_name}</p>
           {row.original.procedure_description && (
-            <p className="text-xs text-slate-400 mt-0.5 truncate max-w-xs">
+            <p className="text-[11px] text-slate-400 mt-0.5 truncate max-w-xs">
               {row.original.procedure_description}
             </p>
           )}
@@ -72,7 +72,7 @@ export function getLucProcedureColumns(
       size: 150,
       enableSorting: true,
       cell: ({ getValue }) => (
-        <span className="font-mono text-sm text-slate-600">{String(getValue())}</span>
+        <span className="font-mono text-xs font-semibold text-violet-500 dark:text-violet-400">{String(getValue())}</span>
       ),
     },
     {
@@ -81,7 +81,7 @@ export function getLucProcedureColumns(
       size: 80,
       enableSorting: false,
       cell: ({ getValue }) => (
-        <span className="text-sm text-slate-500">v{String(getValue())}</span>
+        <span className="text-xs text-slate-500 dark:text-slate-400">v{String(getValue())}</span>
       ),
     },
     {
@@ -99,7 +99,7 @@ export function getLucProcedureColumns(
       cell: ({ getValue }) => {
         const val = getValue();
         return val ? (
-          <span className="text-xs font-medium text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md">
+          <span className="text-[11px] font-medium text-slate-600 bg-slate-100 dark:bg-slate-800 dark:text-slate-300 px-2 py-0.5 rounded-md">
             {String(val)}
           </span>
         ) : (

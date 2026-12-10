@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Model } from 'survey-core';
 import 'survey-core/survey-core.min.css';
+import { DefaultDark, DefaultLight } from 'survey-core/themes';
 import { Survey } from 'survey-react-ui';
 
 interface ChecklistRendererProps {
@@ -39,10 +40,7 @@ export function ChecklistRenderer({
 
       const survey = new Model(jsonSchema);
 
-      survey.applyTheme({
-        colorPalette: isDark ? 'dark' : 'light',
-        isPanelless: false,
-      });
+      survey.applyTheme(isDark ? DefaultDark : DefaultLight);
 
       // Prevent auto-scrolling on focus
       survey.focusFirstQuestionAutomatic = false;
@@ -68,24 +66,26 @@ export function ChecklistRenderer({
   }, [checklistJson, userFullname, userEmail, isDark, initialDataKey, readOnly]);
 
   if (!surveyModel) {
+    const strong = isDark ? 'bg-slate-700/70' : 'bg-gray-200';
+    const soft = isDark ? 'bg-slate-800' : 'bg-gray-100';
     return (
       <div className="w-full p-2 sm:p-6 space-y-6 animate-pulse">
         <div className="space-y-3">
-          <div className="h-8 bg-gray-200 rounded-md w-3/4"></div>
-          <div className="h-4 bg-gray-100 rounded-md w-1/2"></div>
+          <div className={`h-8 rounded-md w-3/4 ${strong}`}></div>
+          <div className={`h-4 rounded-md w-1/2 ${soft}`}></div>
         </div>
 
         {[1, 2, 3].map((i) => (
-          <div key={i} className="p-4 sm:p-6 border border-gray-100 rounded-lg space-y-4">
-            <div className="h-5 bg-gray-200 rounded w-1/3"></div>
+          <div key={i} className={`p-4 sm:p-6 border rounded-lg space-y-4 ${isDark ? 'border-slate-700' : 'border-gray-100'}`}>
+            <div className={`h-5 rounded w-1/3 ${strong}`}></div>
             <div className="space-y-2">
-              <div className="h-10 bg-gray-50 rounded w-full"></div>
+              <div className={`h-10 rounded w-full ${soft}`}></div>
             </div>
           </div>
         ))}
 
         <div className="flex justify-end">
-          <div className="h-10 bg-gray-200 rounded-md w-24"></div>
+          <div className={`h-10 rounded-md w-24 ${strong}`}></div>
         </div>
       </div>
     );

@@ -169,6 +169,10 @@ export function MissionCompleteModal({ open, onClose, onSkip, toolId, missionId,
   const [organizations, setOrganizations] = useState<FlytbaseOrganization[]>([]);
   const [selectedOrganization, setSelectedOrganization] = useState<FlytbaseOrganization | null>(null);
   const [orgLoading, setOrgLoading] = useState(false);
+  // false: only the orgs linked to the mission's client; true: every org assigned to the user
+  const [showAllOrgs, setShowAllOrgs] = useState(false);
+  // Bumped on every organizations request so a slower, older response can't overwrite a newer one
+  const orgRequestRef = useRef(0);
 
   const selectedOrgIdRef = useRef<number | null>(null);
   useEffect(() => {
@@ -246,25 +250,33 @@ export function MissionCompleteModal({ open, onClose, onSkip, toolId, missionId,
     }
   }, [missionId]);
 
-  const loadWaypoints = useCallback(async (flightId: string, organizationId?: number | null) => {
+  const waypointsRequestRef = useRef(0);
+  const waypointsAttemptedLogIdRef = useRef<number | null>(null);
+
+ 
+  const loadWaypoints = useCallback(async (logId: number) => {
+    waypointsAttemptedLogIdRef.current = logId;
+    const requestId = ++waypointsRequestRef.current;
     setLoadingWaypoints(true);
     try {
-      const orgId = organizationId !== undefined ? organizationId : selectedOrgIdRef.current;
-      const orgParam = orgId ? `&organizationId=${orgId}` : "";
-      const { data } = await axios.get(`/api/flytbase/flights/preview?flightId=${flightId}${orgParam}`);
-      if (data.success && data.data?.waypoints) {
-        setWaypoints(data.data.waypoints);
+      const { data } = await axios.get(`/api/operation/board/flight-logs/waypoints?mission_id=${missionId}`);
+      if (requestId !== waypointsRequestRef.current) return;
+      if (data.code === 1) {
+        // data is null when the log has no GPS points: no map, but not an error.
+        setWaypoints(data.data?.waypoints ?? []);
       } else {
-        console.log("Waypoints fetch unsuccessful:", data);
+        setWaypoints([]);
         toast.error(data.message ?? t("operations.missionComplete.toast.loadError"));
       }
     } catch (err: any) {
-      console.log("Error in Fetching waypoints:", err);
+      if (requestId !== waypointsRequestRef.current) return;
+      console.error("Error in fetching waypoints:", err);
+      setWaypoints([]);
       toast.error(err.response?.data?.message ?? t("operations.missionComplete.toast.loadError"));
     } finally {
-      setLoadingWaypoints(false);
+      if (requestId === waypointsRequestRef.current) setLoadingWaypoints(false);
     }
-  }, [t]);
+  }, [missionId, t]);
 
   const loadLogs = useCallback(async () => {
     setLoadingLogs(true);
@@ -272,10 +284,16 @@ export function MissionCompleteModal({ open, onClose, onSkip, toolId, missionId,
       const { data } = await axios.get(`/api/operation/board/flight-logs?mission_id=${missionId}`);
       if (data.code === 1) {
         setLogs(data.data ?? []);
-        // Load waypoints from first FlytBase log if available
+        // Load waypoints from the FlytBase log if there is one
         const flytbaseLog = data.data?.find((log: FlightLog) => log.log_source === "flytbase");
-        if (flytbaseLog?.flytbase_flight_id) {
-          loadWaypoints(flytbaseLog.flytbase_flight_id);
+        if (flytbaseLog) {
+          loadWaypoints(flytbaseLog.log_id);
+        } else {
+          // No log: drop any request in flight and a previous mission's path.
+          waypointsRequestRef.current++;
+          waypointsAttemptedLogIdRef.current = null;
+          setWaypoints([]);
+          setLoadingWaypoints(false);
         }
       }
     } catch (err) {
@@ -315,22 +333,57 @@ export function MissionCompleteModal({ open, onClose, onSkip, toolId, missionId,
     }
   }, [missionId, t]);
 
-  const loadOrganizations = useCallback(async () => {
+  /**
+   * Load the organization list.
+   * all=false: orgs assigned to the user and linked to the mission's client.
+   * all=true:  every org assigned to the user.
+   * keepSelection: keep the current org if it is still listed (used when toggling);
+   * false on open, so a previous mission's choice doesn't carry over.
+   */
+  const loadOrganizations = useCallback(async (all: boolean, keepSelection: boolean) => {
+    const requestId = ++orgRequestRef.current;
     setOrgLoading(true);
     try {
-      const { data } = await axios.get(`/api/flytbase/my-organizations?missionId=${missionId}`);
+      const url = all
+        ? "/api/flytbase/my-organizations"
+        : `/api/flytbase/my-organizations?missionId=${missionId}`;
+      const { data } = await axios.get(url);
+      if (requestId !== orgRequestRef.current) return;
       const orgs: FlytbaseOrganization[] = data.organizations || [];
-      setOrganizations(orgs);
-      // Preselect the org linked to the mission's client (runs on each open, so a
-      // previous mission's choice doesn't carry over); the user can still change it.
+      const currentId = keepSelection ? selectedOrgIdRef.current : null;
+      const kept = currentId != null ? orgs.find((o) => o.organization_id === currentId) : undefined;
+      // Otherwise preselect the org linked to the mission's client; the user can still change it.
       const linked = orgs.find((o) => o.organization_id === data.default_organization_id);
-      setSelectedOrganization(linked ?? (orgs.length > 0 ? orgs[0] : null));
+      const next = kept ?? linked ?? (orgs.length > 0 ? orgs[0] : null);
+      setOrganizations(orgs);
+      setShowAllOrgs(all);
+      setSelectedOrganization(next);
+      // Flights listed so far belong to the previous org: drop them if the org changed.
+      if ((next?.organization_id ?? null) !== selectedOrgIdRef.current) {
+        setFlights([]);
+        setSelectedFlight(null);
+        setFlightsError(null);
+      }
     } catch (err) {
+      if (requestId !== orgRequestRef.current) return;
       console.error('Failed to fetch organizations:', err);
+      if (keepSelection) {
+        // Toggle failed: keep the current list and mode as they were.
+        toast.error(t("operations.missionComplete.toast.loadError"));
+      } else {
+        // Opening failed: don't leave a previous mission's organizations on screen.
+        setOrganizations([]);
+        setSelectedOrganization(null);
+        setShowAllOrgs(all);
+      }
     } finally {
-      setOrgLoading(false);
+      if (requestId === orgRequestRef.current) setOrgLoading(false);
     }
-  }, [missionId]);
+  }, [missionId, t]);
+
+  const handleToggleShowAllOrgs = () => {
+    loadOrganizations(!showAllOrgs, true);
+  };
 
   useEffect(() => {
     if (open && toolId > 0) {
@@ -338,19 +391,22 @@ export function MissionCompleteModal({ open, onClose, onSkip, toolId, missionId,
       loadMaintenanceLog();
       loadLogs();
       loadPostFlight();
-      loadOrganizations();
+      // Each open starts from the client-scoped list.
+      setShowAllOrgs(false);
+      loadOrganizations(false, false);
     }
   }, [open, toolId, loadMaintenance, loadMaintenanceLog, loadLogs, loadPostFlight, loadOrganizations]);
 
-  // Reload waypoints when switching to postflight tab if waypoints are not loaded but a FlytBase log exists
+  // Load waypoints when switching to the post-flight tab if a FlytBase log exists but
+  // they were never requested for it. Once per log, so a failed or empty result
+  // doesn't refetch in a loop.
   useEffect(() => {
-    if (activeTab === "postFlight" && logs.length > 0 && waypoints.length === 0 && !loadingWaypoints) {
-      const flytbaseLog = logs.find((log: FlightLog) => log.log_source === "flytbase");
-      if (flytbaseLog?.flytbase_flight_id) {
-        loadWaypoints(flytbaseLog.flytbase_flight_id);
-      }
+    if (activeTab !== "postFlight" || loadingWaypoints) return;
+    const flytbaseLog = logs.find((log: FlightLog) => log.log_source === "flytbase");
+    if (flytbaseLog && waypointsAttemptedLogIdRef.current !== flytbaseLog.log_id) {
+      loadWaypoints(flytbaseLog.log_id);
     }
-  }, [activeTab, logs, waypoints, loadingWaypoints, loadWaypoints]);
+  }, [activeTab, logs, loadingWaypoints, loadWaypoints]);
 
   const handleOrganizationChange = (organizationId: number) => {
     const org = organizations.find((o) => o.organization_id === organizationId) ?? null;
@@ -606,9 +662,8 @@ export function MissionCompleteModal({ open, onClose, onSkip, toolId, missionId,
         const flightId = selectedFlight;
         setSelectedFlight(null);
         setFlights([]);
+        // Reloads the logs and, from the newly stored log, its waypoints.
         loadLogs();
-        // Load waypoints from the attached flight, using the org we just attached with
-        loadWaypoints(flightId, organizationId);
 
         setAutoSyncingFlight(true);
         try {
@@ -733,13 +788,13 @@ export function MissionCompleteModal({ open, onClose, onSkip, toolId, missionId,
       <DialogContent
         className={cn(
           "max-w-[95vw] md:max-w-[90vw] xl:max-w-[1200px] w-full h-[85vh] overflow-hidden flex flex-col p-0",
-          isDark ? "bg-[#0f1419] border-white/8" : "bg-white border-slate-200"
+          isDark ? "bg-[#0c0f1a] border-white/8" : "bg-white border-slate-200"
         )}
       >
         <DialogHeader
           className={cn(
             "relative overflow-hidden px-4 pt-5 sm:px-6 sm:pt-6 pb-0 shrink-0",
-            isDark ? "bg-slate-900/60" : "bg-slate-50"
+            isDark ? "bg-slate-950" : "bg-slate-50"
           )}
         >
           {isDark && (
@@ -750,7 +805,7 @@ export function MissionCompleteModal({ open, onClose, onSkip, toolId, missionId,
               <CheckCircle2 className="h-4.5 w-4.5" />
             </div>
             <div className="min-w-0">
-              <DialogTitle className={cn("text-sm sm:text-base font-bold truncate", isDark ? "text-white" : "text-slate-900")}>
+              <DialogTitle className={cn("text-sm sm:text-base font-bold truncate", isDark ? "text-slate-100" : "text-slate-900")}>
                 {t("operations.missionComplete.title")}
               </DialogTitle>
               {systemData && (
@@ -822,6 +877,8 @@ export function MissionCompleteModal({ open, onClose, onSkip, toolId, missionId,
               organizations={organizations}
               selectedOrganization={selectedOrganization}
               orgLoading={orgLoading}
+              showAllOrgs={showAllOrgs}
+              onToggleShowAllOrgs={handleToggleShowAllOrgs}
               onOrganizationChange={handleOrganizationChange}
               onFileChange={handleFileChange}
               onWindowChange={handleWindowChange}
@@ -844,7 +901,7 @@ export function MissionCompleteModal({ open, onClose, onSkip, toolId, missionId,
           )}
         </div>
 
-        <div className={cn("flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-4 sm:px-6 py-4 border-t shrink-0", isDark ? "border-white/[0.06] bg-slate-900/30" : "border-slate-200 bg-slate-50")}>
+        <div className={cn("flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-4 sm:px-6 py-4 border-t shrink-0", isDark ? "border-slate-800 bg-slate-950" : "border-slate-200 bg-slate-50")}>
           {onSkip && !maintenanceApplied ? (
             <div className={cn("flex items-center gap-1.5 rounded-lg px-3 py-2 text-[11px]", isDark ? "bg-amber-500/10 text-amber-400 border border-amber-500/20" : "bg-amber-50 text-amber-600 border border-amber-200")}>
               <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
@@ -861,7 +918,7 @@ export function MissionCompleteModal({ open, onClose, onSkip, toolId, missionId,
                 "h-9 px-4 text-sm cursor-pointer flex-1 sm:flex-initial",
                 onSkip
                   ? isDark ? "border-amber-500/40 text-amber-400 hover:bg-amber-500/10" : "border-amber-300 text-amber-600 hover:bg-amber-50"
-                  : isDark ? "border-slate-600 text-slate-300 hover:bg-slate-700" : ""
+                  : isDark ? "border-slate-700 text-slate-300 hover:bg-slate-800" : ""
               )}
             >
               {onSkip

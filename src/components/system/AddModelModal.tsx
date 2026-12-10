@@ -14,6 +14,7 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useTheme } from "@/components/useTheme";
 import { toast } from 'sonner';
 import { getApiErrorMessage } from '@/lib/api-error-message';
 
@@ -53,6 +54,12 @@ const INITIAL_FORM = {
 
 export default function AddModelModal({ open, onClose, onSuccess, initialValues }: AddModelModalProps) {
   const { t } = useTranslation();
+  const { isDark } = useTheme();
+  const inputCls = isDark ? "bg-white/[0.06] border-white/[0.08] text-slate-200 placeholder:text-slate-400" : "bg-gray-50 border-gray-200 text-gray-900";
+  const selectTriggerCls = isDark ? "bg-white/[0.06] border-white/[0.08] text-slate-200" : "";
+  const selectContentCls = isDark ? "bg-[#0f1320] border-white/[0.08] text-slate-200" : "";
+  const labelCls = `pb-2 text-xs font-medium ${isDark ? "text-slate-400" : "text-gray-600"}`;
+  const sectionLabelCls = `text-sm font-medium mb-2 ${isDark ? "text-slate-400" : "text-muted-foreground"}`;
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState(INITIAL_FORM);
 
@@ -195,20 +202,20 @@ export default function AddModelModal({ open, onClose, onSuccess, initialValues 
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="!max-w-[900px] w-[90vw] h-[90vh] overflow-y-auto">
+      <DialogContent className={`!max-w-[900px] w-[90vw] h-[90vh] overflow-y-auto ${isDark ? "bg-[#0f1320] border-white/[0.08]" : ""}`}>
         <DialogHeader>
-          <DialogTitle>{t('systems.components.addModel.title')}</DialogTitle>
+          <DialogTitle className={isDark ? "text-slate-100" : ""}>{t('systems.components.addModel.title')}</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <p className="text-sm font-medium text-muted-foreground mb-2">{t('systems.components.addModel.sections.identification')}</p>
+            <p className={sectionLabelCls}>{t('systems.components.addModel.sections.identification')}</p>
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
               <div className="col-span-1 sm:col-span-3">
-                <Label className="pb-2">{t('systems.components.addModel.fields.componentType')}</Label>
+                <Label className={labelCls}>{t('systems.components.addModel.fields.componentType')}</Label>
                 <Select value={formData.model_category} onValueChange={handleCategoryChange}>
-                  <SelectTrigger><SelectValue placeholder={t('systems.components.addModel.placeholders.selectType')} /></SelectTrigger>
-                  <SelectContent>
+                  <SelectTrigger className={selectTriggerCls}><SelectValue placeholder={t('systems.components.addModel.placeholders.selectType')} /></SelectTrigger>
+                  <SelectContent className={selectContentCls}>
                     <SelectItem value="AIRCRAFT">{t('systems.components.addModel.categoryOptions.aircraft')}</SelectItem>
                     <SelectItem value="DOCK">{t('systems.components.addModel.categoryOptions.dock')}</SelectItem>
                   </SelectContent>
@@ -216,16 +223,16 @@ export default function AddModelModal({ open, onClose, onSuccess, initialValues 
               </div>
 
               <div className="col-span-1 sm:col-span-3">
-                <Label className="pb-2">{t('systems.components.addModel.fields.subType')}</Label>
+                <Label className={labelCls}>{t('systems.components.addModel.fields.subType')}</Label>
                 <Select
                   value={formData.model_subtype}
                   onValueChange={v => handleChange('model_subtype', v)}
                   disabled={!formData.model_category}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger className={selectTriggerCls}>
                     <SelectValue placeholder={formData.model_category ? t('systems.components.addModel.placeholders.selectSubType') : t('systems.components.addModel.placeholders.selectTypeFirst')} />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className={selectContentCls}>
                     {subtypeOptions.map(opt => (
                       <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
                     ))}
@@ -234,92 +241,92 @@ export default function AddModelModal({ open, onClose, onSuccess, initialValues 
               </div>
 
               <div className="col-span-1 sm:col-span-3">
-                <Label className="pb-2">{t('systems.components.addModel.fields.brand')}</Label>
-                <Input value={formData.manufacturer} onChange={(e) => handleChange('manufacturer', e.target.value)} required />
+                <Label className={labelCls}>{t('systems.components.addModel.fields.brand')}</Label>
+                <Input className={inputCls} value={formData.manufacturer} onChange={(e) => handleChange('manufacturer', e.target.value)} required />
               </div>
               <div className="col-span-1 sm:col-span-3">
-                <Label className="pb-2">{t('systems.components.addModel.fields.serie')}</Label>
-                <Input value={formData.model_code} onChange={(e) => handleChange('model_code', e.target.value)} required />
+                <Label className={labelCls}>{t('systems.components.addModel.fields.serie')}</Label>
+                <Input className={inputCls} value={formData.model_code} onChange={(e) => handleChange('model_code', e.target.value)} required />
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 mt-3">
               <div className="col-span-1 sm:col-span-3">
-                <Label className="pb-2">{t('systems.components.addModel.fields.modelName')}</Label>
-                <Input value={formData.model_name} onChange={(e) => handleChange('model_name', e.target.value)} required />
+                <Label className={labelCls}>{t('systems.components.addModel.fields.modelName')}</Label>
+                <Input className={inputCls} value={formData.model_name} onChange={(e) => handleChange('model_name', e.target.value)} required />
               </div>
             </div>
           </div>
 
           <div>
-            <p className="text-sm font-medium text-muted-foreground mb-2">{t('systems.components.addModel.sections.classificationWeight')}</p>
+            <p className={sectionLabelCls}>{t('systems.components.addModel.sections.classificationWeight')}</p>
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
               <div className="col-span-1 sm:col-span-4">
-                <Label className="pb-2">{t('systems.components.addModel.fields.version')}</Label>
-                <Input value={formData.version} onChange={(e) => handleChange('version', e.target.value)} />
+                <Label className={labelCls}>{t('systems.components.addModel.fields.version')}</Label>
+                <Input className={inputCls} value={formData.version} onChange={(e) => handleChange('version', e.target.value)} />
               </div>
               <div className="col-span-1 sm:col-span-4">
-                <Label className="pb-2">{t('systems.components.addModel.fields.mtom')}</Label>
-                <Input type="number" step="0.01" min={0} value={formData.mtom} onChange={(e) => handleChange('mtom', e.target.value)} />
+                <Label className={labelCls}>{t('systems.components.addModel.fields.mtom')}</Label>
+                <Input className={inputCls} type="number" step="0.01" min={0} value={formData.mtom} onChange={(e) => handleChange('mtom', e.target.value)} />
               </div>
               <div className="col-span-1 sm:col-span-4">
-                <Label className="pb-2">{t('systems.components.addModel.fields.weight')}</Label>
-                <Input type="number" step="0.01" value={formData.weight} onChange={(e) => handleChange('weight', e.target.value)} />
+                <Label className={labelCls}>{t('systems.components.addModel.fields.weight')}</Label>
+                <Input className={inputCls} type="number" step="0.01" value={formData.weight} onChange={(e) => handleChange('weight', e.target.value)} />
               </div>
             </div>
           </div>
 
           <div>
-            <p className="text-sm font-medium text-muted-foreground mb-2">{t('systems.components.addModel.sections.operatingConditions')}</p>
+            <p className={sectionLabelCls}>{t('systems.components.addModel.sections.operatingConditions')}</p>
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
               <div className="col-span-1 sm:col-span-3">
-                <Label className="pb-2">{t('systems.components.addModel.fields.windMin')}</Label>
-                <Input type="number" step="0.1" value={formData.wind_min} onChange={(e) => handleChange('wind_min', e.target.value)} />
+                <Label className={labelCls}>{t('systems.components.addModel.fields.windMin')}</Label>
+                <Input className={inputCls} type="number" step="0.1" value={formData.wind_min} onChange={(e) => handleChange('wind_min', e.target.value)} />
               </div>
               <div className="col-span-1 sm:col-span-3">
-                <Label className="pb-2">{t('systems.components.addModel.fields.windMax')}</Label>
-                <Input type="number" step="0.1" value={formData.wind_max} onChange={(e) => handleChange('wind_max', e.target.value)} />
+                <Label className={labelCls}>{t('systems.components.addModel.fields.windMax')}</Label>
+                <Input className={inputCls} type="number" step="0.1" value={formData.wind_max} onChange={(e) => handleChange('wind_max', e.target.value)} />
               </div>
               <div className="col-span-1 sm:col-span-3">
-                <Label className="pb-2">{t('systems.components.addModel.fields.tempMin')}</Label>
-                <Input type="number" step="0.1" value={formData.temp_min} onChange={(e) => handleChange('temp_min', e.target.value)} />
+                <Label className={labelCls}>{t('systems.components.addModel.fields.tempMin')}</Label>
+                <Input className={inputCls} type="number" step="0.1" value={formData.temp_min} onChange={(e) => handleChange('temp_min', e.target.value)} />
               </div>
               <div className="col-span-1 sm:col-span-3">
-                <Label className="pb-2">{t('systems.components.addModel.fields.tempMax')}</Label>
-                <Input type="number" step="0.1" value={formData.temp_max} onChange={(e) => handleChange('temp_max', e.target.value)} />
+                <Label className={labelCls}>{t('systems.components.addModel.fields.tempMax')}</Label>
+                <Input className={inputCls} type="number" step="0.1" value={formData.temp_max} onChange={(e) => handleChange('temp_max', e.target.value)} />
               </div>
             </div>
           </div>
 
           <div>
-            <p className="text-sm font-medium text-muted-foreground mb-2">{t('systems.components.addModel.sections.performance')}</p>
+            <p className={sectionLabelCls}>{t('systems.components.addModel.sections.performance')}</p>
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
               <div className="col-span-1 sm:col-span-3">
-                <Label className="pb-2">{t('systems.components.addModel.fields.enduranceMin')}</Label>
-                <Input type="number" value={formData.endurance_min} onChange={(e) => handleChange('endurance_min', e.target.value)} />
+                <Label className={labelCls}>{t('systems.components.addModel.fields.enduranceMin')}</Label>
+                <Input className={inputCls} type="number" value={formData.endurance_min} onChange={(e) => handleChange('endurance_min', e.target.value)} />
               </div>
               <div className="col-span-1 sm:col-span-3">
-                <Label className="pb-2">{t('systems.components.addModel.fields.enduranceMax')}</Label>
-                <Input type="number" value={formData.endurance_max} onChange={(e) => handleChange('endurance_max', e.target.value)} />
+                <Label className={labelCls}>{t('systems.components.addModel.fields.enduranceMax')}</Label>
+                <Input className={inputCls} type="number" value={formData.endurance_max} onChange={(e) => handleChange('endurance_max', e.target.value)} />
               </div>
               <div className="col-span-1 sm:col-span-3">
-                <Label className="pb-2">{t('systems.components.addModel.fields.maxSpeed')}</Label>
-                <Input type="number" value={formData.max_speed} onChange={(e) => handleChange('max_speed', e.target.value)} />
+                <Label className={labelCls}>{t('systems.components.addModel.fields.maxSpeed')}</Label>
+                <Input className={inputCls} type="number" value={formData.max_speed} onChange={(e) => handleChange('max_speed', e.target.value)} />
               </div>
               <div className="col-span-1 sm:col-span-3">
-                <Label className="pb-2">{t('systems.components.addModel.fields.maxAltitude')}</Label>
-                <Input type="number" value={formData.max_altitude} onChange={(e) => handleChange('max_altitude', e.target.value)} />
+                <Label className={labelCls}>{t('systems.components.addModel.fields.maxAltitude')}</Label>
+                <Input className={inputCls} type="number" value={formData.max_altitude} onChange={(e) => handleChange('max_altitude', e.target.value)} />
               </div>
             </div>
           </div>
 
           <div>
-            <p className="text-sm font-medium text-muted-foreground mb-2">{t('systems.components.common.maintenanceCycle.label')}</p>
+            <p className={sectionLabelCls}>{t('systems.components.common.maintenanceCycle.label')}</p>
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
               <div className="col-span-1 sm:col-span-3">
-                <Label className="pb-2">{t('systems.components.common.maintenanceCycle.cycleType')}</Label>
+                <Label className={labelCls}>{t('systems.components.common.maintenanceCycle.cycleType')}</Label>
                 <Select value={formData.maintenance_cycle} onValueChange={handleCycleChange}>
-                  <SelectTrigger><SelectValue placeholder={t('systems.components.common.select')} /></SelectTrigger>
-                  <SelectContent>
+                  <SelectTrigger className={selectTriggerCls}><SelectValue placeholder={t('systems.components.common.select')} /></SelectTrigger>
+                  <SelectContent className={selectContentCls}>
                     <SelectItem value="HOURS">{t('systems.components.common.maintenanceCycle.hours')}</SelectItem>
                     <SelectItem value="DAYS">{t('systems.components.common.maintenanceCycle.days')}</SelectItem>
                     <SelectItem value="FLIGHTS">{t('systems.components.common.maintenanceCycle.flights')}</SelectItem>
@@ -330,39 +337,39 @@ export default function AddModelModal({ open, onClose, onSuccess, initialValues 
               </div>
               {showHours && (
                 <div className="col-span-1 sm:col-span-2">
-                  <Label className="pb-2">{t('systems.components.common.maintenanceCycle.hoursLimit')}</Label>
-                  <Input type="number" min={0} value={formData.maintenance_cycle_hour} onChange={(e) => { if (e.target.value === '' || Number(e.target.value) >= 0) handleChange('maintenance_cycle_hour', e.target.value); }} />
+                  <Label className={labelCls}>{t('systems.components.common.maintenanceCycle.hoursLimit')}</Label>
+                  <Input className={inputCls} type="number" min={0} value={formData.maintenance_cycle_hour} onChange={(e) => { if (e.target.value === '' || Number(e.target.value) >= 0) handleChange('maintenance_cycle_hour', e.target.value); }} />
                 </div>
               )}
               {showDays && (
                 <div className="col-span-1 sm:col-span-2">
-                  <Label className="pb-2">{t('systems.components.common.maintenanceCycle.daysLimit')}</Label>
-                  <Input type="number" min={0} value={formData.maintenance_cycle_day} onChange={(e) => { if (e.target.value === '' || Number(e.target.value) >= 0) handleChange('maintenance_cycle_day', e.target.value); }} />
+                  <Label className={labelCls}>{t('systems.components.common.maintenanceCycle.daysLimit')}</Label>
+                  <Input className={inputCls} type="number" min={0} value={formData.maintenance_cycle_day} onChange={(e) => { if (e.target.value === '' || Number(e.target.value) >= 0) handleChange('maintenance_cycle_day', e.target.value); }} />
                 </div>
               )}
               {showFlights && (
                 <div className="col-span-1 sm:col-span-2">
-                  <Label className="pb-2">{t('systems.components.common.maintenanceCycle.flightsLimit')}</Label>
-                  <Input type="number" min={0} value={formData.maintenance_cycle_flight} onChange={(e) => { if (e.target.value === '' || Number(e.target.value) >= 0) handleChange('maintenance_cycle_flight', e.target.value); }} />
+                  <Label className={labelCls}>{t('systems.components.common.maintenanceCycle.flightsLimit')}</Label>
+                  <Input className={inputCls} type="number" min={0} value={formData.maintenance_cycle_flight} onChange={(e) => { if (e.target.value === '' || Number(e.target.value) >= 0) handleChange('maintenance_cycle_flight', e.target.value); }} />
                 </div>
               )}
             </div>
           </div>
 
           <div>
-            <p className="text-sm font-medium text-muted-foreground mb-2">{t('systems.components.addModel.sections.guaranteeNotes')}</p>
+            <p className={sectionLabelCls}>{t('systems.components.addModel.sections.guaranteeNotes')}</p>
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
               <div className="col-span-1 sm:col-span-3">
-                <Label className="pb-2">{t('systems.components.addModel.fields.guaranteeYears')}</Label>
-                <Input type="number" step="0.1" value={formData.guarantee_years} onChange={(e) => handleChange('guarantee_years', e.target.value)} />
+                <Label className={labelCls}>{t('systems.components.addModel.fields.guaranteeYears')}</Label>
+                <Input className={inputCls} type="number" step="0.1" value={formData.guarantee_years} onChange={(e) => handleChange('guarantee_years', e.target.value)} />
               </div>
               <div className="col-span-1 sm:col-span-3">
-                <Label className="pb-2">{t('systems.components.addModel.fields.maxFlightTime')}</Label>
-                <Input type="number" value={formData.max_flight_time} onChange={(e) => handleChange('max_flight_time', e.target.value)} />
+                <Label className={labelCls}>{t('systems.components.addModel.fields.maxFlightTime')}</Label>
+                <Input className={inputCls} type="number" value={formData.max_flight_time} onChange={(e) => handleChange('max_flight_time', e.target.value)} />
               </div>
               <div className="col-span-1 sm:col-span-6">
-                <Label className="pb-2">{t('systems.components.addModel.fields.additionalSpecs')}</Label>
-                <Textarea
+                <Label className={labelCls}>{t('systems.components.addModel.fields.additionalSpecs')}</Label>
+                <Textarea className={inputCls}
                   value={formData.specifications}
                   onChange={(e) => handleChange('specifications', e.target.value)}
                   rows={2}
@@ -373,7 +380,7 @@ export default function AddModelModal({ open, onClose, onSuccess, initialValues 
           </div>
 
           <div className="flex justify-end gap-2 pt-2">
-            <Button type="button" variant="outline" onClick={onClose}>{t('systems.components.addModel.buttons.cancel')}</Button>
+            <Button type="button" variant="outline" onClick={onClose} className={isDark ? "border-white/[0.08] text-slate-300 hover:bg-white/[0.06]" : ""}>{t('systems.components.addModel.buttons.cancel')}</Button>
             <Button
               type="submit"
               className="bg-violet-600 hover:bg-violet-700"

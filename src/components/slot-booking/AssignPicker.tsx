@@ -57,7 +57,7 @@ function PilotSelect({
       </PopoverTrigger>
       <PopoverContent
         align="start"
-        className={cn('w-(--radix-popover-trigger-width) min-w-72 p-0 overflow-hidden', isDark && 'bg-[#0f1320] border-white/[0.1] text-white')}
+        className={cn('w-(--radix-popover-trigger-width) min-w-72 p-0 overflow-hidden', isDark && 'bg-[#0f1320] border-white/[0.1] text-slate-100')}
       >
         <div className={cn('relative p-2 border-b', line)}>
           <Search size={13} className={cn('absolute left-4.5 top-1/2 -translate-y-1/2 pointer-events-none', muted(isDark))} />

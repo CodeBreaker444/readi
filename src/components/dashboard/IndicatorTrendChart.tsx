@@ -134,15 +134,15 @@ const IndicatorTrendChart: React.FC<IndicatorTrendChartProps> = ({
   return (
     <div className={cn(
       'rounded-xl border flex flex-col',
-      isDark ? 'bg-slate-800/80 border-slate-700/60' : 'bg-white border-gray-200'
+      isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200'
     )}>
       {/* Header */}
-      <div className={cn('px-5 py-4 border-b flex items-start justify-between gap-4', isDark ? 'border-slate-700/60' : 'border-gray-100')}>
+      <div className={cn('px-5 py-4 border-b flex items-start justify-between gap-4', isDark ? 'border-slate-800' : 'border-gray-100')}>
         <div className="min-w-0">
           <p className={cn('text-xs font-semibold uppercase tracking-widest mb-0.5', isDark ? 'text-slate-500' : 'text-gray-400')}>
             {t('shi.indicatorTrend.title')}
           </p>
-          <h2 className={cn('text-sm font-semibold truncate', isDark ? 'text-white' : 'text-gray-800')}>
+          <h2 className={cn('text-sm font-semibold truncate', isDark ? 'text-slate-100' : 'text-gray-800')}>
             {indicatorName}
           </h2>
         </div>
@@ -152,7 +152,7 @@ const IndicatorTrendChart: React.FC<IndicatorTrendChartProps> = ({
       </div>
 
       {/* KPI row */}
-      <div className={cn('grid grid-cols-3 divide-x', isDark ? 'divide-slate-700/60' : 'divide-gray-100')}>
+      <div className={cn('grid grid-cols-3 divide-x', isDark ? 'divide-slate-800' : 'divide-gray-100')}>
         {[
           { label: t('shi.indicatorTrend.kpi.latest'), value: latest.toFixed(2) },
           { label: t('shi.indicatorTrend.targetSeriesName'), value: target.toFixed(2) },
@@ -160,13 +160,13 @@ const IndicatorTrendChart: React.FC<IndicatorTrendChartProps> = ({
         ].map(({ label, value, color }) => (
           <div key={label} className="px-5 py-3 flex flex-col gap-0.5">
             <span className={cn('text-[10px] font-semibold uppercase tracking-widest', isDark ? 'text-slate-500' : 'text-gray-400')}>{label}</span>
-            <span className={cn('text-base font-bold tabular-nums', color ?? (isDark ? 'text-white' : 'text-gray-900'))}>{value}</span>
+            <span className={cn('text-base font-bold tabular-nums', color ?? (isDark ? 'text-slate-100' : 'text-gray-900'))}>{value}</span>
           </div>
         ))}
       </div>
 
       {/* Progress bar */}
-      <div className={cn('px-5 py-3 border-t', isDark ? 'border-slate-700/60' : 'border-gray-100')}>
+      <div className={cn('px-5 py-3 border-t', isDark ? 'border-slate-800' : 'border-gray-100')}>
         <div className="flex items-center justify-between mb-1.5">
           <span className={cn('text-[10px] font-semibold uppercase tracking-wider', isDark ? 'text-slate-500' : 'text-gray-400')}>
             {t('shi.indicatorTrend.progress')}

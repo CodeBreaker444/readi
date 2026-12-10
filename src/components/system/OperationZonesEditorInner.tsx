@@ -390,14 +390,14 @@ export default function OperationZonesEditorInner({ value, onChange, isDark = fa
     }
   };
 
-  const border = isDark ? 'border-slate-700' : 'border-gray-200';
+  const border = isDark ? 'border-white/[0.08]' : 'border-gray-200';
   const btn = `inline-flex h-8 w-8 items-center justify-center rounded-md border text-xs transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer ${
-    isDark ? 'border-slate-600 bg-slate-700 text-slate-200 hover:bg-slate-600' : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
+    isDark ? 'border-white/[0.08] bg-white/[0.06] text-slate-200 hover:bg-white/[0.10]' : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
   }`;
   const btnOn = 'border-violet-500! bg-violet-600! text-white!';
   const stopEnter = (e: React.KeyboardEvent) => { if (e.key === 'Enter') { e.preventDefault(); (e.target as HTMLElement).blur(); } };
   const fieldCls = `h-7 rounded border px-2 text-xs outline-none focus:ring-2 focus:ring-violet-500/30 ${
-    isDark ? 'bg-slate-700 border-slate-600 text-slate-200' : 'bg-gray-50 border-gray-200 text-gray-900'
+    isDark ? 'bg-white/[0.06] border-white/[0.08] text-slate-200' : 'bg-gray-50 border-gray-200 text-gray-900'
   }`;
   const muted = isDark ? 'text-slate-400' : 'text-gray-500';
 
@@ -423,25 +423,25 @@ export default function OperationZonesEditorInner({ value, onChange, isDark = fa
           <Fence className="h-4 w-4" />
         </button>
 
-        <span className={`mx-1 h-5 w-px ${isDark ? 'bg-slate-600' : 'bg-gray-300'}`} />
+        <span className={`mx-1 h-5 w-px ${isDark ? 'bg-white/[0.10]' : 'bg-gray-300'}`} />
 
         {KINDS.map((k) => (
           <button key={k} type="button" title={KIND_LABEL[k]} aria-label={KIND_LABEL[k]} aria-pressed={kind === k && !fileColor}
             onClick={() => pickKind(k)}
-            className={`h-6 w-6 cursor-pointer rounded-full border-2 transition-transform ${kind === k && !fileColor ? 'scale-110 ring-2 ring-violet-500 ring-offset-1' : 'opacity-70 hover:opacity-100'} ${isDark ? 'ring-offset-slate-800 border-slate-800' : 'border-white'}`}
+            className={`h-6 w-6 cursor-pointer rounded-full border-2 transition-transform ${kind === k && !fileColor ? 'scale-110 ring-2 ring-violet-500 ring-offset-1' : 'opacity-70 hover:opacity-100'} ${isDark ? 'ring-offset-[#0f1320] border-white/[0.08]' : 'border-white'}`}
             style={{ background: ZONE_COLORS[k] }} />
         ))}
         {fileColors.length > 0 && (
           <>
-            <span className={`mx-0.5 h-5 w-px ${isDark ? 'bg-slate-600' : 'bg-gray-300'}`} />
-            <span className={`flex items-center gap-1 rounded-full border px-1.5 py-0.5 ${isDark ? 'border-slate-600 bg-slate-700/40' : 'border-gray-200 bg-white'}`}
+            <span className={`mx-0.5 h-5 w-px ${isDark ? 'bg-white/[0.10]' : 'bg-gray-300'}`} />
+            <span className={`flex items-center gap-1 rounded-full border px-1.5 py-0.5 ${isDark ? 'border-white/[0.08] bg-white/[0.06]' : 'border-gray-200 bg-white'}`}
               title={t('systems.zones.fileColors', 'Colours from the imported file')}>
               {fileColors.map((c) => {
                 const label = `${t('systems.zones.fileColor', 'Imported colour')}: ${c.names.slice(0, 4).join(', ')}`;
                 return (
                   <button key={c.color} type="button" title={label} aria-label={label} aria-pressed={fileColor === c.color}
                     onClick={() => pickFileColor(c)}
-                    className={`h-5 w-5 cursor-pointer rounded-full border-2 transition-transform ${fileColor === c.color ? 'scale-110 ring-2 ring-violet-500 ring-offset-1' : 'opacity-80 hover:opacity-100'} ${isDark ? 'ring-offset-slate-800 border-slate-800' : 'border-white shadow-sm'}`}
+                    className={`h-5 w-5 cursor-pointer rounded-full border-2 transition-transform ${fileColor === c.color ? 'scale-110 ring-2 ring-violet-500 ring-offset-1' : 'opacity-80 hover:opacity-100'} ${isDark ? 'ring-offset-[#0f1320] border-white/[0.08]' : 'border-white shadow-sm'}`}
                     style={{ background: c.color }} />
                 );
               })}
@@ -449,7 +449,7 @@ export default function OperationZonesEditorInner({ value, onChange, isDark = fa
           </>
         )}
 
-        <span className={`mx-1 h-5 w-px ${isDark ? 'bg-slate-600' : 'bg-gray-300'}`} />
+        <span className={`mx-1 h-5 w-px ${isDark ? 'bg-white/[0.10]' : 'bg-gray-300'}`} />
 
         <button type="button" className={btn} disabled={!drawing || draft.length === 0} onClick={() => setDraft((d) => d.slice(0, -1))}
           title={t('systems.zones.undoPoint', 'Undo last point')} aria-label={t('systems.zones.undoPoint', 'Undo last point')}>
@@ -490,10 +490,10 @@ export default function OperationZonesEditorInner({ value, onChange, isDark = fa
       </div>
 
       <div className="relative">
-        <div ref={containerRef} className="w-full overflow-hidden rounded-lg border" style={{ height, borderColor: isDark ? '#334155' : '#e5e7eb' }} />
+        <div ref={containerRef} className="w-full overflow-hidden rounded-lg border" style={{ height, borderColor: isDark ? 'rgba(255,255,255,0.08)' : '#e5e7eb' }} />
         {drawing && (
           <div className="pointer-events-none absolute inset-x-0 bottom-3 z-[1000] flex justify-center">
-            <span className={`rounded-full px-3 py-1 text-xs font-medium shadow ${isDark ? 'bg-slate-900/85 text-slate-100' : 'bg-white/95 text-slate-700'}`}>
+            <span className={`rounded-full px-3 py-1 text-xs font-medium shadow ${isDark ? 'bg-[#0a0e1a]/85 text-slate-100' : 'bg-white/95 text-slate-700'}`}>
               {t('systems.zones.drawingHint', 'Click the map to add points · {{n}} placed · Enter to finish, Esc to cancel', { n: draft.length })}
               {mode?.type === 'perimeter' && value.perimeter && ` · ${t('systems.zones.replacesPerimeter', 'replaces the existing perimeter')}`}
             </span>
@@ -509,9 +509,9 @@ export default function OperationZonesEditorInner({ value, onChange, isDark = fa
             {t('systems.zones.empty', 'No zones yet. Draw on the map or import a KMZ/KML file. Everything here is optional.')}
           </p>
         ) : (
-          <ul className={`divide-y ${isDark ? 'divide-slate-700' : 'divide-gray-100'}`}>
+          <ul className={`divide-y ${isDark ? 'divide-white/[0.08]' : 'divide-gray-100'}`}>
             {value.perimeter && (
-              <li className={`flex items-center gap-2 px-3 py-1.5 ${selectedId === 'perimeter' ? (isDark ? 'bg-slate-700/60' : 'bg-violet-50') : ''}`}>
+              <li className={`flex items-center gap-2 px-3 py-1.5 ${selectedId === 'perimeter' ? (isDark ? 'bg-white/[0.06]' : 'bg-violet-50') : ''}`}>
                 <ShapeBadge shape="perimeter" color={PERIMETER_COLOR} label={t('systems.zones.perimeterTag', 'Perimeter')} />
                 <input className={`${fieldCls} min-w-0 flex-1`} value={value.perimeter.name} onKeyDown={stopEnter}
                   onFocus={() => focusItem('perimeter')}
@@ -524,7 +524,7 @@ export default function OperationZonesEditorInner({ value, onChange, isDark = fa
               </li>
             )}
             {value.zones.map((z) => (
-              <li key={z.id} className={`flex items-center gap-2 px-3 py-1.5 ${selectedId === z.id ? (isDark ? 'bg-slate-700/60' : 'bg-violet-50') : ''}`}>
+              <li key={z.id} className={`flex items-center gap-2 px-3 py-1.5 ${selectedId === z.id ? (isDark ? 'bg-white/[0.06]' : 'bg-violet-50') : ''}`}>
                 <ShapeBadge shape={z.shape} color={zoneColor(z)} label={z.shape === 'line' ? t('systems.zones.line', 'Line') : z.shape === 'point' ? t('systems.zones.pin', 'Pin') : t('systems.zones.polygon', 'Area')} />
                 <input className={`${fieldCls} min-w-0 flex-1`} value={z.name} onKeyDown={stopEnter} title={z.note} placeholder={KIND_LABEL[z.kind]}
                   onFocus={() => focusItem(z.id)}
@@ -541,7 +541,7 @@ export default function OperationZonesEditorInner({ value, onChange, isDark = fa
                     style={{ color: zoneColor(z), background: `${zoneColor(z)}1f`, borderColor: `${zoneColor(z)}80` }}>
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className={isDark ? 'bg-slate-800 border-slate-700 text-slate-200' : ''}>
+                  <SelectContent className={isDark ? 'bg-[#0f1320] border-white/[0.08] text-slate-200' : ''}>
                     {KINDS.map((k) => (
                       <SelectItem key={k} value={k}>
                         <span className="h-2.5 w-2.5 rounded-full" style={{ background: ZONE_COLORS[k] }} />
@@ -550,7 +550,7 @@ export default function OperationZonesEditorInner({ value, onChange, isDark = fa
                     ))}
                     {fileColors.length > 0 && (
                       <>
-                        <div className={`mx-2 mt-1 border-t px-0 pb-0.5 pt-1.5 text-[10px] font-semibold uppercase tracking-wide ${isDark ? 'border-slate-700 text-slate-400' : 'border-gray-200 text-gray-500'}`}>
+                        <div className={`mx-2 mt-1 border-t px-0 pb-0.5 pt-1.5 text-[10px] font-semibold uppercase tracking-wide ${isDark ? 'border-white/[0.08] text-slate-400' : 'border-gray-200 text-gray-500'}`}>
                           {t('systems.zones.fileColors', 'Colours from the imported file')}
                         </div>
                         {fileColors.map((c) => (

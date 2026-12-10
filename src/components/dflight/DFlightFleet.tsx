@@ -40,7 +40,7 @@ export default function DFlightFleet() {
   const [rowsPerPage, setRowsPerPage] = useState(8);
   const [syncingComponentId, setSyncingComponentId] = useState<number | null>(null);
 
-  const card = isDark ? 'bg-slate-800/80 border-slate-700/60 shadow-sm' : 'bg-white border-gray-200 shadow-sm';
+  const card = isDark ? 'bg-[#0c0f1a] border-slate-800 shadow-sm' : 'bg-white border-gray-200 shadow-sm';
   const th   = `px-4 py-2.5 text-left text-[10px] font-semibold uppercase tracking-wider ${isDark ? 'text-slate-500' : 'text-gray-400'}`;
   const td   = `px-4 py-3 text-xs align-middle ${isDark ? 'text-slate-300' : 'text-gray-700'}`;
 
@@ -198,7 +198,7 @@ export default function DFlightFleet() {
           ))
         ) : (
           [
-            { label: t('dflight.fleet.stat.total'),     value: rows.length, color: isDark ? 'text-white'       : 'text-slate-900' },
+            { label: t('dflight.fleet.stat.total'),     value: rows.length, color: isDark ? 'text-slate-100'       : 'text-slate-900' },
             { label: t('dflight.fleet.stat.linked'),    value: linked,      color: 'text-emerald-500' },
             { label: t('dflight.fleet.stat.unlinked'),  value: unlinked,    color: 'text-amber-500'   },
           ].map((s, i) => (
@@ -212,9 +212,9 @@ export default function DFlightFleet() {
 
       <div className={`rounded-xl border overflow-hidden ${card}`}>
 
-        <div className={`flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3.5 border-b ${isDark ? 'border-slate-700/60 bg-slate-800/60' : 'border-gray-100 bg-gray-50/80'}`}>
+        <div className={`flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3.5 border-b ${isDark ? 'border-slate-800 bg-white/2' : 'border-gray-100 bg-gray-50/80'}`}>
           <div>
-            <h2 className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+            <h2 className={`text-sm font-semibold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
               {t('dflight.fleet.tableTitle')}
             </h2>
             {/* <p className={`text-xs mt-0.5 ${isDark ? 'text-slate-500' : 'text-gray-400'}`}>
@@ -314,7 +314,7 @@ export default function DFlightFleet() {
           <>
             <div className="overflow-x-auto">
               <table className="w-full">
-                <thead className={isDark ? 'bg-slate-700/40' : 'bg-gray-50/80'}>
+                <thead className={isDark ? 'bg-white/4' : 'bg-gray-50/80'}>
                   {table.getHeaderGroups().map((hg) => (
                     <tr key={hg.id}>
                       {hg.headers.map((header) => (

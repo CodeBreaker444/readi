@@ -134,14 +134,14 @@ export default function MissionPlanningLogbookAddNew({
     }
   };
 
-  const labelStyle = isDark ? "text-slate-400" : "text-slate-700";
+  const labelStyle = isDark ? "text-slate-300" : "text-slate-700";
   const inputStyle = isDark
-    ? "bg-slate-950 border-slate-800 text-slate-200 placeholder:text-slate-600 focus:ring-violet-500"
+    ? "bg-slate-950 border-slate-800 text-slate-100 placeholder:text-slate-500 hover:bg-slate-950 focus-visible:border-violet-500 focus-visible:ring-violet-500/30"
     : "bg-white";
 
   return (
-    <div className={`p-4 space-y-4 ${isDark ? "bg-slate-900/50" : "bg-transparent"}`}>
-      <p className={`text-sm ${isDark ? "text-slate-500" : "text-muted-foreground"}`}>
+    <div className={`p-4 space-y-4 ${"bg-transparent"}`}>
+      <p className={`text-sm ${isDark ? "text-slate-400" : "text-muted-foreground"}`}>
         {t("planning.missionPlanning.fillForm")}
       </p>
 
@@ -187,7 +187,7 @@ export default function MissionPlanningLogbookAddNew({
               <SelectTrigger className={inputStyle}>
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className={isDark ? "bg-slate-900 border-slate-800 text-slate-200" : ""}>
+              <SelectContent className={isDark ? "bg-slate-950 border-slate-800 text-slate-200 [&_[data-slot=select-item]]:focus:bg-slate-800 [&_[data-slot=select-item]]:focus:text-slate-50 [&_[data-slot=select-item]]:data-[highlighted]:bg-slate-800" : ""}>
                 <SelectItem value="N">{t("planning.form.no")}</SelectItem>
                 <SelectItem value="Y">{t("planning.form.yes")}</SelectItem>
               </SelectContent>
@@ -216,7 +216,7 @@ export default function MissionPlanningLogbookAddNew({
                 <SelectValue placeholder={t("planning.form.selectSystem")} />
               </SelectTrigger>
 
-              <SelectContent className={isDark ? "bg-slate-900 border-slate-800 text-slate-200" : ""}>
+              <SelectContent className={isDark ? "bg-slate-950 border-slate-800 text-slate-200 [&_[data-slot=select-item]]:focus:bg-slate-800 [&_[data-slot=select-item]]:focus:text-slate-50 [&_[data-slot=select-item]]:data-[highlighted]:bg-slate-800" : ""}>
                 <SelectItem value="0" className="text-muted-foreground opacity-70">
                   {t("planning.form.selectSystem")}
                 </SelectItem>
@@ -250,7 +250,7 @@ export default function MissionPlanningLogbookAddNew({
               ref={fileInputRef}
               name="mission_planning_file"
               accept=".kmz,.kml,.json,.geojson"
-              className={`${inputStyle} file:text-black file:font-medium cursor-pointer file:border-0 file:bg-transparent`}
+              className={`${inputStyle} file:font-medium cursor-pointer file:border-0 file:bg-transparent ${isDark ? "file:text-slate-300" : "file:text-black"}`}
             />
           </div>
           <div className="flex justify-end">

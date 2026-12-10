@@ -65,7 +65,7 @@ export function getClientColumns({ isDark, onEdit, onDelete, onUpdatePassword, o
               {client.client_name?.charAt(0).toUpperCase() || '?'}
             </div>
             <div>
-              <p className={`font-semibold text-sm ${isDark ? 'text-white' : 'text-slate-900'}`}>{client.client_name}</p>
+              <p className={`font-semibold text-sm ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>{client.client_name}</p>
               {client.client_legal_name && (
                 <p className={`text-xs ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>{client.client_legal_name}</p>
               )}
@@ -78,7 +78,7 @@ export function getClientColumns({ isDark, onEdit, onDelete, onUpdatePassword, o
       accessorKey: 'client_code',
       header: () => t('team.code'),
       cell: ({ row }) => (
-        <span className={`text-xs font-mono px-2 py-1 rounded-md ${isDark ? 'bg-slate-700 text-slate-300' : 'bg-slate-100 text-slate-600'}`}>
+        <span className={`text-xs font-mono px-2 py-1 rounded-md ${isDark ? 'bg-white/[0.06] text-slate-300' : 'bg-slate-100 text-slate-600'}`}>
           {row.original.client_code || '—'}
         </span>
       ),
@@ -103,7 +103,7 @@ export function getClientColumns({ isDark, onEdit, onDelete, onUpdatePassword, o
               </div>
             )}
             {!client.client_email && !client.client_phone && (
-              <span className={`text-xs ${isDark ? 'text-slate-600' : 'text-slate-400'}`}>—</span>
+              <span className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-400'}`}>—</span>
             )}
           </div>
         );
@@ -123,7 +123,7 @@ export function getClientColumns({ isDark, onEdit, onDelete, onUpdatePassword, o
                 <span>{location}</span>
               </>
             ) : (
-              <span className={isDark ? 'text-slate-600' : 'text-slate-400'}>—</span>
+              <span className={isDark ? 'text-slate-400' : 'text-slate-400'}>—</span>
             )}
           </div>
         );
@@ -134,7 +134,7 @@ export function getClientColumns({ isDark, onEdit, onDelete, onUpdatePassword, o
       header: () => t('team.client.columns.website'),
       cell: ({ row }) => {
         const url = row.original.client_website;
-        if (!url) return <span className={isDark ? 'text-slate-600 text-xs' : 'text-slate-400 text-xs'}>—</span>;
+        if (!url) return <span className={isDark ? 'text-slate-400 text-xs' : 'text-slate-400 text-xs'}>—</span>;
         return (
           <a href={url} target="_blank" rel="noopener noreferrer"
             className={`flex items-center gap-1 text-xs hover:underline ${isDark ? 'text-violet-400' : 'text-violet-600'}`}>
@@ -158,7 +158,7 @@ export function getClientColumns({ isDark, onEdit, onDelete, onUpdatePassword, o
       header: () => t('team.client.columns.contractEnd'),
       cell: ({ row }) => {
         const date = row.original.contract_end_date;
-        if (!date) return <span className={isDark ? 'text-slate-600 text-xs' : 'text-slate-400 text-xs'}>—</span>;
+        if (!date) return <span className={isDark ? 'text-slate-400 text-xs' : 'text-slate-400 text-xs'}>—</span>;
         const d = new Date(date);
         const isExpired = d < new Date();
         return (
@@ -210,7 +210,7 @@ export function getClientColumns({ isDark, onEdit, onDelete, onUpdatePassword, o
                 <MoreHorizontal size={14} />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className={isDark ? 'bg-slate-800 border-slate-700' : ''}>
+            <DropdownMenuContent align="end" className={isDark ? 'bg-[#0f1320] border-white/[0.08]' : ''}>
               <DropdownMenuItem onClick={() => onEdit(client)} className="gap-2 text-xs cursor-pointer">
                 <Pencil size={12} /> {t('team.client.columns.editClient')}
               </DropdownMenuItem>

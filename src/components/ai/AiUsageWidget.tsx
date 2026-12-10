@@ -47,7 +47,7 @@ function ProgressBar({ percent, isDark, warn }: { percent: number; isDark: boole
     : 'bg-violet-500';
 
   return (
-    <div className={`w-full h-1.5 rounded-full ${isDark ? 'bg-slate-700' : 'bg-gray-100'}`}>
+    <div className={`w-full h-1.5 rounded-full ${isDark ? 'bg-slate-800' : 'bg-gray-100'}`}>
       <div
         className={`h-1.5 rounded-full transition-all duration-500 ${color}`}
         style={{ width: `${Math.min(100, percent)}%` }}
@@ -74,9 +74,9 @@ export default function AiUsageWidget({ isDark, initialData }: Props) {
       .finally(() => setLoading(false));
   }, [initialData]);
 
-  const card = `rounded-xl border p-4 ${isDark ? 'bg-slate-800/60 border-slate-700/60' : 'bg-white border-gray-100'}`;
+  const card = `rounded-xl border p-4 ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-100'}`;
   const label = `text-xs font-medium ${isDark ? 'text-slate-400' : 'text-gray-500'}`;
-  const value = `text-lg font-bold ${isDark ? 'text-white' : 'text-gray-900'}`;
+  const value = `text-lg font-bold ${isDark ? 'text-slate-100' : 'text-gray-900'}`;
 
   if (loading) {
     return (
@@ -96,10 +96,10 @@ export default function AiUsageWidget({ isDark, initialData }: Props) {
           <div className={`flex items-center justify-center w-7 h-7 rounded-lg ${isDark ? 'bg-violet-500/15' : 'bg-violet-50'}`}>
             <Globe size={14} className="text-violet-500" />
           </div>
-          <p className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+          <p className={`text-sm font-semibold ${isDark ? 'text-slate-100' : 'text-gray-900'}`}>
             AI Platform Usage
           </p>
-          <span className={`ml-auto text-[10px] font-medium px-1.5 py-0.5 rounded-md ${isDark ? 'bg-slate-700 text-slate-400' : 'bg-gray-100 text-gray-500'}`}>
+          <span className={`ml-auto text-[10px] font-medium px-1.5 py-0.5 rounded-md ${isDark ? 'bg-slate-800 text-slate-400' : 'bg-gray-100 text-gray-500'}`}>
             Groq Free Tier
           </span>
         </div>
@@ -107,7 +107,7 @@ export default function AiUsageWidget({ isDark, initialData }: Props) {
         <div>
           <div className="flex items-end justify-between mb-1.5">
             <span className={label}>Today's usage</span>
-            <span className={`text-xs font-semibold ${isDark ? 'text-white' : 'text-gray-800'}`}>
+            <span className={`text-xs font-semibold ${isDark ? 'text-slate-100' : 'text-gray-800'}`}>
               {fmt(today.used)} / {fmt(today.limit)} tokens
             </span>
           </div>
@@ -122,7 +122,7 @@ export default function AiUsageWidget({ isDark, initialData }: Props) {
           )}
         </div>
 
-        <div className={`grid grid-cols-3 gap-2 pt-1 border-t ${isDark ? 'border-slate-700/60' : 'border-gray-100'}`}>
+        <div className={`grid grid-cols-3 gap-2 pt-1 border-t ${isDark ? 'border-slate-800' : 'border-gray-100'}`}>
           <div>
             <p className={label}>All-time</p>
             <p className={value}>{fmt(allTime)}</p>
@@ -133,7 +133,7 @@ export default function AiUsageWidget({ isDark, initialData }: Props) {
           </div>
           <div>
             <p className={label}>Remaining</p>
-            <p className={`text-lg font-bold ${today.remaining === 0 ? 'text-red-500' : isDark ? 'text-white' : 'text-gray-900'}`}>
+            <p className={`text-lg font-bold ${today.remaining === 0 ? 'text-red-500' : isDark ? 'text-slate-100' : 'text-gray-900'}`}>
               {fmt(today.remaining)}
             </p>
           </div>
@@ -154,10 +154,10 @@ export default function AiUsageWidget({ isDark, initialData }: Props) {
         <div className={`flex items-center justify-center w-7 h-7 rounded-lg ${isDark ? 'bg-violet-500/15' : 'bg-violet-50'}`}>
           <Sparkles size={14} className="text-violet-500" />
         </div>
-        <p className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+        <p className={`text-sm font-semibold ${isDark ? 'text-slate-100' : 'text-gray-900'}`}>
           AI Usage — Company
         </p>
-        <span className={`ml-auto text-[10px] font-medium px-1.5 py-0.5 rounded-md ${isDark ? 'bg-slate-700 text-slate-400' : 'bg-gray-100 text-gray-500'}`}>
+        <span className={`ml-auto text-[10px] font-medium px-1.5 py-0.5 rounded-md ${isDark ? 'bg-slate-800 text-slate-400' : 'bg-gray-100 text-gray-500'}`}>
           Today
         </span>
       </div>
@@ -166,7 +166,7 @@ export default function AiUsageWidget({ isDark, initialData }: Props) {
       <div>
         <div className="flex items-end justify-between mb-1.5">
           <span className={label}>Platform usage</span>
-          <span className={`text-xs font-semibold ${isDark ? 'text-white' : 'text-gray-800'}`}>
+          <span className={`text-xs font-semibold ${isDark ? 'text-slate-100' : 'text-gray-800'}`}>
             {fmt(today.platformUsed)} / {fmt(today.platformLimit)}
           </span>
         </div>
@@ -181,7 +181,7 @@ export default function AiUsageWidget({ isDark, initialData }: Props) {
         )}
       </div>
 
-      <div className={`grid grid-cols-3 gap-2 pt-1 border-t ${isDark ? 'border-slate-700/60' : 'border-gray-100'}`}>
+      <div className={`grid grid-cols-3 gap-2 pt-1 border-t ${isDark ? 'border-slate-800' : 'border-gray-100'}`}>
         <div>
           <p className={label}>Company today</p>
           <p className={value}>{fmt(today.companyUsed)}</p>
@@ -197,7 +197,7 @@ export default function AiUsageWidget({ isDark, initialData }: Props) {
       </div>
 
       {topUsers.length > 0 && (
-        <div className={`pt-2 border-t space-y-1.5 ${isDark ? 'border-slate-700/60' : 'border-gray-100'}`}>
+        <div className={`pt-2 border-t space-y-1.5 ${isDark ? 'border-slate-800' : 'border-gray-100'}`}>
           <div className="flex items-center gap-1.5 mb-2">
             <Users size={11} className={isDark ? 'text-slate-500' : 'text-gray-400'} />
             <span className={`text-[11px] font-medium ${isDark ? 'text-slate-500' : 'text-gray-400'}`}>

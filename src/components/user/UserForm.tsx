@@ -135,7 +135,7 @@ function SectionCard({
           <Icon size={14} className={isDark ? 'text-slate-300' : 'text-violet-600'} />
         </div>
         <div>
-          <p className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>{title}</p>
+          <p className={`text-sm font-semibold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>{title}</p>
           <p className={`text-xs ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>{description}</p>
         </div>
       </div>
@@ -593,7 +593,7 @@ export function UserForm({
             <UserCog size={18} className={isDark ? 'text-slate-300' : 'text-violet-600'} />
           </div>
           <div>
-            <h1 className={`font-semibold text-base tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>{mode === 'add' ? 'Add New User' : 'Edit User'}</h1>
+            <h1 className={`font-semibold text-base tracking-tight ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>{mode === 'add' ? 'Add New User' : 'Edit User'}</h1>
             <p className={`text-xs ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>{mode === 'add' ? 'Create a new team member and assign their role.' : 'Update this team member\'s details and role.'}</p>
           </div>
         </div>
@@ -606,7 +606,7 @@ export function UserForm({
               <BreadcrumbItem>
                 <BreadcrumbLink
                   href="/team/personnel"
-                  className={`flex items-center gap-1 text-xs ${isDark ? 'text-slate-400 hover:text-white' : 'text-slate-500 hover:text-slate-900'}`}
+                  className={`flex items-center gap-1 text-xs ${isDark ? 'text-slate-400 hover:text-slate-100' : 'text-slate-500 hover:text-slate-900'}`}
                 >
                   <House size={12} /> Personnel
                 </BreadcrumbLink>
@@ -1381,7 +1381,7 @@ export function UserForm({
             <Button
               type="submit"
               disabled={isSubmitting || (mode === 'add' && usernameStatus === 'taken')}
-              className="flex items-center gap-2 bg-violet-600 hover:bg-violet-700 cursor-pointer"
+              className="flex items-center gap-2 bg-violet-600 hover:bg-violet-700 text-white cursor-pointer"
             >
               {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
               {mode === 'add' ? 'Add User' : 'Update User'}

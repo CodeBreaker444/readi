@@ -110,7 +110,7 @@ export default function MaintenanceLogbookClient({ canIntervene = false, canClos
   };
 
   return (
-    <div className={`${isDark ? 'bg-slate-900 text-white' : 'bg-slate-50 text-gray-900'} font-sans`}>
+    <div className={`${isDark ? 'bg-[#0a0e1a] text-slate-100' : 'bg-[#f4f6f9] text-gray-900'} font-sans`}>
       <style>{`
         @keyframes slide-up {
           from { opacity: 0; transform: translateY(16px); }
@@ -122,7 +122,7 @@ export default function MaintenanceLogbookClient({ canIntervene = false, canClos
       <div
         className={`top-0 z-10 backdrop-blur-md transition-colors ${
           isDark
-            ? "bg-slate-900/80 border-b border-slate-800 text-white"
+            ? "bg-[#0a0e1a]/80 border-b border-white/[0.06] text-slate-100"
             : "bg-white/80 border-b border-slate-200 text-slate-900 shadow-[0_1px_3px_rgba(0,0,0,0.06)]"
         } px-6 py-4`}
       >
@@ -132,7 +132,7 @@ export default function MaintenanceLogbookClient({ canIntervene = false, canClos
             <div>
               <h1
                 className={`font-semibold text-base tracking-tight ${
-                  isDark ? "text-white" : "text-slate-900"
+                  isDark ? "text-slate-100" : "text-slate-900"
                 }`}
               >
                 {t('systems.maintenanceLogbook.title')}
@@ -148,9 +148,9 @@ export default function MaintenanceLogbookClient({ canIntervene = false, canClos
               <Button
                 size="sm"
                 onClick={openNewTicketModal}
-                className={`h-8 cursor-pointer gap-1.5 text-xs font-semibold transition-all shadow-sm ${
+                className={`h-8 cursor-pointer gap-1.5 rounded-lg px-3.5 text-xs font-medium transition-all ${
                   isDark
-                    ? "bg-white hover:bg-white/90 text-black"
+                    ? "bg-violet-600 hover:bg-violet-500 text-white"
                     : "bg-violet-600 hover:bg-violet-700 text-white"
                 }`}
               >
@@ -164,7 +164,7 @@ export default function MaintenanceLogbookClient({ canIntervene = false, canClos
 
       <div
         className={`px-6 py-6 space-y-6 flex flex-col min-h-[calc(100vh-64px)] ${
-          isDark ? "bg-slate-800" : "bg-white"
+          isDark ? "bg-[#0f1320]" : "bg-white"
         }`}
       >
         <TicketStats tickets={tickets} isDark={isDark} />

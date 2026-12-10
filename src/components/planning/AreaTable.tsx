@@ -30,15 +30,15 @@ const AreaTable: React.FC<AreaTableProps> = ({ areas, onEdit, onDelete, isDark =
     `${center.lat.toFixed(6)}, ${center.lng.toFixed(6)}`;
 
   const thClass = `px-4 py-3 text-xs font-semibold uppercase tracking-wider text-center ${
-    isDark ? 'text-gray-300 bg-gray-800 border-gray-700' : 'text-gray-600 bg-gray-50 border-gray-200'
+    isDark ? 'text-gray-300 bg-slate-900 border-slate-800' : 'text-gray-600 bg-gray-50 border-gray-200'
   } border-b`;
 
   const tdClass = `px-4 py-3 text-sm text-center border-b ${
-    isDark ? 'text-gray-300 border-gray-700/60' : 'text-gray-700 border-gray-100'
+    isDark ? 'text-gray-300 border-slate-800' : 'text-gray-700 border-gray-100'
   }`;
 
   return (
-    <div className={`mt-4 rounded-xl overflow-hidden border ${isDark ? 'border-gray-700/60' : 'border-gray-200'}`}>
+    <div className={`mt-4 rounded-xl overflow-hidden border ${isDark ? 'border-slate-800' : 'border-gray-200'}`}>
       <table className="w-full border-collapse">
         <thead>
           <tr>
@@ -54,7 +54,7 @@ const AreaTable: React.FC<AreaTableProps> = ({ areas, onEdit, onDelete, isDark =
               <td
                 colSpan={4}
                 className={`px-4 py-6 text-center text-sm ${
-                  isDark ? 'text-gray-500 bg-gray-900' : 'text-gray-400 bg-white'
+                  isDark ? 'text-gray-500 bg-[#0c0f1a]' : 'text-gray-400 bg-white'
                 }`}
               >
                 <div className="flex flex-col items-center gap-2">
@@ -70,7 +70,7 @@ const AreaTable: React.FC<AreaTableProps> = ({ areas, onEdit, onDelete, isDark =
               <tr
                 key={area.id}
                 className={`transition-colors ${
-                  isDark ? 'bg-gray-900 hover:bg-gray-800/70' : 'bg-white hover:bg-gray-50'
+                  isDark ? 'bg-[#0c0f1a] hover:bg-slate-800/60' : 'bg-white hover:bg-gray-50'
                 }`}
               >
                 <td className={tdClass}>

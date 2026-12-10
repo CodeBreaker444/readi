@@ -9,6 +9,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { useTheme } from '@/components/useTheme';
+import { cn } from '@/lib/utils';
 import { Operation } from '@/config/types/operation';
 import { serialInList } from '@/lib/serial-number';
 import axios from 'axios';
@@ -88,6 +89,8 @@ export default function ImportOperationDialog({ open, onClose, onSaved }: Import
     const [organizations, setOrganizations] = useState<FlytbaseOrganization[]>([]);
     const [organizationId, setOrganizationId] = useState('');
     const [loadingOrgs, setLoadingOrgs] = useState(false);
+    // false: only orgs linked to the selected client; true: every org assigned to the user
+    const [showAllOrgs, setShowAllOrgs] = useState(false);
     const [fbWindow, setFbWindow] = useState('1440');
     const [flights, setFlights] = useState<FlytbaseFlight[]>([]);
     const [loadingFlights, setLoadingFlights] = useState(false);
@@ -231,16 +234,24 @@ export default function ImportOperationDialog({ open, onClose, onSaved }: Import
         [organizations, clientId],
     );
 
-    // Select the first linked org whenever the client (or org list) changes, and
-    // drop a selection that belongs to another client. A manual pick among the
-    // client's own orgs is kept.
+    // A different client starts again from its own organizations.
+    useEffect(() => {
+        setShowAllOrgs(false);
+    }, [clientId]);
+
+    // The list shown in the picker: the client's orgs, or every org assigned to the user.
+    const visibleOrganizations = showAllOrgs ? organizations : clientOrganizations;
+
+    // Select the first listed org whenever the client, the org list or the scope
+    // changes, and drop a selection that is no longer listed. A manual pick that is
+    // still listed is kept.
     useEffect(() => {
         setOrganizationId((prev) =>
-            clientOrganizations.some((o) => String(o.organization_id) === prev)
+            visibleOrganizations.some((o) => String(o.organization_id) === prev)
                 ? prev
-                : clientOrganizations[0] ? String(clientOrganizations[0].organization_id) : '',
+                : visibleOrganizations[0] ? String(visibleOrganizations[0].organization_id) : '',
         );
-    }, [clientOrganizations]);
+    }, [visibleOrganizations]);
 
     const clientPlannings = plannings
         .filter((p) => String(p.fk_client_id) === clientId)
@@ -350,7 +361,7 @@ export default function ImportOperationDialog({ open, onClose, onSaved }: Import
     function resetForm() {
         setStep(1); setImportedIds([]); setSkippedList([]);
         setClientId(''); setPlatform('FLYTBASE'); setLogFile(null);
-        setOrganizations([]); setOrganizationId(''); setLoadingOrgs(false);
+        setOrganizations([]); setOrganizationId(''); setLoadingOrgs(false); setShowAllOrgs(false);
         setVehicleId(''); setMissionCode(''); setCategoryId(''); setTypeId(''); setPlanId(''); setMissionPlanningId('');
         setOpType('OPEN'); setFlightMode('RC');
         setLucProcedureId(''); setLocation(''); setGroupLabel(''); setNotes(''); setPilotId(''); setVisualObserverIds([]);
@@ -534,10 +545,10 @@ export default function ImportOperationDialog({ open, onClose, onSaved }: Import
     return (
         <>
         <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-            <DialogContent className="sm:max-w-3xl md:max-w-4xl lg:max-w-5xl gap-0 p-0 overflow-hidden max-h-[90vh] flex flex-col">
-                <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
+            <DialogContent className={cn('sm:max-w-3xl md:max-w-4xl lg:max-w-5xl gap-0 p-0 overflow-hidden max-h-[90vh] flex flex-col', isDark && 'bg-[#0c0f1a] border-slate-800 text-slate-100')}>
+                <DialogHeader className={cn('px-6 pt-6 pb-4 border-b shrink-0', isDark && 'border-slate-800')}>
                     <DialogTitle className="flex items-center gap-2 text-base font-semibold">
-                        <FileUp className="h-5 w-5 text-violet-600" />
+                        <FileUp className="h-5 w-5 text-violet-600 dark:text-violet-400" />
                         {t(ns + '.dialogTitle')}
                     </DialogTitle>
                 </DialogHeader>
@@ -564,10 +575,12 @@ export default function ImportOperationDialog({ open, onClose, onSaved }: Import
                                 ns={ns}
                                 platform={platform}
                                 setPlatform={setPlatform}
-                                organizations={clientOrganizations}
+                                organizations={visibleOrganizations}
                                 organizationId={organizationId}
                                 setOrganizationId={setOrganizationId}
                                 loadingOrgs={loadingOrgs}
+                                showAllOrgs={showAllOrgs}
+                                onToggleShowAllOrgs={() => setShowAllOrgs((v) => !v)}
                                 fbWindow={fbWindow}
                                 setFbWindow={setFbWindow}
                                 loadingFlights={loadingFlights}
@@ -689,9 +702,10 @@ export default function ImportOperationDialog({ open, onClose, onSaved }: Import
                     </div>
                 </div>
 
-                <div className="px-6 py-4 border-t flex items-center justify-between shrink-0">
+                <div className={cn('px-6 py-4 border-t flex items-center justify-between shrink-0', isDark && 'border-slate-800')}>
                     <Button
                         variant="outline"
+                        className={isDark ? 'bg-slate-800 border-slate-700 text-slate-100 hover:bg-slate-600 hover:text-white' : ''}
                         onClick={() => setStep(step - 1)}
                         disabled={step === 1 || submitting}
                     >
@@ -711,7 +725,7 @@ export default function ImportOperationDialog({ open, onClose, onSaved }: Import
                         <Button
                             onClick={step === 5 ? handleSubmit : () => setStep(step + 1)}
                             disabled={!canNext() || submitting}
-                            className='bg-violet-600 hover:bg-violet-500 cursor-pointer'
+                            className='bg-violet-600 hover:bg-violet-500 text-white cursor-pointer'
                         >
                             {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
                             {step === 5 ? t(ns+'.buttons.import') : t(ns+'.buttons.next')}

@@ -31,7 +31,7 @@ export default function MissionCategoryForm({ onSubmit, isDark, initialData, mod
     }
   };
 
-  const inputClass = isDark ? 'bg-gray-800 border-gray-700 text-gray-100 placeholder:text-gray-500' : '';
+  const inputClass = isDark ? 'bg-gray-800 border-gray-700 text-gray-100 placeholder:text-slate-400' : '';
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4 pt-2">

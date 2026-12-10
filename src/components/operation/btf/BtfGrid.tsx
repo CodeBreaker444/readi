@@ -98,7 +98,7 @@ export function BtfGrid({ days, starts, cells, bestKey, view, todayKey, isDark, 
                 on
                   ? 'border-violet-600 bg-violet-600 text-white shadow-sm'
                   : isDark
-                    ? 'border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700'
+                    ? 'border-slate-800 bg-[#0c0f1a] text-slate-200 hover:bg-slate-800'
                     : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
               }`}
             >
@@ -121,7 +121,7 @@ export function BtfGrid({ days, starts, cells, bestKey, view, todayKey, isDark, 
             return (
               <div
                 key={day}
-                className={`items-center justify-between rounded-xl border px-3 py-2.5 ${day === activeDay ? 'flex' : 'flex ' + NARROW} ${isDark ? 'border-slate-700 bg-slate-800' : 'border-slate-200 bg-white'}`}
+                className={`items-center justify-between rounded-xl border px-3 py-2.5 ${day === activeDay ? 'flex' : 'flex ' + NARROW} ${isDark ? 'border-slate-800 bg-[#0c0f1a]' : 'border-slate-200 bg-white'}`}
               >
                 <div className="min-w-0">
                   <p className={`truncate text-sm font-semibold leading-tight ${isToday ? 'text-violet-600' : isDark ? 'text-slate-100' : 'text-slate-900'}`}>{dayTitle(day)}</p>
@@ -131,7 +131,7 @@ export function BtfGrid({ days, starts, cells, bestKey, view, todayKey, isDark, 
                   <span className={`text-xs font-medium ${muted}`}>{dayLabel(day, locale, { weekday: 'short' })}</span>
                   <span
                     className={`min-w-[28px] rounded-md px-1.5 py-0.5 text-center text-[13px] font-semibold tabular-nums ${
-                      isToday ? 'bg-violet-600 text-white' : isDark ? 'bg-slate-700 text-slate-200' : 'bg-slate-100 text-slate-700'
+                      isToday ? 'bg-violet-600 text-white' : isDark ? 'bg-slate-800 text-slate-200' : 'bg-slate-100 text-slate-700'
                     }`}
                   >
                     {Number(day.slice(8, 10))}
@@ -167,7 +167,7 @@ export function BtfGrid({ days, starts, cells, bestKey, view, todayKey, isDark, 
                           day === activeDay ? '' : NARROW,
                           isDark ? tone.dark : tone.light,
                           cell.past ? 'opacity-45' : '',
-                          best ? `ring-2 ring-violet-500 ring-offset-2 ${isDark ? 'ring-offset-slate-800' : 'ring-offset-white'}` : '',
+                          best ? `ring-2 ring-violet-500 ring-offset-2 ${isDark ? 'ring-offset-[#0c0f1a]' : 'ring-offset-white'}` : '',
                         ].join(' ')}
                       >
                         <span className="flex items-start justify-between gap-2">
@@ -194,7 +194,7 @@ export function BtfGrid({ days, starts, cells, bestKey, view, todayKey, isDark, 
                         {best && <Star size={14} className="absolute bottom-2 right-2 fill-violet-500 text-violet-500" />}
                       </button>
                     </PopoverTrigger>
-                    <PopoverContent align="center" className="w-72 p-0">
+                    <PopoverContent align="center" className="w-72 p-0 dark:bg-[#0c0f1a] dark:border-slate-800 dark:text-slate-100">
                       <CellDetail
                         title={`${dayLabel(day, locale, { weekday: 'long', month: 'short', day: 'numeric' })} · ${range} (${tzLabel})`}
                         summary={s}

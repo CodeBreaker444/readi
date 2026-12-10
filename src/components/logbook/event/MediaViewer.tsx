@@ -52,7 +52,7 @@ export function MediaViewer({ items, index, onIndexChange }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onIndexChange(null)}>
-      <DialogContent className="flex max-h-[95vh] flex-col gap-3 border-slate-700 bg-slate-950 p-3 text-slate-100 sm:max-w-5xl">
+      <DialogContent className="flex max-h-[95vh] flex-col gap-3 border-slate-800 bg-slate-950 p-3 text-slate-100 sm:max-w-5xl">
         <DialogTitle className="truncate pr-8 text-sm font-medium">{item?.file_name}</DialogTitle>
         <DialogDescription className="sr-only">{t('logbooks.eventLogbook.viewer.description')}</DialogDescription>
 

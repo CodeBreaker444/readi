@@ -49,8 +49,8 @@ export default function DFlightSettings() {
   const hasAuthMethod = (form.password.trim() !== '' || passwordSet) || (form.pfx_content !== '' || pfxPasswordSet);
   const validationError = !hasAuthMethod ? t('dflight.settings.toast.authRequired') : null;
 
-  const card  = isDark ? 'bg-slate-800/80 border-slate-700/60 shadow-sm' : 'bg-white border-gray-200 shadow-sm';
-  const inputCls = isDark ? 'bg-slate-900 border-slate-600 text-slate-200 placeholder:text-slate-500' : '';
+  const card  = isDark ? 'bg-[#0c0f1a] border-slate-800 shadow-sm' : 'bg-white border-gray-200 shadow-sm';
+  const inputCls = isDark ? 'bg-slate-950 border-slate-700 text-slate-200 placeholder:text-slate-400' : '';
   const labelCls = isDark ? 'text-slate-400' : 'text-gray-500';
 
   const set = (key: keyof FormState) => (e: React.ChangeEvent<HTMLInputElement>) =>
@@ -156,7 +156,7 @@ export default function DFlightSettings() {
             <Wifi className="h-4 w-4 text-violet-500" />
           </div>
           <div>
-            <h2 className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+            <h2 className={`text-sm font-semibold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
               {t('dflight.settings.title')}
             </h2>
             <p className={`text-xs ${labelCls}`}>{t('dflight.settings.subtitle')}</p>
@@ -166,7 +166,7 @@ export default function DFlightSettings() {
         {loading ? (
           <div className="space-y-3">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className={`h-9 rounded-lg animate-pulse ${isDark ? 'bg-slate-700' : 'bg-gray-100'}`} />
+              <div key={i} className={`h-9 rounded-lg animate-pulse ${isDark ? 'bg-slate-800' : 'bg-gray-100'}`} />
             ))}
           </div>
         ) : (

@@ -58,7 +58,7 @@ export default function MissionResultTable({ data, onDelete, onEdit, isDark }: M
                 key={headerGroup.id}
                 className={`border-b ${
                   isDark
-                    ? 'border-white/[0.06] hover:bg-transparent'
+                    ? 'border-slate-800 hover:bg-transparent'
                     : 'border-gray-100 hover:bg-transparent'
                 }`}
               >
@@ -83,7 +83,7 @@ export default function MissionResultTable({ data, onDelete, onEdit, isDark }: M
                   key={row.id}
                   className={`group transition-colors border-b ${
                     isDark
-                      ? 'border-white/[0.04] hover:bg-white/[0.03]'
+                      ? 'border-slate-800 hover:bg-white/[0.03]'
                       : 'border-gray-50 hover:bg-gray-50/50'
                   }`}
                 >
@@ -106,7 +106,7 @@ export default function MissionResultTable({ data, onDelete, onEdit, isDark }: M
                     <p className={`text-sm font-medium ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
                       {t('missionResult.table.emptyTitle')}
                     </p>
-                    <p className={`text-[11px] mt-1 ${isDark ? 'text-gray-600' : 'text-gray-400'}`}>
+                    <p className={`text-[11px] mt-1 ${isDark ? 'text-gray-400' : 'text-gray-400'}`}>
                       {t('missionResult.table.emptySubtitle')}
                     </p>
                   </div>
@@ -117,11 +117,11 @@ export default function MissionResultTable({ data, onDelete, onEdit, isDark }: M
         </Table>
       </div>
 
-      <div className={`border-t flex items-center justify-between px-3 ${isDark ? 'border-white/[0.06]' : 'border-gray-100'}`}>
+      <div className={`border-t flex items-center justify-between px-3 ${isDark ? 'border-slate-800' : 'border-gray-100'}`}>
         <ExportButtons
           filename={t('missionResult.table.exportFilename')}
-          headers={['ID', t('missionResult.table.colCode'), t('missionResult.table.colDescription')]}
-          rows={data.map(d => [d.id, d.code, d.description])}
+          headers={[t('missionResult.table.colCode'), t('missionResult.table.colDescription')]}
+          rows={data.map(d => [d.code, d.description])}
         />
         <TablePagination table={table} />
       </div>

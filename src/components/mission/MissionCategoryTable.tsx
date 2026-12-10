@@ -29,7 +29,7 @@ export default function MissionCategoryTable({ data, onDelete, onEdit, isDark }:
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id} className={`border-b ${isDark ? 'border-white/[0.06] hover:bg-transparent' : 'border-gray-100 hover:bg-transparent'}`}>
+              <TableRow key={headerGroup.id} className={`border-b ${isDark ? 'border-slate-800 hover:bg-transparent' : 'border-gray-100 hover:bg-transparent'}`}>
                 {headerGroup.headers.map((header) => (
                   <TableHead key={header.id} className={`h-10 px-5 text-[10px] font-semibold uppercase tracking-[0.08em] ${isDark ? 'text-gray-500 bg-white/[0.02]' : 'text-gray-400 bg-gray-50/60'}`}>
                     {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
@@ -41,7 +41,7 @@ export default function MissionCategoryTable({ data, onDelete, onEdit, isDark }:
           <TableBody>
             {table.getRowModel().rows.length ? (
               table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id} className={`group transition-colors border-b ${isDark ? 'border-white/[0.04] hover:bg-white/[0.03]' : 'border-gray-50 hover:bg-gray-50/50'}`}>
+                <TableRow key={row.id} className={`group transition-colors border-b ${isDark ? 'border-slate-800 hover:bg-white/[0.03]' : 'border-gray-50 hover:bg-gray-50/50'}`}>
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id} className="px-5 py-3">{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
                   ))}
@@ -55,7 +55,7 @@ export default function MissionCategoryTable({ data, onDelete, onEdit, isDark }:
                       <FolderOpen size={20} className="opacity-50" />
                     </div>
                     <p className={`text-sm font-medium ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>{t('missionCategory.table.emptyTitle')}</p>
-                    <p className={`text-[11px] mt-1 ${isDark ? 'text-gray-600' : 'text-gray-400'}`}>{t('missionCategory.table.emptySubtitle')}</p>
+                    <p className={`text-[11px] mt-1 ${isDark ? 'text-gray-400' : 'text-gray-400'}`}>{t('missionCategory.table.emptySubtitle')}</p>
                   </div>
                 </TableCell>
               </TableRow>
@@ -63,11 +63,11 @@ export default function MissionCategoryTable({ data, onDelete, onEdit, isDark }:
           </TableBody>
         </Table>
       </div>
-      <div className={`border-t flex items-center justify-between px-3 ${isDark ? 'border-white/[0.06]' : 'border-gray-100'}`}>
+      <div className={`border-t flex items-center justify-between px-3 ${isDark ? 'border-slate-800' : 'border-gray-100'}`}>
         <ExportButtons
           filename={t('missionCategory.table.exportFilename')}
-          headers={['ID', t('missionCategory.table.colCode'), t('missionCategory.table.colName'), t('missionCategory.table.colDescription')]}
-          rows={data.map(d => [d.id, d.code, d.name, d.description])}
+          headers={[t('missionCategory.table.colCode'), t('missionCategory.table.colName'), t('missionCategory.table.colDescription')]}
+          rows={data.map(d => [d.code, d.name, d.description])}
         />
         <TablePagination table={table} />
       </div>

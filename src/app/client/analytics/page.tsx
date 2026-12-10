@@ -160,7 +160,7 @@ function ContributionHeatmap({ data, isDark }: HeatmapProps) {
 function CustomTooltip({ active, payload, label, isDark }: any) {
   if (!active || !payload?.length) return null;
   return (
-    <div className={cn('px-3 py-2 rounded-lg border shadow-lg text-xs', isDark ? 'bg-[#1a1f2e] border-white/10 text-white' : 'bg-white border-slate-200 text-slate-900')}>
+    <div className={cn('px-3 py-2 rounded-lg border shadow-lg text-xs', isDark ? 'bg-[#1a1f2e] border-white/10 text-slate-100' : 'bg-white border-slate-200 text-slate-900')}>
       <p className="font-semibold mb-1">{label}</p>
       {payload.map((p: any) => (
         <p key={p.dataKey} style={{ color: p.fill }}>{p.name}: {p.value}</p>
@@ -188,7 +188,7 @@ export default function ClientAnalyticsPage() {
     isDark ? 'bg-[#1a1f2e] border-white/10' : 'bg-white border-slate-200 shadow-sm',
   );
 
-  const textMain = isDark ? 'text-white' : 'text-slate-900';
+  const textMain = isDark ? 'text-slate-100' : 'text-slate-900';
   const textSub  = isDark ? 'text-slate-400' : 'text-slate-500';
   const gridLine = isDark ? '#1e293b' : '#f1f5f9';
   const axisColor = isDark ? '#475569' : '#94a3b8';
@@ -209,7 +209,7 @@ export default function ClientAnalyticsPage() {
         className={cn(
           'top-0 z-10 backdrop-blur-md transition-colors px-4 sm:px-6 py-4 mb-6',
           isDark
-            ? 'bg-slate-900/80 border-b border-slate-800 text-white'
+            ? 'bg-slate-900/80 border-b border-slate-800 text-slate-100'
             : 'bg-white/80 border-b border-slate-200 text-slate-900 shadow-[0_1px_3px_rgba(0,0,0,0.06)]',
         )}
       >

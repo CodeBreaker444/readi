@@ -160,7 +160,7 @@ const MissionTemplateDashboard: React.FC<MissionTemplateDashboardProps> = ({
         <div className={`min-h-screen  ${isDark ? 'bg-slate-950' : 'bg-slate-50'}`}>
             <div
                 className={`top-0 z-10 backdrop-blur-md transition-colors ${isDark
-                    ? 'bg-slate-900/80 border-b border-slate-800 text-white'
+                    ? 'bg-[#0c0f1a] border-b border-slate-800 text-slate-100'
                     : 'bg-white/80 border-b border-slate-200 text-slate-900 shadow-[0_1px_3px_rgba(0,0,0,0.06)]'
                     } px-6 py-4`}
             >
@@ -168,7 +168,7 @@ const MissionTemplateDashboard: React.FC<MissionTemplateDashboardProps> = ({
                     <div className="flex items-center gap-3">
                         <div className="w-1 h-6 rounded-full bg-violet-600" />
                         <div>
-                            <h1 className={`font-semibold text-base tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                            <h1 className={`font-semibold text-base tracking-tight ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
                                 {t('planning.missionTemplate.title')}
                             </h1>
                             <p className={`text-xs ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
@@ -179,7 +179,7 @@ const MissionTemplateDashboard: React.FC<MissionTemplateDashboardProps> = ({
                 </div>
             </div>
 
-            <Card className={`m-4 ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white'}`}>
+            <Card className={`m-4 ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white'}`}>
                 <CardContent className="pt-5 pb-4">
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
 
@@ -187,7 +187,7 @@ const MissionTemplateDashboard: React.FC<MissionTemplateDashboardProps> = ({
                             <div className="space-y-2">
                                 <div className="flex items-center gap-2">
                                     <Label className={isDark ? 'text-slate-300' : ''}>{t('planning.form.client')}</Label>
-                                    <span className={`px-1.5 py-0.5 text-[10px] rounded-full ${isDark ? 'bg-slate-800 text-slate-500' : 'bg-slate-100 text-slate-500'}`}>
+                                    <span className={`px-1.5 py-0.5 text-[10px] rounded-full ${isDark ? 'bg-[#0c0f1a] text-slate-500' : 'bg-slate-100 text-slate-500'}`}>
                                         {clients.length}
                                     </span>
                                 </div>
@@ -195,13 +195,13 @@ const MissionTemplateDashboard: React.FC<MissionTemplateDashboardProps> = ({
                                     value={String(filters.clientId)}
                                     onValueChange={(v) => setFilters(p => ({ ...p, clientId: Number(v) }))}
                                 >
-                                    <SelectTrigger className={isDark ? 'bg-slate-800 border-slate-700 text-slate-200' : ''}>
+                                    <SelectTrigger className={isDark ? 'bg-[#0c0f1a] border-slate-800 text-slate-200' : ''}>
                                         <SelectValue placeholder={t('planning.missionTemplate.allClients')} />
                                     </SelectTrigger>
-                                    <SelectContent className={isDark ? 'bg-slate-800 border-slate-700' : ''}>
-                                        <SelectItem value="0" className={isDark ? 'text-slate-200 focus:bg-slate-700' : ''}>{t('planning.missionTemplate.allClients')}</SelectItem>
+                                    <SelectContent className={isDark ? 'bg-[#0c0f1a] border-slate-800 text-slate-200' : ''}>
+                                        <SelectItem value="0" className={isDark ? 'text-slate-200 focus:bg-slate-800 focus:text-slate-50 data-[highlighted]:bg-slate-800 data-[highlighted]:text-slate-50 data-[state=checked]:text-violet-300' : ''}>{t('planning.missionTemplate.allClients')}</SelectItem>
                                         {clients.map((c) => (
-                                            <SelectItem key={c.id} value={String(c.id)} className={isDark ? 'text-slate-200 focus:bg-slate-700' : ''}>
+                                            <SelectItem key={c.id} value={String(c.id)} className={isDark ? 'text-slate-200 focus:bg-slate-800 focus:text-slate-50 data-[highlighted]:bg-slate-800 data-[highlighted]:text-slate-50 data-[state=checked]:text-violet-300' : ''}>
                                                 {c.name}{!c.active && <span className="ml-1.5 text-[10px] text-orange-500 font-medium">(Inactive)</span>}
                                             </SelectItem>
                                         ))}
@@ -212,7 +212,7 @@ const MissionTemplateDashboard: React.FC<MissionTemplateDashboardProps> = ({
                             <div className="space-y-2">
                                 <div className="flex items-center gap-2">
                                     <Label className={isDark ? 'text-slate-300' : ''}>{t('planning.missionTemplate.pic')}</Label>
-                                    <span className={`px-1.5 py-0.5 text-[10px] rounded-full ${isDark ? 'bg-slate-800 text-slate-500' : 'bg-slate-100 text-slate-500'}`}>
+                                    <span className={`px-1.5 py-0.5 text-[10px] rounded-full ${isDark ? 'bg-[#0c0f1a] text-slate-500' : 'bg-slate-100 text-slate-500'}`}>
                                         {pilots.length}
                                     </span>
                                 </div>
@@ -220,13 +220,13 @@ const MissionTemplateDashboard: React.FC<MissionTemplateDashboardProps> = ({
                                     value={String(filters.pilotId)}
                                     onValueChange={(v) => setFilters(p => ({ ...p, pilotId: Number(v) }))}
                                 >
-                                    <SelectTrigger className={isDark ? 'bg-slate-800 border-slate-700 text-slate-200' : ''}>
+                                    <SelectTrigger className={isDark ? 'bg-[#0c0f1a] border-slate-800 text-slate-200' : ''}>
                                         <SelectValue placeholder={t('planning.missionTemplate.allPilots')} />
                                     </SelectTrigger>
-                                    <SelectContent className={isDark ? 'bg-slate-800 border-slate-700' : ''}>
-                                        <SelectItem value="0" className={isDark ? 'text-slate-200 focus:bg-slate-700' : ''}>{t('planning.missionTemplate.allPilots')}</SelectItem>
+                                    <SelectContent className={isDark ? 'bg-[#0c0f1a] border-slate-800 text-slate-200' : ''}>
+                                        <SelectItem value="0" className={isDark ? 'text-slate-200 focus:bg-slate-800 focus:text-slate-50 data-[highlighted]:bg-slate-800 data-[highlighted]:text-slate-50 data-[state=checked]:text-violet-300' : ''}>{t('planning.missionTemplate.allPilots')}</SelectItem>
                                         {pilots.map((p) => (
-                                            <SelectItem key={p.id} value={String(p.id)} className={isDark ? 'text-slate-200 focus:bg-slate-700' : ''}>
+                                            <SelectItem key={p.id} value={String(p.id)} className={isDark ? 'text-slate-200 focus:bg-slate-800 focus:text-slate-50 data-[highlighted]:bg-slate-800 data-[highlighted]:text-slate-50 data-[state=checked]:text-violet-300' : ''}>
                                                 {p.name}{!p.active && <span className="ml-1.5 text-[10px] text-orange-500 font-medium">(Inactive)</span>}
                                             </SelectItem>
                                         ))}
@@ -239,7 +239,7 @@ const MissionTemplateDashboard: React.FC<MissionTemplateDashboardProps> = ({
                             <div className="space-y-2">
                                 <div className="flex items-center gap-2">
                                     <Label className={isDark ? 'text-slate-300' : ''}>{t('planning.evaluation.evaluation')}</Label>
-                                    <span className={`px-1.5 py-0.5 text-[10px] rounded-full ${isDark ? 'bg-slate-800 text-slate-500' : 'bg-slate-100 text-slate-500'}`}>
+                                    <span className={`px-1.5 py-0.5 text-[10px] rounded-full ${isDark ? 'bg-[#0c0f1a] text-slate-500' : 'bg-slate-100 text-slate-500'}`}>
                                         {evaluations.length}
                                     </span>
                                 </div>
@@ -247,13 +247,13 @@ const MissionTemplateDashboard: React.FC<MissionTemplateDashboardProps> = ({
                                     value={String(filters.evaluationId)}
                                     onValueChange={(v) => setFilters(p => ({ ...p, evaluationId: Number(v) }))}
                                 >
-                                    <SelectTrigger className={isDark ? 'bg-slate-800 border-slate-700 text-slate-200' : ''}>
+                                    <SelectTrigger className={isDark ? 'bg-[#0c0f1a] border-slate-800 text-slate-200' : ''}>
                                         <SelectValue placeholder={t('planning.missionTemplate.allEvaluations')} />
                                     </SelectTrigger>
-                                    <SelectContent className={isDark ? 'bg-slate-800 border-slate-700' : ''}>
-                                        <SelectItem value="0" className={isDark ? 'text-slate-200 focus:bg-slate-700' : ''}>{t('planning.missionTemplate.allEvaluations')}</SelectItem>
+                                    <SelectContent className={isDark ? 'bg-[#0c0f1a] border-slate-800 text-slate-200' : ''}>
+                                        <SelectItem value="0" className={isDark ? 'text-slate-200 focus:bg-slate-800 focus:text-slate-50 data-[highlighted]:bg-slate-800 data-[highlighted]:text-slate-50 data-[state=checked]:text-violet-300' : ''}>{t('planning.missionTemplate.allEvaluations')}</SelectItem>
                                         {evaluations.map((ev) => (
-                                            <SelectItem key={ev.id} value={String(ev.id)} className={isDark ? 'text-slate-200 focus:bg-slate-700' : ''}>
+                                            <SelectItem key={ev.id} value={String(ev.id)} className={isDark ? 'text-slate-200 focus:bg-slate-800 focus:text-slate-50 data-[highlighted]:bg-slate-800 data-[highlighted]:text-slate-50 data-[state=checked]:text-violet-300' : ''}>
                                                 EVAL_{ev.id}{!ev.active && <span className="ml-1.5 text-[10px] text-orange-500 font-medium">(Inactive)</span>}
                                             </SelectItem>
                                         ))}
@@ -268,14 +268,14 @@ const MissionTemplateDashboard: React.FC<MissionTemplateDashboardProps> = ({
                                         type="date"
                                         value={filters.dateStart}
                                         onChange={(e) => setFilters(p => ({ ...p, dateStart: e.target.value }))}
-                                        className={`flex-1 ${isDark ? 'bg-slate-800 border-slate-700 text-slate-200' : ''}`}
+                                        className={`flex-1 ${isDark ? 'bg-[#0c0f1a] border-slate-800 text-slate-200' : ''}`}
                                     />
                                     <span className={`text-xs ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>{t('planning.missionTemplate.to')}</span>
                                     <Input
                                         type="date"
                                         value={filters.dateEnd}
                                         onChange={(e) => setFilters(p => ({ ...p, dateEnd: e.target.value }))}
-                                        className={`flex-1 ${isDark ? 'bg-slate-800 border-slate-700 text-slate-200' : ''}`}
+                                        className={`flex-1 ${isDark ? 'bg-[#0c0f1a] border-slate-800 text-slate-200' : ''}`}
                                     />
                                 </div>
                             </div>
@@ -285,7 +285,7 @@ const MissionTemplateDashboard: React.FC<MissionTemplateDashboardProps> = ({
                             <div className="space-y-2">
                                 <div className="flex items-center gap-2">
                                     <Label className={isDark ? 'text-slate-300' : ''}>{t('planning.evaluation.linkedFlightRequests')}</Label>
-                                    <span className={`px-1.5 py-0.5 text-[10px] rounded-full ${isDark ? 'bg-slate-800 text-slate-500' : 'bg-slate-100 text-slate-500'}`}>
+                                    <span className={`px-1.5 py-0.5 text-[10px] rounded-full ${isDark ? 'bg-[#0c0f1a] text-slate-500' : 'bg-slate-100 text-slate-500'}`}>
                                         {plannings.length}
                                     </span>
                                 </div>
@@ -293,13 +293,13 @@ const MissionTemplateDashboard: React.FC<MissionTemplateDashboardProps> = ({
                                     value={String(filters.planningId)}
                                     onValueChange={(v) => setFilters(p => ({ ...p, planningId: Number(v) }))}
                                 >
-                                    <SelectTrigger className={isDark ? 'bg-slate-800 border-slate-700 text-slate-200' : ''}>
+                                    <SelectTrigger className={isDark ? 'bg-[#0c0f1a] border-slate-800 text-slate-200' : ''}>
                                         <SelectValue placeholder={t('planning.missionTemplate.allPlannings')} />
                                     </SelectTrigger>
-                                    <SelectContent className={isDark ? 'bg-slate-800 border-slate-700' : ''}>
-                                        <SelectItem value="0" className={isDark ? 'text-slate-200 focus:bg-slate-700' : ''}>{t('planning.missionTemplate.allPlannings')}</SelectItem>
+                                    <SelectContent className={isDark ? 'bg-[#0c0f1a] border-slate-800 text-slate-200' : ''}>
+                                        <SelectItem value="0" className={isDark ? 'text-slate-200 focus:bg-slate-800 focus:text-slate-50 data-[highlighted]:bg-slate-800 data-[highlighted]:text-slate-50 data-[state=checked]:text-violet-300' : ''}>{t('planning.missionTemplate.allPlannings')}</SelectItem>
                                         {plannings.map((pl) => (
-                                            <SelectItem key={pl.id} value={String(pl.id)} className={isDark ? 'text-slate-200 focus:bg-slate-700' : ''}>
+                                            <SelectItem key={pl.id} value={String(pl.id)} className={isDark ? 'text-slate-200 focus:bg-slate-800 focus:text-slate-50 data-[highlighted]:bg-slate-800 data-[highlighted]:text-slate-50 data-[state=checked]:text-violet-300' : ''}>
                                                 {pl.name}{!pl.active && <span className="ml-1.5 text-[10px] text-orange-500 font-medium">(Inactive)</span>}
                                             </SelectItem>
                                         ))}
@@ -324,7 +324,7 @@ const MissionTemplateDashboard: React.FC<MissionTemplateDashboardProps> = ({
                 </CardContent>
             </Card>
 
-            <Card className={`m-4 ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white'}`}>
+            <Card className={`m-4 ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white'}`}>
                 <CardContent className="pt-4">
                     <div className="flex items-center justify-between mb-3">
                         <div className="flex items-center gap-2">
@@ -361,7 +361,7 @@ const MissionTemplateDashboard: React.FC<MissionTemplateDashboardProps> = ({
                                         key={hg.id}
                                         className={
                                             isDark
-                                                ? 'bg-slate-900/50 border-slate-800 hover:bg-transparent'
+                                                ? 'bg-slate-950 border-slate-800 hover:bg-transparent'
                                                 : 'bg-slate-50 hover:bg-slate-50'
                                         }
                                     >
@@ -391,7 +391,7 @@ const MissionTemplateDashboard: React.FC<MissionTemplateDashboardProps> = ({
                                         >
                                             {columns.map((_, j) => (
                                                 <TableCell key={j} className="px-3 py-2">
-                                                    <Skeleton className="h-4 w-full" />
+                                                    <Skeleton className={`h-4 w-full ${isDark ? "bg-slate-800" : ""}`} />
                                                 </TableCell>
                                             ))}
                                         </TableRow>

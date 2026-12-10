@@ -6,9 +6,9 @@ const COLUMN_WIDTHS = ["w-28", "w-20", "w-24", "w-16", "w-20", "w-20", "w-20", "
 
 export const MaintenanceTableSkeleton = () => {
   const { isDark } = useTheme();
-  const bar = isDark ? "bg-slate-700" : "bg-slate-100";
-  const barStrong = isDark ? "bg-slate-600" : "bg-slate-200";
-  const divider = isDark ? "border-slate-700" : "border-slate-200";
+  const bar = isDark ? "bg-white/[0.06]" : "bg-slate-100";
+  const barStrong = isDark ? "bg-white/[0.10]" : "bg-slate-200";
+  const divider = isDark ? "border-white/[0.08]" : "border-slate-200";
 
   return (
     <div>
@@ -18,8 +18,8 @@ export const MaintenanceTableSkeleton = () => {
         <div className={`h-11 w-80 rounded-xl border animate-pulse ${divider} ${bar}`} />
       </div>
 
-      <div className={`rounded-xl border overflow-hidden ${isDark ? "bg-slate-800 border-slate-700" : "bg-white border-slate-200"}`}>
-        <div className={`flex items-center gap-4 px-3 h-10 border-b ${divider} ${isDark ? "bg-slate-900" : "bg-slate-50"}`}>
+      <div className={`rounded-xl border overflow-hidden ${isDark ? "bg-[#0f1320] border-white/[0.08]" : "bg-white border-slate-200"}`}>
+        <div className={`flex items-center gap-4 px-3 h-10 border-b ${divider} ${isDark ? "bg-[#0a0e1a]" : "bg-[#f4f6f9]"}`}>
           {COLUMN_WIDTHS.map((w, i) => (
             <div key={i} className={`h-2.5 rounded-full animate-pulse flex-1 max-w-24 ${barStrong}`} />
           ))}

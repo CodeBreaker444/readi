@@ -23,7 +23,7 @@ import { ArrowUpDown } from "lucide-react";
         </button>
       ),
       cell: ({ row }) => (
-        <span className="font-medium text-gray-900 dark:text-white">
+        <span className="font-medium text-gray-900 dark:text-slate-100">
           {row.getValue('id')}
         </span>
       ),

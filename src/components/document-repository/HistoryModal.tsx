@@ -89,10 +89,10 @@ export default function HistoryModal({ open, onClose, document }: Props) {
   return (
     <Dialog open={open} onOpenChange={(val) => !val && onClose()}>
       <DialogContent className={`w-[95vw] sm:max-w-xl p-0 overflow-hidden flex flex-col max-h-[90vh] rounded-xl
-        ${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-200'}`}>
+        ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200'}`}>
 
-        <DialogHeader className={`px-6 py-4 border-b ${isDark ? 'border-slate-700/60' : 'border-gray-100'}`}>
-          <DialogTitle className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+        <DialogHeader className={`px-6 py-4 border-b ${isDark ? 'border-slate-800' : 'border-gray-100'}`}>
+          <DialogTitle className={`text-lg font-semibold ${isDark ? 'text-slate-100' : 'text-gray-900'}`}>
             Revision History
           </DialogTitle>
           <DialogDescription className={`truncate text-xs mt-0.5 ${isDark ? 'text-slate-500' : 'text-gray-400'}`}>
@@ -105,18 +105,18 @@ export default function HistoryModal({ open, onClose, document }: Props) {
 
             {loading && Array.from({ length: 3 }).map((_, i) => (
               <div key={i} className={`flex items-start gap-4 rounded-xl border p-4
-                ${isDark ? 'border-slate-700/60 bg-slate-700/30' : 'border-gray-100 bg-gray-50/50'}`}>
-                <Skeleton className={`h-10 w-10 rounded-full shrink-0 ${isDark ? 'bg-slate-600' : 'bg-gray-200'}`} />
+                ${isDark ? 'border-slate-800 bg-slate-900/40' : 'border-gray-100 bg-gray-50/50'}`}>
+                <Skeleton className={`h-10 w-10 rounded-full shrink-0 ${isDark ? 'bg-slate-800' : 'bg-gray-200'}`} />
                 <div className="flex-1 space-y-2">
                   <div className="flex gap-2">
-                    <Skeleton className={`h-5 w-12 rounded ${isDark ? 'bg-slate-600' : 'bg-gray-200'}`} />
-                    <Skeleton className={`h-5 w-16 rounded ${isDark ? 'bg-slate-600' : 'bg-gray-200'}`} />
+                    <Skeleton className={`h-5 w-12 rounded ${isDark ? 'bg-slate-800' : 'bg-gray-200'}`} />
+                    <Skeleton className={`h-5 w-16 rounded ${isDark ? 'bg-slate-800' : 'bg-gray-200'}`} />
                   </div>
-                  <Skeleton className={`h-4 w-3/4 rounded ${isDark ? 'bg-slate-600' : 'bg-gray-200'}`} />
-                  <Skeleton className={`h-10 w-full rounded-md ${isDark ? 'bg-slate-600' : 'bg-gray-200'}`} />
+                  <Skeleton className={`h-4 w-3/4 rounded ${isDark ? 'bg-slate-800' : 'bg-gray-200'}`} />
+                  <Skeleton className={`h-10 w-full rounded-md ${isDark ? 'bg-slate-800' : 'bg-gray-200'}`} />
                   <div className="flex gap-4">
-                    <Skeleton className={`h-3 w-20 rounded ${isDark ? 'bg-slate-600' : 'bg-gray-200'}`} />
-                    <Skeleton className={`h-3 w-16 rounded ${isDark ? 'bg-slate-600' : 'bg-gray-200'}`} />
+                    <Skeleton className={`h-3 w-20 rounded ${isDark ? 'bg-slate-800' : 'bg-gray-200'}`} />
+                    <Skeleton className={`h-3 w-16 rounded ${isDark ? 'bg-slate-800' : 'bg-gray-200'}`} />
                   </div>
                 </div>
               </div>
@@ -134,7 +134,7 @@ export default function HistoryModal({ open, onClose, document }: Props) {
                 key={rev.rev_id}
                 className={`flex flex-col sm:flex-row items-start gap-4 rounded-xl border p-4 transition-all
                   ${isDark
-                    ? 'border-slate-700/60 bg-slate-700/30 hover:bg-slate-700/50'
+                    ? 'border-slate-800 bg-slate-900/40 hover:bg-slate-700/20'
                     : 'border-gray-100 bg-white hover:shadow-sm'
                   }`}
               >
@@ -142,7 +142,7 @@ export default function HistoryModal({ open, onClose, document }: Props) {
                   <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full
                     font-bold text-sm border shadow-sm
                     ${isDark
-                      ? 'bg-slate-600 border-slate-500 text-slate-200'
+                      ? 'bg-slate-800 border-slate-700 text-slate-200'
                       : 'bg-blue-50 border-blue-100 text-blue-600'
                     }`}>
                     {revisions.length - i}
@@ -157,7 +157,7 @@ export default function HistoryModal({ open, onClose, document }: Props) {
                 <div className="flex-1 min-w-0 w-full">
                   <div className="flex items-center gap-2 mb-1.5">
                     <Badge variant="secondary" className={`font-mono font-bold tracking-tighter text-xs
-                      ${isDark ? 'bg-slate-600 text-slate-200 border-slate-500' : 'bg-gray-100 text-gray-700 border-gray-200'}`}>
+                      ${isDark ? 'bg-slate-800 text-slate-200 border-slate-700' : 'bg-gray-100 text-gray-700 border-gray-200'}`}>
                       {rev.version_label || 'v1.0'}
                     </Badge>
                     {i === 0 && (
@@ -177,7 +177,7 @@ export default function HistoryModal({ open, onClose, document }: Props) {
 
                   {rev.change_log && (
                     <div className={`mt-2 rounded px-3 py-2 border-l-2 border-violet-500/40
-                      ${isDark ? 'bg-slate-600/40' : 'bg-gray-50'}`}>
+                      ${isDark ? 'bg-slate-950' : 'bg-gray-50'}`}>
                       <p className={`text-xs italic ${isDark ? 'text-slate-400' : 'text-gray-500'}`}>
                         &ldquo;{rev.change_log}&rdquo;
                       </p>
@@ -192,7 +192,7 @@ export default function HistoryModal({ open, onClose, document }: Props) {
                     </span>
                     {rev.file_size != null && (
                       <span className={`px-1.5 py-0.5 rounded italic
-                        ${isDark ? 'bg-slate-600 text-slate-400' : 'bg-gray-100 text-gray-500'}`}>
+                        ${isDark ? 'bg-slate-800 text-slate-400' : 'bg-gray-100 text-gray-500'}`}>
                         {rev.file_size < 1024 * 1024
                           ? `${(rev.file_size / 1024).toFixed(1)} KB`
                           : `${(rev.file_size / (1024 * 1024)).toFixed(1)} MB`}
@@ -210,13 +210,13 @@ export default function HistoryModal({ open, onClose, document }: Props) {
           </div>
         </ScrollArea>
 
-        <div className={`px-6 py-4 border-t ${isDark ? 'border-slate-700/60 bg-slate-800/60' : 'border-gray-100 bg-gray-50/50'}`}>
+        <div className={`px-6 py-4 border-t ${isDark ? 'border-slate-800 bg-[#0c0f1a]' : 'border-gray-100 bg-gray-50/50'}`}>
           <Button
             variant="outline"
             onClick={onClose}
             className={`w-full
               ${isDark
-                ? 'border-slate-600 text-slate-300 hover:bg-slate-700 hover:text-slate-100'
+                ? 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-slate-100'
                 : 'border-gray-200 text-gray-700 hover:bg-gray-50'
               }`}
           >

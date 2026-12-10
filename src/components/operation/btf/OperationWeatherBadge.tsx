@@ -35,7 +35,7 @@ const TONES = {
   go: { light: 'border-emerald-200 bg-emerald-50 text-emerald-900', dark: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-100', dot: 'bg-emerald-500' },
   marginal: { light: 'border-amber-200 bg-amber-50 text-amber-900', dark: 'border-amber-500/30 bg-amber-500/10 text-amber-100', dot: 'bg-amber-400' },
   nogo: { light: 'border-rose-200 bg-rose-50 text-rose-900', dark: 'border-rose-500/30 bg-rose-500/10 text-rose-100', dot: 'bg-rose-500' },
-  night: { light: 'border-slate-200 bg-slate-100 text-slate-700', dark: 'border-slate-600 bg-slate-800 text-slate-300', dot: 'bg-slate-400' },
+  night: { light: 'border-slate-200 bg-slate-100 text-slate-700', dark: 'border-slate-700 bg-[#0c0f1a] text-slate-300', dot: 'bg-slate-400' },
 } as const
 
 function validCoord(v: string, max: number): number | null {
@@ -121,7 +121,7 @@ export function OperationWeatherBadge({ start, end, lat, lng, fallback, toolId, 
   if (!start) return null
 
   const row = (children: React.ReactNode) => (
-    <div className={`flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs ${isDark ? 'border-slate-600 bg-slate-700/30' : 'border-slate-200 bg-slate-50/60'} ${muted}`}>{children}</div>
+    <div className={`flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs ${isDark ? 'border-slate-800 bg-slate-950' : 'border-slate-200 bg-slate-50/60'} ${muted}`}>{children}</div>
   )
 
   if (!coords) {

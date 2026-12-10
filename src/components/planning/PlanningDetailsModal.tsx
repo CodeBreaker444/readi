@@ -9,6 +9,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Planning } from "@/config/types/evaluation-planning";
+import { cn } from "@/lib/utils";
 import PlanningStatusBadge from "./StatusBadge";
 
 interface PlanningDetailsModalProps {
@@ -44,14 +45,14 @@ export default function PlanningDetailsModal({
 
   const renderField = (field: any) => (
     <div key={field.label} className="grid grid-cols-3 items-center gap-2">
-      <Label className="text-right text-sm font-medium text-muted-foreground">
+      <Label className={cn("text-right text-sm font-medium", isDark ? "text-slate-400" : "text-muted-foreground")}>
         {field.label}
       </Label>
       <div className="col-span-2">
         {field.badge ? (
           <PlanningStatusBadge status={field.value} isDark={isDark} />
         ) : (
-          <p className="text-sm">{field.value}</p>
+          <p className={cn("text-sm", isDark && "text-slate-100")}>{field.value}</p>
         )}
       </div>
     </div>
@@ -59,31 +60,31 @@ export default function PlanningDetailsModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-3xl max-h-[85vh] overflow-y-auto">
+      <DialogContent className={cn("sm:max-w-3xl max-h-[85vh] overflow-y-auto", isDark && "bg-[#0c0f1a] border-slate-700 text-slate-100")}>
         <DialogHeader>
-          <DialogTitle>Planning Details</DialogTitle>
+          <DialogTitle className={isDark ? "text-slate-100" : ""}>Planning Details</DialogTitle>
         </DialogHeader>
 
         <div className="space-y-3">
-          <p className="text-sm font-medium text-muted-foreground">Basic Information</p>
+          <p className={cn("text-sm font-medium", isDark ? "text-slate-400" : "text-muted-foreground")}>Basic Information</p>
           <div className="grid grid-cols-2 gap-3">
             {fields.slice(0, 5).map(renderField)}
           </div>
         </div>
 
-        <Separator />
+        <Separator className={isDark ? "bg-slate-600" : ""} />
 
         <div className="space-y-3">
-          <p className="text-sm font-medium text-muted-foreground">People & Dates</p>
+          <p className={cn("text-sm font-medium", isDark ? "text-slate-400" : "text-muted-foreground")}>People & Dates</p>
           <div className="grid grid-cols-2 gap-3">
             {fields.slice(5, 9).map(renderField)}
           </div>
         </div>
 
-        <Separator />
+        <Separator className={isDark ? "bg-slate-600" : ""} />
 
         <div className="space-y-3">
-          <p className="text-sm font-medium text-muted-foreground">Status & Procedure Information</p>
+          <p className={cn("text-sm font-medium", isDark ? "text-slate-400" : "text-muted-foreground")}>Status & Procedure Information</p>
           <div className="grid grid-cols-2 gap-3">
             {fields.slice(9).map(renderField)}
           </div>

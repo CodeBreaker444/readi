@@ -214,7 +214,7 @@ export function EventWebhookSettings({ open, onOpenChange }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-4xl border-slate-200 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-4xl border-slate-200 bg-white text-slate-900 dark:border-slate-800 dark:bg-[#0c0f1a] dark:text-slate-100">
         <DialogHeader>
           <DialogTitle>{w('title')}</DialogTitle>
           <DialogDescription>{w('description')}</DialogDescription>
@@ -228,7 +228,7 @@ export function EventWebhookSettings({ open, onOpenChange }: Props) {
             </p>
             <p className="text-xs text-slate-500 dark:text-slate-400">{w('secretHint')}</p>
             <div className="flex gap-2">
-              <code className="flex-1 break-all rounded bg-white dark:bg-slate-900 px-2 py-1.5 text-xs">{secret}</code>
+              <code className="flex-1 break-all rounded bg-white dark:bg-[#0c0f1a] px-2 py-1.5 text-xs">{secret}</code>
               <Button
                 size="sm"
                 variant="outline"
@@ -250,11 +250,11 @@ export function EventWebhookSettings({ open, onOpenChange }: Props) {
           <div className="space-y-4">
             <div className="space-y-1.5">
               <Label>{w('name')}</Label>
-              <Input className="border-slate-200 bg-white text-slate-800 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200" value={form.name} maxLength={100} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+              <Input className="border-slate-200 bg-white text-slate-800 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200" value={form.name} maxLength={100} onChange={(e) => setForm({ ...form, name: e.target.value })} />
             </div>
             <div className="space-y-1.5">
               <Label>{w('url')}</Label>
-              <Input className="border-slate-200 bg-white text-slate-800 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200"
+              <Input className="border-slate-200 bg-white text-slate-800 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200"
                 value={form.url}
                 placeholder="https://client.example.com/hooks/readi"
                 onChange={(e) => setForm({ ...form, url: e.target.value })}
@@ -263,10 +263,10 @@ export function EventWebhookSettings({ open, onOpenChange }: Props) {
             <div className="space-y-1.5">
               <Label>{w('client')}</Label>
               <Select value={form.client_id} onValueChange={(v) => setForm({ ...form, client_id: v })}>
-                <SelectTrigger className="w-full border-slate-200 bg-white text-slate-800 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
+                <SelectTrigger className="w-full border-slate-200 bg-white text-slate-800 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="border-slate-200 bg-white text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+                <SelectContent className="border-slate-200 bg-white text-slate-800 dark:border-slate-800 dark:bg-[#0c0f1a] dark:text-slate-200">
                   <SelectItem value="__all__">{w('allClients')}</SelectItem>
                   {clients.map((c) => (
                     <SelectItem key={c.client_id} value={String(c.client_id)} disabled={isClientInactive(c.client_active)}>
@@ -298,7 +298,7 @@ export function EventWebhookSettings({ open, onOpenChange }: Props) {
               <Switch checked={form.is_active} onCheckedChange={(v) => setForm({ ...form, is_active: v })} />
               {w('active')}
             </label>
-            <div className="flex justify-end gap-2 border-t border-slate-200 pt-3 dark:border-slate-700">
+            <div className="flex justify-end gap-2 border-t border-slate-200 pt-3 dark:border-slate-800">
               <Button variant="outline" onClick={() => setForm(null)} disabled={saving}>
                 {w('cancel')}
               </Button>
@@ -318,7 +318,7 @@ export function EventWebhookSettings({ open, onOpenChange }: Props) {
               <div className="relative max-w-xs flex-1">
                 <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
                 <Input
-                  className="h-8 border-slate-200 bg-white pl-8 text-xs text-slate-800 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200"
+                  className="h-8 border-slate-200 bg-white pl-8 text-xs text-slate-800 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200"
                   value={search}
                   placeholder={w('search')}
                   onChange={(e) => {
@@ -337,7 +337,7 @@ export function EventWebhookSettings({ open, onOpenChange }: Props) {
             {loading ? (
               <ul className="space-y-1.5">
                 {[0, 1, 2, 3].map((i) => (
-                  <li key={i} className="space-y-2 rounded-lg border border-slate-200 p-2 dark:border-slate-700">
+                  <li key={i} className="space-y-2 rounded-lg border border-slate-200 p-2 dark:border-slate-800">
                     <Skeleton className="h-4 w-1/3" />
                     <Skeleton className="h-3 w-2/3" />
                   </li>
@@ -348,14 +348,14 @@ export function EventWebhookSettings({ open, onOpenChange }: Props) {
             ) : (
               <ul className="space-y-1.5">
                 {pagedHooks.map((hook) => (
-                  <li key={hook.webhook_id} className="rounded-lg border border-slate-200 p-2 dark:border-slate-700">
+                  <li key={hook.webhook_id} className="rounded-lg border border-slate-200 p-2 dark:border-slate-800">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0 flex-1 text-left">
                         <p className="flex items-center gap-2 text-sm font-medium">
                           {hook.name}
                           <span
                             className={`rounded-full px-1.5 py-0.5 text-[10px] ${
-                              hook.is_active ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' : 'bg-slate-200 text-slate-500 dark:bg-slate-700 dark:text-slate-300'
+                              hook.is_active ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' : 'bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-300'
                             }`}
                           >
                             {hook.is_active ? w('active') : '—'}
@@ -433,7 +433,7 @@ export function EventWebhookSettings({ open, onOpenChange }: Props) {
             </div>
 
             {!loading && filteredHooks.length > PAGE_SIZE && (
-              <div className="flex items-center justify-between gap-2 border-t border-slate-200 pt-2 text-xs text-slate-500 dark:border-slate-700 dark:text-slate-400">
+              <div className="flex items-center justify-between gap-2 border-t border-slate-200 pt-2 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
                 <Button size="sm" variant="ghost" className="h-7 gap-1 px-2" disabled={safePage === 0} onClick={() => setPage(safePage - 1)}>
                   <ChevronLeft className="h-3.5 w-3.5" />
                   {t('operations.newOperation.drone.pagePrevious')}
@@ -449,7 +449,7 @@ export function EventWebhookSettings({ open, onOpenChange }: Props) {
         )}
 
         <AlertDialog open={!!deleteTarget} onOpenChange={(v) => !v && busyId === null && setDeleteTarget(null)}>
-          <AlertDialogContent className="border-slate-200 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+          <AlertDialogContent className="border-slate-200 bg-white text-slate-900 dark:border-slate-800 dark:bg-[#0c0f1a] dark:text-slate-100">
             <AlertDialogHeader>
               <AlertDialogTitle>{w('deleteTitle')}</AlertDialogTitle>
               <AlertDialogDescription className="text-slate-500 dark:text-slate-400">
@@ -459,7 +459,7 @@ export function EventWebhookSettings({ open, onOpenChange }: Props) {
             <AlertDialogFooter>
               <AlertDialogCancel
                 disabled={busyId !== null}
-                className="border-slate-200 bg-white text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                className="border-slate-200 bg-white text-slate-800 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200"
               >
                 {w('cancel')}
               </AlertDialogCancel>

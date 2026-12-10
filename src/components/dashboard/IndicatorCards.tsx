@@ -109,14 +109,14 @@ const IndicatorCards: React.FC<IndicatorCardsProps> = ({ dataByArea, isDark = fa
 
           {/* Area divider */}
           <div className="flex items-center gap-3 mb-4">
-            <div className={cn('h-px flex-1', isDark ? 'bg-slate-700/60' : 'bg-gray-200')} />
+            <div className={cn('h-px flex-1', isDark ? 'bg-slate-800' : 'bg-gray-200')} />
             <span className={cn(
               'text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full',
               isDark ? 'bg-violet-500/10 text-violet-400 ring-1 ring-violet-500/25' : 'bg-violet-50 text-violet-600 ring-1 ring-violet-200'
             )}>
               {area}
             </span>
-            <div className={cn('h-px flex-1', isDark ? 'bg-slate-700/60' : 'bg-gray-200')} />
+            <div className={cn('h-px flex-1', isDark ? 'bg-slate-800' : 'bg-gray-200')} />
           </div>
 
           {/* Cards grid */}
@@ -129,7 +129,7 @@ const IndicatorCards: React.FC<IndicatorCardsProps> = ({ dataByArea, isDark = fa
               return (
                 <div key={i} className={cn(
                   'rounded-xl border flex flex-col overflow-hidden transition-shadow hover:shadow-md',
-                  isDark ? 'bg-slate-800/80 border-slate-700/60' : 'bg-white border-gray-200'
+                  isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200'
                 )}>
                   {/* Top accent */}
                   <div className={cn('h-0.5 w-full', cfg.dot)} />
@@ -155,7 +155,7 @@ const IndicatorCards: React.FC<IndicatorCardsProps> = ({ dataByArea, isDark = fa
                     <div className={cn('grid grid-cols-2 divide-x rounded-lg overflow-hidden', isDark ? 'divide-slate-700 bg-slate-700/30' : 'divide-gray-100 bg-gray-50')}>
                       <div className="px-3 py-2 flex flex-col gap-0.5">
                         <span className={cn('text-[9px] font-bold uppercase tracking-widest', isDark ? 'text-slate-500' : 'text-gray-400')}>{t('shi.indicatorCards.value')}</span>
-                        <span className={cn('text-sm font-bold tabular-nums', isDark ? 'text-white' : 'text-gray-900')}>
+                        <span className={cn('text-sm font-bold tabular-nums', isDark ? 'text-slate-100' : 'text-gray-900')}>
                           {ind.value}{ind.unit || ''}
                         </span>
                       </div>

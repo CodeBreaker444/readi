@@ -13,14 +13,14 @@ export default function SectionCard({ title, isDark, className, action, children
     return (
         <div className={cn(
             'rounded-xl border flex flex-col',
-            isDark ? 'bg-slate-800/80 border-slate-700/60' : 'bg-white border-gray-200',
+            isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200',
             className
         )}>
             <div className={cn(
                 'flex items-center justify-between px-5 py-4 border-b',
-                isDark ? 'border-slate-700/60' : 'border-gray-100'
+                isDark ? 'border-slate-800' : 'border-gray-100'
             )}>
-                <h2 className={cn('text-sm font-semibold tracking-wide', isDark ? 'text-white' : 'text-gray-800')}>
+                <h2 className={cn('text-sm font-semibold tracking-wide', isDark ? 'text-slate-100' : 'text-gray-800')}>
                     {title}
                 </h2>
                 {action && <div className="shrink-0">{action}</div>}

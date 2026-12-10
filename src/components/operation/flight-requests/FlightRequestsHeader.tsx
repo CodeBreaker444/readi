@@ -45,22 +45,22 @@ export function FlightRequestsHeader({
   const { t } = useTranslation();
 
   return (
-    <div className={`px-6 py-4 border-b ${isDark ? 'bg-slate-900/80 border-slate-700/60' : 'bg-white/80 border-gray-200'}`}>
+    <div className={`px-6 py-4 border-b ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white/80 border-gray-200'}`}>
       <div className="max-w-[1600px] mx-auto flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="w-1 h-6 rounded-full bg-violet-600" />
           <div>
-            <h1 className={`font-semibold text-base ${isDark ? 'text-white' : 'text-slate-900'}`}>{t('planning.flightRequests.title')}</h1>
+            <h1 className={`font-semibold text-base ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>{t('planning.flightRequests.title')}</h1>
             <p className={`text-xs ${isDark ? 'text-slate-500' : 'text-gray-400'}`}>{t('planning.flightRequests.subtitle')}</p>
           </div>
         </div>
         <div className="flex items-center gap-3">
           {!hideFilter && onClientChange && (
           <Select value={filterClient} onValueChange={onClientChange}>
-            <SelectTrigger className={`h-8 text-xs w-44 ${isDark ? 'bg-slate-700 border-slate-600 text-slate-200' : 'bg-gray-50 border-gray-200'}`}>
+            <SelectTrigger className={`h-8 text-xs w-44 ${isDark ? 'bg-slate-800 border-slate-700 text-slate-200' : 'bg-gray-50 border-gray-200'}`}>
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className={`max-h-72 ${isDark ? 'bg-slate-800 border-slate-700 text-slate-200' : ''}`}>
+            <SelectContent className={`max-h-72 ${isDark ? 'bg-[#0c0f1a] border-slate-800 text-slate-200' : ''}`}>
               <SelectItem value="ALL">{t('planning.flightRequests.allClients')}</SelectItem>
               {clients.map((name) => (
                 <SelectItem key={name} value={`name:${name}`}>{name}</SelectItem>
@@ -73,10 +73,10 @@ export function FlightRequestsHeader({
           )}
           {!hideFilter && (
           <Select value={filterStatus} onValueChange={onFilterChange}>
-            <SelectTrigger className={`h-8 text-xs w-36 ${isDark ? 'bg-slate-700 border-slate-600 text-slate-200' : 'bg-gray-50 border-gray-200'}`}>
+            <SelectTrigger className={`h-8 text-xs w-36 ${isDark ? 'bg-slate-800 border-slate-700 text-slate-200' : 'bg-gray-50 border-gray-200'}`}>
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className={isDark ? 'bg-slate-800 border-slate-700 text-slate-200' : ''}>
+            <SelectContent className={isDark ? 'bg-[#0c0f1a] border-slate-800 text-slate-200' : ''}>
               {statuses.map((status) => (
                 <SelectItem key={status} value={status}>
                   {getStatusLabel(status)}
@@ -85,7 +85,7 @@ export function FlightRequestsHeader({
             </SelectContent>
           </Select>
           )}
-          <div className={cn('inline-flex rounded-full p-0.5 gap-0.5', isDark ? 'bg-slate-800' : 'bg-gray-100')} role="tablist">
+          <div className={cn('inline-flex rounded-full p-0.5 gap-0.5', isDark ? 'bg-[#0c0f1a]' : 'bg-gray-100')} role="tablist">
             {(['internal', 'external'] as const).filter((key) => key !== 'internal' || showInternal).map((key) => (
               <button
                 key={key}
@@ -113,7 +113,7 @@ export function FlightRequestsHeader({
             variant="outline"
             size="sm"
             onClick={onRefresh}
-            className={`h-8 gap-1.5 text-xs ${isDark ? 'border-slate-600 text-slate-400 hover:bg-slate-700' : ''}`}
+            className={`h-8 gap-1.5 text-xs ${isDark ? 'border-slate-700 text-slate-400 hover:bg-slate-800' : ''}`}
           >
             <RotateCcw className="h-3.5 w-3.5" /> {t('planning.flightRequests.refresh')}
           </Button>

@@ -50,14 +50,14 @@ export function OpmView({
 
   const [search, setSearch] = useState('');
   const query = search.trim().toLowerCase();
-  const [scope, setScope] = useState<GroupScope>('active');
+  const [scope, setScope] = useState<GroupScope>('all');
   const scoped = scope === 'all' ? groups : groups.filter((g) => !isGroupCompleted(g));
   const visibleGroups = query
     ? scoped.filter((g) => [g.name, g.description, g.createdByName].some((v) => v?.toLowerCase().includes(query)))
     : scoped;
 
   // "Today" is the day at each group's own site.
-  const approvalToday = groups.filter((g) => g.approvalDays.includes(weekdayOf(todayInZone(g.timezone))) && (g.stats?.pending ?? 0) > 0);
+  const approvalToday = groups.filter((g) => !isGroupCompleted(g) && g.approvalDays.includes(weekdayOf(todayInZone(g.timezone))) && (g.stats?.pending ?? 0) > 0);
   const pendingToday = approvalToday.reduce((n, g) => n + (g.stats?.pending ?? 0), 0);
 
   const openGroup = async (id: number) => {
@@ -268,7 +268,7 @@ export function OpmView({
       <CreateGroupDialog open={createOpen} onOpenChange={setCreateOpen} isDark={isDark} defaults={defaults} existingNames={groups.map((g) => g.name)} onCreated={reload} />
       <SlotSettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} isDark={isDark} defaults={defaults} onSaved={reload} />
       <AlertDialog open={!!deleteTarget} onOpenChange={(o) => { if (!o && !deleting) setDeleteTarget(null); }}>
-        <AlertDialogContent className={isDark ? 'bg-[#0f1320] border-white/[0.08] text-white' : ''}>
+        <AlertDialogContent className={isDark ? 'bg-[#0f1320] border-white/[0.08] text-slate-100' : ''}>
           <AlertDialogHeader>
             <AlertDialogTitle>{t('slotBooking.opm.deleteTitle')}</AlertDialogTitle>
             <AlertDialogDescription asChild>
