@@ -86,7 +86,12 @@ export async function applyIntakeZoneCheck(
       ownerId,
       metadata: { reason: check.reason, nearest_system: check.nearestToolCode, distance_m: check.distanceM },
     });
-    const dcc = await notifyDccDenial(ownerId, externalMissionId, check.reason ?? undefined, clientId ?? null);
+    const dcc = await notifyDccDenial(ownerId, externalMissionId, check.reason ?? undefined, clientId ?? null, {
+      requestId,
+      source: 'ZONE_CHECK',
+      nearestSystemCode: check.nearestToolCode ?? null,
+      distanceM: check.distanceM ?? null,
+    });
     return { dcc_status: 'REJECTED', zone_check: check, dcc };
   }
 
@@ -350,7 +355,7 @@ export async function linkFlightRequestToMission(params: {
     metadata: { mission_id: missionId, auto_approved: autoApproved },
   });
 
-  const dcc = await notifyDccAcceptanceForMission(ownerId, requestId, mission.fk_tool_id);
+  const dcc = await notifyDccAcceptanceForMission(ownerId, requestId, mission.fk_tool_id, missionId);
 
   // Linked to a mission that is already flying: catch up straight away.
   await syncFlightRequestsForMission(missionId);

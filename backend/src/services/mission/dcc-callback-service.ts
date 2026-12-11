@@ -295,13 +295,34 @@ async function getDccDroneIdForTool(toolId: number): Promise<string | null> {
 
 /**
  * POST /dcc/missions/{missionId}/acceptance
- * Called when a flight request is linked to a scheduled mission: the droneId
- * comes from the mission's system.
+ * Sent when a flight request is acknowledged (no mission yet: body has no droneId)
+ * and again when it is linked to a scheduled mission (droneId from the mission's
+ * system, when its DRONE component has a dcc_drone_id).
  */
+export type DccRequestAction = 'ACKNOWLEDGED' | 'MISSION_LINKED' | 'DENIED';
+
+/**
+ * Common part of the acceptance / denial bodies, so the client's DCC can tell
+ * which Readi action produced the callback and when. droneId / note stay at the
+ * top level for receivers that only read those.
+ */
+function requestActionEnvelope(action: DccRequestAction, externalMissionId: string, requestId?: number | null) {
+  const status = action === 'DENIED' ? 'REJECTED' : action === 'MISSION_LINKED' ? 'ASSIGNED' : 'ACKNOWLEDGED';
+  return {
+    action,
+    status,
+    missionId: externalMissionId,
+    ...(requestId != null ? { requestId } : {}),
+    timestamp: new Date().toISOString(),
+  };
+}
+
 export async function notifyDccAcceptanceForMission(
   ownerId: number,
   requestId: number,
   toolId: number | null,
+  /** Readi mission the request was linked to; omit for a plain acknowledgement. */
+  pilotMissionId?: number,
 ): Promise<DccCallbackResult> {
   const request = await prisma.flight_requests.findFirst({
     where: { request_id: requestId, fk_owner_id: ownerId },
@@ -311,12 +332,43 @@ export async function notifyDccAcceptanceForMission(
   if (!request?.external_mission_id) {
     return { path, outcome: 'skipped', message: 'Flight request has no external mission id' };
   }
-  const droneId = toolId ? await getDccDroneIdForTool(toolId) : null;
-  if (!droneId) {
-    return { path, outcome: 'skipped', message: 'No dcc_drone_id on the mission system DRONE component — DCC acceptance not sent' };
-  }
   try {
-    return await dccPost(ownerId, path, { droneId }, { clientId: request.fk_client_id, strict: request.fk_client_id != null });
+    const droneId = toolId ? await getDccDroneIdForTool(toolId) : null;
+    if (toolId && !droneId) {
+      console.warn(`[DCC] acceptance for request ${requestId}: no dcc_drone_id on the DRONE component of tool ${toolId}; sending without droneId`);
+    }
+
+    const mission = pilotMissionId
+      ? await prisma.pilot_mission.findFirst({
+          where: { pilot_mission_id: pilotMissionId, fk_owner_id: ownerId },
+          select: {
+            mission_code: true,
+            mission_name: true,
+            status_name: true,
+            scheduled_start: true,
+            tool: { select: { tool_code: true, tool_name: true } },
+          },
+        })
+      : null;
+
+    const body = {
+      ...(droneId ? { droneId } : {}),
+      ...requestActionEnvelope(pilotMissionId ? 'MISSION_LINKED' : 'ACKNOWLEDGED', request.external_mission_id, requestId),
+      ...(mission
+        ? {
+            mission: {
+              code: mission.mission_code,
+              name: mission.mission_name,
+              status: mission.status_name,
+              scheduledStart: mission.scheduled_start?.toISOString() ?? null,
+              system: { code: mission.tool?.tool_code ?? null, name: mission.tool?.tool_name ?? null },
+              droneId,
+            },
+          }
+        : {}),
+    };
+
+    return await dccPost(ownerId, path, body, { clientId: request.fk_client_id, strict: request.fk_client_id != null });
   } catch (err: any) {
     console.error('[DCC] notifyDccAcceptanceForMission error:', err?.message ?? err);
     return { path, outcome: 'network_error', message: err?.message ?? String(err) };
@@ -332,10 +384,26 @@ export async function notifyDccDenial(
   externalMissionId: string,
   note?: string,
   clientId?: number | null,
+  details: {
+    requestId?: number | null;
+    /** MANUAL = an operator denied it; ZONE_CHECK = rejected on intake, location outside the systems' zones. */
+    source?: 'MANUAL' | 'ZONE_CHECK';
+    nearestSystemCode?: string | null;
+    distanceM?: number | null;
+  } = {},
 ): Promise<DccCallbackResult> {
   const path = `/dcc/missions/${externalMissionId}/denial`;
   try {
-    return await dccPost(ownerId, path, { note: note ?? '' }, { clientId, strict: clientId != null });
+    const body = {
+      note: note ?? '',
+      ...requestActionEnvelope('DENIED', externalMissionId, details.requestId),
+      source: details.source ?? 'MANUAL',
+      reason: note ?? null,
+      ...(details.nearestSystemCode !== undefined || details.distanceM !== undefined
+        ? { zoneCheck: { nearestSystemCode: details.nearestSystemCode ?? null, distanceM: details.distanceM ?? null } }
+        : {}),
+    };
+    return await dccPost(ownerId, path, body, { clientId, strict: clientId != null });
   } catch (err: any) {
     console.error('[DCC] notifyDccDenial error:', err?.message ?? err);
     return {

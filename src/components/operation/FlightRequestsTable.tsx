@@ -125,8 +125,11 @@ export default function FlightRequestsTable() {
   async function handleAcknowledge(request_id: number) {
     setAssigning(request_id);
     try {
-      await axios.post('/api/planning/flight-requests/assign', { request_id });
-      toast.success(t('planning.flightRequests.acknowledged2'));
+      const { data } = await axios.post<{ code: number; dcc?: DccCallbackResult }>(
+        '/api/planning/flight-requests/assign',
+        { request_id },
+      );
+      toastAfterDccAction(t('planning.flightRequests.acknowledged2'), data.dcc);
       setSelectedRequest(null);
       await load();
     } catch (err: any) {
