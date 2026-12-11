@@ -53,6 +53,8 @@ type ComponentDraft = {
   maintenance_cycle_flight: string;
   battery_cycle_ratio: string;
   fk_parent_component_id: string;
+  // Values with no editor in this dialog (expiry, insurance, serials, location…) that are copied as-is.
+  extra: Record<string, unknown>;
 };
 
 interface DuplicateSystemModalProps {
@@ -172,6 +174,27 @@ export default function DuplicateSystemModal({
           maintenance_cycle_flight: component.maintenance_cycle_flight != null ? String(component.maintenance_cycle_flight) : '',
           battery_cycle_ratio: component.battery_cycle_ratio != null ? String(component.battery_cycle_ratio) : '',
           fk_parent_component_id: component.fk_parent_component_id ? String(component.fk_parent_component_id) : '_none',
+          extra: {
+            component_category: component.component_category || null,
+            expiration_date: component.expiration_date ? String(component.expiration_date).split('T')[0] : null,
+            expiry_type: component.expiry_type || 'EXPIRATION_DATE',
+            expiry_permanent: component.expiry_permanent !== false,
+            expiration_flights: component.expiration_flights ?? null,
+            expiration_flight_hours: component.expiration_flight_hours ?? null,
+            drone_registration_code: component.drone_registration_code || null,
+            uas_serial_number: component.uas_serial_number || null,
+            gcs_serial_number: component.gcs_serial_number || null,
+            certifications: component.certifications || null,
+            latitude: component.latitude ?? null,
+            longitude: component.longitude ?? null,
+            locationPseudoName: component.location_pseudo_name || null,
+            drone_classes: component.drone_classes || null,
+            insurance_name: component.insurance_name || null,
+            insurance_company: component.insurance_company || null,
+            insurance_expiry_date: component.insurance_expiry_date ? String(component.insurance_expiry_date).split('T')[0] : null,
+            alert_recipients: Array.isArray(component.alert_recipients) && component.alert_recipients.length > 0 ? component.alert_recipients : null,
+            alert_days_before: component.alert_days_before ?? null,
+          },
         }));
         setComponentsDraft(drafts);
         setOpenRows(
@@ -190,7 +213,7 @@ export default function DuplicateSystemModal({
     loadDraft();
   }, [open, sourceSystemId]);
 
-  const inputCls = isDark ? 'bg-slate-700 border-slate-600 text-slate-200' : 'bg-gray-50 border-gray-200';
+  const inputCls = isDark ? 'bg-white/[0.06] border-white/[0.08] text-slate-200' : 'bg-gray-50 border-gray-200';
 
   const parentOptionsBySourceId = useMemo(() => {
     const map: Record<number, { label: string; value: string }[]> = {};
@@ -211,6 +234,12 @@ export default function DuplicateSystemModal({
 
   const handleComponentChange = (tempId: string, field: keyof ComponentDraft, value: string) => {
     setComponentsDraft((prev) => prev.map((item) => (item.tempId === tempId ? { ...item, [field]: value } : item)));
+  };
+
+  const handleExtraChange = (tempId: string, field: string, value: unknown) => {
+    setComponentsDraft((prev) =>
+      prev.map((item) => (item.tempId === tempId ? { ...item, extra: { ...item.extra, [field]: value } } : item)),
+    );
   };
 
   const createSystemWithRetries = async () => {
@@ -236,6 +265,7 @@ export default function DuplicateSystemModal({
           tool_name: candidateCode,
           tool_description: systemDraft.tool_desc || null,
           tool_active: systemDraft.tool_active,
+          tool_status: systemDraft.tool_status,
           fk_client_id: Number(systemDraft.fk_client_id),
           location: systemDraft.location || null,
           latitude: systemDraft.tool_latitude ? Number(systemDraft.tool_latitude) : null,
@@ -297,6 +327,7 @@ export default function DuplicateSystemModal({
         let created = false;
         for (let attempt = 0; attempt < 5; attempt++) {
           const payload = {
+            ...component.extra,
             fk_tool_id: newSystemId,
             component_type: component.component_type,
             component_name: component.component_name || null,
@@ -354,9 +385,9 @@ export default function DuplicateSystemModal({
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className={`w-[95vw] max-w-6xl h-[90vh] flex flex-col overflow-hidden p-0 gap-0 ${isDark ? 'bg-slate-800 border-slate-700' : ''}`}>
-        <DialogHeader className="px-6 pt-5 pb-4 shrink-0 border-b border-slate-200 dark:border-slate-700">
-          <DialogTitle className={isDark ? 'text-white' : ''}>{t('systems.components.duplicateSystem.title')}</DialogTitle>
+      <DialogContent className={`w-[95vw] max-w-6xl h-[90vh] flex flex-col overflow-hidden p-0 gap-0 ${isDark ? 'bg-[#0f1320] border-white/[0.08]' : ''}`}>
+        <DialogHeader className="px-6 pt-5 pb-4 shrink-0 border-b border-slate-200 dark:border-white/[0.08]">
+          <DialogTitle className={isDark ? 'text-slate-100' : ''}>{t('systems.components.duplicateSystem.title')}</DialogTitle>
         </DialogHeader>
 
         {loadingDraft || !systemDraft ? (
@@ -403,7 +434,7 @@ export default function DuplicateSystemModal({
                   <Label className="pb-2">{t('systems.components.duplicateSystem.systemFields.status')}</Label>
                   <Select value={systemDraft.tool_status} onValueChange={(v) => handleSystemChange('tool_status', v)}>
                     <SelectTrigger className={inputCls}><SelectValue /></SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className={isDark ? "bg-[#0f1320] border-white/[0.08] text-slate-200" : ""}>
                       <SelectItem value="OPERATIONAL">{t('systems.components.common.statusOptions.operational')}</SelectItem>
                       <SelectItem value="NOT_OPERATIONAL">{t('systems.components.common.statusOptions.notOperational')}</SelectItem>
                       <SelectItem value="MAINTENANCE">{t('systems.components.common.statusOptions.maintenance')}</SelectItem>
@@ -420,7 +451,7 @@ export default function DuplicateSystemModal({
                     <SelectTrigger className={inputCls}>
                       <SelectValue placeholder={t('systems.components.duplicateSystem.placeholders.selectClient')} />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className={isDark ? "bg-[#0f1320] border-white/[0.08] text-slate-200" : ""}>
                       {clients.map((client: any) => (
                         <SelectItem key={client.client_id} value={String(client.client_id)} disabled={isClientInactive(client.client_active)}>
                           {client.client_name}<ClientStatusTag clientActive={client.client_active} notActivated={client.is_pending} />
@@ -449,7 +480,7 @@ export default function DuplicateSystemModal({
                     key={component.tempId}
                     open={!!openRows[component.tempId]}
                     onOpenChange={(isOpen) => setOpenRows((prev) => ({ ...prev, [component.tempId]: isOpen }))}
-                    className={`border rounded-lg ${isDark ? 'border-slate-700 bg-slate-900/30' : 'border-slate-200 bg-slate-50/40'}`}
+                    className={`border rounded-lg ${isDark ? 'border-white/[0.08] bg-[#0a0e1a]/30' : 'border-slate-200 bg-slate-50/40'}`}
                   >
                     <CollapsibleTrigger className="w-full p-3 flex items-center justify-between text-left">
                       <div>
@@ -489,7 +520,7 @@ export default function DuplicateSystemModal({
                             onValueChange={(v) => handleComponentChange(component.tempId, 'fk_tool_model_id', v === '_none' ? '' : v)}
                           >
                             <SelectTrigger className={inputCls}><SelectValue /></SelectTrigger>
-                            <SelectContent>
+                            <SelectContent className={isDark ? "bg-[#0f1320] border-white/[0.08] text-slate-200" : ""}>
                               <SelectItem value="_none">{t('systems.components.duplicateSystem.placeholders.noModel')}</SelectItem>
                               {models.map((m: any) => (
                                 <SelectItem key={m.tool_model_id} value={m.tool_model_id.toString()}>
@@ -503,7 +534,7 @@ export default function DuplicateSystemModal({
                           <Label className="pb-2">{t('systems.components.duplicateSystem.componentFields.status')}</Label>
                           <Select value={component.component_status} onValueChange={(v) => handleComponentChange(component.tempId, 'component_status', v)}>
                             <SelectTrigger className={inputCls}><SelectValue /></SelectTrigger>
-                            <SelectContent>
+                            <SelectContent className={isDark ? "bg-[#0f1320] border-white/[0.08] text-slate-200" : ""}>
                               <SelectItem value="OPERATIONAL">{t('systems.components.common.statusOptions.operational')}</SelectItem>
                               <SelectItem value="NOT_OPERATIONAL">{t('systems.components.common.statusOptions.notOperational')}</SelectItem>
                               <SelectItem value="MAINTENANCE">{t('systems.components.common.statusOptions.maintenance')}</SelectItem>
@@ -515,7 +546,7 @@ export default function DuplicateSystemModal({
                           <Label className="pb-2">{t('systems.components.duplicateSystem.componentFields.parentComponent')}</Label>
                           <Select value={component.fk_parent_component_id || '_none'} onValueChange={(v) => handleComponentChange(component.tempId, 'fk_parent_component_id', v)}>
                             <SelectTrigger className={inputCls}><SelectValue /></SelectTrigger>
-                            <SelectContent>
+                            <SelectContent className={isDark ? "bg-[#0f1320] border-white/[0.08] text-slate-200" : ""}>
                               <SelectItem value="_none">{t('systems.components.duplicateSystem.placeholders.noneTopLevel')}</SelectItem>
                               {(parentOptionsBySourceId[component.sourceId] || []).map((opt) => (
                                 <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
@@ -571,6 +602,56 @@ export default function DuplicateSystemModal({
                           <Label className="pb-2">{t('systems.components.duplicateSystem.componentFields.dccDroneId')}</Label>
                           <Input className={inputCls} value={component.dcc_drone_id} onChange={(e) => handleComponentChange(component.tempId, 'dcc_drone_id', e.target.value)} />
                         </div>
+                        {(() => {
+                          const ex = component.extra;
+                          const expiryType = (ex.expiry_type as string) || 'EXPIRATION_DATE';
+                          const showDate = expiryType === 'EXPIRATION_DATE' || expiryType === 'MIXED';
+                          const showFlights = expiryType === 'FLIGHTS' || expiryType === 'MIXED';
+                          const showHours = expiryType === 'FLIGHT_HOURS' || expiryType === 'MIXED';
+                          return (
+                            <>
+                              <div>
+                                <Label className="pb-2">{t('systems.components.common.expiryType.label')}</Label>
+                                <Select value={expiryType} onValueChange={(v) => handleExtraChange(component.tempId, 'expiry_type', v)}>
+                                  <SelectTrigger className={inputCls}><SelectValue /></SelectTrigger>
+                                  <SelectContent className={isDark ? "bg-[#0f1320] border-white/[0.08] text-slate-200" : ""}>
+                                    <SelectItem value="EXPIRATION_DATE">{t('systems.components.common.expiryType.expirationDate')}</SelectItem>
+                                    <SelectItem value="FLIGHTS">{t('systems.components.common.expiryType.flights')}</SelectItem>
+                                    <SelectItem value="FLIGHT_HOURS">{t('systems.components.common.expiryType.flightHours')}</SelectItem>
+                                    <SelectItem value="MIXED">{t('systems.components.common.expiryType.mixed')}</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                              </div>
+                              {showDate && (
+                                <div>
+                                  <Label className="pb-2">{t('systems.components.addComponent.fields.expirationDate')}</Label>
+                                  <Input type="date" min="1900-01-01" max="2200-12-31" className={inputCls} value={(ex.expiration_date as string) || ''} onChange={(e) => handleExtraChange(component.tempId, 'expiration_date', e.target.value || null)} />
+                                </div>
+                              )}
+                              {showFlights && (
+                                <div>
+                                  <Label className="pb-2">{t('systems.components.common.expiryType.expirationFlights')}</Label>
+                                  <Input type="number" min="1" step="1" className={inputCls} value={ex.expiration_flights != null ? String(ex.expiration_flights) : ''} onChange={(e) => handleExtraChange(component.tempId, 'expiration_flights', e.target.value ? Number(e.target.value) : null)} />
+                                </div>
+                              )}
+                              {showHours && (
+                                <div>
+                                  <Label className="pb-2">{t('systems.components.common.expiryType.expirationFlightHours')}</Label>
+                                  <Input type="number" min="0" max="9999" step="0.1" className={inputCls} value={ex.expiration_flight_hours != null ? String(ex.expiration_flight_hours) : ''} onChange={(e) => handleExtraChange(component.tempId, 'expiration_flight_hours', e.target.value ? parseFloat(e.target.value) : null)} />
+                                </div>
+                              )}
+                              <div className="md:col-span-2 flex items-center gap-2">
+                                <input
+                                  type="checkbox"
+                                  id={`perm-${component.tempId}`}
+                                  checked={ex.expiry_permanent !== false}
+                                  onChange={(e) => handleExtraChange(component.tempId, 'expiry_permanent', e.target.checked)}
+                                />
+                                <Label htmlFor={`perm-${component.tempId}`}>{t('systems.components.common.expiryType.permanentLabel')}</Label>
+                              </div>
+                            </>
+                          );
+                        })()}
                       </div>
                     </CollapsibleContent>
                   </Collapsible>
@@ -580,7 +661,7 @@ export default function DuplicateSystemModal({
           </Tabs>
         )}
 
-        <div className="shrink-0 flex justify-end gap-2 px-6 py-4 border-t border-slate-200 dark:border-slate-700">
+        <div className="shrink-0 flex justify-end gap-2 px-6 py-4 border-t border-slate-200 dark:border-white/[0.08]">
           <Button type="button" variant="outline" onClick={onClose}>{t('systems.components.duplicateSystem.buttons.cancel')}</Button>
           <Button type="button" disabled={saving || loadingDraft || !systemDraft} onClick={handleSave} className="bg-violet-600 hover:bg-violet-700 text-white">
             {saving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}

@@ -104,7 +104,7 @@ export function getBatteryLogbookColumns(t: TFunction, isDark: boolean): ColumnD
         const val = (row.getValue("component_status") as string) || "";
         const color =
           statusColors[val.toUpperCase()] ??
-          "bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-700/50 dark:text-white dark:border-slate-600";
+          "bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-700/50 dark:text-slate-100 dark:border-slate-600";
         return (
           <Badge variant="outline" className={`text-[10px] border ${color}`}>
             {val || "—"}
@@ -175,7 +175,7 @@ export function getBatteryLogbookColumns(t: TFunction, isDark: boolean): ColumnD
             {val}
           </Badge>
         ) : (
-          <span className="text-slate-300 dark:text-slate-600">—</span>
+          <span className="text-slate-300 dark:text-slate-400">—</span>
         );
       },
       size: 120,

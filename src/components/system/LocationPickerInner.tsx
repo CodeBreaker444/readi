@@ -281,13 +281,13 @@ export default function LocationPickerInner({ lat, lng, onChange, isDark = false
   };
 
   const inputCls = isDark
-    ? 'bg-slate-700 border-slate-600 text-slate-200 placeholder:text-slate-500'
+    ? 'bg-white/[0.06] border-white/[0.08] text-slate-200 placeholder:text-slate-400'
     : 'bg-gray-50 border-gray-200 text-gray-900';
   const coordInputCls = `h-8 w-full rounded-md border px-2 text-xs tabular-nums outline-none focus:ring-2 focus:ring-violet-500/30 ${inputCls}`;
   const labelCls = `text-[10px] font-semibold uppercase tracking-wide mb-1 ${isDark ? 'text-slate-400' : 'text-gray-500'}`;
-  const dropdownCls = isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-200';
+  const dropdownCls = isDark ? 'bg-[#0f1320] border-white/[0.08]' : 'bg-white border-gray-200';
   const resultItemCls = isDark
-    ? 'text-slate-300 border-slate-700 hover:bg-slate-700'
+    ? 'text-slate-300 border-white/[0.08] hover:bg-white/[0.06]'
     : 'text-gray-700 border-gray-100 hover:bg-violet-50';
 
   return (
@@ -348,11 +348,11 @@ export default function LocationPickerInner({ lat, lng, onChange, isDark = false
         <div
           ref={containerRef}
           className="w-full rounded-lg overflow-hidden"
-          style={{ height, border: isDark ? '1px solid #334155' : '1px solid #e5e7eb' }}
+          style={{ height, border: isDark ? '1px solid rgba(255,255,255,0.08)' : '1px solid #e5e7eb' }}
         />
         {showClickHint && (
           <div className="pointer-events-none absolute inset-0 flex items-end justify-center pb-3 z-[99999]">
-            <span className={`rounded-full px-3 py-1 text-xs font-medium shadow ${isDark ? 'bg-slate-900/80 text-slate-200' : 'bg-white/90 text-slate-700'}`}>
+            <span className={`rounded-full px-3 py-1 text-xs font-medium shadow ${isDark ? 'bg-[#0a0e1a]/80 text-slate-200' : 'bg-white/90 text-slate-700'}`}>
               {t('systems.components.common.clickMapToPlace')}
             </span>
           </div>
@@ -365,7 +365,7 @@ export default function LocationPickerInner({ lat, lng, onChange, isDark = false
         disabled={locating}
         className={`inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-md border transition-colors disabled:opacity-50 ${
           isDark
-            ? 'border-slate-600 text-slate-300 hover:border-violet-400 hover:text-violet-300 bg-slate-700'
+            ? 'border-white/[0.08] text-slate-300 hover:border-violet-400 hover:text-violet-300 bg-white/[0.06]'
             : 'border-slate-300 text-slate-600 hover:border-violet-400 hover:text-violet-600 bg-white'
         }`}
       >

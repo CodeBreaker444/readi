@@ -788,13 +788,13 @@ export function MissionCompleteModal({ open, onClose, onSkip, toolId, missionId,
       <DialogContent
         className={cn(
           "max-w-[95vw] md:max-w-[90vw] xl:max-w-[1200px] w-full h-[85vh] overflow-hidden flex flex-col p-0",
-          isDark ? "bg-[#0f1419] border-white/8" : "bg-white border-slate-200"
+          isDark ? "bg-[#0c0f1a] border-white/8" : "bg-white border-slate-200"
         )}
       >
         <DialogHeader
           className={cn(
             "relative overflow-hidden px-4 pt-5 sm:px-6 sm:pt-6 pb-0 shrink-0",
-            isDark ? "bg-slate-900/60" : "bg-slate-50"
+            isDark ? "bg-slate-950" : "bg-slate-50"
           )}
         >
           {isDark && (
@@ -805,7 +805,7 @@ export function MissionCompleteModal({ open, onClose, onSkip, toolId, missionId,
               <CheckCircle2 className="h-4.5 w-4.5" />
             </div>
             <div className="min-w-0">
-              <DialogTitle className={cn("text-sm sm:text-base font-bold truncate", isDark ? "text-white" : "text-slate-900")}>
+              <DialogTitle className={cn("text-sm sm:text-base font-bold truncate", isDark ? "text-slate-100" : "text-slate-900")}>
                 {t("operations.missionComplete.title")}
               </DialogTitle>
               {systemData && (
@@ -901,7 +901,7 @@ export function MissionCompleteModal({ open, onClose, onSkip, toolId, missionId,
           )}
         </div>
 
-        <div className={cn("flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-4 sm:px-6 py-4 border-t shrink-0", isDark ? "border-white/[0.06] bg-slate-900/30" : "border-slate-200 bg-slate-50")}>
+        <div className={cn("flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-4 sm:px-6 py-4 border-t shrink-0", isDark ? "border-slate-800 bg-slate-950" : "border-slate-200 bg-slate-50")}>
           {onSkip && !maintenanceApplied ? (
             <div className={cn("flex items-center gap-1.5 rounded-lg px-3 py-2 text-[11px]", isDark ? "bg-amber-500/10 text-amber-400 border border-amber-500/20" : "bg-amber-50 text-amber-600 border border-amber-200")}>
               <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
@@ -918,7 +918,7 @@ export function MissionCompleteModal({ open, onClose, onSkip, toolId, missionId,
                 "h-9 px-4 text-sm cursor-pointer flex-1 sm:flex-initial",
                 onSkip
                   ? isDark ? "border-amber-500/40 text-amber-400 hover:bg-amber-500/10" : "border-amber-300 text-amber-600 hover:bg-amber-50"
-                  : isDark ? "border-slate-600 text-slate-300 hover:bg-slate-700" : ""
+                  : isDark ? "border-slate-700 text-slate-300 hover:bg-slate-800" : ""
               )}
             >
               {onSkip

@@ -39,11 +39,11 @@ export default function OperationsEmailNotificationsPage() {
 
   if (loading) {
     return (
-      <div className={`min-h-screen ${isDark ? "bg-slate-900" : "bg-slate-50"}`}>
+      <div className={`min-h-screen ${isDark ? "bg-slate-950" : "bg-slate-50"}`}>
         <div
           className={`top-0 z-10 backdrop-blur-md transition-colors ${
             isDark
-              ? "bg-slate-900/90 border-b border-slate-800"
+              ? "bg-[#0c0f1a] border-b border-slate-800"
               : "bg-white/90 border-b border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.06)]"
           } px-6 py-3`}
         >
@@ -51,7 +51,7 @@ export default function OperationsEmailNotificationsPage() {
             <div className="flex items-center gap-3">
               <div className="w-1 h-6 rounded-full bg-violet-600" />
               <div>
-                <h1 className={`font-semibold text-base tracking-tight ${isDark ? "text-white" : "text-slate-900"}`}>
+                <h1 className={`font-semibold text-base tracking-tight ${isDark ? "text-slate-100" : "text-slate-900"}`}>
                   {t('settings.emailNotifications.title')}
                 </h1>
                 <p className={`text-xs ${isDark ? "text-slate-500" : "text-slate-400"}`}>
@@ -74,11 +74,11 @@ export default function OperationsEmailNotificationsPage() {
 
   if (!ownerData) {
     return (
-      <div className={`min-h-screen ${isDark ? "bg-slate-900" : "bg-slate-50"}`}>
+      <div className={`min-h-screen ${isDark ? "bg-slate-950" : "bg-slate-50"}`}>
         <div
           className={`top-0 z-10 backdrop-blur-md transition-colors ${
             isDark
-              ? "bg-slate-900/90 border-b border-slate-800"
+              ? "bg-[#0c0f1a] border-b border-slate-800"
               : "bg-white/90 border-b border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.06)]"
           } px-6 py-3`}
         >
@@ -86,7 +86,7 @@ export default function OperationsEmailNotificationsPage() {
             <div className="flex items-center gap-3">
               <div className="w-1 h-6 rounded-full bg-violet-600" />
               <div>
-                <h1 className={`font-semibold text-base tracking-tight ${isDark ? "text-white" : "text-slate-900"}`}>
+                <h1 className={`font-semibold text-base tracking-tight ${isDark ? "text-slate-100" : "text-slate-900"}`}>
                   {t('settings.emailNotifications.title')}
                 </h1>
                 <p className={`text-xs ${isDark ? "text-slate-500" : "text-slate-400"}`}>
@@ -97,7 +97,7 @@ export default function OperationsEmailNotificationsPage() {
           </div>
         </div>
         <div className="mx-auto px-4 sm:px-6 py-6 sm:py-8">
-          <div className={`flex items-center justify-center p-8 rounded-xl border text-center ${isDark ? "bg-slate-800 border-slate-700 text-slate-400" : "bg-white border-slate-200 text-slate-500"}`}>
+          <div className={`flex items-center justify-center p-8 rounded-xl border text-center ${isDark ? "bg-[#0c0f1a] border-slate-800 text-slate-400" : "bg-white border-slate-200 text-slate-500"}`}>
             <p>{t('settings.emailNotifications.operations.unableToLoad')}</p>
           </div>
         </div>
@@ -106,11 +106,11 @@ export default function OperationsEmailNotificationsPage() {
   }
 
   return (
-    <div className={`min-h-screen ${isDark ? "bg-slate-900" : "bg-slate-50"}`}>
+    <div className={`min-h-screen ${isDark ? "bg-slate-950" : "bg-slate-50"}`}>
       <div
         className={`top-0 z-10 backdrop-blur-md transition-colors ${
           isDark
-            ? "bg-slate-900/90 border-b border-slate-800"
+            ? "bg-[#0c0f1a] border-b border-slate-800"
             : "bg-white/90 border-b border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.06)]"
         } px-6 py-3`}
       >
@@ -118,7 +118,7 @@ export default function OperationsEmailNotificationsPage() {
           <div className="flex items-center gap-3">
             <div className="w-1 h-6 rounded-full bg-violet-600" />
             <div>
-              <h1 className={`font-semibold text-base tracking-tight ${isDark ? "text-white" : "text-slate-900"}`}>
+              <h1 className={`font-semibold text-base tracking-tight ${isDark ? "text-slate-100" : "text-slate-900"}`}>
                 {t('settings.emailNotifications.title')}
               </h1>
               <p className={`text-xs ${isDark ? "text-slate-500" : "text-slate-400"}`}>
@@ -133,11 +133,11 @@ export default function OperationsEmailNotificationsPage() {
         <div className="mb-6">
           <div
             className={`flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-3 p-4 rounded-xl border ${
-              isDark ? "bg-slate-800/50 border-slate-700" : "bg-white border-slate-200"
+              isDark ? "bg-[#0c0f1a] border-slate-800" : "bg-white border-slate-200"
             }`}
           >
             <div className="flex-1 min-w-0">
-              <h3 className={`font-medium text-sm ${isDark ? "text-white" : "text-slate-900"}`}>
+              <h3 className={`font-medium text-sm ${isDark ? "text-slate-100" : "text-slate-900"}`}>
                 {ownerData.emailEnabled ? t('settings.emailNotifications.operations.enabled') : t('settings.emailNotifications.operations.disabled')}
               </h3>
               <p className={`text-xs mt-1 ${isDark ? "text-slate-400" : "text-slate-500"}`}>
@@ -162,7 +162,7 @@ export default function OperationsEmailNotificationsPage() {
           </div>
         </div>
 
-        <div className="w-full">
+        <div className={`w-full ${isDark ? "[&_[data-slot=card]]:bg-[#0c0f1a] [&_[data-slot=card]]:border-slate-800" : ""}`}>
           <ModuleEmailNotificationConfig
             ownerId={ownerData.ownerId}
             moduleName="operations"

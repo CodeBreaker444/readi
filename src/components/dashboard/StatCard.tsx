@@ -46,7 +46,7 @@ export function StatCard({ label, value, icon: Icon, accent, iconBg, iconColor, 
   return (
     <div className={cn(
       'rounded-xl border relative overflow-hidden p-5 flex flex-col gap-3',
-      isDark ? 'bg-slate-800/80 border-slate-700/60' : 'bg-white border-gray-200',
+      isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200',
     )}>
       <div className="absolute left-0 top-0 h-full w-0.5 rounded-l-xl" style={{ backgroundColor: accent }} />
       <div className="absolute -right-4 -bottom-4 w-20 h-20 rounded-full opacity-10" style={{ backgroundColor: accent }} />
@@ -63,7 +63,7 @@ export function StatCard({ label, value, icon: Icon, accent, iconBg, iconColor, 
       {loading ? (
         <div className={cn('h-9 w-16 rounded-md animate-pulse', isDark ? 'bg-slate-700' : 'bg-gray-100')} />
       ) : (
-        <div className={cn('text-3xl font-bold tabular-nums tracking-tight', isDark ? 'text-white' : 'text-gray-900')}>
+        <div className={cn('text-3xl font-bold tabular-nums tracking-tight', isDark ? 'text-slate-100' : 'text-gray-900')}>
           <CountUp value={String(value)} />
         </div>
       )}

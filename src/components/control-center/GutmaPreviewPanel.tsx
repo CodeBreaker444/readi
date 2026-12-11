@@ -116,7 +116,7 @@ export function GutmaPreviewPanel({
   const [waypointPageSize, setWaypointPageSize] = useState(10);
 
   const card = isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-slate-200 shadow-sm';
-  const textPrimary = isDark ? 'text-white' : 'text-slate-900';
+  const textPrimary = isDark ? 'text-slate-100' : 'text-slate-900';
   const textSecondary = isDark ? 'text-slate-400' : 'text-slate-500';
   const sectionBg = isDark ? 'bg-slate-800/40 border-slate-700/50' : 'bg-slate-50 border-slate-200';
   const tableBorder = isDark ? 'border-slate-800' : 'border-slate-200';
@@ -172,7 +172,7 @@ export function GutmaPreviewPanel({
           {preview?.filename && (
             <div className="hidden sm:flex items-center gap-1.5 min-w-0">
               <span className={`text-[10px] font-mono truncate max-w-37.5 ${textSecondary}`}>{preview.filename}</span>
-              <span className={`text-[10px] shrink-0 ${isDark ? 'text-slate-600' : 'text-slate-400'}`}>·</span>
+              <span className={`text-[10px] shrink-0 ${isDark ? 'text-slate-400' : 'text-slate-400'}`}>·</span>
               <span className={`text-[10px] font-mono shrink-0 ${textSecondary}`}>
                 {formatBytes(JSON.stringify(preview).length)}
               </span>
@@ -631,7 +631,7 @@ function Section({
   isDark: boolean;
   children: React.ReactNode;
 }) {
-  const textPrimary = isDark ? 'text-white' : 'text-slate-900';
+  const textPrimary = isDark ? 'text-slate-100' : 'text-slate-900';
   const textSecondary = isDark ? 'text-slate-400' : 'text-slate-500';
 
   return (

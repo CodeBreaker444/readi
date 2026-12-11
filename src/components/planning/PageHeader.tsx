@@ -24,7 +24,7 @@ export default function PageHeader({
       className={cn(
         "top-0 z-10 backdrop-blur-md transition-colors px-6 py-4",
         isDark
-          ? "bg-slate-800 border-b border-slate-700 text-white"
+          ? "bg-[#0c0f1a] border-b border-slate-800 text-slate-100"
           : "bg-white border-b border-slate-200 text-slate-900 shadow-[0_1px_3px_rgba(0,0,0,0.06)]"
       )}
     >
@@ -35,7 +35,7 @@ export default function PageHeader({
             <h1
               className={cn(
                 "font-semibold text-base tracking-tight",
-                isDark ? "text-white" : "text-slate-900"
+                isDark ? "text-slate-100" : "text-slate-900"
               )}
             >
               {title}
@@ -66,7 +66,7 @@ export default function PageHeader({
                 className={cn(
                   "flex items-center gap-1 px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors",
                   isDark
-                    ? "border-slate-600 hover:bg-slate-700 text-slate-300"
+                    ? "border-slate-600 hover:bg-slate-800 text-slate-300"
                     : "border-slate-300 hover:bg-slate-50 text-slate-600"
                 )}
               >
@@ -78,7 +78,7 @@ export default function PageHeader({
               <div
                 className={cn(
                   "absolute right-0 mt-1 w-44 rounded-lg border shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50",
-                  isDark ? "bg-slate-800 border-slate-700" : "bg-white border-slate-200"
+                  isDark ? "bg-[#0c0f1a] border-slate-800" : "bg-white border-slate-200"
                 )}
               >
                 {dropdownItems.map((item) => (
@@ -87,7 +87,7 @@ export default function PageHeader({
                     onClick={item.onClick}
                     className={cn(
                       "w-full text-left px-4 py-2 text-xs first:rounded-t-lg last:rounded-b-lg transition-colors",
-                      isDark ? "hover:bg-slate-700 text-slate-300" : "hover:bg-slate-50 text-slate-700"
+                      isDark ? "hover:bg-slate-800 text-slate-300" : "hover:bg-slate-50 text-slate-700"
                     )}
                   >
                     {item.label}

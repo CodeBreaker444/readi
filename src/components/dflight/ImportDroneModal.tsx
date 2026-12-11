@@ -314,18 +314,18 @@ export default function ImportDroneModal({ open, onClose, onImported, drone, mod
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
               <p className="text-sm font-medium text-muted-foreground mb-2">{t('dflight.import.sections.system')}</p>
-              <div className="inline-flex rounded-md border border-slate-200 p-0.5 bg-slate-50 mb-3">
+              <div className="inline-flex rounded-md border border-slate-200 p-0.5 bg-slate-50 mb-3 dark:border-slate-700 dark:bg-slate-800/50">
                 <button
                   type="button"
                   onClick={() => setSystemMode('new')}
-                  className={`px-3 py-1.5 text-xs font-medium rounded transition-colors ${systemMode === 'new' ? 'bg-white shadow-sm text-violet-700' : 'text-slate-500 hover:text-slate-700'}`}
+                  className={`px-3 py-1.5 text-xs font-medium rounded transition-colors ${systemMode === 'new' ? 'bg-white shadow-sm text-violet-700 dark:bg-slate-900 dark:text-violet-300' : 'text-slate-500 hover:text-slate-700'}`}
                 >
                   {t('dflight.import.systemMode.new', { defaultValue: 'Create new system' })}
                 </button>
                 <button
                   type="button"
                   onClick={() => setSystemMode('existing')}
-                  className={`px-3 py-1.5 text-xs font-medium rounded transition-colors ${systemMode === 'existing' ? 'bg-white shadow-sm text-violet-700' : 'text-slate-500 hover:text-slate-700'}`}
+                  className={`px-3 py-1.5 text-xs font-medium rounded transition-colors ${systemMode === 'existing' ? 'bg-white shadow-sm text-violet-700 dark:bg-slate-900 dark:text-violet-300' : 'text-slate-500 hover:text-slate-700'}`}
                 >
                   {t('dflight.import.systemMode.existing', { defaultValue: 'Select existing system' })}
                 </button>
@@ -447,7 +447,7 @@ export default function ImportDroneModal({ open, onClose, onImported, drone, mod
               )}
             </div>
 
-            <div className="rounded-lg border border-slate-200 bg-slate-50">
+            <div className="rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50">
               <button type="button" onClick={() => setClassesExpanded((v) => !v)} className="cursor-pointer w-full flex items-center justify-between px-4 py-3 text-sm font-medium text-slate-700">
                 <span className="flex items-center gap-2">
                   {t('systems.components.common.droneClasses')}
@@ -456,7 +456,7 @@ export default function ImportDroneModal({ open, onClose, onImported, drone, mod
                 {classesExpanded ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
               </button>
               {classesExpanded && (
-                <div className="px-4 pb-4 space-y-2 border-t border-slate-200 pt-3">
+                <div className="px-4 pb-4 space-y-2 border-t border-slate-200 pt-3 dark:border-slate-700">
                   {formData.drone_classes.length > 0 && (
                     <div className="flex flex-wrap gap-1.5">
                       {formData.drone_classes.map((cls) => (
@@ -473,7 +473,7 @@ export default function ImportDroneModal({ open, onClose, onImported, drone, mod
                     <div className="flex flex-wrap gap-1.5 items-center">
                       <span className="text-[10px] font-semibold uppercase text-slate-400 mr-1">{t('dflight.import.addClass')}</span>
                       {droneClasses.filter((dc) => !formData.drone_classes.includes(dc.class_value)).map((dc) => (
-                        <button key={dc.class_id} type="button" onClick={() => handleChange('drone_classes', [...formData.drone_classes, dc.class_value])} className="px-2.5 py-1 rounded-full text-xs font-medium border border-dashed border-slate-300 text-slate-500 hover:border-violet-400 hover:text-violet-600 transition-colors">
+                        <button key={dc.class_id} type="button" onClick={() => handleChange('drone_classes', [...formData.drone_classes, dc.class_value])} className="px-2.5 py-1 rounded-full text-xs font-medium border border-dashed border-slate-300 text-slate-500 hover:border-violet-400 hover:text-violet-600 transition-colors dark:border-slate-600 dark:text-slate-400">
                           + {dc.class_value}
                         </button>
                       ))}
@@ -493,14 +493,14 @@ export default function ImportDroneModal({ open, onClose, onImported, drone, mod
                         }
                       }}
                       placeholder="Custom class (e.g. C2)…"
-                      className="h-7 rounded-md border border-slate-300 px-2.5 text-xs outline-none focus:ring-1 focus:ring-violet-500/30 bg-background w-44"
+                      className="h-7 rounded-md border border-slate-300 px-2.5 text-xs outline-none focus:ring-1 focus:ring-violet-500/30 bg-background w-44 dark:border-slate-600"
                     />
                   </div>
                 </div>
               )}
             </div>
 
-            <div className="rounded-lg border border-slate-200 bg-slate-50">
+            <div className="rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50">
               <button type="button" onClick={() => setInsuranceExpanded((v) => !v)} className="cursor-pointer w-full flex items-center justify-between px-4 py-3 text-sm font-medium text-slate-700">
                 <span className="flex items-center gap-2">
                   <Shield size={15} className="text-slate-400" />
@@ -510,7 +510,7 @@ export default function ImportDroneModal({ open, onClose, onImported, drone, mod
                 {insuranceExpanded ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
               </button>
               {insuranceExpanded && (
-                <div className="px-4 pb-4 grid grid-cols-1 sm:grid-cols-12 gap-3 border-t border-slate-200 pt-3">
+                <div className="px-4 pb-4 grid grid-cols-1 sm:grid-cols-12 gap-3 border-t border-slate-200 pt-3 dark:border-slate-700">
                   <div className="col-span-1 sm:col-span-4">
                     <Label className="pb-2">{t('systems.components.common.insurance.name')}</Label>
                     <Input value={formData.insurance_name} onChange={(e) => handleChange('insurance_name', e.target.value)} placeholder={t('systems.components.common.insurance.namePlaceholder')} />
@@ -533,7 +533,7 @@ export default function ImportDroneModal({ open, onClose, onImported, drone, mod
               )}
             </div>
 
-            <div className="rounded-lg border border-slate-200 bg-slate-50">
+            <div className="rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50">
               <button type="button" onClick={() => setCertificationsExpanded((v) => !v)} className="cursor-pointer w-full flex items-center justify-between px-4 py-3 text-sm font-medium text-slate-700">
                 <span className="flex items-center gap-2">
                   <BadgeCheck size={15} className="text-slate-400" />
@@ -543,7 +543,7 @@ export default function ImportDroneModal({ open, onClose, onImported, drone, mod
                 {certificationsExpanded ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
               </button>
               {certificationsExpanded && (
-                <div className="px-4 pb-4 grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-slate-200 pt-3">
+                <div className="px-4 pb-4 grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-slate-200 pt-3 dark:border-slate-700">
                   <div className="col-span-1 sm:col-span-2">
                     <Label className="pb-2">{t('dflight.import.fields.stsDeclarations')}</Label>
                     {stsLoading ? (
@@ -558,7 +558,7 @@ export default function ImportDroneModal({ open, onClose, onImported, drone, mod
                           onChange={(e) => handleChange('sts_declarations', e.target.value)}
                           placeholder={t('dflight.import.fields.stsDeclarationsPlaceholder')}
                           rows={3}
-                          className="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-xs outline-none focus:ring-1 focus:ring-violet-500/30 bg-background resize-y"
+                          className="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-xs outline-none focus:ring-1 focus:ring-violet-500/30 bg-background resize-y dark:border-slate-600"
                         />
                         {!stsLoading && formData.sts_declarations === '' && (
                           <p className="text-[10px] text-muted-foreground mt-1">No STS data available from D-Flight</p>

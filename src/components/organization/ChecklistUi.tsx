@@ -39,19 +39,19 @@ export function Modal({
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent
-        className={`w-[95vw] sm:w-full !max-w-3xl max-h-[95vh] sm:max-h-[90vh] flex flex-col p-0 gap-0 overflow-hidden rounded-2xl border shadow-2xl
-          ${isDark ? "bg-gray-900 border-gray-700/60 text-gray-100" : "bg-white border-gray-200 text-gray-900"}
+        className={`w-[95vw] sm:w-full !max-w-3xl max-h-[95vh] sm:max-h-[90vh] flex flex-col p-0 gap-0 overflow-hidden rounded-xl border shadow-2xl
+          ${isDark ? "bg-[#0c0f1a] border-slate-800 text-slate-100" : "bg-white border-gray-200 text-gray-900"}
         `}
         style={{ backdropFilter: "none" }}
       >
         <DialogHeader
           className={`px-4 sm:px-6 py-4 border-b flex flex-row items-center justify-between space-y-0 shrink-0
-            ${isDark ? "border-gray-700/60 bg-gray-900" : "border-gray-100 bg-gray-50"}
+            ${isDark ? "border-slate-800 bg-[#0c0f1a]" : "border-gray-100 bg-gray-50"}
           `}
         >
           <div className="flex items-center gap-3">
             <DialogTitle
-              className={`text-base font-semibold tracking-tight ${isDark ? "text-gray-100" : "text-gray-900"}`}
+              className={`text-base font-semibold tracking-tight ${isDark ? "text-slate-100" : "text-gray-900"}`}
             >
               {title}
             </DialogTitle>
@@ -159,7 +159,7 @@ export function ChecklistForm({
 
   const inputClass = `cursor-text ${
     isDark
-      ? "bg-gray-800 border-gray-700 text-gray-100 placeholder:text-gray-500 focus-visible:ring-blue-500/30 focus-visible:border-blue-500"
+      ? "bg-slate-950 border-slate-700 text-slate-100 placeholder:text-slate-400 focus-visible:ring-blue-500/30 focus-visible:border-blue-500"
       : "bg-white border-gray-200 text-gray-900 placeholder:text-gray-400 focus-visible:ring-blue-500/20 focus-visible:border-blue-500"
   }`;
 
@@ -215,7 +215,7 @@ export function ChecklistForm({
             <SelectContent
               className={
                 isDark
-                  ? "bg-gray-800 border-gray-700 text-gray-100"
+                  ? "bg-slate-950 border-slate-700 text-slate-100"
                   : "bg-white border-gray-200"
               }
             >
@@ -249,7 +249,7 @@ export function ChecklistForm({
         />
       </div>
 
-      <Separator className={isDark ? "bg-gray-700/60" : "bg-gray-100"} />
+      <Separator className={isDark ? "bg-slate-800" : "bg-gray-100"} />
 
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
@@ -261,7 +261,7 @@ export function ChecklistForm({
             onClick={handleJsonCheck}
             className={`cursor-pointer h-7 px-3 text-xs gap-1.5 ${
               isDark
-                ? "border-gray-700 bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-gray-200"
+                ? "border-slate-700 bg-slate-950 text-gray-400 hover:bg-slate-700 hover:text-slate-100"
                 : "border-gray-200 bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-700"
             }`}
           >
@@ -277,14 +277,14 @@ export function ChecklistForm({
                 ? "border-emerald-500/50"
                 : "border-red-500/40"
               : isDark
-              ? "border-gray-700"
+              ? "border-slate-700"
               : "border-gray-200"
           }`}
         >
           <div
             className={`flex items-center gap-2 px-4 py-2 border-b ${
               isDark
-                ? "bg-gray-800 border-gray-700"
+                ? "bg-slate-950 border-slate-700"
                 : "bg-gray-50 border-gray-200"
             }`}
           >
@@ -305,7 +305,7 @@ export function ChecklistForm({
           <Textarea
             className={`cursor-text rounded-none border-0 font-mono text-sm leading-relaxed resize-none focus-visible:ring-0 focus-visible:ring-offset-0 ${
               isDark
-                ? "bg-gray-900 text-gray-200 placeholder:text-gray-600"
+                ? "bg-[#0c0f1a] text-gray-200 placeholder:text-slate-400"
                 : "bg-white text-gray-800 placeholder:text-gray-400"
             }`}
             value={form.checklist_json}
@@ -336,7 +336,7 @@ export function ChecklistForm({
               loading
                 ? `cursor-not-allowed ${
                     isDark
-                      ? "bg-gray-800 text-gray-500 border border-gray-700 hover:bg-gray-800"
+                      ? "bg-slate-950 text-gray-500 border border-slate-700 hover:bg-slate-950"
                       : "bg-gray-100 text-gray-400 border border-gray-200 hover:bg-gray-100"
                   }`
                 : "bg-violet-600 hover:bg-violet-500 cursor-pointer text-white shadow-sm active:scale-[0.99]"

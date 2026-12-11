@@ -106,11 +106,11 @@ export default function OwnersPage() {
   );
 
   return (
-    <div className="space-y-4">
+    <div className={`space-y-4 min-h-screen ${isDark ? "bg-[#0a0e1a]" : "bg-[#f4f6f9]"}`}>
       <div
         className={`top-0 z-10 backdrop-blur-md transition-colors ${
           isDark
-            ? 'bg-slate-900/80 border-b border-slate-800'
+            ? 'bg-[#0a0e1a]/80 border-b border-white/[0.06]'
             : 'bg-white/80 border-b border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.06)]'
         } px-6 py-4`}
       >
@@ -120,7 +120,7 @@ export default function OwnersPage() {
             <div>
               <h1
                 className={`font-semibold text-base tracking-tight ${
-                  isDark ? 'text-white' : 'text-slate-900'
+                  isDark ? 'text-slate-100' : 'text-slate-900'
                 }`}
               >
                 Company
@@ -139,7 +139,7 @@ export default function OwnersPage() {
             onClick={() => router.push('/company/new')}
             className={`h-8 gap-1.5 text-xs font-semibold shadow-sm ${
               isDark
-                ? 'bg-white hover:bg-white/90 text-black'
+                ? 'bg-violet-600 hover:bg-violet-500 text-white'
                 : 'bg-violet-600 hover:bg-violet-700 text-white'
             }`}
           >

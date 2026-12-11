@@ -329,36 +329,36 @@ export default function EditModelModal({ open, toolId, onClose, onSuccess, initi
     }
   };
 
-  const inputCls = isDark ? 'bg-slate-700 border-slate-600 text-slate-200 placeholder:text-slate-500' : 'bg-gray-50 border-gray-200 text-gray-900';
-  const selectTriggerCls = isDark ? 'bg-slate-700 border-slate-600 text-slate-200' : '';
-  const selectContentCls = isDark ? 'bg-slate-800 border-slate-700 text-slate-200' : '';
+  const inputCls = isDark ? 'bg-white/[0.06] border-white/[0.08] text-slate-200 placeholder:text-slate-400' : 'bg-gray-50 border-gray-200 text-gray-900';
+  const selectTriggerCls = isDark ? 'bg-white/[0.06] border-white/[0.08] text-slate-200' : '';
+  const selectContentCls = isDark ? 'bg-[#0f1320] border-white/[0.08] text-slate-200' : '';
   const labelCls = `pb-2 text-xs font-medium ${isDark ? 'text-slate-400' : 'text-gray-600'}`;
   const sectionLabelCls = `text-sm font-medium mb-2 ${isDark ? 'text-slate-400' : 'text-muted-foreground'}`;
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className={`!max-w-[900px] w-[90vw] h-[90vh] overflow-y-auto ${isDark ? 'bg-slate-800 border-slate-700' : ''}`}>
-        <DialogHeader className={`border-b pb-3 ${isDark ? 'border-slate-700/60' : 'border-gray-100'}`}>
-          <DialogTitle className={isDark ? 'text-white' : ''}>{t('systems.components.editModel.title')}</DialogTitle>
+      <DialogContent className={`!max-w-[900px] w-[90vw] h-[90vh] overflow-y-auto ${isDark ? 'bg-[#0f1320] border-white/[0.08]' : ''}`}>
+        <DialogHeader className={`border-b pb-3 ${isDark ? 'border-white/[0.08]' : 'border-gray-100'}`}>
+          <DialogTitle className={isDark ? 'text-slate-100' : ''}>{t('systems.components.editModel.title')}</DialogTitle>
         </DialogHeader>
 
         {fetching ? (
           <div className="space-y-6 py-4">
             <div className="space-y-2">
-              <Skeleton className={`h-4 w-40 ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
-              <Skeleton className={`h-10 w-full ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
+              <Skeleton className={`h-4 w-40 ${isDark ? 'bg-white/[0.06]' : 'bg-gray-200'}`} />
+              <Skeleton className={`h-10 w-full ${isDark ? 'bg-white/[0.06]' : 'bg-gray-200'}`} />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
               {[...Array(4)].map((_, i) => (
                 <div key={i} className="col-span-1 sm:col-span-3 space-y-2">
-                  <Skeleton className={`h-4 w-20 ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
-                  <Skeleton className={`h-10 w-full ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
+                  <Skeleton className={`h-4 w-20 ${isDark ? 'bg-white/[0.06]' : 'bg-gray-200'}`} />
+                  <Skeleton className={`h-10 w-full ${isDark ? 'bg-white/[0.06]' : 'bg-gray-200'}`} />
                 </div>
               ))}
             </div>
             <div className="flex justify-end gap-2 pt-2 border-t border-transparent">
-              <Skeleton className={`h-10 w-24 ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
-              <Skeleton className={`h-10 w-32 ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
+              <Skeleton className={`h-10 w-24 ${isDark ? 'bg-white/[0.06]' : 'bg-gray-200'}`} />
+              <Skeleton className={`h-10 w-32 ${isDark ? 'bg-white/[0.06]' : 'bg-gray-200'}`} />
             </div>
           </div>
         ) : (
@@ -582,9 +582,9 @@ export default function EditModelModal({ open, toolId, onClose, onSuccess, initi
                   </div>
                 </div>
 
-                <div className={`flex justify-end gap-2 pt-2 border-t ${isDark ? 'border-slate-700/60' : 'border-gray-100'}`}>
+                <div className={`flex justify-end gap-2 pt-2 border-t ${isDark ? 'border-white/[0.08]' : 'border-gray-100'}`}>
                   <Button type="button" variant="outline" onClick={onClose}
-                    className={isDark ? 'border-slate-600 text-slate-300 hover:bg-slate-700' : ''}>
+                    className={isDark ? 'border-white/[0.08] text-slate-300 hover:bg-white/[0.06]' : ''}>
                     {t('systems.components.editModel.buttons.cancel')}
                   </Button>
                   <Button type="submit" disabled={loading} className="bg-violet-600 hover:bg-violet-500 text-white">
@@ -595,9 +595,9 @@ export default function EditModelModal({ open, toolId, onClose, onSuccess, initi
             )}
 
             {!selectedModelId && (
-              <div className={`flex justify-end pt-2 border-t ${isDark ? 'border-slate-700/60' : 'border-gray-100'}`}>
+              <div className={`flex justify-end pt-2 border-t ${isDark ? 'border-white/[0.08]' : 'border-gray-100'}`}>
                 <Button type="button" variant="outline" onClick={onClose}
-                  className={isDark ? 'border-slate-600 text-slate-300 hover:bg-slate-700' : ''}>
+                  className={isDark ? 'border-white/[0.08] text-slate-300 hover:bg-white/[0.06]' : ''}>
                   {t('systems.components.editModel.buttons.cancel')}
                 </Button>
               </div>

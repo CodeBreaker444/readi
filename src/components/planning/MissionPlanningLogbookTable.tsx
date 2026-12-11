@@ -15,6 +15,7 @@ import {
   flexRender,
   getCoreRowModel,
   getFilteredRowModel,
+  getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
   type SortingState,
@@ -59,11 +60,13 @@ export default function MissionPlanningLogbookTable({
     data,
     columns,
     state: { sorting, globalFilter },
+    initialState: { pagination: { pageSize: 8 } },
     onSortingChange: setSorting,
     onGlobalFilterChange: setGlobalFilter,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
   });
 
   return (
@@ -75,13 +78,13 @@ export default function MissionPlanningLogbookTable({
           onChange={(e) => setGlobalFilter(e.target.value)}
           className={`w-full sm:max-w-sm ${
             isDark
-              ? "bg-slate-950 border-slate-800 text-white placeholder:text-slate-100"
+              ? "bg-slate-950 border-slate-800 text-slate-100 placeholder:text-slate-400"
               : "bg-white"
           }`}
         />
         <Badge
           variant="secondary"
-          className={isDark ? "bg-slate-800 text-slate-300 hover:bg-slate-700" : ""}
+          className={isDark ? "bg-[#0c0f1a] text-slate-300 hover:bg-slate-800" : ""}
         >
           {table.getFilteredRowModel().rows.length} {t("planning.missionPlanning.record")}{table.getFilteredRowModel().rows.length !== 1 ? "s" : ""}
         </Badge>
@@ -89,7 +92,7 @@ export default function MissionPlanningLogbookTable({
 
       <div className={`rounded-md border ${isDark ? "border-slate-800" : "border-slate-200"}`}>
         <Table>
-          <TableHeader className={isDark ? "bg-slate-900/50" : "bg-slate-50/50"}>
+          <TableHeader className={isDark ? "bg-slate-950" : "bg-slate-50/50"}>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id} className={isDark ? "border-slate-800 hover:bg-transparent" : ""}>
                 {headerGroup.headers.map((header) => (
@@ -123,7 +126,7 @@ export default function MissionPlanningLogbookTable({
                     key={row.id}
                     className={`
                       ${isDark ? "border-slate-800 hover:bg-slate-800/50" : "hover:bg-slate-50"}
-                      ${isOpened && isDark ? "bg-slate-800/80 data-[state=selected]:bg-slate-800/80" : ""}
+                      ${isOpened && isDark ? "bg-[#0c0f1a] data-[state=selected]:bg-slate-800/80" : ""}
                       ${isOpened && !isDark ? "bg-muted/50" : ""}
                     `}
                     data-state={isOpened ? "selected" : undefined}

@@ -32,10 +32,10 @@ function InfoRow({ label, value }: { label: string; value?: string | number | nu
 }
 
 const statusColors: Record<string, string> = {
-    OPERATIONAL: 'bg-green-100 text-green-800 border border-green-200',
-    MAINTENANCE: 'bg-yellow-100 text-yellow-800 border border-yellow-200',
-    NOT_OPERATIONAL: 'bg-red-100 text-red-800 border border-red-200',
-    DECOMMISSIONED: 'bg-gray-100 text-gray-600 border border-gray-200',
+    OPERATIONAL: 'bg-green-100 text-green-800 border border-green-200 dark:bg-green-500/15 dark:text-green-300 dark:border-green-500/30',
+    MAINTENANCE: 'bg-yellow-100 text-yellow-800 border border-yellow-200 dark:bg-yellow-500/15 dark:text-yellow-300 dark:border-yellow-500/30',
+    NOT_OPERATIONAL: 'bg-red-100 text-red-800 border border-red-200 dark:bg-red-500/15 dark:text-red-300 dark:border-red-500/30',
+    DECOMMISSIONED: 'bg-gray-100 text-gray-600 border border-gray-200 dark:bg-[#0f1320] dark:text-slate-300 dark:border-white/[0.08]',
 };
 
 export default function ViewComponentModal({ open, component, systemCode, onClose, dFlightEnabled = false }: ViewComponentModalProps) {
@@ -89,7 +89,7 @@ export default function ViewComponentModal({ open, component, systemCode, onClos
                             </span>
                         )}
                         {!component.fk_tool_id && (
-                            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-500 border border-slate-200">
+                            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-500 border border-slate-200 dark:bg-[#0f1320] dark:text-slate-400 dark:border-white/[0.08]">
                                 Not attached
                             </span>
                         )}
@@ -113,7 +113,7 @@ export default function ViewComponentModal({ open, component, systemCode, onClos
 
                     {(component.latitude != null && component.longitude != null) && (
                         <>
-                            <div className="border-t border-slate-100" />
+                            <div className="border-t border-slate-100 dark:border-white/[0.08]" />
                             <div>
                                 <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-2">Location</p>
                                 <div className="grid grid-cols-2 gap-4">
@@ -127,7 +127,7 @@ export default function ViewComponentModal({ open, component, systemCode, onClos
 
                     {dFlightEnabled && component.qr_code_image && (
                         <>
-                            <div className="border-t border-slate-100" />
+                            <div className="border-t border-slate-100 dark:border-white/[0.08]" />
                             <div>
                                 <p className="text-xs font-medium text-slate-500 uppercase tracking-wide mb-1">QR Code</p>
                                 <img
@@ -135,7 +135,7 @@ export default function ViewComponentModal({ open, component, systemCode, onClos
                                         ? component.qr_code_image
                                         : `data:image/png;base64,${component.qr_code_image}`}
                                     alt="QR Code"
-                                    className="w-28 h-28 object-contain rounded border border-slate-200 bg-white"
+                                    className="w-28 h-28 object-contain rounded border border-slate-200 bg-white dark:border-white/[0.08]"
                                 />
                             </div>
                         </>
@@ -143,7 +143,7 @@ export default function ViewComponentModal({ open, component, systemCode, onClos
 
                     {component.certifications && (component.certifications.enac_authorizations || component.certifications.sts_declarations) && (
                         <>
-                            <div className="border-t border-slate-100" />
+                            <div className="border-t border-slate-100 dark:border-white/[0.08]" />
                             <div>
                                 <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-2">Certifications</p>
                                 <div className="space-y-3">
@@ -159,7 +159,7 @@ export default function ViewComponentModal({ open, component, systemCode, onClos
                                             {Array.isArray(component.sts_declarations) ? (
                                                 <div className="space-y-2">
                                                     {component.sts_declarations.map((sts: any, idx: number) => (
-                                                        <div key={idx} className="flex items-center justify-between p-2 bg-slate-50 rounded border border-slate-200">
+                                                        <div key={idx} className="flex items-center justify-between p-2 bg-slate-50 rounded border border-slate-200 dark:bg-[#0f1320]/50 dark:border-white/[0.08]">
                                                             <div className="flex-1">
                                                                 <p className="text-xs font-medium text-slate-700">{sts.stsType}</p>
                                                                 <p className="text-[10px] text-slate-500">
@@ -194,7 +194,7 @@ export default function ViewComponentModal({ open, component, systemCode, onClos
 
                     {hasMaintCycle && (
                         <>
-                            <div className="border-t border-slate-100" />
+                            <div className="border-t border-slate-100 dark:border-white/[0.08]" />
                             <div>
                                 <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-2">Maintenance Cycle</p>
                                 <div className="grid grid-cols-2 gap-4">
@@ -209,7 +209,7 @@ export default function ViewComponentModal({ open, component, systemCode, onClos
 
                     {!!(component.component_purchase_date || component.component_guarantee_day) && (
                         <>
-                            <div className="border-t border-slate-100" />
+                            <div className="border-t border-slate-100 dark:border-white/[0.08]" />
                             <div>
                                 <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-2">Procurement</p>
                                 <div className="grid grid-cols-2 gap-4">
@@ -222,7 +222,7 @@ export default function ViewComponentModal({ open, component, systemCode, onClos
 
                     {component.component_desc && (
                         <>
-                            <div className="border-t border-slate-100" />
+                            <div className="border-t border-slate-100 dark:border-white/[0.08]" />
                             <div>
                                 <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-1">Description</p>
                                 <p className="text-sm text-slate-600 whitespace-pre-line">{component.component_desc}</p>
@@ -231,7 +231,7 @@ export default function ViewComponentModal({ open, component, systemCode, onClos
                     )}
                 </div>
 
-                <div className="flex justify-end mt-4 pt-3 border-t border-slate-100">
+                <div className="flex justify-end mt-4 pt-3 border-t border-slate-100 dark:border-white/[0.08]">
                     <Button variant="outline" size="sm" onClick={onClose}>Close</Button>
                 </div>
             </DialogContent>

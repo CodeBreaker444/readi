@@ -12,7 +12,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { useTheme } from '@/components/useTheme';
 import { EvaluationTask } from '@/config/types/evaluation';
+import { cn } from '@/lib/utils';
 
 interface Props {
   open: boolean;
@@ -25,6 +27,7 @@ interface Props {
 
 export function ChecklistTaskModal({ open, task, evaluationId, planningId, onClose, onComplete }: Props) {
   const { t } = useTranslation();
+  const { isDark } = useTheme();
 
   async function handleSurveyComplete(survey: any) {
     try {
@@ -54,14 +57,14 @@ export function ChecklistTaskModal({ open, task, evaluationId, planningId, onClo
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="w-[95vw] sm:w-full sm:max-w-4xl md:max-w-6xl lg:max-w-7xl xl:max-w-8xl max-h-[95vh] sm:max-h-[90vh] overflow-y-auto p-0">
-        <DialogHeader className="px-4 sm:px-6 pt-5 pb-3 border-b border-slate-100">
+      <DialogContent className={cn("w-[95vw] sm:w-full sm:max-w-4xl md:max-w-6xl lg:max-w-7xl xl:max-w-8xl max-h-[95vh] sm:max-h-[90vh] overflow-y-auto p-0", isDark && "bg-[#0c0f1a] border-slate-600 text-slate-100")}>
+        <DialogHeader className={cn("px-4 sm:px-6 pt-5 pb-3 border-b", isDark ? "border-slate-600" : "border-slate-100")}>
           <div className="flex items-start gap-3">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 border border-emerald-100">
-              <FileCheck className="h-4 w-4 text-emerald-600" />
+            <div className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border", isDark ? "bg-emerald-500/15 border-emerald-400/30" : "bg-emerald-50 border-emerald-100")}>
+              <FileCheck className={cn("h-4 w-4", isDark ? "text-emerald-300" : "text-emerald-600")} />
             </div>
             <div className="flex-1 min-w-0">
-              <DialogTitle className="text-sm font-semibold text-slate-800 leading-snug">
+              <DialogTitle className={cn("text-sm font-semibold leading-snug", isDark ? "text-slate-100" : "text-slate-800")}>
                 {task.task_name}
               </DialogTitle>
               <p className="mt-0.5 font-mono text-xs text-slate-400">{task.task_code}</p>
@@ -73,7 +76,7 @@ export function ChecklistTaskModal({ open, task, evaluationId, planningId, onClo
             <div className="flex flex-col items-center justify-center gap-3 py-16 text-slate-400">
               <AlertCircle className="h-8 w-8" />
               <div className="text-center">
-                <p className="text-sm font-medium text-slate-600">{t('planning.evaluation.checklistNotFound')}</p>
+                <p className={cn("text-sm font-medium", isDark ? "text-slate-300" : "text-slate-600")}>{t('planning.evaluation.checklistNotFound')}</p>
                 <p className="text-xs mt-1">
                   {t('planning.evaluation.noChecklistDef')}{' '}
                   <span className="font-mono">{task.task_code}</span>.
@@ -86,6 +89,7 @@ export function ChecklistTaskModal({ open, task, evaluationId, planningId, onClo
               onComplete={handleSurveyComplete}
               initialData={initialData}
               readOnly={isViewMode}
+              isDark={isDark}
             />
           )}
         </div>

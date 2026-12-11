@@ -85,6 +85,7 @@ export function getLogbookColumns({
               <Button
                 variant="outline"
                 size="sm"
+                className="dark:bg-slate-800 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700 dark:hover:text-slate-200 dark:hover:border-slate-500"
                 onClick={() => onTestLogbook(row.original)}
                 title={t("planning.testLogbook.title")}
               >

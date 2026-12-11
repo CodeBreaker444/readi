@@ -44,17 +44,17 @@ interface Props {
 }
 
 const PRIORITY_OPTIONS = [
-  { value: "LOW", label: "Low", className: "bg-slate-50 text-slate-600 border-slate-200" },
-  { value: "MEDIUM", label: "Medium", className: "bg-amber-50 text-amber-600 border-amber-200" },
-  { value: "HIGH", label: "High", className: "bg-red-50 text-red-600 border-red-200" },
+  { value: "LOW", label: "Low", className: "bg-slate-50 text-slate-600 border-slate-200 dark:bg-slate-800/50 dark:text-slate-300 dark:border-slate-700" },
+  { value: "MEDIUM", label: "Medium", className: "bg-amber-50 text-amber-600 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+  { value: "HIGH", label: "High", className: "bg-red-50 text-red-600 border-red-200 dark:bg-red-500/15 dark:text-red-300 dark:border-red-500/30" },
 ] as const;
 
 type Priority = "LOW" | "MEDIUM" | "HIGH";
 
 const STATUS_STYLE: Record<string, string> = {
-  OK:    "text-emerald-600 bg-emerald-50 border-emerald-200",
-  ALERT: "text-amber-600 bg-amber-50 border-amber-200",
-  DUE:   "text-rose-600 bg-rose-50 border-rose-200",
+  OK:    "text-emerald-600 bg-emerald-50 border-emerald-200 dark:text-emerald-300 dark:bg-emerald-500/15 dark:border-emerald-500/30",
+  ALERT: "text-amber-600 bg-amber-50 border-amber-200 dark:text-amber-300 dark:bg-amber-500/15 dark:border-amber-500/30",
+  DUE:   "text-rose-600 bg-rose-50 border-rose-200 dark:text-rose-300 dark:bg-rose-500/15 dark:border-rose-500/30",
 };
 
 function CycleBar({ current, limit, unit }: { current: number; limit: number; unit: string }) {
@@ -147,7 +147,9 @@ export function ReportIssueModal({ open, onClose, toolId, toolCode, missionId, i
       <DialogContent
         className={cn(
           "!max-w-[540px] w-[95vw] max-h-[85vh] overflow-hidden flex flex-col p-0",
-          isDark ? "bg-[#0f1419] border-white/[0.08]" : "bg-white border-slate-200"
+          isDark
+            ? "bg-[#0f1419] border-white/[0.08] [&>[data-slot=dialog-close]]:text-slate-300 [&>[data-slot=dialog-close]]:hover:text-white"
+            : "bg-white border-slate-200"
         )}
       >
         <DialogHeader
@@ -161,7 +163,7 @@ export function ReportIssueModal({ open, onClose, toolId, toolCode, missionId, i
               <AlertTriangle className="h-4.5 w-4.5" />
             </div>
             <div>
-              <DialogTitle className={cn("text-base font-bold", isDark ? "text-white" : "text-slate-900")}>
+              <DialogTitle className={cn("text-base font-bold", isDark ? "text-slate-100" : "text-slate-900")}>
                 Report Issue
               </DialogTitle>
               <p className={cn("mt-0.5 text-[12px]", isDark ? "text-slate-500" : "text-slate-400")}>
@@ -204,7 +206,7 @@ export function ReportIssueModal({ open, onClose, toolId, toolCode, missionId, i
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Describe the issue observed during or after the flight…"
                   rows={3}
-                  className={cn("text-sm resize-none", isDark ? "bg-slate-800 border-slate-600 text-slate-200 placeholder:text-slate-500" : "")}
+                  className={cn("text-sm resize-none", isDark ? "bg-slate-800 border-slate-600 text-slate-200 placeholder:text-slate-400" : "")}
                 />
               </div>
 

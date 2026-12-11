@@ -233,25 +233,25 @@ export default function DroneATCPage() {
   const isLoading = status === 'idle' || status === 'connecting';
 
   const panelClass = isDark
-    ? 'bg-slate-900/80 border border-slate-700/50 rounded-2xl backdrop-blur-sm'
+    ? 'bg-[#0c0f1a]/80 border border-slate-800 rounded-2xl backdrop-blur-sm'
     : 'bg-white/90 border border-slate-300 rounded-2xl shadow-sm backdrop-blur-sm';
 
   const glassPanel = isDark
-    ? 'bg-slate-900/95 border border-slate-700/60 shadow-2xl shadow-black/40 backdrop-blur-xl'
+    ? 'bg-[#0c0f1a]/95 border border-slate-800 shadow-2xl shadow-black/40 backdrop-blur-xl'
     : 'bg-white/97 border border-slate-200/80 shadow-xl shadow-slate-200/60 backdrop-blur-xl';
 
   return (
     <div className={`flex flex-col h-full overflow-hidden ${isDark ? 'bg-slate-950' : 'bg-slate-100'}`}>
 
       <header className={`shrink-0 z-20 transition-colors ${isDark
-          ? 'bg-slate-900/90 backdrop-blur-lg border-b border-slate-700/50'
+          ? 'bg-[#0c0f1a]/90 backdrop-blur-lg border-b border-slate-800'
           : 'bg-white/90 backdrop-blur-lg border-b border-slate-300 shadow-[0_1px_2px_rgba(0,0,0,0.04)]'
         } px-3 sm:px-4 py-3 sm:py-4`}>
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <div className="w-1 h-7 rounded-full bg-violet-600 shrink-0" />
             <div className="flex flex-col min-w-0">
-              <span className={`font-semibold text-sm tracking-tight leading-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
+              <span className={`font-semibold text-sm tracking-tight leading-tight ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
                 {t('droneAtc.title')}
               </span>
               <span className={`text-[10px] leading-tight hidden sm:block ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
@@ -402,7 +402,7 @@ export default function DroneATCPage() {
                 type="button"
                 onClick={() => setShowFleet(true)}
                 className={`flex cursor-pointer items-center gap-1.5 px-2.5 py-1.5 rounded-xl transition-all ${glassPanel} ${
-                  isDark ? 'text-slate-300 hover:text-white' : 'text-slate-600 hover:text-slate-900'
+                  isDark ? 'text-slate-300 hover:text-slate-100' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <GiDeliveryDrone className="w-3.5 h-3.5" />

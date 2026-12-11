@@ -9,11 +9,11 @@ interface DroneMapSkeletonProps {
 
 export default function DroneMapSkeleton({ height = "480px" }: DroneMapSkeletonProps) {
   const { isDark } = useTheme();
-  const tileClass = isDark ? "bg-slate-600/30" : "bg-slate-300/40";
+  const tileClass = isDark ? "bg-white/[0.10]" : "bg-slate-300/40";
 
   return (
     <div
-      className={`relative w-full overflow-hidden rounded-lg border ${isDark ? "border-slate-700 bg-slate-800/60" : "border-slate-200 bg-slate-100"}`}
+      className={`relative w-full overflow-hidden rounded-lg border ${isDark ? "border-white/[0.08] bg-[#0f1320]" : "border-slate-200 bg-slate-100"}`}
       style={{ height }}
     >
       <div className="absolute inset-0 grid grid-cols-4 grid-rows-3 gap-1 p-1">
@@ -32,7 +32,7 @@ export default function DroneMapSkeleton({ height = "480px" }: DroneMapSkeletonP
         <Skeleton className="h-7 w-7 rounded" />
       </div>
 
-      <div className={`absolute top-3 right-3 rounded-md border px-2 py-1.5 ${isDark ? "border-slate-600 bg-slate-800/80" : "border-slate-200 bg-white/80"}`}>
+      <div className={`absolute top-3 right-3 rounded-md border px-2 py-1.5 ${isDark ? "border-white/[0.08] bg-[#0f1320]" : "border-slate-200 bg-white/80"}`}>
         <Skeleton className="h-3 w-16" />
       </div>
     </div>

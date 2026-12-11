@@ -42,7 +42,7 @@ export default function PlanningTableCard({
     <Card
       className={cn(
         "overflow-hidden",
-        isDark ? "bg-slate-800 border-slate-700" : "bg-white border-slate-200"
+        isDark ? "bg-[#0c0f1a] border-slate-800" : "bg-white border-slate-200"
       )}
     >
       <CardHeader className="px-5 py-3.5">
@@ -51,7 +51,7 @@ export default function PlanningTableCard({
             <h2
               className={cn(
                 "text-sm font-semibold",
-                isDark ? "text-white" : "text-slate-900"
+                isDark ? "text-slate-100" : "text-slate-900"
               )}
             >
               {t('planning.dashboard.logbookTitle')}
@@ -77,7 +77,7 @@ export default function PlanningTableCard({
                 className={cn(
                   "pl-8 h-8 text-xs w-56",
                   isDark
-                    ? "bg-slate-700 border-slate-600 text-white placeholder:text-slate-400"
+                    ? "bg-slate-950 border-slate-700 text-slate-100 placeholder:text-slate-400 hover:border-slate-500 focus-visible:border-violet-500 focus-visible:ring-1 focus-visible:ring-violet-500/40"
                     : "bg-white border-slate-300 text-slate-900 placeholder:text-slate-400"
                 )}
               />
@@ -88,7 +88,7 @@ export default function PlanningTableCard({
               className={cn(
                 "font-mono text-[11px] tabular-nums",
                 isDark
-                  ? "bg-slate-700 text-slate-400 hover:bg-slate-700"
+                  ? "bg-slate-800 text-slate-400 hover:bg-slate-800"
                   : "bg-slate-100 text-slate-500 hover:bg-slate-100"
               )}
             >

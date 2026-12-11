@@ -78,7 +78,7 @@ const STATUS_CONFIG: Record<string, { label: string; light: string; dark: string
   CANCELLED: {
     label: 'Cancelled',
     light: 'bg-slate-100 text-slate-600 border-slate-300',
-    dark: 'bg-slate-700/60 text-slate-300 border-slate-500',
+    dark: 'bg-slate-800 text-slate-300 border-slate-500',
     icon: <XCircle className="h-3 w-3" />,
   },
   ABORTED: {
@@ -104,7 +104,7 @@ function DFlightBadge({ dflightMissionId, authorisationStatus, opmStatus, dFligh
       : null;
     if (!label) return null;
     return (
-      <span className={cn('inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-medium', isDark ? 'bg-slate-800 text-slate-400 border-slate-600' : 'bg-slate-100 text-slate-600 border-slate-300')}>
+      <span className={cn('inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-medium', isDark ? 'bg-[#0c0f1a] text-slate-400 border-slate-700' : 'bg-slate-100 text-slate-600 border-slate-300')}>
         {label}
       </span>
     );
@@ -163,7 +163,7 @@ function ProcedureBadge({ op, isDark, t }: { op: Operation; isDark: boolean; t: 
       <Tooltip>
         <TooltipTrigger asChild>
           <span className={cn('inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium cursor-default',
-            isDark ? 'bg-slate-800 text-slate-400 border-slate-600' : 'bg-slate-100 text-slate-400 border-slate-200')}>
+            isDark ? 'bg-[#0c0f1a] text-slate-400 border-slate-700' : 'bg-slate-100 text-slate-400 border-slate-200')}>
             <AlertCircle className="h-3 w-3" />
             {t('operations.table.procedureBadge.noLuc')}
           </span>
@@ -228,7 +228,7 @@ export const getOperationColumns = (t: TFunction, isDark = false, timezone = 'Eu
       return (
         <div className="flex items-center gap-1.5 whitespace-nowrap">
           <button
-            className="font-mono text-xs text-violet-600 hover:underline cursor-pointer shrink-0"
+            className="font-mono text-xs text-violet-600 dark:text-violet-400 hover:underline cursor-pointer shrink-0"
             onClick={(e) => { e.stopPropagation(); meta.onViewDetails(row.original); }}
           >
             {getValue<string>()}
@@ -386,7 +386,7 @@ export const getOperationColumns = (t: TFunction, isDark = false, timezone = 'Eu
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-7 w-7 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50"
+                  className="h-7 w-7 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:text-emerald-300 dark:hover:bg-emerald-500/15"
                   onClick={(e) => { e.stopPropagation(); meta.onDownloadReport(op); }}
                 >
                   <Download className="h-3.5 w-3.5" />

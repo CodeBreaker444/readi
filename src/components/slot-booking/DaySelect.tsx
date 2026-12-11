@@ -20,7 +20,7 @@ export function DaySelect({ isDark, value, onChange, format }: { isDark: boolean
           <ChevronDown size={14} className={cn('transition-transform opacity-60', open && 'rotate-180')} />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" className={cn('w-64 p-2', isDark && 'bg-[#0f1320] border-white/[0.1] text-white')}>
+      <PopoverContent align="start" className={cn('w-64 p-2', isDark && 'bg-[#0f1320] border-white/[0.1] text-slate-100')}>
         <div className="grid grid-cols-7 gap-1">
           {Array.from({ length: 28 }, (_, i) => i + 1).map((d) => (
             <button

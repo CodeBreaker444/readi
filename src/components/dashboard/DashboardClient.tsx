@@ -57,10 +57,6 @@ interface MissionData {
   id: string;
   name: string;
   date: string;
-  // Real, current status of the mission (fk_mission_status_id), the same
-  // source of truth the Operation Board uses — so admin changes made after
-  // scheduling (reassignment, cancellation, completion, etc.) show up here
-  // instead of a status guessed at fetch time.
   statusCode: string;
   statusLabel: string;
 }
@@ -275,22 +271,50 @@ export default function DashboardClient({ ownerId, userProfileCode, userId, init
         {/* Search and filter bar */}
         <div className="flex items-center justify-between gap-3 mb-4">
           <div className="relative w-48">
-            <Search className={cn('absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5', isDark ? 'text-slate-500' : 'text-slate-400')} />
+            <Search className={cn('absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5', isDark ? 'text-white' : 'text-slate-400')} />
             <Input
               placeholder={t('dashboard.missions.actions.search')}
               value={globalFilter}
               onChange={(e) => setGlobalFilter(e.target.value)}
-              className={cn('h-8 pl-8 text-xs', isDark ? 'bg-slate-700 border-slate-600 text-slate-300 placeholder:text-slate-500 focus:border-violet-500' : 'bg-gray-50 border-gray-200 text-gray-700 placeholder:text-gray-400 focus:border-violet-400')}
+              className={cn(
+                'h-8 pl-8 text-xs shadow-none focus-visible:ring-1',
+                isDark
+                  ? 'bg-slate-800 border-slate-500 text-white placeholder:text-slate-300 hover:border-slate-400 focus-visible:border-violet-500 focus-visible:ring-violet-500/40'
+                  : 'bg-gray-50 border-gray-200 text-gray-700 placeholder:text-gray-400 focus-visible:border-violet-400 focus-visible:ring-violet-400/30'
+              )}
             />
           </div>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-32 h-8 text-xs">
+            <SelectTrigger
+              className={cn(
+                'w-32 h-8 text-xs shadow-none focus-visible:ring-1',
+                isDark
+                  ? 'bg-slate-800 border-slate-500 text-slate-100 hover:bg-slate-800 hover:border-slate-400 focus-visible:border-violet-500 focus-visible:ring-violet-500/40 [&_svg]:text-slate-400'
+                  : 'bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100'
+              )}
+            >
               <SelectValue />
             </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{t('dashboard.missions.filter.all')}</SelectItem>
-              {uniqueStatuses.map(status => (
-                <SelectItem key={status} value={status}>{status}</SelectItem>
+            <SelectContent
+              className={cn(
+                isDark
+                  ? 'bg-slate-800 border-slate-500 text-slate-100'
+                  : 'bg-white border-slate-200 text-slate-900'
+              )}
+            >
+              {['all', ...uniqueStatuses].map(status => (
+                <SelectItem
+                  key={status}
+                  value={status}
+                  className={cn(
+                    'text-xs',
+                    isDark
+                      ? 'text-slate-200 focus:bg-slate-700 focus:text-white'
+                      : 'text-slate-700 focus:bg-slate-100 focus:text-slate-900'
+                  )}
+                >
+                  {status === 'all' ? t('dashboard.missions.filter.all') : status}
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -300,7 +324,7 @@ export default function DashboardClient({ ownerId, userProfileCode, userId, init
         <div className="flex-1 overflow-x-auto">
           <Table>
             <TableHeader>
-              <TableRow className={cn(isDark ? 'border-slate-700/60' : 'border-gray-100')}>
+              <TableRow className={cn(isDark ? 'border-slate-800' : 'border-gray-100')}>
                 {table.getHeaderGroups().map(headerGroup => (
                   headerGroup.headers.map(header => (
                     <TableHead key={header.id} className={cn('py-2.5 px-3 text-[11px] font-semibold uppercase tracking-wider', isDark ? 'text-slate-500' : 'text-gray-400')}>
@@ -320,7 +344,7 @@ export default function DashboardClient({ ownerId, userProfileCode, userId, init
               ) : (
                 <>
                   {table.getRowModel().rows.map(row => (
-                    <TableRow key={row.id} className={cn('border-b transition-colors', isDark ? 'border-slate-700/40 hover:bg-slate-700/30' : 'border-gray-50 hover:bg-gray-50/80')}>
+                    <TableRow key={row.id} className={cn('border-b transition-colors', isDark ? 'border-slate-800 hover:bg-slate-700/30' : 'border-gray-50 hover:bg-gray-50/80')}>
                       {row.getVisibleCells().map(cell => (
                         <TableCell key={cell.id} className={cn('py-3 px-3 text-xs', isDark ? 'text-slate-300' : 'text-gray-700')}>
                           {flexRender(cell.column.columnDef.cell, cell.getContext())}
@@ -376,9 +400,9 @@ export default function DashboardClient({ ownerId, userProfileCode, userId, init
   const tooltipBg   = isDark ? '#0f172a' : '#ffffff';
   const tooltipBdr  = isDark ? '#1e293b' : '#e2e8f0';
 
-  const card = cn('rounded-xl border', isDark ? 'bg-slate-800/80 border-slate-700/60' : 'bg-white border-gray-200');
-  const cardHeader = cn('flex items-center justify-between px-5 py-4 border-b', isDark ? 'border-slate-700/60' : 'border-gray-100');
-  const cardTitle  = cn('text-sm font-semibold', isDark ? 'text-white' : 'text-gray-800');
+  const card = cn('rounded-xl border', isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200');
+  const cardHeader = cn('flex items-center justify-between px-5 py-4 border-b', isDark ? 'border-slate-800' : 'border-gray-100');
+  const cardTitle  = cn('text-sm font-semibold', isDark ? 'text-slate-100' : 'text-gray-800');
   const eyebrow    = cn('text-xs font-semibold uppercase tracking-widest mb-0.5', isDark ? 'text-slate-500' : 'text-gray-400');
 
   const selectCls = cn(
@@ -388,7 +412,7 @@ export default function DashboardClient({ ownerId, userProfileCode, userId, init
 
   const thCls = cn('text-left py-2.5 px-3 text-[11px] font-semibold uppercase tracking-wider', isDark ? 'text-slate-500' : 'text-gray-400');
   const tdCls = cn('py-3 px-3 text-xs', isDark ? 'text-slate-300' : 'text-gray-700');
-  const trCls = cn('border-b transition-colors', isDark ? 'border-slate-700/40 hover:bg-slate-700/30' : 'border-gray-50 hover:bg-gray-50/80');
+  const trCls = cn('border-b transition-colors', isDark ? 'border-slate-800 hover:bg-slate-700/30' : 'border-gray-50 hover:bg-gray-50/80');
 
   const btnCls = cn(
     'cursor-pointer text-xs px-2.5 py-1 rounded-lg border transition-colors',
@@ -403,7 +427,7 @@ export default function DashboardClient({ ownerId, userProfileCode, userId, init
   ];
 
   return (
-    <div className={`p-4 sm:p-6 lg:p-8 min-h-screen ${isDark ? 'text-white' : 'text-gray-900'}`}>
+    <div className={`p-4 sm:p-6 lg:p-8 min-h-screen ${isDark ? 'bg-slate-950 text-slate-100' : 'text-gray-900'}`}>
       <div className="flex items-end justify-between mb-8">
         <div className="flex items-center gap-3">
           <div className="w-1 h-6 rounded-full bg-violet-600" />
@@ -411,9 +435,9 @@ export default function DashboardClient({ ownerId, userProfileCode, userId, init
             <p className={cn('text-xs font-semibold uppercase tracking-widest mb-0.5', isDark ? 'text-slate-500' : 'text-gray-400')}>
               {t('dashboard.overview')}
             </p>
-            <h1 className={cn('text-xl font-bold tracking-tight', isDark ? 'text-white' : 'text-gray-900')}>
+            <h1 className={cn('text-xl font-bold tracking-tight', isDark ? 'text-slate-100' : 'text-gray-900')}>
               {t('dashboard.title')}{' '}
-              <span className={isDark ? 'text-slate-500' : 'text-gray-400'}>{new Date().getFullYear()}</span>
+              
             </h1>
           </div>
         </div>
@@ -464,7 +488,7 @@ export default function DashboardClient({ ownerId, userProfileCode, userId, init
                       indicator="dot"
                       className={cn(
                         'opacity-100 shadow-2xl',
-                        isDark ? '!bg-slate-900 !border-slate-700 text-slate-200' : '!bg-white !border-slate-200 text-slate-700'
+                        isDark ? '!bg-[#0c0f1a] !border-slate-800 text-slate-200' : '!bg-white !border-slate-200 text-slate-700'
                       )}
                     />
                   }
@@ -503,7 +527,7 @@ export default function DashboardClient({ ownerId, userProfileCode, userId, init
             </div>
 
             {/* Legend rows */}
-            <div className={cn('border-t pt-4 space-y-2', isDark ? 'border-slate-700/60' : 'border-gray-100')}>
+            <div className={cn('border-t pt-4 space-y-2', isDark ? 'border-slate-800' : 'border-gray-100')}>
             {(data?.readi_mission_result_chart?.labels ?? defaultLegendLabels)
                 .map((label: string, i: number) => {
                   const displayLabel =

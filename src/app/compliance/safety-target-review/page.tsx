@@ -148,24 +148,24 @@ export default function SafetyTargetReviewPage() {
 
 
   const bg = isDark ? 'bg-[#0a0e1a]' : 'bg-[#f4f6f9]';
-  const cardBg = isDark ? 'bg-[#0f1320] border-white/6' : 'bg-white border-gray-200';
-  const textPrimary = isDark ? 'text-white' : 'text-gray-900';
+  const cardBg = isDark ? 'bg-[#0f1320] border-slate-800' : 'bg-white border-gray-200';
+  const textPrimary = isDark ? 'text-slate-100' : 'text-gray-900';
   const textMuted = isDark ? 'text-gray-500' : 'text-gray-400';
   const inputCls = isDark
-    ? 'bg-white/4 border-white/8 text-white placeholder-gray-600 focus:border-violet-500/50'
+    ? 'bg-white/4 border-slate-700/60 text-slate-100 placeholder-gray-600 focus:border-violet-500/50'
     : 'bg-gray-50 border-gray-200 text-gray-900 placeholder-gray-400 focus:border-violet-400';
-  const borderMuted = isDark ? 'border-white/6' : 'border-gray-100';
+  const borderMuted = isDark ? 'border-slate-800' : 'border-gray-100';
   const btnOutline = isDark
-    ? 'border-white/10 hover:bg-white/5 text-white'
+    ? 'border-slate-700 hover:bg-white/5 text-slate-100'
     : 'border-gray-200 hover:bg-gray-50 text-gray-700';
   const tableHeadBg = isDark ? 'bg-white/2' : 'bg-gray-50/50';
-  const selectTrigger = isDark ? 'bg-white/4 border-white/8 text-white' : 'bg-gray-50 border-gray-200';
+  const selectTrigger = isDark ? 'bg-white/4 border-slate-700/60 text-slate-100' : 'bg-gray-50 border-gray-200';
 
   const monthOptions = ['3', '6', '12'] as const;
 
   return (
     <div className={`min-h-screen ${bg}`}>
-      <div className={`backdrop-blur-xl border-b ${isDark ? 'bg-[#0a0e1a]/90 border-white/6' : 'bg-white/80 border-black/6 shadow-[0_1px_2px_rgba(0,0,0,0.04)]'}`}>
+      <div className={`backdrop-blur-xl border-b ${isDark ? 'bg-[#0a0e1a]/90 border-slate-800' : 'bg-white/80 border-black/6 shadow-[0_1px_2px_rgba(0,0,0,0.04)]'}`}>
         <div className="mx-auto px-6 py-3.5 flex items-center justify-between flex-wrap gap-3">
           <div className="flex items-center gap-3.5">
             <div className="w-1 h-6 rounded-full bg-violet-600" />
@@ -268,7 +268,7 @@ export default function SafetyTargetReviewPage() {
                 ) : proposals.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={columns.length} className="py-20 text-center">
-                      <Target size={32} className={`mx-auto mb-3 ${isDark ? 'text-gray-700' : 'text-gray-300'}`} />
+                      <Target size={32} className={`mx-auto mb-3 ${isDark ? 'text-gray-400' : 'text-gray-300'}`} />
                       <p className={`text-sm ${textMuted}`}>{t('compliance.safetyTargetReview.table.empty')}</p>
                       <p className={`text-xs mt-1 ${textMuted}`}>
                         {t('compliance.safetyTargetReview.table.emptyHint', { months })}
@@ -298,7 +298,7 @@ export default function SafetyTargetReviewPage() {
 
       {actionTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
-          <div className={`w-full max-w-md rounded-xl border shadow-2xl ${isDark ? 'bg-[#0f1320] border-white/8' : 'bg-white border-gray-200'}`}>
+          <div className={`w-full max-w-md rounded-xl border shadow-2xl ${isDark ? 'bg-[#0f1320] border-slate-700/60' : 'bg-white border-gray-200'}`}>
             <div className={`flex items-center justify-between px-6 py-4 border-b ${borderMuted}`}>
               <h2 className={`text-sm font-semibold ${textPrimary}`}>
                 {pendingAction === 'APPROVED'
@@ -372,7 +372,7 @@ export default function SafetyTargetReviewPage() {
             </div>
 
             <div className={`flex justify-end gap-2 px-6 py-4 border-t ${borderMuted}`}>
-              <Button variant="outline" size="sm" onClick={() => setActionTarget(null)} className={`h-8 text-xs ${isDark ? 'border-white/8 hover:bg-white/5 text-gray-300' : btnOutline}`}>
+              <Button variant="outline" size="sm" onClick={() => setActionTarget(null)} className={`h-8 text-xs ${isDark ? 'border-slate-700/60 hover:bg-white/5 text-gray-300' : btnOutline}`}>
                 {t('compliance.safetyTargetReview.actionModal.cancel')}
               </Button>
               <Button

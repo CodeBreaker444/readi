@@ -56,7 +56,9 @@ export function SlotBookingShell({
   const tabs = !access ? [] : [
     { href: '/operations/slot-booking', label: t('slotBooking.tabs.slotBooking') },
     ...(access.canBook ? [{ href: '/operations/slot-booking/today', label: t('slotBooking.tabs.today') }] : []),
-    { href: '/operations/slot-booking/approved', label: access.canManage ? t('slotBooking.tabs.approved') : t('slotBooking.tabs.myApproved') },
+    ...(access.canManage || access.canBook
+      ? [{ href: '/operations/slot-booking/approved', label: access.canManage ? t('slotBooking.tabs.approved') : t('slotBooking.tabs.myApproved') }]
+      : []),
     ...(access.canManage ? [{ href: '/operations/slot-booking/calendar', label: t('slotBooking.tabs.calendar') }] : []),
     ...(access.canManage ? [{ href: '/operations/slot-booking/day-preview', label: t('slotBooking.tabs.dayPreview') }] : []),
     ...(access.canManage ? [{ href: '/operations/slot-booking/pilot-groups', label: t('slotBooking.tabs.pilotGroups') }] : []),

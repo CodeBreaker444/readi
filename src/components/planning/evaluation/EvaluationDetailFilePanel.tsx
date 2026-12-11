@@ -28,7 +28,9 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { useTheme } from '@/components/useTheme';
 import { EvaluationFile } from '@/config/types/evaluation';
+import { cn } from '@/lib/utils';
 
 interface Props {
   evaluationId: number;
@@ -40,6 +42,9 @@ export function EvaluationDetailFilePanel({ evaluationId, clientId }: Props) {
   const [isLoading, setIsLoading] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const { t } = useTranslation();
+  const { isDark } = useTheme();
+  const fieldCls = isDark ? 'bg-slate-950 border-slate-600 text-slate-100 placeholder:text-slate-300 file:text-slate-200 focus-visible:border-violet-500 focus-visible:ring-violet-500/40' : '';
+  const labelCls = cn('text-xs', isDark ? 'text-slate-300' : '');
   const { requireAuthorization } = useAuthorization();
   const { canDelete } = usePermissions();
   const userCanDeleteFile = canDelete('planning_evaluation');
@@ -118,8 +123,8 @@ export function EvaluationDetailFilePanel({ evaluationId, clientId }: Props) {
   }
 
   const columns = useMemo(
-    () => getEvaluationFileColumns(evaluationId, handleDelete, userCanDeleteFile),
-    [evaluationId, userCanDeleteFile],
+    () => getEvaluationFileColumns(evaluationId, handleDelete, userCanDeleteFile, isDark),
+    [evaluationId, userCanDeleteFile, isDark],
   );
 
   const table = useReactTable({
@@ -132,21 +137,21 @@ export function EvaluationDetailFilePanel({ evaluationId, clientId }: Props) {
     <div className="space-y-4">
       <div className="flex items-center gap-2">
         <FileText className="h-4 w-4 text-slate-400" />
-        <h3 className="text-sm font-semibold text-slate-700">
+        <h3 className={cn("text-sm font-semibold", isDark ? "text-slate-100" : "text-slate-700")}>
           {t('planning.files.evaluationDocs')}
         </h3>
-        <Badge variant="secondary" className="text-xs">
+        <Badge variant="secondary" className={cn("text-xs", isDark && "bg-slate-800 text-slate-200")}>
           {files.length}
         </Badge>
       </div>
 
-      <div className="rounded-md border border-slate-200 overflow-hidden">
+      <div className={cn("rounded-md border overflow-hidden", isDark ? "border-slate-600 bg-slate-950" : "border-slate-200")}>
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((hg) => (
-              <TableRow key={hg.id} className="bg-slate-50 hover:bg-slate-50">
+              <TableRow key={hg.id} className={isDark ? "bg-slate-950 hover:bg-slate-900 border-slate-800" : "bg-slate-50 hover:bg-slate-50"}>
                 {hg.headers.map((header) => (
-                  <TableHead key={header.id} className="text-xs h-8 px-3">
+                  <TableHead key={header.id} className={cn("text-xs h-8 px-3", isDark && "text-slate-400")}>
                     {flexRender(
                       header.column.columnDef.header,
                       header.getContext(),
@@ -159,10 +164,10 @@ export function EvaluationDetailFilePanel({ evaluationId, clientId }: Props) {
           <TableBody>
             {isLoading ? (
               Array.from({ length: 3 }).map((_, i) => (
-                <TableRow key={i}>
+                <TableRow key={i} className={isDark ? "border-slate-800" : ""}>
                   {columns.map((_, j) => (
                     <TableCell key={j} className="px-3 py-2">
-                      <Skeleton className="h-3 w-full" />
+                      <Skeleton className={cn("h-3 w-full", isDark && "bg-slate-800")} />
                     </TableCell>
                   ))}
                 </TableRow>
@@ -171,16 +176,16 @@ export function EvaluationDetailFilePanel({ evaluationId, clientId }: Props) {
               <TableRow>
                 <TableCell
                   colSpan={columns.length}
-                  className="text-center text-xs text-slate-400 py-8"
+                  className={cn("text-center text-xs py-8", isDark ? "text-slate-400" : "text-slate-400")}
                 >
                   {t('planning.files.noFiles')}
                 </TableCell>
               </TableRow>
             ) : (
               table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id} className="hover:bg-slate-50/50">
+                <TableRow key={row.id} className={isDark ? "border-slate-800 hover:bg-slate-800" : "hover:bg-slate-50/50"}>
                   {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id} className="px-3 py-2">
+                    <TableCell key={cell.id} className={cn("px-3 py-2", isDark && "text-slate-300")}>
                       {flexRender(
                         cell.column.columnDef.cell,
                         cell.getContext(),
@@ -197,32 +202,32 @@ export function EvaluationDetailFilePanel({ evaluationId, clientId }: Props) {
       <FeatureGate feature="planning_evaluation" require="edit">
       <form
         onSubmit={handleUpload}
-        className="border border-dashed border-slate-300 rounded-lg p-4"
+        className={cn("border border-dashed rounded-lg p-4", isDark ? "border-slate-500" : "border-slate-300")}
       >
-        <p className="text-xs font-medium text-slate-500 mb-3">
+        <p className={cn("text-xs font-medium mb-3", isDark ? "text-slate-300" : "text-slate-500")}>
           {t('planning.files.uploadNew')}
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
           <div className="space-y-1">
-            <Label className="text-xs">{t('planning.files.description')}</Label>
+            <Label className={labelCls}>{t('planning.files.description')}</Label>
             <Input
               ref={descRef}
               placeholder={t('planning.files.filePlaceholder')}
-              className="h-8 text-xs"
+              className={cn("h-8 text-xs", fieldCls)}
             />
           </div>
           <div className="space-y-1">
-            <Label className="text-xs">{t('planning.files.version')}</Label>
+            <Label className={labelCls}>{t('planning.files.version')}</Label>
             <Input
               ref={verRef}
               defaultValue="1.0"
               placeholder="1.0"
-              className="h-8 text-xs"
+              className={cn("h-8 text-xs", fieldCls)}
             />
           </div>
           <div className="space-y-1">
-            <Label className="text-xs">{t('planning.files.file')}</Label>
-            <Input ref={fileInputRef} type="file" className="h-8 text-xs" />
+            <Label className={labelCls}>{t('planning.files.file')}</Label>
+            <Input ref={fileInputRef} type="file" className={cn("h-8 text-xs", fieldCls)} />
           </div>
           <Button
             type="submit"

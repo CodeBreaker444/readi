@@ -58,7 +58,7 @@ export function ZoneLegend({ isDark, showWaypoint = false, zones = [] }: Props) 
   if (showWaypoint) {
     items.push({
       key: 'waypoint',
-      swatch: <span className="h-3 w-3 shrink-0 rounded-full border-2 border-white" style={{ background: '#7c3aed', boxShadow: '0 0 0 2px rgba(124,58,237,0.35)' }} />,
+      swatch: <span className="h-3 w-3 shrink-0 rounded-full border-2 border-white dark:border-slate-900" style={{ background: '#7c3aed', boxShadow: '0 0 0 2px rgba(124,58,237,0.35)' }} />,
       label: t('systems.zones.legend.waypoint', 'Requested location'),
       desc: t('systems.zones.legend.waypointDesc', 'The waypoint sent in the flight request.'),
     });
@@ -68,7 +68,7 @@ export function ZoneLegend({ isDark, showWaypoint = false, zones = [] }: Props) 
     <div
       role="group"
       aria-label={t('systems.zones.legend.title', 'Map legend')}
-      className={`mt-2 rounded-lg border px-3 py-2 ${isDark ? 'border-slate-700 bg-slate-800/40' : 'border-gray-200 bg-gray-50'}`}
+      className={`mt-2 rounded-lg border px-3 py-2 ${isDark ? 'border-white/[0.08] bg-[#0f1320]' : 'border-gray-200 bg-gray-50'}`}
     >
       <p className={`mb-1.5 text-[10px] font-semibold uppercase tracking-wide ${muted}`}>{t('systems.zones.legend.title', 'Map legend')}</p>
       <ul className="grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-2">
@@ -83,11 +83,11 @@ export function ZoneLegend({ isDark, showWaypoint = false, zones = [] }: Props) 
         ))}
       </ul>
       {merged.size > 0 && (
-        <div className={`mt-2 border-t pt-2 ${isDark ? 'border-slate-700' : 'border-gray-200'}`}>
+        <div className={`mt-2 border-t pt-2 ${isDark ? 'border-white/[0.08]' : 'border-gray-200'}`}>
           <p className={`mb-1.5 text-[10px] font-semibold uppercase tracking-wide ${muted}`}>{t('systems.zones.legend.fileColors', 'Colours used in the imported file')}</p>
           <ul className="flex flex-wrap gap-1.5">
             {Array.from(merged, ([color, names]) => (
-              <li key={color} className={`flex max-w-full items-center gap-1.5 rounded-full border py-0.5 pl-1 pr-2.5 text-xs ${isDark ? 'border-slate-600 bg-slate-800 text-slate-200' : 'border-gray-200 bg-white text-gray-700'}`}>
+              <li key={color} className={`flex max-w-full items-center gap-1.5 rounded-full border py-0.5 pl-1 pr-2.5 text-xs ${isDark ? 'border-white/[0.08] bg-[#0f1320] text-slate-200' : 'border-gray-200 bg-white text-gray-700'}`}>
                 <span className="h-3.5 w-3.5 shrink-0 rounded-full border border-black/10" style={{ background: color }} />
                 <span className="truncate">{names.slice(0, 4).join(', ') + (names.length > 4 ? ` +${names.length - 4}` : '') || color}</span>
               </li>

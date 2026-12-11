@@ -4468,7 +4468,8 @@
     "usernameTaken": "Il nome utente è già in uso",
     "usernameInvalid": "Il nome utente deve contenere almeno 3 caratteri (solo minuscole, numeri e trattini bassi)",
     "emailInvalid": "Inserisci un indirizzo email valido",
-    "contractDatesInvalid": "La data di fine contratto deve essere successiva alla data di inizio",
+    "contractDatesInvalid": "La data di fine contratto deve essere successiva alla data di inizio"
+,
     "websiteInvalid": "Inserisci un URL del sito web valido (es. https://example.com)",
     "phoneInvalid": "Inserisci un numero di telefono valido (6–15 cifre; sono ammessi +, spazi, trattini e parentesi)",
     "postalCodeInvalid": "Il codice postale può contenere solo lettere, numeri, spazi e trattini",
@@ -6198,7 +6199,7 @@
           "edit": "Modifica",
           "delete": "Rimuovi",
           "rotate": "Ruota chiave",
-          "empty": "Nessuna integrazione cliente. Seleziona un cliente qui sotto e aggiungi i suoi URL.",
+          "empty": "Nessuna integrazione cliente. Seleziona un cliente e aggiungi i suoi URL.",
           "keyNone": "Nessuna chiave",
           "copy": "Copia",
           "copied": "Copiato",

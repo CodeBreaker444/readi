@@ -83,7 +83,7 @@ function inputCls(isDark: boolean) {
   return cn(
     "h-9 w-full rounded-lg border px-3 text-sm outline-none transition-colors",
     isDark
-      ? "bg-slate-800/60 border-white/8 text-slate-200 placeholder:text-slate-600 focus:border-violet-500/60 focus:ring-1 focus:ring-violet-500/20"
+      ? "bg-slate-800/60 border-white/8 text-slate-200 placeholder:text-slate-400 focus:border-violet-500/60 focus:ring-1 focus:ring-violet-500/20"
       : "bg-white border-slate-200 text-slate-800 placeholder:text-slate-300 focus:border-violet-400 focus:ring-1 focus:ring-violet-400/20"
   );
 }
@@ -355,7 +355,7 @@ export function PostFlightTab({ data, resultOptions, loading, fromLog, isDark, o
               className={cn(
                 "w-full rounded-lg border px-3 py-2 text-sm outline-none transition-colors resize-none",
                 isDark
-                  ? "bg-slate-800/60 border-white/8 text-slate-200 placeholder:text-slate-600 focus:border-violet-500/60 focus:ring-1 focus:ring-violet-500/20"
+                  ? "bg-slate-800/60 border-white/8 text-slate-200 placeholder:text-slate-400 focus:border-violet-500/60 focus:ring-1 focus:ring-violet-500/20"
                   : "bg-white border-slate-200 text-slate-800 placeholder:text-slate-300 focus:border-violet-400 focus:ring-1 focus:ring-violet-400/20"
               )}
             />

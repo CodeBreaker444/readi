@@ -56,17 +56,17 @@ export function OperationCalendar() {
   })
 
   return (
-    <div className={`min-h-screen ${isDark ? 'bg-slate-900' : 'bg-gray-50'}`}>
+    <div className={`min-h-screen ${isDark ? 'bg-slate-950' : 'bg-gray-50'}`}>
 
       <div className={`top-0 z-10 backdrop-blur-md transition-colors ${isDark
-        ? 'bg-slate-900/80 border-b border-slate-800'
+        ? 'bg-[#0c0f1a] border-b border-slate-800'
         : 'bg-white/80 border-b border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.06)]'
       } px-6 py-4`}>
         <div className="mx-auto max-w-[1800px] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-1 h-6 rounded-full bg-violet-600" />
             <div>
-              <h1 className={`font-semibold text-base tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
+              <h1 className={`font-semibold text-base tracking-tight ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
                 {t('operations.calendar.title')}
               </h1>
               <p className={`text-xs ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
@@ -79,7 +79,7 @@ export function OperationCalendar() {
             <div className="scale-90 origin-right">
               <OperationLegend isDark={isDark} />
             </div>
-            <div className={`flex items-center gap-2 border-l pl-3 sm:pl-6 ${isDark ? 'border-slate-700' : 'border-slate-200'}`}>
+            <div className={`flex items-center gap-2 border-l pl-3 sm:pl-6 ${isDark ? 'border-slate-800' : 'border-slate-200'}`}>
               <Button
                 size="sm"
                 onClick={() => setAddModalOpen(true)}
@@ -95,7 +95,7 @@ export function OperationCalendar() {
 
       <div className="px-4 pt-4">
         <div
-          className={`inline-flex rounded-xl p-1 ${isDark ? 'bg-slate-800 border border-slate-700' : 'bg-white border border-slate-200 shadow-sm'}`}
+          className={`inline-flex rounded-xl p-1 ${isDark ? 'bg-[#0c0f1a] border border-slate-800' : 'bg-white border border-slate-200 shadow-sm'}`}
           role="tablist"
         >
           {([
@@ -128,9 +128,9 @@ export function OperationCalendar() {
       )}
 
       {tab === 'calendar' && <div className="p-4">
-        <div className={`rounded-2xl border overflow-hidden shadow-sm ${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-200'}`}>
+        <div className={`rounded-2xl border overflow-hidden shadow-sm ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200'}`}>
 
-          <div className={`flex items-center gap-2 px-5 py-3.5 border-b ${isDark ? 'bg-slate-700/50 border-slate-700' : 'bg-gradient-to-r from-sky-50 to-cyan-50 border-gray-100'}`}>
+          <div className={`flex items-center gap-2 px-5 py-3.5 border-b ${isDark ? 'bg-slate-900/60 border-slate-800' : 'bg-gradient-to-r from-sky-50 to-cyan-50 border-gray-100'}`}>
             <CalendarDays size={15} className={isDark ? 'text-slate-400' : 'text-sky-400'} />
             <span className={`text-xs font-semibold uppercase tracking-widest ${isDark ? 'text-slate-400' : 'text-gray-400'}`}>
               {t('operations.calendar.missionOverview')}
@@ -143,34 +143,34 @@ export function OperationCalendar() {
           </div>
 
           {loading ? (
-            <div className={`p-4 md:p-6 animate-pulse ${isDark ? 'bg-slate-800' : 'bg-white'}`}>
+            <div className={`p-4 md:p-6 animate-pulse ${isDark ? 'bg-[#0c0f1a]' : 'bg-white'}`}>
               <div className="flex items-center justify-between mb-5 flex-wrap gap-3">
                 <div className="flex items-center gap-2">
-                  <div className={`h-8 w-8 rounded-lg ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
-                  <div className={`h-8 w-8 rounded-lg ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
-                  <div className={`h-8 w-16 rounded-lg ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
+                  <div className={`h-8 w-8 rounded-lg ${isDark ? 'bg-slate-800' : 'bg-gray-200'}`} />
+                  <div className={`h-8 w-8 rounded-lg ${isDark ? 'bg-slate-800' : 'bg-gray-200'}`} />
+                  <div className={`h-8 w-16 rounded-lg ${isDark ? 'bg-slate-800' : 'bg-gray-200'}`} />
                 </div>
-                <div className={`h-6 w-52 rounded-lg ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
+                <div className={`h-6 w-52 rounded-lg ${isDark ? 'bg-slate-800' : 'bg-gray-200'}`} />
                 <div className="flex items-center gap-2">
-                  <div className={`h-8 w-16 rounded-lg ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
-                  <div className={`h-8 w-16 rounded-lg ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
-                  <div className={`h-8 w-12 rounded-lg ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
+                  <div className={`h-8 w-16 rounded-lg ${isDark ? 'bg-slate-800' : 'bg-gray-200'}`} />
+                  <div className={`h-8 w-16 rounded-lg ${isDark ? 'bg-slate-800' : 'bg-gray-200'}`} />
+                  <div className={`h-8 w-12 rounded-lg ${isDark ? 'bg-slate-800' : 'bg-gray-200'}`} />
                 </div>
               </div>
-              <div className={`grid grid-cols-8 gap-px rounded-t-xl overflow-hidden border ${isDark ? 'border-slate-700' : 'border-gray-200'}`}>
-                <div className={`h-11 ${isDark ? 'bg-slate-900' : 'bg-gray-50'}`} />
+              <div className={`grid grid-cols-8 gap-px rounded-t-xl overflow-hidden border ${isDark ? 'border-slate-800' : 'border-gray-200'}`}>
+                <div className={`h-11 ${isDark ? 'bg-slate-950' : 'bg-gray-50'}`} />
                 {Array.from({ length: 7 }).map((_, i) => (
-                  <div key={i} className={`h-11 flex flex-col items-center justify-center gap-1.5 ${isDark ? 'bg-slate-900' : 'bg-gray-50'}`}>
-                    <div className={`h-2 w-7 rounded-full ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
-                    <div className={`h-3 w-5 rounded-full ${isDark ? 'bg-slate-600' : 'bg-gray-300'}`} />
+                  <div key={i} className={`h-11 flex flex-col items-center justify-center gap-1.5 ${isDark ? 'bg-slate-950' : 'bg-gray-50'}`}>
+                    <div className={`h-2 w-7 rounded-full ${isDark ? 'bg-slate-800' : 'bg-gray-200'}`} />
+                    <div className={`h-3 w-5 rounded-full ${isDark ? 'bg-slate-700' : 'bg-gray-300'}`} />
                   </div>
                 ))}
               </div>
-              <div className={`rounded-b-xl overflow-hidden border border-t-0 ${isDark ? 'border-slate-700' : 'border-gray-200'}`}>
+              <div className={`rounded-b-xl overflow-hidden border border-t-0 ${isDark ? 'border-slate-800' : 'border-gray-200'}`}>
                 {Array.from({ length: 9 }).map((_, rowIdx) => (
-                  <div key={rowIdx} className={`grid grid-cols-8 gap-px border-t ${isDark ? 'border-slate-700/50' : 'border-gray-100'}`}>
-                    <div className={`h-16 flex items-start justify-end pr-2.5 pt-2 ${isDark ? 'bg-slate-900/60' : 'bg-gray-50/80'}`}>
-                      <div className={`h-2 w-9 rounded-full ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
+                  <div key={rowIdx} className={`grid grid-cols-8 gap-px border-t ${isDark ? 'border-slate-800' : 'border-gray-100'}`}>
+                    <div className={`h-16 flex items-start justify-end pr-2.5 pt-2 ${isDark ? 'bg-slate-950' : 'bg-gray-50/80'}`}>
+                      <div className={`h-2 w-9 rounded-full ${isDark ? 'bg-slate-800' : 'bg-gray-200'}`} />
                     </div>
                     {Array.from({ length: 7 }).map((_, colIdx) => {
                       const seed = rowIdx * 7 + colIdx
@@ -183,7 +183,7 @@ export function OperationCalendar() {
                       const isToday = colIdx === 2
                       const cellBg = isToday
                         ? isDark ? 'bg-sky-900/20' : 'bg-sky-50/60'
-                        : isDark ? 'bg-slate-800' : 'bg-white'
+                        : isDark ? 'bg-[#0c0f1a]' : 'bg-white'
                       return (
                         <div key={colIdx} className={`h-16 relative px-0.5 pt-1 space-y-0.5 ${cellBg}`}>
                           {hasBlock && <div className={`h-6 w-full rounded-md ${color}`} />}

@@ -20,6 +20,8 @@ import {
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuthorization } from '@/components/authorization/AuthorizationProvider';
+import { useTheme } from '@/components/useTheme';
+import { cn } from '@/lib/utils';
 import axios from 'axios';
 import { CalendarDays, ClipboardPlus, FileText, Loader2, User } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -56,6 +58,12 @@ export function AddPlanningModal({
     onCreated,
 }: AddPlanningModalProps) {
     const { t } = useTranslation();
+    const { isDark } = useTheme();
+    const fieldCls = isDark ? 'bg-slate-950 border-slate-600 text-slate-100 placeholder:text-slate-400 [&::-webkit-calendar-picker-indicator]:invert focus-visible:border-violet-500 focus-visible:ring-violet-500/40' : '';
+    const triggerCls = cn(fieldCls, isDark && 'hover:bg-slate-900 data-[placeholder]:text-slate-400 [&_svg]:text-slate-400');
+    const contentCls = isDark ? 'bg-[#0c0f1a] border-slate-500 text-slate-100' : '';
+    const itemCls = isDark ? 'text-slate-200 focus:bg-slate-800 focus:text-white' : '';
+    const labelCls = cn('text-xs font-medium flex items-center gap-1', isDark ? 'text-slate-200' : '');
     const { requireAuthorization } = useAuthorization();
     const currentYear = new Date().getFullYear();
 
@@ -188,17 +196,17 @@ export function AddPlanningModal({
 
     return (
         <Dialog open={open} onOpenChange={(v) => !v && handleClose()}>
-            <DialogContent className="!max-w-[1100px] w-[95vw] sm:w-[92vw] max-h-[95vh] sm:max-h-[90vh] flex flex-col overflow-hidden p-0 gap-0">
+            <DialogContent className={cn("!max-w-[1100px] w-[95vw] sm:w-[92vw] max-h-[95vh] sm:max-h-[90vh] flex flex-col overflow-hidden p-0 gap-0", isDark && "bg-[#0c0f1a] border-slate-600 text-slate-100")}>
                 <DialogHeader className="px-4 sm:px-6 pt-5 sm:pt-6 pb-4 shrink-0">
                     <div className="flex items-center gap-2">
-                        <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-violet-100 shrink-0">
-                            <ClipboardPlus className="w-4 h-4 text-violet-600" />
+                        <div className={cn("flex items-center justify-center w-8 h-8 rounded-lg shrink-0", isDark ? "bg-violet-500/20" : "bg-violet-100")}>
+                            <ClipboardPlus className={cn("w-4 h-4", isDark ? "text-violet-300" : "text-violet-600")} />
                         </div>
                         <div>
-                            <DialogTitle className="text-base font-semibold">
+                            <DialogTitle className={cn("text-base font-semibold", isDark && "text-slate-100")}>
                                 {t('planning.modal.addPlanningTitle')}
                             </DialogTitle>
-                            <DialogDescription className="text-xs mt-0.5">
+                            <DialogDescription className={cn("text-xs mt-0.5", isDark && "text-slate-400")}>
                                 {t('planning.modal.addPlanningSubtitle')}
                             </DialogDescription>
                         </div>
@@ -210,59 +218,60 @@ export function AddPlanningModal({
                     <div className="space-y-5">
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <Skeleton className="h-3 w-20" />
-                                <Skeleton className="h-9 w-full" />
+                                <Skeleton className={cn("h-3 w-20", isDark && "bg-slate-800")} />
+                                <Skeleton className={cn("h-9 w-full", isDark && "bg-slate-800")} />
                             </div>
                             <div className="space-y-2">
-                                <Skeleton className="h-3 w-28" />
-                                <Skeleton className="h-9 w-full" />
+                                <Skeleton className={cn("h-3 w-28", isDark && "bg-slate-800")} />
+                                <Skeleton className={cn("h-9 w-full", isDark && "bg-slate-800")} />
                             </div>
                         </div>
 
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                             {Array.from({ length: 4 }).map((_, i) => (
                                 <div key={i} className="space-y-2">
-                                    <Skeleton className="h-3 w-12" />
-                                    <Skeleton className="h-9 w-full" />
+                                    <Skeleton className={cn("h-3 w-12", isDark && "bg-slate-800")} />
+                                    <Skeleton className={cn("h-9 w-full", isDark && "bg-slate-800")} />
                                 </div>
                             ))}
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <Skeleton className="h-3 w-16" />
-                                <Skeleton className="h-9 w-full" />
+                                <Skeleton className={cn("h-3 w-16", isDark && "bg-slate-800")} />
+                                <Skeleton className={cn("h-9 w-full", isDark && "bg-slate-800")} />
                             </div>
                             <div className="space-y-2">
-                                <Skeleton className="h-3 w-10" />
-                                <Skeleton className="h-9 w-full" />
+                                <Skeleton className={cn("h-3 w-10", isDark && "bg-slate-800")} />
+                                <Skeleton className={cn("h-9 w-full", isDark && "bg-slate-800")} />
                             </div>
                         </div>
 
-                        <Skeleton className="h-10 w-full rounded-lg" />
+                        <Skeleton className={cn("h-10 w-full rounded-lg", isDark && "bg-slate-800")} />
                     </div>
                 ) : (
                     <div className="space-y-5 py-2">
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div className="space-y-1.5">
-                                <Label htmlFor="luc_procedure" className="text-xs font-medium flex items-center gap-1">
+                                <Label htmlFor="luc_procedure" className={labelCls}>
                                     <FileText className="w-3 h-3 text-slate-400" />
                                     {t('planning.form.lucProcedure')}
                                     <span className="text-red-500 ml-0.5">*</span>
                                 </Label>
                                 <Select value={lucProcedureId} onValueChange={setLucProcedureId}>
-                                    <SelectTrigger id="luc_procedure" className="h-9 text-sm">
+                                    <SelectTrigger id="luc_procedure" className={cn("h-9 text-sm", triggerCls)}>
                                         <SelectValue placeholder={t('planning.form.selectLucProcedure')} />
                                     </SelectTrigger>
-                                    <SelectContent>
+                                    <SelectContent className={contentCls}>
                                         {procedures.length === 0 ? (
-                                            <SelectItem value="__empty" disabled>
+                                            <SelectItem value="__empty" disabled className={itemCls}>
                                                 {t('planning.form.noProc')}
                                             </SelectItem>
                                         ) : (
                                             procedures.map((p) => (
                                                 <SelectItem
+                                                    className={itemCls}
                                                     key={p.luc_procedure_id}
                                                     value={String(p.luc_procedure_id)}
                                                 >
@@ -276,18 +285,18 @@ export function AddPlanningModal({
                             </div>
 
                             <div className="space-y-1.5">
-                                <Label htmlFor="pilot" className="text-xs font-medium flex items-center gap-1">
+                                <Label htmlFor="pilot" className={labelCls}>
                                     <User className="w-3 h-3 text-slate-400" />
                                     {t('planning.form.pic')}
                                     <span className="text-red-500 ml-0.5">*</span>
                                 </Label>
                                 <Select value={pilotId} onValueChange={setPilotId}>
-                                    <SelectTrigger id="pilot" className="h-9 text-sm">
+                                    <SelectTrigger id="pilot" className={cn("h-9 text-sm", triggerCls)}>
                                         <SelectValue placeholder={t('planning.form.selectPic')} />
                                     </SelectTrigger>
-                                    <SelectContent>
+                                    <SelectContent className={contentCls}>
                                         {pilots.length === 0 ? (
-                                            <SelectItem value="__empty" disabled>
+                                            <SelectItem value="__empty" disabled className={itemCls}>
                                                 {t('planning.form.noPilots')}
                                             </SelectItem>
                                         ) : (
@@ -295,6 +304,7 @@ export function AddPlanningModal({
                                                 const isInactive = p.userActive !== undefined && p.userActive !== 'Y';
                                                 return (
                                                     <SelectItem
+                                                        className={itemCls}
                                                         key={p.user_id}
                                                         value={String(p.user_id)}
                                                         disabled={isInactive}
@@ -319,9 +329,9 @@ export function AddPlanningModal({
 
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             <div className="space-y-1.5">
-                                <Label className="text-xs font-medium">{t('planning.form.status')}</Label>
+                                <Label className={labelCls}>{t('planning.form.status')}</Label>
                                 <Input
-                                    className="h-9 text-sm bg-slate-50"
+                                    className={cn("h-9 text-sm", isDark ? "bg-slate-950 border-slate-800 text-slate-400 disabled:opacity-100" : "bg-slate-50")}
                                     value={t('planning.status.newTask')}
                                     readOnly
                                     disabled
@@ -329,7 +339,7 @@ export function AddPlanningModal({
                             </div>
 
                             <div className="space-y-1.5">
-                                <Label htmlFor="req_date" className="text-xs font-medium flex items-center gap-1">
+                                <Label htmlFor="req_date" className={labelCls}>
                                     <CalendarDays className="w-3 h-3 text-slate-400" />
                                     {t('planning.form.requestDate')}
                                     <span className="text-red-500 ml-0.5">*</span>
@@ -337,23 +347,23 @@ export function AddPlanningModal({
                                 <Input
                                     id="req_date"
                                     type="date"
-                                    className="h-9 text-sm"
+                                    className={cn("h-9 text-sm", fieldCls)}
                                     value={requestDate}
                                     onChange={(e) => setRequestDate(e.target.value)}
                                 />
                             </div>
 
                             <div className="space-y-1.5">
-                                <Label htmlFor="year" className="text-xs font-medium">
+                                <Label htmlFor="year" className={labelCls}>
                                     {t('planning.form.yearReference')}
                                 </Label>
                                 <Select value={planningYear} onValueChange={setPlanningYear}>
-                                    <SelectTrigger id="year" className="h-9 text-sm">
+                                    <SelectTrigger id="year" className={cn("h-9 text-sm", triggerCls)}>
                                         <SelectValue />
                                     </SelectTrigger>
-                                    <SelectContent>
+                                    <SelectContent className={contentCls}>
                                         {yearOptions.map((y) => (
-                                            <SelectItem key={y} value={String(y)}>
+                                            <SelectItem key={y} value={String(y)} className={itemCls}>
                                                 {y}
                                             </SelectItem>
                                         ))}
@@ -364,13 +374,13 @@ export function AddPlanningModal({
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div className="space-y-1.5 col-span-1">
-                                <Label htmlFor="desc" className="text-xs font-medium">
+                                <Label htmlFor="desc" className={labelCls}>
                                     {t('planning.form.description')}
                                     <span className="text-red-500 ml-0.5">*</span>
                                 </Label>
                                 <Input
                                     id="desc"
-                                    className="h-9 text-sm"
+                                    className={cn("h-9 text-sm", fieldCls)}
                                     placeholder={t('planning.form.planningDescription')}
                                     value={planningDesc}
                                     onChange={(e) => setPlanningDesc(e.target.value)}
@@ -379,12 +389,12 @@ export function AddPlanningModal({
                             </div>
 
                             <div className="space-y-1.5">
-                                <Label htmlFor="type" className="text-xs font-medium">
+                                <Label htmlFor="type" className={labelCls}>
                                     {t('planning.form.type')}
                                 </Label>
                                 <Input
                                     id="type"
-                                    className="h-9 text-sm"
+                                    className={cn("h-9 text-sm", fieldCls)}
                                     placeholder={t('planning.form.typePlaceholder')}
                                     value={planningType}
                                     onChange={(e) => setPlanningType(e.target.value)}
@@ -393,33 +403,33 @@ export function AddPlanningModal({
                             </div>
                         </div>
 
-                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                            <div className="text-xs text-slate-500">
-                                <span className="font-medium text-slate-700">{t('planning.evaluation.detailTitle')}:</span>{' '}
-                                <span className="font-mono text-violet-600">EVAL_{evaluationId}</span>
+                        <div className={cn("rounded-lg border px-3 py-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5", isDark ? "bg-slate-950 border-slate-600" : "bg-slate-50 border-slate-200")}>
+                            <div className={cn("text-xs", isDark ? "text-slate-400" : "text-slate-500")}>
+                                <span className={cn("font-medium", isDark ? "text-slate-200" : "text-slate-700")}>{t('planning.evaluation.detailTitle')}:</span>{' '}
+                                <span className={cn("font-mono", isDark ? "text-violet-300" : "text-violet-600")}>EVAL_{evaluationId}</span>
                             </div>
-                            <div className="hidden sm:block h-3 w-px bg-slate-300" />
-                            <div className="text-xs text-slate-500">
-                                <span className="font-medium text-slate-700">{t('planning.form.clientId')}:</span>{' '}
-                                <span className="font-mono">{clientId}</span>
+                            <div className={cn("hidden sm:block h-3 w-px", isDark ? "bg-slate-600" : "bg-slate-300")} />
+                            <div className={cn("text-xs", isDark ? "text-slate-400" : "text-slate-500")}>
+                                <span className={cn("font-medium", isDark ? "text-slate-200" : "text-slate-700")}>{t('planning.form.clientId')}:</span>{' '}
+                                <span className={cn("font-mono", isDark && "text-slate-200")}>{clientId}</span>
                             </div>
-                            <div className="hidden sm:block h-3 w-px bg-slate-300" />
-                            <div className="text-xs text-slate-500">
-                                <span className="font-medium text-slate-700">{t('planning.form.result')}:</span>{' '}
-                                <span className="font-mono text-emerald-600">PROGRESS</span>
+                            <div className={cn("hidden sm:block h-3 w-px", isDark ? "bg-slate-600" : "bg-slate-300")} />
+                            <div className={cn("text-xs", isDark ? "text-slate-400" : "text-slate-500")}>
+                                <span className={cn("font-medium", isDark ? "text-slate-200" : "text-slate-700")}>{t('planning.form.result')}:</span>{' '}
+                                <span className={cn("font-mono", isDark ? "text-emerald-300" : "text-emerald-600")}>PROGRESS</span>
                             </div>
                         </div>
                     </div>
                 )}
                 </div>
 
-                <DialogFooter className="shrink-0 px-4 sm:px-6 py-4 border-t gap-2 flex-col-reverse sm:flex-row">
+                <DialogFooter className={cn("shrink-0 px-4 sm:px-6 py-4 border-t gap-2 flex-col-reverse sm:flex-row", isDark && "border-slate-600")}>
                     <Button
                         variant="outline"
                         size="sm"
                         onClick={handleClose}
                         disabled={submitting}
-                        className="w-full sm:w-auto"
+                        className={cn("w-full sm:w-auto", isDark && "bg-slate-800 border-slate-500 text-slate-100 hover:bg-slate-600 hover:text-white")}
                     >
                         {t('common.cancel')}
                     </Button>

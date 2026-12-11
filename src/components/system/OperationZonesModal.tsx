@@ -75,9 +75,9 @@ export default function OperationZonesModal({ open, toolId, toolCode, canEdit = 
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
-      <DialogContent className={`max-w-225! w-[92vw] max-h-[92vh] overflow-y-auto ${isDark ? 'bg-slate-800 border-slate-700' : ''}`}>
-        <DialogHeader className={`border-b pb-3 ${isDark ? 'border-slate-700/60' : 'border-gray-100'}`}>
-          <DialogTitle className={`flex items-center gap-2 ${isDark ? 'text-white' : ''}`}>
+      <DialogContent className={`max-w-225! w-[92vw] max-h-[92vh] overflow-y-auto ${isDark ? 'bg-[#0f1320] border-white/[0.08]' : ''}`}>
+        <DialogHeader className={`border-b pb-3 ${isDark ? 'border-white/[0.08]' : 'border-gray-100'}`}>
+          <DialogTitle className={`flex items-center gap-2 ${isDark ? 'text-slate-100' : ''}`}>
             <Fence className="h-4 w-4 text-violet-500" />
             {t('systems.zones.title', 'Operation zones')}{toolCode ? ` — ${toolCode}` : ''}
           </DialogTitle>
@@ -89,8 +89,8 @@ export default function OperationZonesModal({ open, toolId, toolCode, canEdit = 
           <OperationZonesEditor value={zones} onChange={setZones} isDark={isDark} focus={focus} height={460} />
         )}
 
-        <div className={`flex justify-end gap-2 border-t pt-3 ${isDark ? 'border-slate-700/60' : 'border-gray-100'}`}>
-          <Button type="button" variant="outline" onClick={onClose} className={isDark ? 'border-slate-600 text-slate-300 hover:bg-slate-700' : ''}>
+        <div className={`flex justify-end gap-2 border-t pt-3 ${isDark ? 'border-white/[0.08]' : 'border-gray-100'}`}>
+          <Button type="button" variant="outline" onClick={onClose} className={isDark ? 'border-white/[0.08] text-slate-300 hover:bg-white/[0.06]' : ''}>
             {t('systems.zones.close', 'Close')}
           </Button>
           {canEdit && (

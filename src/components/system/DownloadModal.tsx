@@ -68,10 +68,10 @@ export function DownloadModal({ open, onClose, ticketId, isDark }: Props) {
 
   if (!open) return null;
 
-  const bg = isDark ? "bg-slate-800" : "bg-white";
+  const bg = isDark ? "bg-[#0f1320]" : "bg-white";
   const overlay = "fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm";
-  const border = isDark ? "border-slate-700" : "border-slate-200";
-  const textPrimary = isDark ? "text-white" : "text-slate-900";
+  const border = isDark ? "border-white/[0.08]" : "border-slate-200";
+  const textPrimary = isDark ? "text-slate-100" : "text-slate-900";
   const textSecondary = isDark ? "text-slate-400" : "text-slate-500";
 
   return (
@@ -93,7 +93,7 @@ export function DownloadModal({ open, onClose, ticketId, isDark }: Props) {
           <button
             onClick={onClose}
             className={`p-1.5 rounded-lg transition-colors ${
-              isDark ? "hover:bg-slate-700 text-slate-400" : "hover:bg-slate-100 text-slate-500"
+              isDark ? "hover:bg-white/[0.06] text-slate-400" : "hover:bg-slate-100 text-slate-500"
             }`}
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -109,7 +109,7 @@ export function DownloadModal({ open, onClose, ticketId, isDark }: Props) {
                 <div
                   key={i}
                   className={`h-14 rounded-lg animate-pulse ${
-                    isDark ? "bg-slate-700" : "bg-slate-100"
+                    isDark ? "bg-white/[0.06]" : "bg-slate-100"
                   }`}
                 />
               ))}
@@ -121,7 +121,7 @@ export function DownloadModal({ open, onClose, ticketId, isDark }: Props) {
           ) : attachments.length === 0 ? (
             <div className="text-center py-8">
               <svg
-                className={`w-10 h-10 mx-auto mb-3 ${isDark ? "text-slate-600" : "text-slate-300"}`}
+                className={`w-10 h-10 mx-auto mb-3 ${isDark ? "text-slate-400" : "text-slate-300"}`}
                 fill="none" viewBox="0 0 24 24" stroke="currentColor"
               >
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
@@ -136,7 +136,7 @@ export function DownloadModal({ open, onClose, ticketId, isDark }: Props) {
                   key={att.attachment_id}
                   className={`flex items-center gap-3 p-3 rounded-lg border transition-colors ${
                     isDark
-                      ? "border-slate-700 hover:bg-slate-700/50"
+                      ? "border-white/[0.08] hover:bg-white/[0.06]"
                       : "border-slate-100 hover:bg-slate-50"
                   }`}
                 >
@@ -184,7 +184,7 @@ export function DownloadModal({ open, onClose, ticketId, isDark }: Props) {
             onClick={onClose}
             className={`px-3.5 py-1.5 text-xs font-medium rounded-lg border transition-colors ${
               isDark
-                ? "border-slate-600 text-slate-300 hover:bg-slate-700"
+                ? "border-white/[0.08] text-slate-300 hover:bg-white/[0.06]"
                 : "border-slate-200 text-slate-600 hover:bg-slate-50"
             }`}
           >

@@ -260,13 +260,13 @@ export default function C2Config() {
   const tabs = ['organizations', 'permissions'];
 
   return (
-    <div className={`min-h-screen ${isDark ? 'bg-[#0a0d14] text-white' : 'bg-slate-50 text-slate-900'}`}>
+    <div className={`min-h-screen ${isDark ? 'bg-[#0a0d14] text-slate-100' : 'bg-slate-50 text-slate-900'}`}>
       <div className={`border-b px-5 py-4 ${isDark ? 'border-slate-800 bg-[#0a0d14]' : 'border-slate-200 bg-white'}`}>
         <div className="max-w-450 mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="w-1 h-6 rounded-full bg-violet-600 shrink-0" />
             <div>
-              <h1 className={`font-semibold text-base tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
+              <h1 className={`font-semibold text-base tracking-tight ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
                 {t('flytbase.c2Config.title')}
               </h1>
               <p className={`text-xs mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
@@ -279,9 +279,7 @@ export default function C2Config() {
             <Button
               size="sm"
               onClick={handleOrgAdd}
-              className={`h-8 gap-1.5 cursor-pointer text-xs font-semibold shadow-sm ${
-                isDark ? 'text-white hover:bg-slate-600/90 bg-slate-600/50 border border-slate-500' : 'bg-violet-600 hover:bg-violet-700 text-white'
-              }`}
+              className="h-8 gap-1.5 cursor-pointer text-xs font-semibold shadow-sm bg-violet-600 hover:bg-violet-700 text-white"
             >
               <Plus size={14} />
               {t('flytbase.c2Config.organizations.add')}

@@ -151,7 +151,7 @@ function WaypointMap({ waypoint, isDark, zoneSystems }: { waypoint: any; isDark:
 
   if (!waypoint?.coordinates) {
     return (
-      <div className={`flex flex-col items-center justify-center h-[320px] rounded-xl border ${isDark ? 'border-slate-700 text-slate-500' : 'border-gray-200 text-gray-400'}`}>
+      <div className={`flex flex-col items-center justify-center h-[320px] rounded-xl border ${isDark ? 'border-slate-800 text-slate-500' : 'border-gray-200 text-gray-400'}`}>
         <MapPin className="h-8 w-8 mb-2 opacity-30" />
         <p className="text-sm">No waypoint coordinates available</p>
       </div>
@@ -160,7 +160,7 @@ function WaypointMap({ waypoint, isDark, zoneSystems }: { waypoint: any; isDark:
 
   return (
     <div className="space-y-3">
-      <div ref={containerRef} style={{ height: 320 }} className="w-full rounded-xl overflow-hidden border border-slate-700/40" />
+      <div ref={containerRef} style={{ height: 320 }} className="w-full rounded-xl overflow-hidden border border-slate-800" />
       <div className={`text-[11px] font-mono text-center ${isDark ? 'text-slate-500' : 'text-gray-400'}`}>
         {(() => {
           const [lng, lat, alt] = waypoint.coordinates as number[];
@@ -214,9 +214,9 @@ export function FlightRequestDetailModal({
   if (!request) return null;
 
   const busy = assigning === request.request_id || denying === request.request_id;
-  const divider = isDark ? 'divide-slate-700/50' : 'divide-gray-100';
-  const bg = isDark ? 'bg-slate-900 border-slate-700' : 'bg-white border-gray-200';
-  const tabActive = isDark ? 'bg-slate-700 text-white' : 'bg-white text-slate-900 shadow-sm';
+  const divider = isDark ? 'divide-slate-800' : 'divide-gray-100';
+  const bg = isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200';
+  const tabActive = isDark ? 'bg-slate-800 text-slate-100' : 'bg-white text-slate-900 shadow-sm';
   const tabInactive = isDark ? 'text-slate-400 hover:text-slate-300' : 'text-gray-500 hover:text-gray-700';
 
   const tabs: { id: Tab; label: string }[] = [
@@ -232,22 +232,22 @@ export function FlightRequestDetailModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className={`flex items-start justify-between px-6 py-4 border-b ${isDark ? 'border-slate-700/60' : 'border-gray-100'}`}>
+        <div className={`flex items-start justify-between px-6 py-4 border-b ${isDark ? 'border-slate-800' : 'border-gray-100'}`}>
           <div>
             <p className={`text-[10px] font-semibold uppercase tracking-wider mb-0.5 ${isDark ? 'text-slate-500' : 'text-gray-400'}`}>Flight Request</p>
-            <h2 className={`text-base font-semibold font-mono ${isDark ? 'text-white' : 'text-slate-900'}`}>{request.external_mission_id}</h2>
+            <h2 className={`text-base font-semibold font-mono ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>{request.external_mission_id}</h2>
             <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold border mt-1.5 ${STATUS_COLORS[request.dcc_status] ?? 'bg-gray-100 text-gray-600 border-gray-200'}`}>
               {request.dcc_status}
             </span>
           </div>
-          <button onClick={onClose} className={`cursor-pointer p-1.5 rounded-lg transition-colors ${isDark ? 'text-slate-400 hover:text-white hover:bg-slate-700' : 'text-gray-400 hover:text-gray-600 hover:bg-gray-100'}`}>
+          <button onClick={onClose} className={`cursor-pointer p-1.5 rounded-lg transition-colors ${isDark ? 'text-slate-400 hover:text-slate-100 hover:bg-slate-800' : 'text-gray-400 hover:text-gray-600 hover:bg-gray-100'}`}>
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Tab bar */}
-        <div className={`flex justify-center px-4 pt-3 pb-0 gap-1 ${isDark ? 'bg-slate-900' : 'bg-gray-50'}`}>
-          <div className={`flex gap-1 p-1 rounded-lg ${isDark ? 'bg-slate-800' : 'bg-gray-100'}`}>
+        <div className={`flex justify-center px-4 pt-3 pb-0 gap-1 ${isDark ? 'bg-slate-950' : 'bg-gray-50'}`}>
+          <div className={`flex gap-1 p-1 rounded-lg ${isDark ? 'bg-[#0c0f1a]' : 'bg-gray-100'}`}>
             {tabs.map(({ id, label }) => (
               <button
                 key={id}
@@ -318,7 +318,7 @@ export function FlightRequestDetailModal({
           {tab === 'action' && (
             <div className="space-y-3 py-2">
               {canAct && (request.dcc_status === 'NEW' || request.dcc_status === 'ACKNOWLEDGED') && (
-                <div className={`rounded-xl border p-4 space-y-2 ${isDark ? 'border-slate-700 bg-slate-800/40' : 'border-gray-200 bg-gray-50'}`}>
+                <div className={`rounded-xl border p-4 space-y-2 ${isDark ? 'border-slate-800 bg-slate-950' : 'border-gray-200 bg-gray-50'}`}>
                   <p className={`text-[11px] font-semibold uppercase tracking-wide ${isDark ? 'text-slate-500' : 'text-gray-400'}`}>Request Decision</p>
                   <div className="flex flex-col gap-2">
                     {request.dcc_status === 'NEW' && (
@@ -362,14 +362,14 @@ export function FlightRequestDetailModal({
               )}
 
               {['ASSIGNED', 'IN_PROGRESS'].includes(request.dcc_status) && (
-                <div className={`flex items-start gap-2 rounded-xl border p-3 text-xs ${isDark ? 'border-slate-700 bg-slate-800/40 text-slate-300' : 'border-gray-200 bg-gray-50 text-gray-600'}`}>
+                <div className={`flex items-start gap-2 rounded-xl border p-3 text-xs ${isDark ? 'border-slate-800 bg-slate-950 text-slate-300' : 'border-gray-200 bg-gray-50 text-gray-600'}`}>
                   <RefreshCw className="h-3.5 w-3.5 shrink-0 mt-px" />
                   <span>{t('planning.flightRequests.link.autoStatusHint', { mission: request.mission_code ?? (request.fk_pilot_mission_id ? `#${request.fk_pilot_mission_id}` : '—') })}</span>
                 </div>
               )}
 
               {canAct && ['ASSIGNED', 'IN_PROGRESS', 'COMPLETED'].includes(request.dcc_status) && (
-                <div className={`rounded-xl border p-4 space-y-2 ${isDark ? 'border-slate-700 bg-slate-800/40' : 'border-gray-200 bg-gray-50'}`}>
+                <div className={`rounded-xl border p-4 space-y-2 ${isDark ? 'border-slate-800 bg-slate-950' : 'border-gray-200 bg-gray-50'}`}>
                   <p className={`text-[11px] font-semibold uppercase tracking-wide ${isDark ? 'text-slate-500' : 'text-gray-400'}`}>Log</p>
                   <Button
                     size="sm"

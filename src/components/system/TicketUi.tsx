@@ -64,7 +64,7 @@ export function Modal({
         <div className={`flex items-center justify-between px-6 py-4 border-b
           ${isDark ? 'border-gray-800' : 'border-gray-100'}`}
         >
-          <h2 className={`text-sm font-semibold tracking-tight ${isDark ? 'text-white' : 'text-gray-900'}`}>
+          <h2 className={`text-sm font-semibold tracking-tight ${isDark ? 'text-slate-100' : 'text-gray-900'}`}>
             {title}
           </h2>
           <button
@@ -151,7 +151,7 @@ export function TicketStats({ tickets, isDark }: Props) {
     {
       label: t('systems.maintenanceLogbook.stats.total'),
       value: tickets.length,
-      valueColor: isDark ? 'text-white' : 'text-slate-700',
+      valueColor: isDark ? 'text-slate-100' : 'text-slate-700',
     },
     {
       label: t('systems.maintenanceLogbook.stats.open'),
@@ -176,7 +176,7 @@ export function TicketStats({ tickets, isDark }: Props) {
         <div
           key={s.label}
           className={`rounded-xl border px-4 py-3 ${
-            isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-200'
+            isDark ? 'bg-[#0f1320] border-white/[0.08]' : 'bg-white border-slate-200'
           }`}
         >
           <p className={`text-xs mb-0.5 ${isDark ? 'text-slate-500' : 'text-slate-500'}`}>{s.label}</p>

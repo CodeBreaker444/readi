@@ -17,6 +17,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { useTheme } from '@/components/useTheme';
 import { cn } from '@/lib/utils';
 import axios from 'axios';
 import {
@@ -73,6 +74,7 @@ export default function GeneralCommunicationDialog({
   fkClientId = 0,
 }: GeneralCommunicationDialogProps) {
   const { t } = useTranslation();
+  const { isDark } = useTheme();
   const [recipients, setRecipients] = useState<RecipientOption[]>([]);
   const [selectedRecipients, setSelectedRecipients] = useState<RecipientOption[]>([]);
   const [message, setMessage] = useState('');
@@ -84,9 +86,9 @@ export default function GeneralCommunicationDialog({
   const [loadingRecipients, setLoadingRecipients] = useState(false);
 
   const LEVEL_OPTIONS = [
-    { value: 'info', label: t('planning.communication.info'), icon: Info, color: 'text-blue-600' },
-    { value: 'warning', label: t('planning.communication.warning'), icon: AlertTriangle, color: 'text-amber-600' },
-    { value: 'danger', label: t('planning.communication.issue'), icon: AlertCircle, color: 'text-rose-600' },
+    { value: 'info', label: t('planning.communication.info'), icon: Info, color: 'text-blue-600 dark:text-blue-400' },
+    { value: 'warning', label: t('planning.communication.warning'), icon: AlertTriangle, color: 'text-amber-600 dark:text-amber-400' },
+    { value: 'danger', label: t('planning.communication.issue'), icon: AlertCircle, color: 'text-rose-600 dark:text-rose-400' },
   ];
 
   useEffect(() => {
@@ -164,12 +166,12 @@ export default function GeneralCommunicationDialog({
 
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent className="max-w-xl gap-0 p-0 overflow-hidden">
-        <DialogHeader className="px-6 pt-6 pb-4 border-b">
+      <DialogContent className={cn('max-w-xl gap-0 p-0 overflow-hidden', isDark && 'bg-[#0c0f1a] border-slate-800 text-slate-100 [&>button]:text-slate-300 [&>button:hover]:text-white')}>
+        <DialogHeader className={cn('px-6 pt-6 pb-4 border-b', isDark && 'border-slate-800')}>
           <DialogTitle className="flex items-center gap-2 text-base font-semibold">
-            <MessageSquare className="h-5 w-5 text-violet-600" />
+            <MessageSquare className="h-5 w-5 text-violet-600 dark:text-violet-400" />
             {t('planning.communication.newCommunication')}
-            <Badge variant="outline" className="ml-auto font-normal text-xs mr-5 capitalize">
+            <Badge variant="outline" className={cn('ml-auto font-normal text-xs mr-5 capitalize', isDark && 'border-slate-700 text-slate-300')}>
               {procedureName.replace('_', ' ')}
             </Badge>
           </DialogTitle>
@@ -187,7 +189,7 @@ export default function GeneralCommunicationDialog({
                   </Badge>
                 )}
               </Label>
-              <div className="rounded-lg border bg-muted/20 p-3 min-h-[72px]">
+              <div className={cn('rounded-lg border p-3 min-h-[72px]', isDark ? 'border-slate-800 bg-slate-950' : 'bg-muted/20')}>
                 {selectedRecipients.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 mb-2">
                     {selectedRecipients.map((r) => (
@@ -220,7 +222,7 @@ export default function GeneralCommunicationDialog({
                       if (opt) toggleRecipient(opt);
                     }}
                   >
-                    <SelectTrigger className="h-8 text-xs bg-background">
+                    <SelectTrigger className={cn('h-8 text-xs bg-background', isDark && 'bg-[#0c0f1a] border-slate-700 text-slate-100 hover:bg-slate-800')}>
                       <SelectValue placeholder={t('planning.communication.searchUsers')} />
                     </SelectTrigger>
                     <SelectContent>
@@ -246,7 +248,7 @@ export default function GeneralCommunicationDialog({
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder={t('planning.communication.writeMessage')}
                 rows={5}
-                className="resize-none"
+                className={cn('resize-none', isDark && 'bg-slate-950 border-slate-700 text-slate-100')}
               />
             </div>
 
@@ -262,8 +264,8 @@ export default function GeneralCommunicationDialog({
                       className={cn(
                         'flex items-center cursor-pointer gap-1.5 px-3 py-1.5 rounded-lg border text-sm font-medium transition-all',
                         level === opt.value
-                          ? cn('bg-muted border-foreground/30 shadow-sm', opt.color)
-                          : 'text-muted-foreground hover:text-foreground border-transparent'
+                          ? cn(isDark ? 'bg-slate-800 border-slate-500 shadow-sm' : 'bg-muted border-foreground/30 shadow-sm', opt.color)
+                          : cn('border-transparent', isDark ? 'text-slate-400 hover:text-slate-100 hover:bg-slate-800' : 'text-muted-foreground hover:text-foreground')
                       )}
                     >
                       <Icon className="h-3.5 w-3.5" />
@@ -281,7 +283,7 @@ export default function GeneralCommunicationDialog({
                   'relative border-2 border-dashed rounded-lg p-3 flex items-center gap-3 cursor-pointer transition-colors',
                   file
                     ? 'border-emerald-400 bg-emerald-50 dark:bg-emerald-950/20'
-                    : 'border-muted-foreground/25 hover:border-violet-400 hover:bg-violet-50/50 dark:hover:bg-violet-950/10'
+                    : isDark ? 'border-slate-700 hover:border-violet-400 hover:bg-violet-500/10' : 'border-muted-foreground/25 hover:border-violet-400 hover:bg-violet-50/50'
                 )}
                 onClick={() =>
                   document.getElementById('comm-file-input')?.click()
@@ -329,8 +331,8 @@ export default function GeneralCommunicationDialog({
           </div>
         )}
 
-        <div className="flex items-center justify-between px-6 pb-6 pt-2 border-t bg-muted/20">
-          <Button variant="outline" size="sm" onClick={onClose} disabled={submitting}>
+        <div className={cn('flex items-center justify-between px-6 pb-6 pt-2 border-t', isDark ? 'border-slate-800 bg-slate-950' : 'bg-muted/20')}>
+          <Button variant="outline" size="sm" className={cn(isDark && 'bg-slate-800 border-slate-700 text-slate-100 hover:bg-slate-600 hover:text-white')} onClick={onClose} disabled={submitting}>
             {success ? t('planning.actions.update') : t('planning.form.no')}
           </Button>
 

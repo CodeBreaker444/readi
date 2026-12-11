@@ -166,14 +166,15 @@ export function PlanningTaskTableSection(props: {
 
 
   const columns = useMemo(
-    () => getEvaluationTaskColumns(t, userCanEditTasks ? handleOpenAction : undefined),
-    [evaluationId, t, userCanEditTasks],
+    () => getEvaluationTaskColumns(t, userCanEditTasks ? handleOpenAction : undefined, isDark),
+    [evaluationId, t, userCanEditTasks, isDark],
   );
 
   const table = useReactTable({
     data: filteredTasks,
     columns,
     state: { sorting, globalFilter },
+    initialState: { pagination: { pageSize: 8 } },
     onSortingChange: setSorting,
     onGlobalFilterChange: setGlobalFilter,
     getCoreRowModel: getCoreRowModel(),
@@ -200,7 +201,7 @@ export function PlanningTaskTableSection(props: {
         className={`gap-1.5 text-xs h-8 ${active
           ? "bg-violet-600 hover:bg-violet-700 text-white"
           : isDark
-            ? "border-slate-800 text-slate-400 hover:bg-slate-800"
+            ? "bg-transparent border-slate-800 text-slate-300 hover:bg-slate-800 hover:text-slate-100"
             : ""
           }`}
         onClick={() => setFilterMode(mode)}
@@ -209,7 +210,7 @@ export function PlanningTaskTableSection(props: {
         {label}
         <Badge
           variant={active ? "secondary" : "outline"}
-          className={`ml-0.5 text-[10px] px-1.5 py-0 h-4 min-w-[18px] flex items-center justify-center ${!active && isDark ? "border-slate-700 text-slate-500" : ""
+          className={`ml-0.5 text-[10px] px-1.5 py-0 h-4 min-w-[18px] flex items-center justify-center ${!active && isDark ? "border-slate-700 text-slate-400" : ""
             }`}
         >
           {count}
@@ -220,7 +221,7 @@ export function PlanningTaskTableSection(props: {
 
   return (
     <>
-      <Card className={isDark ? "bg-slate-900 border-slate-800" : "bg-white"}>
+      <Card className={isDark ? "bg-slate-950 border-slate-800" : "bg-white"}>
         <CardHeader className="space-y-0 pb-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -229,7 +230,7 @@ export function PlanningTaskTableSection(props: {
                 <CardTitle className={`text-base ${isDark ? "text-slate-100" : "text-slate-900"}`}>
                   {t("planning.tasks.title")}
                 </CardTitle>
-                <Badge variant="secondary" className="text-xs">
+                <Badge variant="secondary" className={`text-xs ${isDark ? "bg-[#0c0f1a] text-slate-200" : ""}`}>
                   {completedCount}/{tasks.length}
                 </Badge>
               </div>
@@ -287,7 +288,7 @@ export function PlanningTaskTableSection(props: {
             <div className="relative w-full sm:w-56">
               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
               <Input
-                className={`pl-8 h-8 text-xs ${isDark ? "bg-slate-950 border-slate-800 text-slate-200" : ""
+                className={`pl-8 h-8 text-xs ${isDark ? "bg-slate-950 border-slate-800 text-slate-100 placeholder:text-slate-300" : ""
                   }`}
                 placeholder={t("planning.tasks.searchTasks")}
                 value={globalFilter ?? ""}
@@ -309,14 +310,14 @@ export function PlanningTaskTableSection(props: {
                       key={hg.id}
                       className={
                         isDark
-                          ? "bg-slate-900/50 border-slate-800 hover:bg-transparent"
+                          ? "bg-[#0c0f1a] border-slate-800 hover:bg-slate-800/60"
                           : "bg-slate-50 hover:bg-slate-50"
                       }
                     >
                       {hg.headers.map((header) => (
                         <TableHead
                           key={header.id}
-                          className={`text-xs h-8 px-3 ${isDark ? "text-slate-400 font-medium" : ""}`}
+                          className={`text-xs h-8 px-3 ${isDark ? "text-slate-300 font-medium" : ""}`}
                         >
                           {header.isPlaceholder
                             ? null
@@ -341,7 +342,7 @@ export function PlanningTaskTableSection(props: {
                     <TableRow>
                       <TableCell
                         colSpan={columns.length}
-                        className="text-center text-xs py-8 text-slate-400"
+                        className={`text-center text-xs py-8 ${isDark ? "text-slate-500" : "text-slate-400"}`}
                       >
                         {globalFilter
                           ? t("planning.tasks.noTasksSearch")

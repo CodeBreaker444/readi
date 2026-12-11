@@ -484,7 +484,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                       <SelectTrigger id="department">
                         <SelectValue placeholder={t('profile.placeholders.department')} />
                       </SelectTrigger>
-                      <SelectContent className={isDark ? 'bg-slate-800 border-slate-700 text-white' : ''}>
+                      <SelectContent className={isDark ? 'bg-slate-800 border-slate-700 text-slate-100' : ''}>
                         {departments.map((d) => (
                           <SelectItem key={d.department_id} value={d.department_name}>{d.department_name}</SelectItem>
                         ))}
@@ -549,11 +549,11 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                 <Badge variant="secondary">{curriculum.length}</Badge>
               </div>
             </CardHeader>
-            <CardContent className="pt-0 space-y-5">
+            <CardContent className="pt-0 space-y-5 min-h-[340px]">
               {loading ? (
-                <div className="space-y-3">
-                  {[1, 2, 3].map((n) => (
-                    <div key={n} className="flex flex-wrap items-center gap-3 sm:gap-4">
+              <div>
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <div key={n} className="flex h-[57px] items-center gap-3 sm:gap-4 border-b last:border-b-0">
                       <Skeleton className="h-4 w-32 sm:w-40" />
                       <Skeleton className="h-4 w-20 sm:w-24" />
                       <Skeleton className="h-4 w-16 sm:w-20" />

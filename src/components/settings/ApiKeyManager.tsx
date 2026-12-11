@@ -140,9 +140,9 @@ export default function ApiKeyManager() {
     }
   }
 
-  const card = isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-200';
+  const card = isDark ? 'bg-[#0f1320] border-white/[0.08]' : 'bg-white border-gray-200';
   const inputCls = isDark
-    ? 'bg-slate-700 border-slate-600 text-slate-200 placeholder:text-slate-500'
+    ? 'bg-white/[0.06] border-white/[0.08] text-slate-200 placeholder:text-slate-400'
     : 'bg-gray-50 border-gray-200 text-gray-900';
   const labelCls = `text-xs font-medium ${isDark ? 'text-slate-400' : 'text-gray-500'}`;
 
@@ -165,7 +165,7 @@ export default function ApiKeyManager() {
         <div className="flex items-center gap-2">
           <KeyRound className={`h-5 w-5 ${isDark ? 'text-violet-400' : 'text-violet-600'}`} />
           <div>
-            <h2 className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            <h2 className={`text-sm font-semibold ${isDark ? 'text-slate-100' : 'text-gray-900'}`}>
               {t('settings.security.apiKeys.title')}
             </h2>
             <p className={`text-xs ${isDark ? 'text-slate-500' : 'text-gray-400'}`}>
@@ -190,7 +190,7 @@ export default function ApiKeyManager() {
             {t('settings.security.apiKeys.revealedKeyNote')}
           </p>
           <div className="flex items-center gap-2">
-            <code className={`flex-1 rounded px-3 py-2 text-xs font-mono break-all ${isDark ? 'bg-slate-900 text-emerald-300' : 'bg-white text-emerald-800 border border-emerald-200'}`}>
+            <code className={`flex-1 rounded px-3 py-2 text-xs font-mono break-all ${isDark ? 'bg-[#0a0e1a] text-emerald-300' : 'bg-white text-emerald-800 border border-emerald-200'}`}>
               {revealedKey}
             </code>
             <CopyButton value={revealedKey} />
@@ -210,7 +210,7 @@ export default function ApiKeyManager() {
       {/* Create form */}
       {showForm && (
         <div className={`rounded-xl border p-4 space-y-3 ${card}`}>
-          <p className={`text-xs font-semibold ${isDark ? 'text-white' : 'text-gray-800'}`}>{t('settings.security.apiKeys.newApiKey')}</p>
+          <p className={`text-xs font-semibold ${isDark ? 'text-slate-100' : 'text-gray-800'}`}>{t('settings.security.apiKeys.newApiKey')}</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label className={labelCls}>{t('settings.security.apiKeys.keyName')} <span className="text-red-500">*</span></Label>
@@ -233,17 +233,17 @@ export default function ApiKeyManager() {
           </div>
           <div className="space-y-1.5">
             <Label className={labelCls}>{t('settings.security.apiKeys.client')}</Label>
-            <div className={`rounded-lg border overflow-hidden ${isDark ? 'border-slate-600' : 'border-gray-200'}`}>
-              <div className={`relative border-b ${isDark ? 'border-slate-600' : 'border-gray-200'}`}>
+            <div className={`rounded-lg border overflow-hidden ${isDark ? 'border-white/[0.08]' : 'border-gray-200'}`}>
+              <div className={`relative border-b ${isDark ? 'border-white/[0.08]' : 'border-gray-200'}`}>
                 <Search className={`absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 ${isDark ? 'text-slate-500' : 'text-gray-400'}`} />
                 <input
                   value={clientSearch}
                   onChange={(e) => setClientSearch(e.target.value)}
                   placeholder={t('settings.security.apiKeys.searchClients')}
-                  className={`h-9 w-full bg-transparent pl-8 pr-3 text-sm outline-none ${isDark ? 'text-slate-200 placeholder:text-slate-500' : 'text-gray-900 placeholder:text-gray-400'}`}
+                  className={`h-9 w-full bg-transparent pl-8 pr-3 text-sm outline-none ${isDark ? 'text-slate-200 placeholder:text-slate-400' : 'text-gray-900 placeholder:text-gray-400'}`}
                 />
               </div>
-              <div className={`max-h-[17rem] overflow-y-auto divide-y ${isDark ? 'divide-slate-700' : 'divide-gray-100'}`}>
+              <div className={`max-h-[17rem] overflow-y-auto divide-y ${isDark ? 'divide-white/[0.08]' : 'divide-gray-100'}`}>
                 {[{ client_id: '', client_name: t('settings.security.apiKeys.noClient') }, ...filteredClients].map((c) => {
                   const value = String(c.client_id);
                   const selected = newClientId === value;
@@ -255,7 +255,7 @@ export default function ApiKeyManager() {
                       className={`flex h-[34px] w-full cursor-pointer items-center justify-between gap-2 px-3 text-left text-sm transition-colors ${
                         selected
                           ? (isDark ? 'bg-violet-500/20 text-violet-300' : 'bg-violet-50 text-violet-700')
-                          : (isDark ? 'text-slate-300 hover:bg-slate-700/60' : 'text-gray-700 hover:bg-gray-50')
+                          : (isDark ? 'text-slate-300 hover:bg-white/[0.06]' : 'text-gray-700 hover:bg-gray-50')
                       }`}
                     >
                       <span className="truncate">{c.client_name}</span>
@@ -280,7 +280,7 @@ export default function ApiKeyManager() {
               </Button>
             </FeatureGate>
             <Button size="sm" variant="outline" onClick={() => setShowForm(false)}
-              className={`text-xs h-8 ${isDark ? 'border-slate-600 text-slate-300 hover:bg-slate-700' : ''}`}>
+              className={`text-xs h-8 ${isDark ? 'border-white/[0.08] text-slate-300 hover:bg-white/[0.06]' : ''}`}>
               {t('settings.security.apiKeys.cancel')}
             </Button>
           </div>
@@ -293,7 +293,7 @@ export default function ApiKeyManager() {
           <table className="w-full text-xs">
             <tbody>
               {Array.from({ length: 4 }).map((_, i) => (
-                <tr key={i} className="border-b border-slate-700/30 last:border-0">
+                <tr key={i} className="border-b border-white/[0.08] last:border-0">
                   {Array.from({ length: 8 }).map((_, j) => (
                     <td key={j} className="px-4 py-3">
                       <Skeleton className="h-4 w-full rounded" />
@@ -309,16 +309,16 @@ export default function ApiKeyManager() {
           </div>
         ) : (
           <table className="w-full text-xs">
-            <thead className={isDark ? 'bg-slate-700/50' : 'bg-gray-50'}>
+            <thead className={isDark ? 'bg-white/[0.06]' : 'bg-gray-50'}>
               <tr>
                 {tableHeaders.map((h) => (
                   <th key={h} className={`px-4 py-2.5 text-left font-semibold uppercase tracking-wider ${isDark ? 'text-slate-500' : 'text-gray-400'}`}>{h}</th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-700/30">
+            <tbody className="divide-y divide-white/[0.08]">
               {keys.map((k) => (
-                <tr key={k.api_key_id} className={isDark ? 'hover:bg-slate-700/20' : 'hover:bg-gray-50/80'}>
+                <tr key={k.api_key_id} className={isDark ? 'hover:bg-white/[0.06]' : 'hover:bg-gray-50/80'}>
                   <td className={`px-4 py-3 font-medium ${isDark ? 'text-slate-200' : 'text-gray-800'}`}>{k.key_name}</td>
                   <td className={`px-4 py-3 ${isDark ? 'text-slate-400' : 'text-gray-500'}`}>
                     {k.client_name ?? (k.fk_client_id ? `#${k.fk_client_id}` : '—')}
@@ -373,14 +373,14 @@ export default function ApiKeyManager() {
       </div>
 
       {/* Usage note */}
-      <div className={`rounded-lg border p-4 text-xs space-y-1.5 ${isDark ? 'bg-slate-800/60 border-slate-700/40 text-slate-400' : 'bg-gray-50 border-gray-200 text-gray-500'}`}>
+      <div className={`rounded-lg border p-4 text-xs space-y-1.5 ${isDark ? 'bg-[#0f1320] border-white/[0.08] text-slate-400' : 'bg-gray-50 border-gray-200 text-gray-500'}`}>
         <p className={`font-semibold ${isDark ? 'text-slate-300' : 'text-gray-700'}`}>{t('settings.security.apiKeys.howToUse')}</p>
         <p>{t('settings.security.apiKeys.howToUseSend')}</p>
-        <code className={`block rounded px-2 py-1 font-mono text-[11px] ${isDark ? 'bg-slate-900 text-violet-300' : 'bg-white border border-gray-200 text-violet-700'}`}>
+        <code className={`block rounded px-2 py-1 font-mono text-[11px] ${isDark ? 'bg-[#0a0e1a] text-violet-300' : 'bg-white border border-gray-200 text-violet-700'}`}>
           POST /api/missions
         </code>
         <p>{t('settings.security.apiKeys.howToUseHeader')}</p>
-        <code className={`block rounded px-2 py-1 font-mono text-[11px] ${isDark ? 'bg-slate-900 text-violet-300' : 'bg-white border border-gray-200 text-violet-700'}`}>
+        <code className={`block rounded px-2 py-1 font-mono text-[11px] ${isDark ? 'bg-[#0a0e1a] text-violet-300' : 'bg-white border border-gray-200 text-violet-700'}`}>
           X-API-KEY: your-key-here
         </code>
       </div>

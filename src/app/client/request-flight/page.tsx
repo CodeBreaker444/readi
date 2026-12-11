@@ -55,7 +55,7 @@ function SectionHeader({ icon, title, isDark }: { icon: React.ReactNode; title: 
       <div className="w-7 h-7 rounded-md bg-violet-500/10 flex items-center justify-center shrink-0">
         {icon}
       </div>
-      <p className={cn('text-sm font-semibold', isDark ? 'text-white' : 'text-slate-800')}>{title}</p>
+      <p className={cn('text-sm font-semibold', isDark ? 'text-slate-100' : 'text-slate-800')}>{title}</p>
     </div>
   );
 }
@@ -80,7 +80,7 @@ export default function RequestFlightPage() {
   const inputBase = cn(
     'w-full rounded-lg border px-3 py-2.5 text-sm outline-none transition-colors',
     isDark
-      ? 'bg-white/5 border-white/10 text-white placeholder-slate-500 focus:border-violet-500 focus:bg-white/[0.08]'
+      ? 'bg-white/5 border-white/10 text-slate-100 placeholder-slate-500 focus:border-violet-500 focus:bg-white/[0.08]'
       : 'bg-white border-slate-200 text-slate-900 placeholder-slate-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-100',
   );
 
@@ -182,14 +182,14 @@ export default function RequestFlightPage() {
         className={cn(
           'top-0 z-10 backdrop-blur-md transition-colors px-4 sm:px-6 py-4 mb-6',
           isDark
-            ? 'bg-slate-900/80 border-b border-slate-800 text-white'
+            ? 'bg-slate-900/80 border-b border-slate-800 text-slate-100'
             : 'bg-white/80 border-b border-slate-200 text-slate-900 shadow-[0_1px_3px_rgba(0,0,0,0.06)]',
         )}
       >
         <div className="flex items-center gap-3">
           <div className="w-1 h-6 rounded-full bg-violet-600 shrink-0" />
           <div>
-            <h1 className={cn('font-semibold text-base tracking-tight', isDark ? 'text-white' : 'text-slate-900')}>
+            <h1 className={cn('font-semibold text-base tracking-tight', isDark ? 'text-slate-100' : 'text-slate-900')}>
               {t('clientPortal.requestFlightTitle', 'Request New Flight')}
             </h1>
             <p className={cn('text-xs', isDark ? 'text-slate-500' : 'text-slate-400')}>
@@ -211,7 +211,7 @@ export default function RequestFlightPage() {
               <CheckCircle2 className="w-8 h-8 text-emerald-500" />
             </div>
             <div>
-              <p className={cn('text-lg font-semibold', isDark ? 'text-white' : 'text-slate-900')}>
+              <p className={cn('text-lg font-semibold', isDark ? 'text-slate-100' : 'text-slate-900')}>
                 {t('clientPortal.requestSubmitted', 'Request Submitted!')}
               </p>
               <p className={cn('text-sm mt-1', isDark ? 'text-slate-400' : 'text-slate-500')}>
@@ -252,7 +252,7 @@ export default function RequestFlightPage() {
                   <SelectTrigger className={cn(inputBase, 'w-full')}>
                     <SelectValue placeholder={t('clientPortal.missionTypePlaceholder', 'Select mission type')} />
                   </SelectTrigger>
-                  <SelectContent className={isDark ? 'bg-[#1a1f2e] border-white/10 text-white' : ''}>
+                  <SelectContent className={isDark ? 'bg-[#1a1f2e] border-white/10 text-slate-100' : ''}>
                     {MISSION_TYPE_OPTIONS.map((opt) => (
                       <SelectItem key={opt} value={opt}>
                         {opt}

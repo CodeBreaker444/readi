@@ -27,7 +27,7 @@ const DRONES_PER_PAGE = 8;
 
 
 export const inputCls =
-  'w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent transition dark:bg-slate-700 dark:border-slate-600 dark:text-white';
+  'w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-400 focus:border-transparent transition dark:bg-white/[0.06] dark:border-white/[0.08] dark:text-slate-100';
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -37,6 +37,58 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
       </label>
       {children}
     </div>
+  );
+}
+
+interface StyledSelectOption {
+  value: string;
+  label: React.ReactNode;
+  dot?: string;
+  muted?: boolean;
+}
+
+function StyledSelect({
+  value, onChange, options, isDark,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  options: StyledSelectOption[];
+  isDark?: boolean;
+}) {
+  return (
+    <Select value={value} onValueChange={onChange}>
+      <SelectTrigger
+        className={`h-10 w-full rounded-lg px-3 text-sm transition focus-visible:ring-2 focus-visible:ring-violet-500/40 ${
+          isDark
+            ? 'bg-white/[0.06] border-white/[0.08] text-slate-100 hover:bg-white/[0.09]'
+            : 'bg-slate-50 border-slate-200 text-slate-800 hover:bg-white'
+        }`}
+      >
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent
+        className={`rounded-xl border p-1 shadow-xl ${
+          isDark ? 'bg-[#0f1320] border-white/[0.08] text-slate-200 shadow-black/50' : 'bg-white border-slate-200'
+        }`}
+      >
+        {options.map((o) => (
+          <SelectItem
+            key={o.value}
+            value={o.value}
+            className={`cursor-pointer rounded-lg py-2 text-sm ${
+              isDark
+                ? 'focus:bg-violet-500/15 focus:text-violet-200 data-[state=checked]:text-violet-300'
+                : 'focus:bg-violet-50 focus:text-violet-800 data-[state=checked]:text-violet-700'
+            } ${o.muted ? 'text-slate-400' : ''}`}
+          >
+            <span className="flex items-center gap-2">
+              {o.dot && <span className={`h-2 w-2 shrink-0 rounded-full ${o.dot}`} />}
+              {o.label}
+            </span>
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }
 
@@ -57,14 +109,14 @@ function ModalFooter({
 }) {
   const { t } = useTranslation();
   return (
-    <div className="flex justify-end gap-3 pt-2 mt-4 border-t border-slate-100 dark:border-slate-700">
+    <div className="flex justify-end gap-3 pt-2 mt-4 border-t border-slate-100 dark:border-white/[0.08]">
       <button
         type="button"
         onClick={onCancel}
         disabled={loading}
         className={`px-4 py-2 text-sm rounded-lg transition cursor-pointer disabled:opacity-50 ${
           isDark
-            ? 'text-slate-300 hover:text-white hover:bg-slate-700'
+            ? 'text-slate-300 hover:text-slate-100 hover:bg-white/[0.06]'
             : 'text-slate-600 hover:text-slate-800 hover:bg-slate-100'
         }`}
       >
@@ -106,16 +158,16 @@ function Modal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
       <div
-        className={`relative z-10 rounded-2xl shadow-2xl w-full max-w-lg flex flex-col ${
-          isDark ? 'bg-slate-800 text-white' : 'bg-white text-slate-900'
+        className={`relative z-10 rounded-xl shadow-2xl border border-black/5 dark:border-white/[0.08] w-full max-w-lg flex flex-col ${
+          isDark ? 'bg-[#0f1320] text-slate-100' : 'bg-white text-slate-900'
         }`}
         style={{ height: 'min(90vh, 580px)' }}
       >
-        <div className={`flex items-center justify-between px-6 py-4 border-b shrink-0 ${isDark ? 'border-slate-700' : 'border-slate-100'}`}>
+        <div className={`flex items-center justify-between px-6 py-4 border-b shrink-0 ${isDark ? 'border-white/[0.08]' : 'border-slate-100'}`}>
           <h2 className="text-base font-semibold">{title}</h2>
           <button
             onClick={onClose}
-            className={`cursor-pointer transition-colors ${isDark ? 'text-slate-400 hover:text-white' : 'text-slate-400 hover:text-slate-600'}`}
+            className={`cursor-pointer transition-colors ${isDark ? 'text-slate-400 hover:text-slate-100' : 'text-slate-400 hover:text-slate-600'}`}
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -139,7 +191,7 @@ function ModalSkeleton({ rows = 4 }: { rows?: number }) {
           <Skeleton className="h-9 w-full rounded-lg" />
         </div>
       ))}
-      <div className="flex justify-end gap-3 pt-2 mt-4 border-t border-slate-100 dark:border-slate-700">
+      <div className="flex justify-end gap-3 pt-2 mt-4 border-t border-slate-100 dark:border-white/[0.08]">
         <Skeleton className="h-9 w-20 rounded-lg" />
         <Skeleton className="h-9 w-28 rounded-sm" />
       </div>
@@ -186,8 +238,8 @@ export function NewTicketModal({
   const pagedDrones = filteredDrones.slice(dronePage * DRONES_PER_PAGE, dronePage * DRONES_PER_PAGE + DRONES_PER_PAGE);
   const selectedDrone = drones.find((d) => d.tool_id === form.fk_tool_id);
 
-  const selectTriggerCls = isDark ? 'bg-slate-700 border-slate-600 text-slate-200' : '';
-  const selectContentCls = isDark ? 'bg-slate-800 border-slate-700 text-slate-200' : '';
+  const selectTriggerCls = isDark ? 'bg-white/[0.06] border-white/[0.08] text-slate-200' : '';
+  const selectContentCls = isDark ? 'bg-[#0f1320] border-white/[0.08] text-slate-200' : '';
 
   const toggleComponent = (componentId: number) => {
     onFormChange({
@@ -221,11 +273,11 @@ export function NewTicketModal({
                 sideOffset={4}
                 className={`z-50 w-(--radix-select-trigger-width) max-h-80 overflow-hidden p-0 ${selectContentCls}`}
               >
-                <div className={`p-2 pb-1 border-b ${isDark ? 'border-slate-700' : ''}`}>
+                <div className={`p-2 pb-1 border-b ${isDark ? 'border-white/[0.08]' : ''}`}>
                   <div className="relative">
                     <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                     <input
-                      className={`w-full h-7 rounded-sm border pl-7 pr-2 text-xs outline-none focus:ring-1 focus:ring-indigo-500/30 ${isDark ? 'bg-slate-700 border-slate-600 text-slate-200 placeholder:text-slate-500' : 'bg-background'}`}
+                      className={`w-full h-7 rounded-sm border pl-7 pr-2 text-xs outline-none focus:ring-1 focus:ring-violet-500/30 ${isDark ? 'bg-white/[0.06] border-white/[0.08] text-slate-200 placeholder:text-slate-400' : 'bg-background'}`}
                       placeholder={t('systems.maintenanceLogbook.modals.newTicket.searchSystems')}
                       value={droneSearch}
                       onChange={(e) => { setDroneSearch(e.target.value); setDronePage(0); }}
@@ -250,7 +302,7 @@ export function NewTicketModal({
                   )}
                 </div>
                 {filteredDrones.length > DRONES_PER_PAGE && (
-                  <div className={`flex items-center justify-between px-3 py-1.5 border-t text-xs ${isDark ? 'border-slate-700 text-slate-400' : 'border-slate-100 text-slate-500'}`}>
+                  <div className={`flex items-center justify-between px-3 py-1.5 border-t text-xs ${isDark ? 'border-white/[0.08] text-slate-400' : 'border-slate-100 text-slate-500'}`}>
                     <button
                       type="button"
                       onClick={(e) => { e.preventDefault(); setDronePage((p) => Math.max(0, p - 1)); }}
@@ -277,11 +329,11 @@ export function NewTicketModal({
           {form.fk_tool_id > 0 && (
             <Field label={t('systems.maintenanceLogbook.modals.newTicket.components')}>
               {components.length === 0 ? (
-                <div className={`rounded-lg border px-3 py-2 text-sm ${isDark ? 'border-slate-600 text-slate-400' : 'border-slate-200 text-slate-400'}`}>
+                <div className={`rounded-lg border px-3 py-2 text-sm ${isDark ? 'border-white/[0.08] text-slate-400' : 'border-slate-200 text-slate-400'}`}>
                   {t('systems.maintenanceLogbook.modals.newTicket.noComponentsFound')}
                 </div>
               ) : (
-                <div className={`max-h-[160px] overflow-y-auto rounded-lg border divide-y ${isDark ? 'border-slate-600 divide-slate-700' : 'border-slate-200 divide-slate-100'}`}>
+                <div className={`max-h-[160px] overflow-y-auto rounded-lg border divide-y ${isDark ? 'border-white/[0.08] divide-white/[0.08]' : 'border-slate-200 divide-slate-100'}`}>
                   {components.map((c) => {
                     const blocked = c.ticket_blocked ?? ['NOT_OPERATIONAL', 'DECOMMISSIONED', 'DISMISSED'].includes(c.component_status);
                     const checked = !blocked && form.components.includes(c.tool_component_id);
@@ -290,22 +342,22 @@ export function NewTicketModal({
                         key={c.tool_component_id}
                         className={`flex items-center gap-2 px-3 py-2 text-sm transition ${
                           blocked
-                            ? 'opacity-50 cursor-not-allowed ' + (isDark ? 'text-slate-500 bg-slate-800/40' : 'text-slate-400 bg-slate-50')
+                            ? 'opacity-50 cursor-not-allowed ' + (isDark ? 'text-slate-500 bg-[#0f1320]/40' : 'text-slate-400 bg-slate-50')
                             : checked
-                              ? 'cursor-pointer ' + (isDark ? 'bg-indigo-500/20 text-white' : 'bg-indigo-50 text-slate-900')
-                              : 'cursor-pointer ' + (isDark ? 'text-slate-300 hover:bg-slate-700' : 'text-slate-700 hover:bg-slate-50')
+                              ? 'cursor-pointer ' + (isDark ? 'bg-violet-500/20 text-slate-100' : 'bg-violet-50 text-slate-900')
+                              : 'cursor-pointer ' + (isDark ? 'text-slate-300 hover:bg-white/[0.06]' : 'text-slate-700 hover:bg-slate-50')
                         }`}
                       >
                         <input
                           type="checkbox"
-                          className="h-4 w-4 shrink-0 rounded border-slate-300 text-indigo-600 focus:ring-indigo-400 cursor-pointer disabled:cursor-not-allowed"
+                          className="h-4 w-4 shrink-0 rounded border-slate-300 text-violet-600 focus:ring-violet-400 cursor-pointer disabled:cursor-not-allowed dark:border-white/[0.08]"
                           checked={checked}
                           disabled={blocked}
                           onChange={() => toggleComponent(c.tool_component_id)}
                         />
                         <span className="truncate flex-1">{c.component_code || c.component_type}</span>
                         {c.component_status && c.component_status !== 'OPERATIONAL' && (
-                          <span className={`shrink-0 rounded border px-1.5 py-0.5 text-[9px] font-semibold ${isDark ? 'border-slate-600 text-slate-400' : 'border-slate-300 text-slate-500'}`}>
+                          <span className={`shrink-0 rounded border px-1.5 py-0.5 text-[9px] font-semibold ${isDark ? 'border-white/[0.08] text-slate-400' : 'border-slate-300 text-slate-500'}`}>
                             {c.component_status.replace(/_/g, ' ')}
                           </span>
                         )}
@@ -319,42 +371,41 @@ export function NewTicketModal({
 
           <div className="grid grid-cols-2 gap-4">
             <Field label={t('systems.maintenanceLogbook.modals.newTicket.type')}>
-              <select
-                className={inputCls}
+              <StyledSelect
+                isDark={isDark}
                 value={form.type}
-                onChange={(e) => onTicketTypeChange(e.target.value)}
-              >
-                <option value="BASIC">{t('systems.maintenanceLogbook.modals.newTicket.typeBasic')}</option>
-                <option value="STANDARD">{t('systems.maintenanceLogbook.modals.newTicket.typeStandard')}</option>
-                <option value="EXTRAORDINARY">{t('systems.maintenanceLogbook.modals.newTicket.typeExtraordinary')}</option>
-              </select>
+                onChange={onTicketTypeChange}
+                options={[
+                  { value: 'BASIC', label: t('systems.maintenanceLogbook.modals.newTicket.typeBasic') },
+                  { value: 'STANDARD', label: t('systems.maintenanceLogbook.modals.newTicket.typeStandard') },
+                  { value: 'EXTRAORDINARY', label: t('systems.maintenanceLogbook.modals.newTicket.typeExtraordinary') },
+                ]}
+              />
             </Field>
             <Field label={t('systems.maintenanceLogbook.modals.newTicket.priority')}>
-              <select
-                className={inputCls}
+              <StyledSelect
+                isDark={isDark}
                 value={form.priority}
-                onChange={(e) => onFormChange({ priority: e.target.value as TicketPriority })}
-              >
-                <option value="HIGH">HIGH</option>
-                <option value="MEDIUM">MEDIUM</option>
-                <option value="LOW">LOW</option>
-              </select>
+                onChange={(v) => onFormChange({ priority: v as TicketPriority })}
+                options={[
+                  { value: 'HIGH', label: 'HIGH', dot: 'bg-red-500' },
+                  { value: 'MEDIUM', label: 'MEDIUM', dot: 'bg-amber-500' },
+                  { value: 'LOW', label: 'LOW', dot: 'bg-emerald-500' },
+                ]}
+              />
             </Field>
           </div>
 
           <Field label={t('systems.maintenanceLogbook.modals.newTicket.assignTo')}>
-            <select
-              className={inputCls}
-              value={form.assigned_to}
-              onChange={(e) => onFormChange({ assigned_to: Number(e.target.value) })}
-            >
-              <option value={0}>{t('systems.maintenanceLogbook.modals.newTicket.selectTechnician')}</option>
-              {users.map((u) => (
-                <option key={u.user_id} value={u.user_id}>
-                  {u.fullname} ({u.user_profile})
-                </option>
-              ))}
-            </select>
+            <StyledSelect
+              isDark={isDark}
+              value={String(form.assigned_to)}
+              onChange={(v) => onFormChange({ assigned_to: Number(v) })}
+              options={[
+                { value: '0', label: t('systems.maintenanceLogbook.modals.newTicket.selectTechnician'), muted: true },
+                ...users.map((u) => ({ value: String(u.user_id), label: `${u.fullname} (${u.user_profile})` })),
+              ]}
+            />
           </Field>
 
           <Field label={t('systems.maintenanceLogbook.modals.newTicket.note')}>
@@ -441,13 +492,13 @@ export function CloseTicketModal({
       <DialogContent
         className={cn(
           'max-w-125! w-[95vw] max-h-[85vh] overflow-hidden flex flex-col p-0',
-          isDark ? 'bg-[#0f1419] border-white/8' : 'bg-white border-slate-200'
+          isDark ? 'bg-[#0f1320] border-white/[0.08]' : 'bg-white border-slate-200'
         )}
       >
         <DialogHeader
           className={cn(
             'px-6 pb-4 pt-6 shrink-0',
-            isDark ? 'bg-slate-900/60' : 'bg-slate-50 border-b border-slate-200'
+            isDark ? 'bg-[#0a0e1a]/60' : 'bg-slate-50 border-b border-slate-200'
           )}
         >
           <div className="flex items-center gap-3">
@@ -458,7 +509,7 @@ export function CloseTicketModal({
               <CheckCircle2 className="h-4.5 w-4.5" />
             </div>
             <div>
-              <DialogTitle className={cn('text-base font-bold', isDark ? 'text-white' : 'text-slate-900')}>
+              <DialogTitle className={cn('text-base font-bold', isDark ? 'text-slate-100' : 'text-slate-900')}>
                 {t('systems.maintenanceLogbook.modals.closeTicket.title')}
               </DialogTitle>
               <p className={cn('mt-0.5 text-[12px]', isDark ? 'text-slate-500' : 'text-slate-400')}>
@@ -480,7 +531,7 @@ export function CloseTicketModal({
               rows={4}
               className={cn(
                 'text-sm resize-none',
-                isDark ? 'bg-slate-800 border-slate-600 text-slate-200 placeholder:text-slate-500' : ''
+                isDark ? 'bg-[#0f1320] border-white/[0.08] text-slate-200 placeholder:text-slate-400' : ''
               )}
             />
           </div>
@@ -537,13 +588,13 @@ export function CloseTicketModal({
 
         <div className={cn(
           'flex items-center justify-end gap-2 px-6 py-4 border-t shrink-0',
-          isDark ? 'border-white/6 bg-slate-900/30' : 'border-slate-200 bg-slate-50'
+          isDark ? 'border-white/[0.06] bg-[#0a0e1a]/30' : 'border-slate-200 bg-slate-50'
         )}>
           <Button
             variant="outline"
             onClick={onClose}
             disabled={loading}
-            className={cn('h-9 px-4 text-sm', isDark ? 'border-slate-600 text-slate-300 hover:bg-slate-700' : '')}
+            className={cn('h-9 px-4 text-sm', isDark ? 'border-white/[0.08] text-slate-300 hover:bg-white/[0.06]' : '')}
           >
             {t('systems.maintenanceLogbook.modals.closeTicket.cancel')}
           </Button>
@@ -585,24 +636,21 @@ export function AssignTicketModal({
       ) : (
         <>
           <Field label={t('systems.maintenanceLogbook.modals.assignTicket.technician')}>
-            <select
-              className={inputCls}
-              value={assignTo}
-              onChange={(e) => onAssignChange(Number(e.target.value))}
-            >
-              <option value={0}>{t('systems.maintenanceLogbook.modals.assignTicket.selectTechnician')}</option>
-              {users.map((u) => (
-                <option key={u.user_id} value={u.user_id}>
-                  {u.fullname} ({u.user_profile})
-                </option>
-              ))}
-            </select>
+            <StyledSelect
+              isDark={isDark}
+              value={String(assignTo)}
+              onChange={(v) => onAssignChange(Number(v))}
+              options={[
+                { value: '0', label: t('systems.maintenanceLogbook.modals.assignTicket.selectTechnician'), muted: true },
+                ...users.map((u) => ({ value: String(u.user_id), label: `${u.fullname} (${u.user_profile})` })),
+              ]}
+            />
           </Field>
           <ModalFooter
             onCancel={onClose}
             onConfirm={onSubmit}
             confirmLabel={t('systems.maintenanceLogbook.modals.assignTicket.assign')}
-            confirmClass="bg-indigo-600 hover:bg-indigo-700"
+            confirmClass="bg-violet-600 hover:bg-violet-700"
             isDark={isDark}
           />
         </>
@@ -663,7 +711,7 @@ export function ReportModal({
         <label className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300 cursor-pointer mb-2">
           <input
             type="checkbox"
-            className="w-4 h-4 rounded text-indigo-600"
+            className="w-4 h-4 rounded text-violet-600"
             checked={form.close}
             onChange={(e) => onFormChange({ close: e.target.checked })}
           />
@@ -718,7 +766,7 @@ export function UploadModal({
           onSubmit(file);
         }}
         confirmLabel={t('systems.maintenanceLogbook.modals.uploadAttachment.upload')}
-        confirmClass="bg-indigo-600 hover:bg-indigo-700"
+        confirmClass="bg-violet-600 hover:bg-violet-700"
         isDark={isDark}
         loading={loading}
       />
@@ -763,11 +811,11 @@ export function EventsModal({
       ) : events.length === 0 ? (
         <p className="text-sm text-slate-400 py-6 text-center">{t('systems.maintenanceLogbook.modals.eventHistory.noEvents')}</p>
       ) : (
-        <ol className="relative border-l border-indigo-200 ml-3 space-y-4">
+        <ol className="relative border-l border-violet-200 ml-3 space-y-4">
           {events.map((ev) => (
             <li key={ev.event_id} className="ml-6">
-              <div className="absolute -left-1.5 mt-1.5 w-3 h-3 bg-indigo-500 rounded-full border-2 border-white" />
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700 mb-1">
+              <div className="absolute -left-1.5 mt-1.5 w-3 h-3 bg-violet-500 rounded-full border-2 border-white dark:border-white/[0.06]" />
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-violet-100 text-violet-700 mb-1">
                 {ev.event_type}
               </span>
               <p className="text-sm text-slate-700 dark:text-slate-300">{ev.event_message}</p>
@@ -775,7 +823,7 @@ export function EventsModal({
                 {ev.created_by && (
                   <span className="text-xs text-slate-500 dark:text-slate-400">{ev.created_by}</span>
                 )}
-                {ev.created_by && <span className="text-xs text-slate-300 dark:text-slate-600">·</span>}
+                {ev.created_by && <span className="text-xs text-slate-300 dark:text-slate-400">·</span>}
                 <time className="text-xs text-slate-400">{formatDateTimeInTz(ev.created_at, timezone)}</time>
               </div>
             </li>

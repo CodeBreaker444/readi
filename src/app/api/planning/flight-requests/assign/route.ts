@@ -1,4 +1,4 @@
-import { notifyDccAcceptance } from '@/backend/services/mission/dcc-callback-service';
+import { notifyDccAcceptance, notifyDccAcceptanceForMission } from '@/backend/services/mission/dcc-callback-service';
 import type { DccCallbackResult } from '@/types/dcc-callback';
 import { assignFlightRequest } from '@/backend/services/mission/flight-request-service';
 import { requireFeatureAccess } from '@/lib/auth/api-auth';
@@ -46,6 +46,8 @@ export async function POST(req: NextRequest) {
         parsed.data.mission_planning_id,
         parsed.data.request_id,
       );
+    } else {
+      dcc = await notifyDccAcceptanceForMission(session!.user.ownerId, parsed.data.request_id, null);
     }
 
     return NextResponse.json({ code: 1, message: 'Flight request updated', ...(dcc ? { dcc } : {}) });

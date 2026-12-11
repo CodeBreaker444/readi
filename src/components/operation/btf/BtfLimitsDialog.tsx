@@ -61,7 +61,7 @@ export function BtfLimitsDialog({ drone, onClose, onSaved }: Props) {
 
   return (
     <Dialog open={!!drone} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md dark:bg-[#0c0f1a] dark:border-slate-800 dark:text-slate-100">
         <DialogHeader>
           <DialogTitle>{t('operations.calendar.btf.limitsTitle')}</DialogTitle>
           <DialogDescription>

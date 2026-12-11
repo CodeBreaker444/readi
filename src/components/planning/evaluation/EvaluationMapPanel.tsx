@@ -1,5 +1,7 @@
 'use client';
 
+import { useTheme } from '@/components/useTheme';
+import { cn } from '@/lib/utils';
 import { LEAFLET_TILE_ATTRIBUTION, LEAFLET_TILE_BASE_MAX_NATIVE_ZOOM, LEAFLET_TILE_LIGHT, LEAFLET_TILE_LIGHT_LABELS, LEAFLET_TILE_SATELLITE, LEAFLET_TILE_SATELLITE_ATTRIBUTION } from '@/lib/leaflet-tiles';
 import { MapPin } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -60,7 +62,8 @@ export function EvaluationMapPanel({ evaluationId, polygonData }: Props) {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<any>(null);
   const [noPolygon, setNoPolygon] = useState(false);
-  const { t } = useTranslation(); // <-- Added
+  const { t } = useTranslation();
+  const { isDark } = useTheme();
 
   useEffect(() => {
     const normalised = normaliseToFeatureCollection(polygonData);
@@ -183,13 +186,13 @@ export function EvaluationMapPanel({ evaluationId, polygonData }: Props) {
 
   if (noPolygon) {
     return (
-      <div className="h-[30vh] border border-dashed border-slate-200 rounded-lg flex items-center justify-center bg-slate-50/50">
+      <div className={cn("h-[30vh] border border-dashed rounded-lg flex items-center justify-center", isDark ? "border-slate-600 bg-slate-950" : "border-slate-200 bg-slate-50/50")}>
         <div className="text-center space-y-2">
-          <div className="mx-auto w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center">
-            <MapPin className="h-5 w-5 text-slate-300" />
+          <div className={cn("mx-auto w-10 h-10 rounded-full flex items-center justify-center", isDark ? "bg-slate-800" : "bg-slate-100")}>
+            <MapPin className={cn("h-5 w-5", isDark ? "text-slate-400" : "text-slate-300")} />
           </div>
           <div>
-            <p className="text-sm font-medium text-slate-500">{t('planning.map.noArea')}</p>
+            <p className={cn("text-sm font-medium", isDark ? "text-slate-300" : "text-slate-500")}>{t('planning.map.noArea')}</p>
             <p className="text-xs text-slate-400 mt-0.5">
               {t('planning.map.drawPolygon')}
             </p>
@@ -203,7 +206,7 @@ export function EvaluationMapPanel({ evaluationId, polygonData }: Props) {
     <div
       ref={mapContainerRef}
       style={{ position: 'relative', overflow: 'hidden', zIndex: 0 }}
-      className="h-[30vh] min-h-64 border border-slate-200 rounded-lg"
+      className={cn("h-[30vh] min-h-64 border rounded-lg", isDark ? "border-slate-600" : "border-slate-200")}
     />
   );
 }

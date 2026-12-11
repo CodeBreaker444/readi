@@ -31,7 +31,7 @@ export const getColumns = (
       <Button
         variant="ghost"
         size="sm"
-        className="-ml-3 h-8  text-slate-800 dark:hover:text-white cursor-pointer"
+        className="-ml-3 h-8  text-slate-800 dark:text-white dark:hover:text-white dark:hover:bg-white/10 cursor-pointer"
         onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
       >
         Message
@@ -42,7 +42,7 @@ export const getColumns = (
       const data = row.original;
       return (
         <div className="flex flex-col gap-0.5 py-1">
-          <span className="text-xs font-semibold text-slate-800 dark:text-white leading-snug">
+          <span className="text-xs font-semibold text-slate-800 dark:text-slate-100 leading-snug">
             {data.message || "—"}
           </span>
           <div className="flex items-center gap-1.5 text-[10px] text-slate-400">
@@ -74,7 +74,7 @@ export const getColumns = (
     header: "Received",
     cell: ({ row }) => (
       <div className="flex flex-col gap-0.5">
-        <span className="text-xs font-medium text-slate-800 dark:text-white">
+        <span className="text-xs font-medium text-slate-800 dark:text-slate-100">
           {formatDateInTz(row.getValue("created_at"), timezone)}
         </span>
         <span className="text-[10px] text-slate-400">
