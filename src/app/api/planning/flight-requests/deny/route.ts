@@ -50,7 +50,10 @@ export async function POST(req: NextRequest) {
 
     await updateFlightRequestStatus(request_id, session!.user.ownerId, 'REJECTED', note?.trim() || null);
 
-    const dcc = await notifyDccDenial(session!.user.ownerId, fr.external_mission_id as string, note, fr.fk_client_id);
+    const dcc = await notifyDccDenial(session!.user.ownerId, fr.external_mission_id as string, note, fr.fk_client_id, {
+      requestId: request_id,
+      source: 'MANUAL',
+    });
 
     return NextResponse.json({ code: 1, message: 'Flight request denied', dcc });
   } catch (err) {
