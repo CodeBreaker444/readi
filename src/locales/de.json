@@ -100,6 +100,127 @@
     "loginSuccess": "Anmeldung erfolgreich!",
     "setNewPassword": "Bitte legen Sie ein neues Passwort fest, um fortzufahren."
   },
+  "statusPage": {
+    "title": "Integrationsstatus",
+    "subtitle": "Live-Zustand der Integrationen FlytBase, D-Flight und FlytRelay",
+    "autoRefresh": "Aktualisiert {{time}} · automatische Aktualisierung jede Minute",
+    "runNow": "Jetzt prüfen",
+    "running": "Läuft…",
+    "lastRun": "Letzte Prüfung",
+    "nextRun": "Nächste Prüfung",
+    "nextRunSoon": "innerhalb von 10 Minuten",
+    "scheduleHealthy": "Stündliche Prüfung",
+    "scheduleDegraded": "Prüfung alle 10 Min.",
+    "overall": {
+      "up": "Alle Systeme betriebsbereit",
+      "unknown": "Noch keine Prüfung durchgeführt"
+    },
+    "hero": {
+      "failing_one": "{{count}} Prüfung schlägt fehl",
+      "failing_other": "{{count}} Prüfungen schlagen fehl"
+    },
+    "stats": {
+      "services": "Dienste OK",
+      "checks": "Bestandene Prüfungen",
+      "latency": "Ø Antwortzeit",
+      "uptime": "Verfügbarkeit (24h)"
+    },
+    "status": {
+      "up": "OK",
+      "down": "Ausgefallen",
+      "notConfigured": "N/V",
+      "pending": "Ausstehend"
+    },
+    "checks": {
+      "auth": "Authentifizierung",
+      "listLogs": "Fluglogs auflisten",
+      "fetchLog": "Ein Fluglog abrufen",
+      "userInfo": "Benutzerinfo-API"
+    },
+    "downSince": "Ausgefallen seit {{time}}",
+    "sourceCustom": "Eigene",
+    "sourceEnv": "Umgebung",
+    "notConfigured": "Nicht konfiguriert",
+    "editCredentials": "Zugangsdaten",
+    "useDefault": "Eigene Zugangsdaten entfernen und eine bestehende Unternehmensintegration verwenden",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "keepExisting": "Leer lassen, um den aktuellen Wert zu behalten",
+    "how": {
+      "title": "So funktioniert das Monitoring",
+      "healthyTitle": "Stündlich",
+      "healthy": "Solange alle Prüfungen bestehen.",
+      "degradedTitle": "Alle 10 Minuten",
+      "degraded": "Solange eine Prüfung ausgefallen ist, bis sie wieder funktioniert.",
+      "alertsTitle": "E-Mail-Benachrichtigungen",
+      "alerts": "Einmal beim Ausfall und einmal bei der Wiederherstellung."
+    },
+    "flytbaseDialog": {
+      "title": "FlytBase-Monitoring-Zugangsdaten",
+      "description": "Organisations-ID und API-Token für das Monitoring. Ohne Angabe wird eine bestehende Unternehmensorganisation verwendet.",
+      "orgId": "Organisations-ID",
+      "token": "API-Token"
+    },
+    "dflightDialog": {
+      "title": "D-Flight-Monitoring-Zugangsdaten",
+      "description": "Konto für das Monitoring. Ohne Angabe wird eine bestehende D-Flight-Unternehmensintegration verwendet.",
+      "baseUrl": "Basis-URL",
+      "username": "Benutzername",
+      "clientId": "Client-ID",
+      "password": "Passwort",
+      "pfx": "Zertifikat (.pfx)",
+      "pfxPassword": "Zertifikatspasswort"
+    },
+    "notify": {
+      "title": "Empfänger der Benachrichtigungen",
+      "description": "Werden per E-Mail informiert, wenn eine Integration ausfällt und wenn sie wieder verfügbar ist.",
+      "add": "Hinzufügen",
+      "remove": "Entfernen",
+      "empty": "Noch keine Empfänger — niemand wird benachrichtigt.",
+      "unsaved": "Es gibt ungespeicherte Änderungen.",
+      "sendTest": "Test senden",
+      "testSent_one": "Test-E-Mail an {{count}} Empfänger gesendet",
+      "testSent_other": "Test-E-Mail an {{count}} Empfänger gesendet",
+      "testFailed": "Test-E-Mail konnte nicht gesendet werden",
+      "invalidEmail": "Ungültige E-Mail-Adresse: {{email}}",
+      "search": "Empfänger suchen",
+      "noMatches": "Keine Empfänger gefunden.",
+      "pageOf": "Seite {{page}} von {{total}}",
+      "prev": "Vorherige Seite",
+      "next": "Nächste Seite",
+      "alreadyAdded_one": "{{email}} ist bereits in der Liste",
+      "alreadyAdded_other": "Alle {{count}} Adressen sind bereits in der Liste",
+      "someDuplicates_one": "{{count}} doppelte Adresse übersprungen",
+      "someDuplicates_other": "{{count}} doppelte Adressen übersprungen",
+      "limitReached": "Es sind höchstens {{max}} Empfänger möglich",
+      "recipients_one": "{{count}} Empfänger",
+      "recipients_other": "{{count}} Empfänger"
+    },
+    "toast": {
+      "loadFailed": "Status konnte nicht geladen werden",
+      "runDone": "Prüfungen abgeschlossen",
+      "runFailed": "Prüfungen konnten nicht ausgeführt werden",
+      "saved": "Gespeichert",
+      "saveFailed": "Speichern fehlgeschlagen",
+      "resetDone": "Bestehende Unternehmensintegration wird verwendet"
+    },
+    "refresh": "Aktualisieren",
+    "columns": {
+      "check": "Prüfung",
+      "status": "Status",
+      "response": "Antwortzeit",
+      "lastChecked": "Zuletzt geprüft",
+      "history": "Letzte Ergebnisse",
+      "uptime": "Verfügbarkeit 24h"
+    },
+    "statusHint": {
+      "up": "OK: Die Prüfung wurde ausgeführt und der Dienst hat korrekt geantwortet.",
+      "down": "Ausgefallen: Die Prüfung wurde ausgeführt und ist fehlgeschlagen. Die Empfänger werden per E-Mail benachrichtigt.",
+      "notConfigured": "N/V (nicht verfügbar): Die Prüfung konnte nicht ausgeführt werden, z. B. fehlende Zugangsdaten, keine Fluglogs zum Abrufen oder eine vorherige Prüfung ist fehlgeschlagen. Sie löst keine Benachrichtigung aus und zählt nicht zur Verfügbarkeit.",
+      "pending": "Ausstehend: Diese Prüfung wurde noch nicht ausgeführt.",
+      "reason": "Grund"
+    }
+  },
   "companyPage": {
     "toast": {
       "activated": "{{name}} aktiviert",
@@ -376,6 +497,7 @@
     "client": "Kunde",
     "company": "Unternehmen",
     "companyDirectory": "Unternehmensverzeichnis",
+    "systemStatus": "Integrationsstatus",
     "releaseLogs": "Release-Protokolle",
     "securityApiKeys": "Sicherheit und API-Schlussel",
     "securityEmailConfig": "E-Mail-Konfiguration",

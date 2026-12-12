@@ -384,6 +384,35 @@ export const sendNotificationEmailWithAttachments = async (
   }
 };
 
+/** Plain notification email that reports Resend's error instead of swallowing it (used by the status monitor). */
+export const sendNotificationEmailWithResult = async (
+  emails: string[],
+  title: string,
+  message: string,
+  notificationType?: string,
+  actionUrl?: string | null,
+): Promise<{ ok: boolean; error: string | null }> => {
+  if (!emails.length) return { ok: false, error: 'No recipients' };
+  try {
+    const emailHtml = await render(NotificationEmail({ title, message, notificationType, actionUrl }));
+    const { data, error } = await resend.emails.send({
+      from: 'ReADI <no-reply@readi.theun1t.com>',
+      to: emails,
+      subject: title,
+      html: emailHtml,
+    });
+    if (error) {
+      console.error('sendNotificationEmailWithResult error:', error);
+      return { ok: false, error: error.message ?? String(error) };
+    }
+    console.log('sendNotificationEmailWithResult sent:', data?.id, 'to', emails.length, 'recipient(s)');
+    return { ok: true, error: null };
+  } catch (err) {
+    console.error('sendNotificationEmailWithResult exception:', err);
+    return { ok: false, error: err instanceof Error ? err.message : String(err) };
+  }
+};
+
 /** Rich email for a newly reported event (details, map snapshot, image previews, download links, link to the event). */
 export const sendEventReportedEmail = async (emails: string[], subject: string, props: EventReportedEmailProps): Promise<boolean> => {
   if (!emails.length) return false;

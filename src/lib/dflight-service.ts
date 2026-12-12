@@ -259,7 +259,7 @@ export async function getDFlightToken(
   }
   if (!res.ok) {
     const text = await res.text();
-    console.error('D-Flight token request failed:', text);
+    // console.error('D-Flight token request failed:', text);
     throw new Error(`D-Flight token request failed: ${describeDFlightError(res.status, text)}`);
   }
 

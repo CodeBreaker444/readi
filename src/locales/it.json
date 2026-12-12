@@ -100,6 +100,127 @@
     "loginSuccess": "Accesso effettuato con successo!",
     "setNewPassword": "Imposta una nuova password per continuare."
   },
+  "statusPage": {
+    "title": "Stato delle integrazioni",
+    "subtitle": "Stato in tempo reale delle integrazioni FlytBase, D-Flight e FlytRelay",
+    "autoRefresh": "Aggiornato {{time}} · aggiornamento automatico ogni minuto",
+    "runNow": "Esegui controlli ora",
+    "running": "In esecuzione…",
+    "lastRun": "Ultimo controllo",
+    "nextRun": "Prossimo controllo",
+    "nextRunSoon": "entro 10 minuti",
+    "scheduleHealthy": "Controllo ogni ora",
+    "scheduleDegraded": "Controllo ogni 10 min",
+    "overall": {
+      "up": "Tutti i sistemi operativi",
+      "unknown": "Nessun controllo ancora eseguito"
+    },
+    "hero": {
+      "failing_one": "{{count}} controllo non riuscito",
+      "failing_other": "{{count}} controlli non riusciti"
+    },
+    "stats": {
+      "services": "Servizi attivi",
+      "checks": "Controlli superati",
+      "latency": "Risposta media",
+      "uptime": "Disponibilità (24h)"
+    },
+    "status": {
+      "up": "Attivo",
+      "down": "Non attivo",
+      "notConfigured": "N/D",
+      "pending": "In attesa"
+    },
+    "checks": {
+      "auth": "Autenticazione",
+      "listLogs": "Elenco log di volo",
+      "fetchLog": "Recupero di un log di volo",
+      "userInfo": "API info utente"
+    },
+    "downSince": "Non attivo da {{time}}",
+    "sourceCustom": "Personalizzate",
+    "sourceEnv": "Ambiente",
+    "notConfigured": "Non configurato",
+    "editCredentials": "Credenziali",
+    "useDefault": "Rimuovi le credenziali personalizzate e usa un'integrazione aziendale esistente",
+    "save": "Salva",
+    "cancel": "Annulla",
+    "keepExisting": "Lascia vuoto per mantenere il valore attuale",
+    "how": {
+      "title": "Come funziona il monitoraggio",
+      "healthyTitle": "Ogni ora",
+      "healthy": "Finché tutti i controlli sono superati.",
+      "degradedTitle": "Ogni 10 minuti",
+      "degraded": "Finché un controllo non funziona, fino al ripristino.",
+      "alertsTitle": "Avvisi email",
+      "alerts": "Inviati una volta quando un controllo smette di funzionare e una volta quando torna attivo."
+    },
+    "flytbaseDialog": {
+      "title": "Credenziali di monitoraggio FlytBase",
+      "description": "ID organizzazione e token API usati dal monitoraggio. Se non impostati, viene usata un'organizzazione aziendale esistente.",
+      "orgId": "ID organizzazione",
+      "token": "Token API"
+    },
+    "dflightDialog": {
+      "title": "Credenziali di monitoraggio D-Flight",
+      "description": "Account usato dal monitoraggio. Se non impostato, viene usata un'integrazione D-Flight aziendale esistente.",
+      "baseUrl": "URL di base",
+      "username": "Nome utente",
+      "clientId": "Client ID",
+      "password": "Password",
+      "pfx": "Certificato (.pfx)",
+      "pfxPassword": "Password del certificato"
+    },
+    "notify": {
+      "title": "Destinatari degli avvisi",
+      "description": "Avvisati via email quando un'integrazione smette di funzionare e quando torna attiva.",
+      "add": "Aggiungi",
+      "remove": "Rimuovi",
+      "empty": "Nessun destinatario — nessuno verrà avvisato.",
+      "unsaved": "Ci sono modifiche non salvate.",
+      "sendTest": "Invia prova",
+      "testSent_one": "Email di prova inviata a {{count}} destinatario",
+      "testSent_other": "Email di prova inviata a {{count}} destinatari",
+      "testFailed": "Impossibile inviare l'email di prova",
+      "invalidEmail": "Indirizzo email non valido: {{email}}",
+      "search": "Cerca destinatari",
+      "noMatches": "Nessun destinatario corrisponde alla ricerca.",
+      "pageOf": "Pagina {{page}} di {{total}}",
+      "prev": "Pagina precedente",
+      "next": "Pagina successiva",
+      "alreadyAdded_one": "{{email}} è già nell'elenco",
+      "alreadyAdded_other": "Tutti i {{count}} indirizzi sono già nell'elenco",
+      "someDuplicates_one": "{{count}} indirizzo duplicato ignorato",
+      "someDuplicates_other": "{{count}} indirizzi duplicati ignorati",
+      "limitReached": "Puoi aggiungere al massimo {{max}} destinatari",
+      "recipients_one": "{{count}} destinatario",
+      "recipients_other": "{{count}} destinatari"
+    },
+    "toast": {
+      "loadFailed": "Impossibile caricare lo stato",
+      "runDone": "Controlli completati",
+      "runFailed": "Impossibile eseguire i controlli",
+      "saved": "Salvato",
+      "saveFailed": "Salvataggio non riuscito",
+      "resetDone": "In uso un'integrazione aziendale esistente"
+    },
+    "refresh": "Aggiorna",
+    "columns": {
+      "check": "Controllo",
+      "status": "Stato",
+      "response": "Risposta",
+      "lastChecked": "Ultimo controllo",
+      "history": "Risultati recenti",
+      "uptime": "Disponibilità 24h"
+    },
+    "statusHint": {
+      "up": "Attivo: il controllo è stato eseguito e il servizio ha risposto correttamente.",
+      "down": "Non attivo: il controllo è stato eseguito e non è riuscito. I destinatari degli avvisi ricevono un'email.",
+      "notConfigured": "N/D (non applicabile): il controllo non è stato eseguito, ad es. credenziali mancanti, nessun log di volo da recuperare o un controllo precedente non riuscito. Non invia avvisi e non incide sulla disponibilità.",
+      "pending": "In attesa: questo controllo non è ancora stato eseguito.",
+      "reason": "Motivo"
+    }
+  },
   "companyPage": {
     "toast": {
       "activated": "{{name}} attivata",
@@ -376,6 +497,7 @@
     "client": "Cliente",
     "company": "Azienda",
     "companyDirectory": "Directory aziendale",
+    "systemStatus": "Stato delle integrazioni",
     "releaseLogs": "Log delle versioni",
     "securityApiKeys": "Sicurezza e chiavi API",
     "securityEmailConfig": "Configurazione e-mail",

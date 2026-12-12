@@ -148,6 +148,23 @@ export async function requireFullAccessRole(): Promise<ApiAuthResult> {
 }
 
 /**
+ * Restricts an endpoint to SUPERADMIN only. Errors: AU001 (no session) · PX004 (not super admin)
+ */
+export async function requireSuperAdmin(): Promise<ApiAuthResult> {
+  const session = await getUserSession();
+
+  if (!session) {
+    return { session: null, error: unauthorized(E.AU001) };
+  }
+
+  if (session.user.role !== 'SUPERADMIN') {
+    return { session: null, error: forbidden(E.PX004) };
+  }
+
+  return { session, error: null };
+}
+
+/**
  * Validates that the current request has an active session (any role).
  * Use this for endpoints accessible by all authenticated users.
  * Errors: AU001 (no session)

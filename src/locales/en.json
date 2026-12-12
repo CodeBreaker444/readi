@@ -100,6 +100,127 @@
     "loginSuccess": "Login successful!",
     "setNewPassword": "Please set a new password to continue."
   },
+  "statusPage": {
+    "title": "Integration Status",
+    "subtitle": "Live health of FlytBase, D-Flight and FlytRelay integrations",
+    "autoRefresh": "Updated {{time}} · auto-refresh every minute",
+    "runNow": "Run checks now",
+    "running": "Running…",
+    "lastRun": "Last check",
+    "nextRun": "Next check",
+    "nextRunSoon": "within 10 minutes",
+    "scheduleHealthy": "Checking hourly",
+    "scheduleDegraded": "Checking every 10 min",
+    "overall": {
+      "up": "All systems operational",
+      "unknown": "No checks have run yet"
+    },
+    "hero": {
+      "failing_one": "{{count}} check is failing",
+      "failing_other": "{{count}} checks are failing"
+    },
+    "stats": {
+      "services": "Services healthy",
+      "checks": "Checks passing",
+      "latency": "Avg response",
+      "uptime": "Uptime (24h)"
+    },
+    "status": {
+      "up": "Up",
+      "down": "Down",
+      "notConfigured": "N/A",
+      "pending": "Pending"
+    },
+    "checks": {
+      "auth": "Authentication",
+      "listLogs": "List flight logs",
+      "fetchLog": "Fetch one flight log",
+      "userInfo": "User info API"
+    },
+    "downSince": "Down since {{time}}",
+    "sourceCustom": "Custom",
+    "sourceEnv": "Environment",
+    "notConfigured": "Not configured",
+    "editCredentials": "Credentials",
+    "useDefault": "Remove custom credentials and use an existing company integration",
+    "save": "Save",
+    "cancel": "Cancel",
+    "keepExisting": "Leave blank to keep the current value",
+    "how": {
+      "title": "How monitoring works",
+      "healthyTitle": "Every hour",
+      "healthy": "While every check is passing.",
+      "degradedTitle": "Every 10 minutes",
+      "degraded": "While any check is down, until it recovers.",
+      "alertsTitle": "Email alerts",
+      "alerts": "Sent once when a check goes down and once when it is back up."
+    },
+    "flytbaseDialog": {
+      "title": "FlytBase monitor credentials",
+      "description": "Organization ID and API token used by the status monitor. Leave unset to use an existing company organization.",
+      "orgId": "Organization ID",
+      "token": "API token"
+    },
+    "dflightDialog": {
+      "title": "D-Flight monitor credentials",
+      "description": "Account used by the status monitor. Leave unset to use an existing company D-Flight integration.",
+      "baseUrl": "Base URL",
+      "username": "Username",
+      "clientId": "Client ID",
+      "password": "Password",
+      "pfx": "Certificate (.pfx)",
+      "pfxPassword": "Certificate password"
+    },
+    "notify": {
+      "title": "Alert recipients",
+      "description": "Notified by email when an integration goes down and when it is back up.",
+      "add": "Add",
+      "remove": "Remove",
+      "empty": "No recipients yet — nobody will be notified.",
+      "unsaved": "You have unsaved changes.",
+      "sendTest": "Send test",
+      "testSent_one": "Test email sent to {{count}} recipient",
+      "testSent_other": "Test email sent to {{count}} recipients",
+      "testFailed": "Could not send the test email",
+      "invalidEmail": "Invalid email address: {{email}}",
+      "search": "Search recipients",
+      "noMatches": "No recipients match your search.",
+      "pageOf": "Page {{page}} of {{total}}",
+      "prev": "Previous page",
+      "next": "Next page",
+      "alreadyAdded_one": "{{email}} is already in the list",
+      "alreadyAdded_other": "All {{count}} addresses are already in the list",
+      "someDuplicates_one": "{{count}} duplicate address was skipped",
+      "someDuplicates_other": "{{count}} duplicate addresses were skipped",
+      "limitReached": "You can add at most {{max}} recipients",
+      "recipients_one": "{{count}} recipient",
+      "recipients_other": "{{count}} recipients"
+    },
+    "toast": {
+      "loadFailed": "Failed to load status",
+      "runDone": "Checks completed",
+      "runFailed": "Failed to run checks",
+      "saved": "Saved",
+      "saveFailed": "Failed to save",
+      "resetDone": "Using an existing company integration"
+    },
+    "refresh": "Refresh",
+    "columns": {
+      "check": "Check",
+      "status": "Status",
+      "response": "Response",
+      "lastChecked": "Last checked",
+      "history": "Recent results",
+      "uptime": "Uptime 24h"
+    },
+    "statusHint": {
+      "up": "Up: the check ran and the service responded correctly.",
+      "down": "Down: the check ran and failed. Alert recipients are emailed.",
+      "notConfigured": "N/A (not applicable): the check could not run, e.g. no credentials, no flight logs to fetch, or an earlier check failed. It does not send alerts or count against uptime.",
+      "pending": "Pending: this check has not run yet.",
+      "reason": "Reason"
+    }
+  },
   "companyPage": {
     "toast": {
       "activated": "{{name}} activated",
@@ -376,6 +497,7 @@
     "client": "Client",
     "company": "Company",
     "companyDirectory": "Company Directory",
+    "systemStatus": "Integration Status",
     "releaseLogs": "Release Logs",
     "securityApiKeys": "Security & API Keys",
     "securityEmailConfig": "Email Configuration",
