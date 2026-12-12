@@ -235,7 +235,8 @@
       "paused": "Pausiert",
       "serviceHint": "Monitoring für diesen Dienst pausieren oder fortsetzen",
       "servicePaused": "Dienst pausiert",
-      "serviceResumed": "Dienst fortgesetzt: Er wird beim nächsten Lauf geprüft"
+      "serviceResumed": "Dienst fortgesetzt: Er wird beim nächsten Lauf geprüft",
+      "allPaused": "Alle Dienste sind pausiert"
     }
   },
   "companyPage": {

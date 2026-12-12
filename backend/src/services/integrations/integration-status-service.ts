@@ -202,21 +202,32 @@ export async function setMonitoringEnabled(enabled: boolean) {
  * alert (no "back up" email); resuming clears them so they show as pending until the next run.
  */
 export async function setServicePaused(service: ServiceKey, paused: boolean) {
-  const cfg = await getConfigRow();
-  const next = new Set(cfg.paused_services);
-  if (paused) next.add(service);
-  else next.delete(service);
-  await prisma.integration_status_config.update({
-    where: { id: 1 },
-    data: { paused_services: Array.from(next), updated_at: new Date() },
-  });
+  await getConfigRow();
+  // One statement each, so two quick toggles (or two admins) can't overwrite each other's change.
+  if (paused) {
+    await prisma.$executeRaw`
+      UPDATE public.integration_status_config
+      SET paused_services = array_append(array_remove(paused_services, ${service}), ${service}), updated_at = now()
+      WHERE id = 1`;
+  } else {
+    await prisma.$executeRaw`
+      UPDATE public.integration_status_config
+      SET paused_services = array_remove(paused_services, ${service}), updated_at = now()
+      WHERE id = 1`;
+  }
 
   const keys = CHECK_DEFINITIONS.filter((d) => d.service === service).map((d) => d.key);
   if (paused) {
     const now = new Date();
+    const message = 'Monitoring paused for this service';
     await prisma.integration_status.updateMany({
       where: { check_key: { in: keys }, status: { not: 'PAUSED' } },
-      data: { status: 'PAUSED', message: 'Monitoring paused for this service', latency_ms: null, status_since: now, down_alerted_at: null },
+      data: { status: 'PAUSED', message, latency_ms: null, status_since: now, down_alerted_at: null },
+    });
+    // Checks that have never run have no row yet: create them so they show as Paused, not Pending.
+    await prisma.integration_status.createMany({
+      data: keys.map((key) => ({ check_key: key, service, status: 'PAUSED', message, last_checked_at: now, status_since: now })),
+      skipDuplicates: true,
     });
   } else {
     await prisma.integration_status.deleteMany({ where: { check_key: { in: keys }, status: 'PAUSED' } });
@@ -527,7 +538,7 @@ export async function runIntegrationStatusChecks({ force }: { force: boolean }):
     paused.has('dflight') ? pausedResults('dflight') : runDFlightChecks(df),
     paused.has('flytrelay') ? pausedResults('flytrelay') : runFlytrelayChecks(fb),
   ]);
-  const results: CheckResult[] = groups.flatMap((g, i) => {
+  const rawResults: CheckResult[] = groups.flatMap((g, i) => {
     if (g.status === 'fulfilled') return g.value;
     const service = (['flytbase', 'dflight', 'flytrelay'] as const)[i];
     return CHECK_DEFINITIONS.filter((d) => d.service === service).map((d) => ({
@@ -537,6 +548,18 @@ export async function runIntegrationStatusChecks({ force }: { force: boolean }):
       latencyMs: null,
       message: errMessage(g.reason),
     }));
+  });
+
+  // Checks can take ~90s; a switch flipped meanwhile wins over the settings read at the start.
+  const latest = await getConfigRow();
+  const pausedNow = new Set(latest.paused_services);
+  const results: CheckResult[] = rawResults.flatMap((r): CheckResult[] => {
+    if (pausedNow.has(r.service)) {
+      return [{ ...r, status: 'PAUSED', latencyMs: null, message: 'Monitoring paused for this service' }];
+    }
+    // Resumed mid-run: it wasn't checked, so leave it pending for the next run.
+    if (r.status === 'PAUSED') return [];
+    return [r];
   });
 
   const previous = await prisma.integration_status.findMany();
@@ -601,13 +624,13 @@ export async function runIntegrationStatusChecks({ force }: { force: boolean }):
   let emailed = false;
   try {
     // Manual runs while monitoring is off update the panel but never email.
-    if (cfg.monitoring_enabled) emailed = await notifyTransitions(cfg.notify_emails, wentDown, recovered);
+    if (latest.monitoring_enabled) emailed = await notifyTransitions(latest.notify_emails, wentDown, recovered);
   } catch (err) {
     console.error('[IntegrationStatus] notification failed:', err);
   }
   // Only mark as reported once the email went out; otherwise the next run tries again.
   // With nobody to tell, a pending recovery is dropped so a later recipient doesn't get a stale "back up".
-  if (!emailed && cfg.monitoring_enabled && !cfg.notify_emails.length && recovered.length) {
+  if (!emailed && latest.monitoring_enabled && !latest.notify_emails.length && recovered.length) {
     await prisma.integration_status.updateMany({
       where: { check_key: { in: recovered.map((r) => r.key) } },
       data: { down_alerted_at: null },

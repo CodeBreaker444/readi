@@ -235,7 +235,8 @@
       "paused": "Paused",
       "serviceHint": "Pause or resume monitoring for this service",
       "servicePaused": "Service paused",
-      "serviceResumed": "Service resumed: it will be checked on the next run"
+      "serviceResumed": "Service resumed: it will be checked on the next run",
+      "allPaused": "All services are paused"
     }
   },
   "companyPage": {

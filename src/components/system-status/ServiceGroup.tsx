@@ -30,6 +30,7 @@ interface Props {
   onEdit: (service: EditableService) => void;
   onReset: (service: EditableService) => void;
   onTogglePause: (service: ServiceKey, paused: boolean) => void;
+  toggling: boolean;
 }
 
 /** A service heading row followed by one row per check. */
@@ -44,6 +45,7 @@ export default function ServiceGroup({
   onEdit,
   onReset,
   onTogglePause,
+  toggling,
 }: Props) {
   const editable = service !== 'flytrelay';
   const paused = config.paused_services.includes(service);
@@ -66,6 +68,7 @@ export default function ServiceGroup({
                 <Switch
                   size="sm"
                   checked={!paused}
+                  disabled={toggling}
                   onCheckedChange={(on) => onTogglePause(service, !on)}
                   className="data-[state=checked]:bg-violet-600"
                 />

@@ -24,7 +24,14 @@ export default function StatusHero({ data, theme, now, lang, t }: Props) {
         icon: 'text-amber-500',
         headline: t('statusPage.monitoring.offHeadline'),
       }
-    : overall === 'DOWN'
+    : overall === 'PAUSED'
+      ? {
+          Icon: PauseCircle,
+          box: 'bg-amber-500/10 border-amber-500/30',
+          icon: 'text-amber-500',
+          headline: t('statusPage.monitoring.allPaused'),
+        }
+      : overall === 'DOWN'
       ? { Icon: AlertTriangle, box: 'bg-red-500/10 border-red-500/30', icon: 'text-red-500', headline: t('statusPage.hero.failing', { count: failing }) }
       : overall === 'UP'
         ? { Icon: CheckCircle2, box: 'bg-green-500/10 border-green-500/30', icon: 'text-green-600', headline: t('statusPage.overall.up') }

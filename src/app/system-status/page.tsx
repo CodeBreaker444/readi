@@ -36,6 +36,7 @@ export default function SystemStatusPage() {
   const [editing, setEditing] = useState<EditableService | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [togglingMonitoring, setTogglingMonitoring] = useState(false);
+  const [togglingServices, setTogglingServices] = useState<ServiceKey[]>([]);
 
   const load = useCallback(async () => {
     try {
@@ -100,12 +101,16 @@ export default function SystemStatusPage() {
   };
 
   const toggleServicePause = async (service: ServiceKey, paused: boolean) => {
+    if (togglingServices.includes(service)) return;
+    setTogglingServices((s) => [...s, service]);
     try {
       await axios.put('/api/admin/status/config', { section: 'service', service, paused });
       toast.success(t(paused ? 'statusPage.monitoring.servicePaused' : 'statusPage.monitoring.serviceResumed'));
       await load();
     } catch (err) {
       toast.error(apiMessage(err, t('statusPage.toast.saveFailed')));
+    } finally {
+      setTogglingServices((s) => s.filter((x) => x !== service));
     }
   };
 
@@ -148,6 +153,7 @@ export default function SystemStatusPage() {
                   onEdit={setEditing}
                   onReset={resetSection}
                   onTogglePause={toggleServicePause}
+                  togglingServices={togglingServices}
                 />
               </div>
               <aside className="space-y-6 xl:sticky xl:top-6">

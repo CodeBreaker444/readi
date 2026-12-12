@@ -235,7 +235,8 @@
       "paused": "In pausa",
       "serviceHint": "Metti in pausa o riprendi il monitoraggio di questo servizio",
       "servicePaused": "Servizio in pausa",
-      "serviceResumed": "Servizio ripreso: verrà controllato alla prossima esecuzione"
+      "serviceResumed": "Servizio ripreso: verrà controllato alla prossima esecuzione",
+      "allPaused": "Tutti i servizi sono in pausa"
     }
   },
   "companyPage": {

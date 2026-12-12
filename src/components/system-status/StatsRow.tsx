@@ -14,6 +14,7 @@ interface Props {
 export default function StatsRow({ data, theme, t }: Props) {
   const serviceStates = SERVICES.map((s) => aggregateStatus(data.checks.filter((c) => c.service === s)));
   const servicesUp = serviceStates.filter((s) => s === 'UP').length;
+  const activeServices = serviceStates.filter((s) => s !== 'PAUSED').length;
 
   const measured = data.checks.filter((c) => c.status === 'UP' || c.status === 'DOWN');
   const checksUp = measured.filter((c) => c.status === 'UP').length;
@@ -28,7 +29,7 @@ export default function StatsRow({ data, theme, t }: Props) {
   const stats: { key: string; value: string; icon: LucideIcon; color: string }[] = [
     {
       key: 'services',
-      value: `${servicesUp}/${serviceStates.filter((s) => s !== 'PAUSED').length}`,
+      value: activeServices ? `${servicesUp}/${activeServices}` : '—',
       icon: Layers,
       color: 'text-violet-500',
     },

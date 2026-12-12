@@ -13,12 +13,13 @@ interface Props {
   onEdit: (service: EditableService) => void;
   onReset: (service: EditableService) => void;
   onTogglePause: (service: ServiceKey, paused: boolean) => void;
+  togglingServices: ServiceKey[];
 }
 
 const COLUMNS = ['check', 'status', 'response', 'lastChecked', 'history', 'uptime'] as const;
 
 /** All checks in one table, grouped by service; services with a failing check come first. */
-export default function ChecksTable({ data, theme, now, lang, t, onEdit, onReset, onTogglePause }: Props) {
+export default function ChecksTable({ data, theme, now, lang, t, onEdit, onReset, onTogglePause, togglingServices }: Props) {
   const groups = SERVICES.map((service) => ({
     service,
     checks: data.checks.filter((c) => c.service === service),
@@ -54,6 +55,7 @@ export default function ChecksTable({ data, theme, now, lang, t, onEdit, onReset
                 onEdit={onEdit}
                 onReset={onReset}
                 onTogglePause={onTogglePause}
+                toggling={togglingServices.includes(service)}
               />
             ))}
           </tbody>
