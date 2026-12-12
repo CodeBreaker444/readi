@@ -48,6 +48,11 @@ export const STATUS_META: Record<StatusKey, { dot: string; pill: string; labelKe
     pill: 'bg-slate-500/10 text-slate-500 border-slate-500/30',
     labelKey: 'statusPage.status.notConfigured',
   },
+  PAUSED: {
+    dot: 'bg-amber-400',
+    pill: 'bg-amber-500/10 text-amber-600 border-amber-500/30',
+    labelKey: 'statusPage.status.paused',
+  },
   PENDING: {
     dot: 'bg-slate-300',
     pill: 'bg-slate-500/10 text-slate-400 border-slate-500/20',

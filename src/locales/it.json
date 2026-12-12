@@ -129,7 +129,8 @@
       "up": "Attivo",
       "down": "Non attivo",
       "notConfigured": "N/D",
-      "pending": "In attesa"
+      "pending": "In attesa",
+      "paused": "In pausa"
     },
     "checks": {
       "auth": "Autenticazione",
@@ -218,7 +219,23 @@
       "down": "Non attivo: il controllo è stato eseguito e non è riuscito. I destinatari degli avvisi ricevono un'email.",
       "notConfigured": "N/D (non applicabile): il controllo non è stato eseguito, ad es. credenziali mancanti, nessun log di volo da recuperare o un controllo precedente non riuscito. Non invia avvisi e non incide sulla disponibilità.",
       "pending": "In attesa: questo controllo non è ancora stato eseguito.",
-      "reason": "Motivo"
+      "reason": "Motivo",
+      "paused": "In pausa: il monitoraggio è disattivato per questo servizio. I controlli vengono saltati, non inviano avvisi e non incidono sulla disponibilità."
+    },
+    "monitoring": {
+      "on": "Monitoraggio attivo",
+      "off": "Monitoraggio disattivato",
+      "hint": "Attiva o disattiva i controlli pianificati e gli avvisi email per questo ambiente. \"Esegui controlli ora\" funziona anche quando è disattivato, senza email.",
+      "offHeadline": "Il monitoraggio è disattivato",
+      "offBadge": "Nessun controllo pianificato o avviso",
+      "noSchedule": "non pianificato",
+      "turnedOn": "Monitoraggio attivato",
+      "turnedOff": "Monitoraggio disattivato: nessun controllo pianificato né avviso email",
+      "monitored": "Monitorato",
+      "paused": "In pausa",
+      "serviceHint": "Metti in pausa o riprendi il monitoraggio di questo servizio",
+      "servicePaused": "Servizio in pausa",
+      "serviceResumed": "Servizio ripreso: verrà controllato alla prossima esecuzione"
     }
   },
   "companyPage": {

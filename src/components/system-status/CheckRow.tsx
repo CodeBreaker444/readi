@@ -19,13 +19,14 @@ interface Props {
   now: number;
   lang: string;
   t: TFn;
+  dimmed?: boolean;
 }
 
-export default function CheckRow({ check, theme, now, lang, t }: Props) {
+export default function CheckRow({ check, theme, now, lang, t, dimmed }: Props) {
   const isDown = check.status === 'DOWN';
 
   return (
-    <tr className={theme.rowHover}>
+    <tr className={`${theme.rowHover} ${dimmed ? 'opacity-50' : ''}`}>
       <td className={`${theme.td} pl-6 max-w-[22rem]`}>
         <div className="font-medium">{t(CHECK_LABEL_KEYS[check.key] ?? check.label)}</div>
         {check.message && (

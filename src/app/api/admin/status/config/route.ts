@@ -3,6 +3,8 @@ import {
   updateDFlightMonitorConfig,
   updateFlytbaseMonitorConfig,
   updateNotifyEmails,
+  setMonitoringEnabled,
+  setServicePaused,
 } from '@/backend/services/integrations/integration-status-service';
 import { requireSuperAdmin } from '@/lib/auth/api-auth';
 import { internalError, zodError } from '@/lib/api-error';
@@ -31,7 +33,24 @@ const notifySchema = z.object({
   emails: z.array(z.string().trim().email('Invalid email address')).max(50),
 });
 
-const bodySchema = z.discriminatedUnion('section', [flytbaseSchema, dflightSchema, notifySchema]);
+const monitoringSchema = z.object({
+  section: z.literal('monitoring'),
+  enabled: z.boolean(),
+});
+
+const serviceSchema = z.object({
+  section: z.literal('service'),
+  service: z.enum(['flytbase', 'dflight', 'flytrelay']),
+  paused: z.boolean(),
+});
+
+const bodySchema = z.discriminatedUnion('section', [
+  flytbaseSchema,
+  dflightSchema,
+  notifySchema,
+  monitoringSchema,
+  serviceSchema,
+]);
 
 const resetSchema = z.object({ section: z.enum(['flytbase', 'dflight']) });
 
@@ -51,8 +70,12 @@ export async function PUT(req: NextRequest) {
       }
     } else if (body.section === 'dflight') {
       await updateDFlightMonitorConfig(body);
-    } else {
+    } else if (body.section === 'notify') {
       await updateNotifyEmails(body.emails);
+    } else if (body.section === 'monitoring') {
+      await setMonitoringEnabled(body.enabled);
+    } else {
+      await setServicePaused(body.service, body.paused);
     }
 
     return NextResponse.json({ code: 1, data: await getStatusConfigView() });

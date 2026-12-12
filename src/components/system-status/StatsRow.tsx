@@ -26,7 +26,12 @@ export default function StatsRow({ data, theme, t }: Props) {
   const uptime = uptimePercent(data.checks.flatMap((c) => c.history));
 
   const stats: { key: string; value: string; icon: LucideIcon; color: string }[] = [
-    { key: 'services', value: `${servicesUp}/${SERVICES.length}`, icon: Layers, color: 'text-violet-500' },
+    {
+      key: 'services',
+      value: `${servicesUp}/${serviceStates.filter((s) => s !== 'PAUSED').length}`,
+      icon: Layers,
+      color: 'text-violet-500',
+    },
     {
       key: 'checks',
       value: measured.length ? `${checksUp}/${measured.length}` : '—',

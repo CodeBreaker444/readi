@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertTriangle, CheckCircle2, CircleDashed } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, CircleDashed, PauseCircle } from 'lucide-react';
 import type { StatusTheme } from './theme';
 import { aggregateStatus, formatDateTime, relativeTime, type StatusData, type TFn } from './types';
 
@@ -17,15 +17,25 @@ export default function StatusHero({ data, theme, now, lang, t }: Props) {
   const overall = aggregateStatus(data.checks);
   const failing = data.checks.filter((c) => c.status === 'DOWN').length;
 
-  const variant =
-    overall === 'DOWN'
+  const variant = !data.monitoringEnabled
+    ? {
+        Icon: PauseCircle,
+        box: 'bg-amber-500/10 border-amber-500/30',
+        icon: 'text-amber-500',
+        headline: t('statusPage.monitoring.offHeadline'),
+      }
+    : overall === 'DOWN'
       ? { Icon: AlertTriangle, box: 'bg-red-500/10 border-red-500/30', icon: 'text-red-500', headline: t('statusPage.hero.failing', { count: failing }) }
       : overall === 'UP'
         ? { Icon: CheckCircle2, box: 'bg-green-500/10 border-green-500/30', icon: 'text-green-600', headline: t('statusPage.overall.up') }
         : { Icon: CircleDashed, box: theme.isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200', icon: theme.muted, headline: t('statusPage.overall.unknown') };
 
   const nextDue = data.nextRunAt && new Date(data.nextRunAt).getTime() > now;
-  const nextLabel = nextDue ? relativeTime(data.nextRunAt, now, lang) : t('statusPage.nextRunSoon');
+  const nextLabel = !data.monitoringEnabled
+    ? t('statusPage.monitoring.noSchedule')
+    : nextDue
+      ? relativeTime(data.nextRunAt, now, lang)
+      : t('statusPage.nextRunSoon');
 
   return (
     <div className={`rounded-xl border px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-3 ${variant.box}`}>
@@ -44,10 +54,16 @@ export default function StatusHero({ data, theme, now, lang, t }: Props) {
       </div>
       <span
         className={`self-start sm:self-center inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold border ${
-          data.anyDown ? 'bg-yellow-500/10 text-yellow-600 border-yellow-500/30' : 'bg-violet-500/10 text-violet-500 border-violet-500/30'
+          !data.monitoringEnabled
+            ? 'bg-amber-500/10 text-amber-600 border-amber-500/30'
+            : data.anyDown ? 'bg-yellow-500/10 text-yellow-600 border-yellow-500/30' : 'bg-violet-500/10 text-violet-500 border-violet-500/30'
         }`}
       >
-        {data.anyDown ? t('statusPage.scheduleDegraded') : t('statusPage.scheduleHealthy')}
+        {!data.monitoringEnabled
+          ? t('statusPage.monitoring.offBadge')
+          : data.anyDown
+            ? t('statusPage.scheduleDegraded')
+            : t('statusPage.scheduleHealthy')}
       </span>
     </div>
   );

@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
 import { Pencil, RotateCcw } from 'lucide-react';
 import { Fragment } from 'react';
 import CheckRow from './CheckRow';
@@ -28,11 +29,24 @@ interface Props {
   t: TFn;
   onEdit: (service: EditableService) => void;
   onReset: (service: EditableService) => void;
+  onTogglePause: (service: ServiceKey, paused: boolean) => void;
 }
 
 /** A service heading row followed by one row per check. */
-export default function ServiceGroup({ service, checks, config, theme, now, lang, t, onEdit, onReset }: Props) {
+export default function ServiceGroup({
+  service,
+  checks,
+  config,
+  theme,
+  now,
+  lang,
+  t,
+  onEdit,
+  onReset,
+  onTogglePause,
+}: Props) {
   const editable = service !== 'flytrelay';
+  const paused = config.paused_services.includes(service);
 
   return (
     <Fragment>
@@ -44,8 +58,21 @@ export default function ServiceGroup({ service, checks, config, theme, now, lang
               <StatusPill status={aggregateStatus(checks)} t={t} />
               <CredentialInfo service={service} config={config} theme={theme} t={t} />
             </div>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <label
+                className={`mr-1 flex cursor-pointer items-center gap-1.5 text-[11px] ${theme.muted}`}
+                title={t('statusPage.monitoring.serviceHint')}
+              >
+                <Switch
+                  size="sm"
+                  checked={!paused}
+                  onCheckedChange={(on) => onTogglePause(service, !on)}
+                  className="data-[state=checked]:bg-violet-600"
+                />
+                {paused ? t('statusPage.monitoring.paused') : t('statusPage.monitoring.monitored')}
+              </label>
             {editable && (
-              <div className="flex shrink-0 items-center gap-1.5">
+              <>
                 {config[service].custom && (
                   <Button
                     variant="outline"
@@ -61,13 +88,14 @@ export default function ServiceGroup({ service, checks, config, theme, now, lang
                   <Pencil className="h-3 w-3" />
                   {t('statusPage.editCredentials')}
                 </Button>
-              </div>
+              </>
             )}
+            </div>
           </div>
         </td>
       </tr>
       {checks.map((c) => (
-        <CheckRow key={c.key} check={c} theme={theme} now={now} lang={lang} t={t} />
+        <CheckRow key={c.key} check={c} theme={theme} now={now} lang={lang} t={t} dimmed={paused} />
       ))}
     </Fragment>
   );

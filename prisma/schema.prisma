@@ -3734,6 +3734,8 @@ model integration_status_config {
   dflight_pfx_content  String?
   dflight_pfx_password String?
   notify_emails        String[]  @default([])
+  monitoring_enabled   Boolean   @default(true)
+  paused_services      String[]  @default([])
   last_run_at          DateTime? @db.Timestamptz(6)
   updated_at           DateTime  @default(now()) @db.Timestamptz(6)
 

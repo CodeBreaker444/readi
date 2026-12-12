@@ -8,6 +8,7 @@ const HINT_KEYS: Record<CheckStatus | 'PENDING', string> = {
   UP: 'statusPage.statusHint.up',
   DOWN: 'statusPage.statusHint.down',
   NOT_CONFIGURED: 'statusPage.statusHint.notConfigured',
+  PAUSED: 'statusPage.statusHint.paused',
   PENDING: 'statusPage.statusHint.pending',
 };
 

@@ -129,7 +129,8 @@
       "up": "Up",
       "down": "Down",
       "notConfigured": "N/A",
-      "pending": "Pending"
+      "pending": "Pending",
+      "paused": "Paused"
     },
     "checks": {
       "auth": "Authentication",
@@ -218,7 +219,23 @@
       "down": "Down: the check ran and failed. Alert recipients are emailed.",
       "notConfigured": "N/A (not applicable): the check could not run, e.g. no credentials, no flight logs to fetch, or an earlier check failed. It does not send alerts or count against uptime.",
       "pending": "Pending: this check has not run yet.",
-      "reason": "Reason"
+      "reason": "Reason",
+      "paused": "Paused: monitoring is switched off for this service. Its checks are skipped, send no alerts and do not count toward uptime."
+    },
+    "monitoring": {
+      "on": "Monitoring on",
+      "off": "Monitoring off",
+      "hint": "Turn scheduled checks and alert emails on or off for this environment. \"Run checks now\" still works when off, without emails.",
+      "offHeadline": "Monitoring is turned off",
+      "offBadge": "No scheduled checks or alerts",
+      "noSchedule": "not scheduled",
+      "turnedOn": "Monitoring turned on",
+      "turnedOff": "Monitoring turned off: no scheduled checks or alert emails",
+      "monitored": "Monitored",
+      "paused": "Paused",
+      "serviceHint": "Pause or resume monitoring for this service",
+      "servicePaused": "Service paused",
+      "serviceResumed": "Service resumed: it will be checked on the next run"
     }
   },
   "companyPage": {

@@ -10,7 +10,13 @@ import StatusHeader from '@/components/system-status/StatusHeader';
 import StatusHero from '@/components/system-status/StatusHero';
 import StatusSkeleton from '@/components/system-status/StatusSkeleton';
 import { statusTheme } from '@/components/system-status/theme';
-import { apiMessage, relativeTime, type EditableService, type StatusData } from '@/components/system-status/types';
+import {
+  apiMessage,
+  relativeTime,
+  type EditableService,
+  type ServiceKey,
+  type StatusData,
+} from '@/components/system-status/types';
 import { useTheme } from '@/components/useTheme';
 import axios from 'axios';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -29,6 +35,7 @@ export default function SystemStatusPage() {
   const [running, setRunning] = useState(false);
   const [editing, setEditing] = useState<EditableService | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  const [togglingMonitoring, setTogglingMonitoring] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -79,6 +86,29 @@ export default function SystemStatusPage() {
     }
   };
 
+  const toggleMonitoring = async (enabled: boolean) => {
+    setTogglingMonitoring(true);
+    try {
+      await axios.put('/api/admin/status/config', { section: 'monitoring', enabled });
+      toast.success(enabled ? t('statusPage.monitoring.turnedOn') : t('statusPage.monitoring.turnedOff'));
+      await load();
+    } catch (err) {
+      toast.error(apiMessage(err, t('statusPage.toast.saveFailed')));
+    } finally {
+      setTogglingMonitoring(false);
+    }
+  };
+
+  const toggleServicePause = async (service: ServiceKey, paused: boolean) => {
+    try {
+      await axios.put('/api/admin/status/config', { section: 'service', service, paused });
+      toast.success(t(paused ? 'statusPage.monitoring.servicePaused' : 'statusPage.monitoring.serviceResumed'));
+      await load();
+    } catch (err) {
+      toast.error(apiMessage(err, t('statusPage.toast.saveFailed')));
+    }
+  };
+
   const setNotifyEmails = (emails: string[]) =>
     setData((d) => (d ? { ...d, config: { ...d.config, notify_emails: emails } } : d));
 
@@ -91,6 +121,9 @@ export default function SystemStatusPage() {
         theme={theme}
         running={running}
         updatedLabel={fetchedAt ? relativeTime(fetchedAt, now, lang) : null}
+        monitoringEnabled={data ? data.monitoringEnabled : null}
+        togglingMonitoring={togglingMonitoring}
+        onToggleMonitoring={toggleMonitoring}
         onRefresh={load}
         onRunNow={runNow}
         t={t}
@@ -114,6 +147,7 @@ export default function SystemStatusPage() {
                   t={t}
                   onEdit={setEditing}
                   onReset={resetSection}
+                  onTogglePause={toggleServicePause}
                 />
               </div>
               <aside className="space-y-6 xl:sticky xl:top-6">

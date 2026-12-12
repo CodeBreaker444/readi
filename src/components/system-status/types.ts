@@ -1,6 +1,6 @@
 import type { useTranslation } from 'react-i18next';
 
-export type CheckStatus = 'UP' | 'DOWN' | 'NOT_CONFIGURED';
+export type CheckStatus = 'UP' | 'DOWN' | 'NOT_CONFIGURED' | 'PAUSED';
 export type ServiceKey = 'flytbase' | 'dflight' | 'flytrelay';
 export type EditableService = 'flytbase' | 'dflight';
 export type TFn = ReturnType<typeof useTranslation>['t'];
@@ -36,9 +36,12 @@ export interface ConfigView {
   };
   flytrelay: { base_url: string | null; source: string };
   notify_emails: string[];
+  monitoring_enabled: boolean;
+  paused_services: ServiceKey[];
 }
 
 export interface StatusData {
+  monitoringEnabled: boolean;
   lastRunAt: string | null;
   nextRunAt: string | null;
   anyDown: boolean;
@@ -69,12 +72,13 @@ export function aggregateStatus(checks: CheckView[]): CheckStatus | null {
   if (checks.some((c) => c.status === 'DOWN')) return 'DOWN';
   if (checks.some((c) => c.status === 'UP')) return 'UP';
   if (checks.some((c) => c.status === 'NOT_CONFIGURED')) return 'NOT_CONFIGURED';
+  if (checks.some((c) => c.status === 'PAUSED')) return 'PAUSED';
   return null;
 }
 
 /** UP / (UP + DOWN) over the given points, as a percentage; null when there is nothing to measure. */
 export function uptimePercent(points: { status: CheckStatus }[]): number | null {
-  const measured = points.filter((p) => p.status !== 'NOT_CONFIGURED');
+  const measured = points.filter((p) => p.status === 'UP' || p.status === 'DOWN');
   if (!measured.length) return null;
   const up = measured.filter((p) => p.status === 'UP').length;
   return (up / measured.length) * 100;

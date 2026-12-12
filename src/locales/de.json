@@ -129,7 +129,8 @@
       "up": "OK",
       "down": "Ausgefallen",
       "notConfigured": "N/V",
-      "pending": "Ausstehend"
+      "pending": "Ausstehend",
+      "paused": "Pausiert"
     },
     "checks": {
       "auth": "Authentifizierung",
@@ -218,7 +219,23 @@
       "down": "Ausgefallen: Die Prüfung wurde ausgeführt und ist fehlgeschlagen. Die Empfänger werden per E-Mail benachrichtigt.",
       "notConfigured": "N/V (nicht verfügbar): Die Prüfung konnte nicht ausgeführt werden, z. B. fehlende Zugangsdaten, keine Fluglogs zum Abrufen oder eine vorherige Prüfung ist fehlgeschlagen. Sie löst keine Benachrichtigung aus und zählt nicht zur Verfügbarkeit.",
       "pending": "Ausstehend: Diese Prüfung wurde noch nicht ausgeführt.",
-      "reason": "Grund"
+      "reason": "Grund",
+      "paused": "Pausiert: Das Monitoring ist für diesen Dienst ausgeschaltet. Die Prüfungen werden übersprungen, senden keine Benachrichtigungen und zählen nicht zur Verfügbarkeit."
+    },
+    "monitoring": {
+      "on": "Monitoring an",
+      "off": "Monitoring aus",
+      "hint": "Geplante Prüfungen und E-Mail-Benachrichtigungen für diese Umgebung ein- oder ausschalten. „Jetzt prüfen\" funktioniert auch im ausgeschalteten Zustand, ohne E-Mails.",
+      "offHeadline": "Monitoring ist ausgeschaltet",
+      "offBadge": "Keine geplanten Prüfungen oder Benachrichtigungen",
+      "noSchedule": "nicht geplant",
+      "turnedOn": "Monitoring eingeschaltet",
+      "turnedOff": "Monitoring ausgeschaltet: keine geplanten Prüfungen oder E-Mails",
+      "monitored": "Überwacht",
+      "paused": "Pausiert",
+      "serviceHint": "Monitoring für diesen Dienst pausieren oder fortsetzen",
+      "servicePaused": "Dienst pausiert",
+      "serviceResumed": "Dienst fortgesetzt: Er wird beim nächsten Lauf geprüft"
     }
   },
   "companyPage": {
