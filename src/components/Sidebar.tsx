@@ -24,6 +24,7 @@ import {
   HiOutlinePaperAirplane,
   HiOutlinePhone,
   HiOutlineShieldCheck,
+  HiOutlineStatusOnline,
   HiOutlineTemplate,
   HiOutlineUsers
 } from 'react-icons/hi';
@@ -277,6 +278,12 @@ const Sidebar: React.FC<SidebarProps> = ({ isDark, role, isCollapsed, onToggleCo
       subItems: [{ name: t('sidebar.companyDirectory'), href: '/company' }],
     },
     {
+      name: t('sidebar.systemStatus'),
+      href: '/system-status',
+      icon: HiOutlineStatusOnline,
+      subItems: [{ name: t('sidebar.systemStatus'), href: '/system-status' }],
+    },
+    {
       name: t('sidebar.settings'),
       href: '/settings/security',
       icon: HiOutlineShieldCheck,
@@ -337,6 +344,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isDark, role, isCollapsed, onToggleCo
   const filteredConfigurationItems = isClientRole ? [] : configurationItems
     .map((configItem) => {
       if (configItem.href === '/company' && role !== 'SUPERADMIN') return null;
+      if (configItem.href === '/system-status' && role !== 'SUPERADMIN') return null;
       if (configItem.href === '/releases' && role !== 'SUPERADMIN' && role !== 'ADMIN') return null;
 
       const visibleSubItems =
