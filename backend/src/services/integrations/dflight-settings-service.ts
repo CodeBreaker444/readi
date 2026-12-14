@@ -60,9 +60,11 @@ export async function upsertDFlightIntegration(
     easa_operator_code?: string | null;
     pfx_content?: string | null;
     pfx_password?: string | null;
+    remove_pfx?: boolean;
   },
 ): Promise<void> {
-  const encryptedPfxPassword = data.pfx_password ? encryptToken(data.pfx_password) : null;
+  const removePfx = data.remove_pfx === true;
+  const encryptedPfxPassword = !removePfx && data.pfx_password ? encryptToken(data.pfx_password) : null;
 
   const createData: any = {
     fk_owner_id: ownerId,
@@ -71,7 +73,7 @@ export async function upsertDFlightIntegration(
     password: data.password ? encryptToken(data.password) : '', // Use empty string instead of null since password is required in schema
     client_id: data.client_id,
     easa_operator_code: data.easa_operator_code ?? null,
-    pfx_content: data.pfx_content ?? null,
+    pfx_content: removePfx ? null : (data.pfx_content ?? null),
     pfx_password: encryptedPfxPassword ?? null,
   };
 
@@ -80,8 +82,10 @@ export async function upsertDFlightIntegration(
     username: data.username,
     client_id: data.client_id,
     easa_operator_code: data.easa_operator_code ?? null,
-    pfx_content: data.pfx_content ?? undefined,
-    pfx_password: encryptedPfxPassword ?? undefined,
+    // remove_pfx explicitly wipes the stored certificate + passphrase (null);
+    // otherwise omitted values (undefined) leave the stored ones untouched.
+    pfx_content: removePfx ? null : (data.pfx_content ?? undefined),
+    pfx_password: removePfx ? null : (encryptedPfxPassword ?? undefined),
     updated_at: new Date(),
   };
 

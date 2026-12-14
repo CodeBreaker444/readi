@@ -152,10 +152,23 @@ function isDFlightPreHost(hostname: string): boolean {
   return /^pre[.-][a-z0-9.-]*d-flight\.it$/i.test(hostname);
 }
 
+ 
+export function getDFlightBaseUrlError(baseUrl: string, clientId: string): string | null {
+  try {
+    const u = new URL(baseUrl.startsWith('http') ? baseUrl : `https://${baseUrl}`);
+    if (!isDFlightPreHost(u.hostname)) return null;
+    const segments = u.pathname.split('/').filter(Boolean);
+    if (segments.includes(clientId)) return null;
+    return `The D-Flight URL must include the client ID. Enter it as ${u.origin}/${clientId || '<client-id>'}`;
+  } catch {
+    return 'Invalid D-Flight URL.';
+  }
+}
+
 function dflightUrl(safeBaseUrl: string, clientId: string, path: string): string {
-  const isPreEnv = isDFlightPreHost(new URL(safeBaseUrl).hostname);
-  const alreadyHasClientSegment = safeBaseUrl.replace(/\/+$/, '').endsWith(`/${clientId}`);
-  return isPreEnv && !alreadyHasClientSegment ? `${safeBaseUrl}/${clientId}/${path}` : `${safeBaseUrl}/${path}`;
+  const error = getDFlightBaseUrlError(safeBaseUrl, clientId);
+  if (error) throw new Error(error);
+  return `${safeBaseUrl.replace(/\/+$/, '')}/${path}`;
 }
 
  
