@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import '@/lib/i18n/config';
 import axios from 'axios';
-import { CheckCircle2, Eye, EyeOff, Loader2, Save, Wifi } from 'lucide-react';
+import { CheckCircle2, Eye, EyeOff, Loader2, Save, Trash2, Wifi } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -44,10 +44,33 @@ export default function DFlightSettings() {
   const [passwordSet, setPasswordSet] = useState(false);
   const [pfxPasswordSet, setPfxPasswordSet] = useState(false);
   const [form, setForm] = useState<FormState>(EMPTY);
+  const [removePfx, setRemovePfx] = useState(false);
+  const hasStoredPfx = form.pfx_content !== '' || pfxPasswordSet;
+
+  const handleRemovePfx = () => {
+    setForm((f) => ({ ...f, pfx_content: '', pfx_password: '' }));
+    setPfxPasswordSet(false);
+    setRemovePfx(true);
+  };
 
   // Validation: at least one of password or PFX certificate must be present
   const hasAuthMethod = (form.password.trim() !== '' || passwordSet) || (form.pfx_content !== '' || pfxPasswordSet);
   const validationError = !hasAuthMethod ? t('dflight.settings.toast.authRequired') : null;
+
+  // Pre-production hosts (pre.d-flight.it, pre-ussp.d-flight.it, …) need the client id in the URL.
+  const urlClientIdError = (() => {
+    const raw = form.base_url.trim();
+    const cid = form.client_id.trim();
+    if (!raw) return null;
+    try {
+      const u = new URL(raw.startsWith('http') ? raw : `https://${raw}`);
+      if (!/^pre[.-][a-z0-9.-]*d-flight\.it$/i.test(u.hostname)) return null;
+      if (u.pathname.split('/').filter(Boolean).includes(cid)) return null;
+      return `The URL must include the client ID. Enter it as ${u.origin}/${cid || '<client-id>'}`;
+    } catch {
+      return null;
+    }
+  })();
 
   const card  = isDark ? 'bg-[#0c0f1a] border-slate-800 shadow-sm' : 'bg-white border-gray-200 shadow-sm';
   const inputCls = isDark ? 'bg-slate-950 border-slate-700 text-slate-200 placeholder:text-slate-400' : '';
@@ -67,6 +90,7 @@ export default function DFlightSettings() {
           new Uint8Array(buffer).reduce((data, byte) => data + String.fromCharCode(byte), '')
         );
         setForm((f) => ({ ...f, pfx_content: base64Content }));
+        setRemovePfx(false);
       };
       reader.readAsArrayBuffer(file);
     }
@@ -106,9 +130,13 @@ export default function DFlightSettings() {
       toast.error(t('dflight.settings.toast.authRequired'));
       return;
     }
+    if (urlClientIdError) {
+      toast.error(urlClientIdError);
+      return;
+    }
     setSaving(true);
     try {
-      const payload: Record<string, string | null> = {
+      const payload: Record<string, string | boolean | null> = {
         base_url:           form.base_url.trim(),
         username:           form.username.trim(),
         client_id:          form.client_id.trim(),
@@ -116,12 +144,14 @@ export default function DFlightSettings() {
         password:           form.password.trim() || '__KEEP__',
         pfx_content:        form.pfx_content || null,
         pfx_password:       form.pfx_password.trim() || '__KEEP__',
+        remove_pfx:         removePfx && form.pfx_content === '',
       };
       await axios.post('/api/settings/dflight', payload);
       setSaved(true);
       setPasswordSet(form.password.trim() !== '' || passwordSet);
       setPfxPasswordSet(form.pfx_password.trim() !== '' || pfxPasswordSet);
       setForm((f) => ({ ...f, password: '', pfx_password: '' }));
+      setRemovePfx(false);
       setTimeout(() => setSaved(false), 2500);
       toast.success(t('dflight.settings.toast.saved'));
     } catch (err: any) {
@@ -178,6 +208,9 @@ export default function DFlightSettings() {
               </p>
               <div className="grid gap-4 sm:grid-cols-1 max-w-md">
                 {field('base_url', t('dflight.settings.baseUrl'), t('dflight.settings.baseUrlPlaceholder'), { mono: false })}
+                {urlClientIdError && (
+                  <p className="text-[11px] text-red-500 -mt-2">{urlClientIdError}</p>
+                )}
               </div>
             </div>
 
@@ -246,6 +279,32 @@ export default function DFlightSettings() {
                 </span>
               </p>
               <div className="space-y-4 max-w-md">
+                {/* Stored certificate status */}
+                <div className={`flex items-center justify-between gap-3 rounded-lg border px-3 py-2 text-xs ${
+                  hasStoredPfx
+                    ? (isDark ? 'border-amber-500/30 bg-amber-500/10 text-amber-300' : 'border-amber-200 bg-amber-50 text-amber-700')
+                    : (isDark ? 'border-slate-700 text-slate-400' : 'border-gray-200 text-gray-500')
+                }`}>
+                  <span>
+                    {hasStoredPfx
+                      ? 'A certificate is stored and is sent with every D-Flight request. Remove it if this account does not need a certificate.'
+                      : removePfx
+                        ? 'Certificate will be removed when you save.'
+                        : 'No certificate stored. Requests use username/password only.'}
+                  </span>
+                  {hasStoredPfx && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={handleRemovePfx}
+                      className="h-7 text-[11px] gap-1 shrink-0 text-red-500 border-red-300"
+                    >
+                      <Trash2 className="h-3 w-3" /> Remove certificate
+                    </Button>
+                  )}
+                </div>
+
                 {/* PFX File Upload */}
                 <div className="space-y-1.5">
                   <Label className={`text-xs ${labelCls}`}>
