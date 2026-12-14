@@ -91,10 +91,9 @@ export async function fetchFlytrelayFlights(
   }
 
   const responseText = await response.text();
-  console.log('[FlytRelay flights] status:', response.status, 'body:', responseText);
 
   if (!response.ok) {
-    throw new Error(`FlytRelay flights API failed (${response.status}): ${responseText}`);
+    throw new Error(`FlytRelay flights API failed (${response.status}): ${responseText.slice(0, 500)}`);
   }
 
   const body = JSON.parse(responseText);

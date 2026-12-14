@@ -342,7 +342,7 @@ export function FlytbaseFlights({ isActive = true, selectedOrganization, listCon
   }, [selectedFlight, preview]);
 
   const card = isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-slate-200 shadow-sm';
-  const textPrimary = isDark ? 'text-white' : 'text-slate-900';
+  const textPrimary = isDark ? 'text-slate-100' : 'text-slate-900';
   const textSecondary = isDark ? 'text-slate-400' : 'text-slate-500';
   const rowHover = isDark ? 'hover:bg-slate-800/50' : 'hover:bg-slate-50';
   const rowSelected = isDark ? 'bg-violet-950/40 border-l-2 border-violet-500' : 'bg-violet-50 border-l-2 border-violet-500';
@@ -392,7 +392,7 @@ export function FlytbaseFlights({ isActive = true, selectedOrganization, listCon
                   <p className={`text-xs font-medium truncate ${textPrimary}`}>
                     {flight.flight_name ?? flight.flight_id}
                   </p>
-                  <p className={`text-[10px] font-mono truncate mt-0.5 ${isDark ? 'text-slate-600' : 'text-slate-400'}`}>
+                  <p className={`text-[10px] font-mono truncate mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-400'}`}>
                     {flight.flight_id}
                   </p>
                   {flight.drone_name && (
@@ -581,7 +581,7 @@ export function FlytbaseFlights({ isActive = true, selectedOrganization, listCon
           <div className={`rounded-xl border shadow-2xl max-w-2xl w-full mx-4 max-h-[80vh] overflow-hidden flex flex-col ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-slate-200'}`}>
             {/* Modal header */}
             <div className={`flex items-center justify-between px-5 py-4 border-b flex-shrink-0 ${isDark ? 'border-slate-800' : 'border-slate-200'}`}>
-              <h2 className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+              <h2 className={`text-sm font-semibold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
                 Attach Flight Log to Mission
               </h2>
               <button
@@ -657,7 +657,7 @@ export function FlytbaseFlights({ isActive = true, selectedOrganization, listCon
                           <div className="flex items-center justify-between gap-3">
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <p className={`text-xs font-medium ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                                <p className={`text-xs font-medium ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
                                   {mission.mission_code || mission.mission_name}
                                 </p>
                                 {isPdra && (
@@ -708,7 +708,7 @@ export function FlytbaseFlights({ isActive = true, selectedOrganization, listCon
                   <HiLink className={`w-6 h-6 ${isDark ? 'text-violet-400' : 'text-violet-600'}`} />
                 </div>
                 <div>
-                  <p className={`text-sm font-medium mb-1 ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                  <p className={`text-sm font-medium mb-1 ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
                     Create a mission for this flight
                   </p>
                   <p className={`text-xs max-w-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>

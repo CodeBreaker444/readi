@@ -259,10 +259,10 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ isDark }) =
   const dismissGroupedToast = (id: string) =>
     setGroupedToasts((prev) => prev.filter((t) => t.id !== id));
 
-  const bg     = isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-200';
+  const bg     = isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200';
   const subtext = isDark ? 'text-gray-400' : 'text-gray-500';
-  const divider = isDark ? 'border-slate-700' : 'border-gray-100';
-  const skel    = isDark ? 'bg-slate-700' : 'bg-gray-200';
+  const divider = isDark ? 'border-slate-800' : 'border-gray-100';
+  const skel    = isDark ? 'bg-slate-800' : 'bg-gray-200';
 
   return (
     <>
@@ -270,8 +270,8 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ isDark }) =
         <button
           onClick={() => setIsOpen((o) => !o)}
           className={`relative p-2 rounded-lg transition-colors cursor-pointer ${
-            isDark ? 'hover:bg-slate-700 text-gray-300' : 'hover:bg-gray-100 text-gray-600'
-          } ${isOpen ? (isDark ? 'bg-slate-700' : 'bg-gray-100') : ''}`}
+            isDark ? 'hover:bg-slate-800 text-gray-300' : 'hover:bg-gray-100 text-gray-600'
+          } ${isOpen ? (isDark ? 'bg-slate-800' : 'bg-gray-100') : ''}`}
           aria-label={t('notifications.title')}
         >
           <Bell size={20} />
@@ -291,7 +291,7 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ isDark }) =
             <div className={`flex items-center justify-between px-4 py-3 border-b ${divider} shrink-0`}>
               <div className="flex items-center gap-2">
                 <Bell size={15} className={subtext} />
-                <span className={`font-semibold text-sm ${isDark ? 'text-white' : 'text-gray-800'}`}>
+                <span className={`font-semibold text-sm ${isDark ? 'text-slate-100' : 'text-gray-800'}`}>
                   {t('notifications.title')}
                 </span>
                 {unreadCount > 0 && (
@@ -354,7 +354,7 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ isDark }) =
                         key={notif.notification_id}
                         className={`relative flex items-start gap-3 px-4 py-3 cursor-pointer transition-colors ${
                           idx !== 0 ? `border-t ${divider}` : ''
-                        } ${isDark ? 'hover:bg-slate-700/50' : 'hover:bg-slate-50'}`}
+                        } ${isDark ? 'hover:bg-slate-800/60' : 'hover:bg-slate-50'}`}
                         onClick={() => handleOpen(notif)}
                       >
                         {/* Unread dot */}
@@ -379,7 +379,7 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ isDark }) =
                           </div>
                           <p className={`text-xs leading-snug line-clamp-2 ${
                             isUnread
-                              ? isDark ? 'text-white font-medium' : 'text-gray-900 font-medium'
+                              ? isDark ? 'text-slate-100 font-medium' : 'text-gray-900 font-medium'
                               : subtext
                           }`}>
                             {notif.message}
@@ -395,7 +395,7 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ isDark }) =
                             title={t('notifications.markAsRead')}
                             onClick={(e) => handleMarkRead(notif, e)}
                             className={`shrink-0 mt-0.5 p-1 rounded cursor-pointer transition-colors ${
-                              isDark ? 'hover:bg-slate-600 text-slate-400' : 'hover:bg-gray-200 text-gray-500'
+                              isDark ? 'hover:bg-slate-700 text-slate-400' : 'hover:bg-gray-200 text-gray-500'
                             }`}
                           >
                             <CheckCheck size={12} />
@@ -415,7 +415,7 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ isDark }) =
                 onClick={() => setIsOpen(false)}
                 className={`flex items-center justify-center gap-2 text-xs font-semibold py-3 transition-colors cursor-pointer ${
                   isDark
-                    ? 'text-blue-400 hover:text-blue-300 hover:bg-slate-700/50'
+                    ? 'text-blue-400 hover:text-blue-300 hover:bg-slate-800/60'
                     : 'text-blue-600 hover:text-blue-700 hover:bg-blue-50/60'
                 }`}
               >

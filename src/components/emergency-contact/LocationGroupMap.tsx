@@ -114,7 +114,7 @@ export function LocationGroupMap({ locations, isDark, height = 320 }: Props) {
           onClick={() => mapRef.current?.zoomIn()}
           className={cn(
             'h-7 w-7 cursor-pointer rounded-md border flex items-center justify-center shadow-sm transition-colors',
-            isDark ? 'bg-slate-800 border-slate-600 text-slate-200 hover:bg-slate-700' : 'bg-white border-slate-300 text-slate-600 hover:bg-slate-50',
+            isDark ? 'bg-[#0c0f1a] border-slate-700 text-slate-200 hover:bg-slate-800' : 'bg-white border-slate-300 text-slate-600 hover:bg-slate-50',
           )}
         >
           <ZoomIn className="h-3.5 w-3.5" />
@@ -124,7 +124,7 @@ export function LocationGroupMap({ locations, isDark, height = 320 }: Props) {
           onClick={() => mapRef.current?.zoomOut()}
           className={cn(
             'h-7 w-7 cursor-pointer rounded-md border flex items-center justify-center shadow-sm transition-colors',
-            isDark ? 'bg-slate-800 border-slate-600 text-slate-200 hover:bg-slate-700' : 'bg-white border-slate-300 text-slate-600 hover:bg-slate-50',
+            isDark ? 'bg-[#0c0f1a] border-slate-700 text-slate-200 hover:bg-slate-800' : 'bg-white border-slate-300 text-slate-600 hover:bg-slate-50',
           )}
         >
           <ZoomOut className="h-3.5 w-3.5" />
@@ -133,7 +133,7 @@ export function LocationGroupMap({ locations, isDark, height = 320 }: Props) {
 
       {locations.length === 0 && (
         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-[300]">
-          <div className={cn('text-center px-4 py-3 rounded-lg', isDark ? 'bg-slate-800/80' : 'bg-white/80')}>
+          <div className={cn('text-center px-4 py-3 rounded-lg', isDark ? 'bg-[#0c0f1a]' : 'bg-white/80')}>
             <MapPin className={cn('h-6 w-6 mx-auto mb-1', isDark ? 'text-slate-500' : 'text-slate-300')} />
             <p className={cn('text-xs max-w-37.5', isDark ? 'text-slate-500' : 'text-slate-400')}>
               {t('erp.locationGroup.mapEmptyHint')}

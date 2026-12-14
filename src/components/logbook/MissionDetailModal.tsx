@@ -55,7 +55,7 @@ export function MissionDetailModal({ mission, onClose }: MissionDetailModalProps
 
   const statusColor =
     statusColors[(mission.mission_status_desc || '').toUpperCase()] ??
-    'bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-700/50 dark:text-white dark:border-slate-600';
+    'bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-700/50 dark:text-slate-100 dark:border-slate-600';
   const displayId = mission.mission_code || String(mission.mission_id).padStart(4, '0');
   const sectionClass = `rounded-lg border p-3.5 ${isDark ? 'bg-white/[0.03] border-white/[0.07]' : 'bg-slate-50 border-slate-100'}`;
 
@@ -67,7 +67,7 @@ export function MissionDetailModal({ mission, onClose }: MissionDetailModalProps
             <span className="inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-[11px] font-bold tracking-tight border-violet-500/30 bg-violet-500/15 text-violet-600 dark:text-violet-400">
               {displayId}
             </span>
-            <DialogTitle className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+            <DialogTitle className={`text-sm font-semibold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
               {mission.mission_name || 'Mission Details'}
             </DialogTitle>
             <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10px] font-bold tracking-tight ${statusColor}`}>

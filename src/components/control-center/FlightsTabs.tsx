@@ -61,7 +61,7 @@ export function FlightsTabs({ flytrelayAccess }: { flytrelayAccess: boolean }) {
 
   const bg = isDark ? 'bg-slate-950' : 'bg-slate-50';
   const card = isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-slate-200 shadow-sm';
-  const textPrimary = isDark ? 'text-white' : 'text-slate-900';
+  const textPrimary = isDark ? 'text-slate-100' : 'text-slate-900';
   const textSecondary = isDark ? 'text-slate-400' : 'text-slate-500';
   const skeletonClass = isDark ? 'bg-slate-800' : 'bg-slate-200';
 
@@ -132,7 +132,7 @@ export function FlightsTabs({ flytrelayAccess }: { flytrelayAccess: boolean }) {
               {view === 'flights' ? (
                 <button
                   onClick={handleBackToOrgs}
-                  className={`text-xs font-medium cursor-pointer transition-colors flex items-center gap-1 ${isDark ? 'text-slate-400 hover:text-white' : 'text-slate-500 hover:text-slate-900'}`}
+                  className={`text-xs font-medium cursor-pointer transition-colors flex items-center gap-1 ${isDark ? 'text-slate-400 hover:text-slate-100' : 'text-slate-500 hover:text-slate-900'}`}
                 >
                   ← Organizations
                 </button>

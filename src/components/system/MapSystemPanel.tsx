@@ -86,7 +86,7 @@ function canLocateWarehouseComponent(
 function locateButtonClass(isDark: boolean, enabled: boolean) {
   if (!enabled) {
     return isDark
-      ? "border-slate-700 text-slate-600 cursor-not-allowed opacity-50"
+      ? "border-white/[0.08] text-slate-400 cursor-not-allowed opacity-50"
       : "border-gray-200 text-gray-400 cursor-not-allowed opacity-50";
   }
   return isDark
@@ -110,7 +110,7 @@ function PanelTableSkeleton({
 
   return (
     <table className="w-full text-sm">
-      <thead className={`sticky top-0 z-10 ${isDark ? "bg-slate-700/80" : "bg-gray-50"}`}>
+      <thead className={`sticky top-0 z-10 ${isDark ? "bg-white/[0.06]" : "bg-gray-50"}`}>
         <tr>
           {Array.from({ length: columns }).map((_, i) => (
             <th key={i} className="px-3 py-2">
@@ -123,7 +123,7 @@ function PanelTableSkeleton({
         {Array.from({ length: rows }).map((_, rowIdx) => (
           <tr
             key={rowIdx}
-            className={`border-t ${isDark ? "border-slate-700/40" : "border-gray-100"}`}
+            className={`border-t ${isDark ? "border-white/[0.08]" : "border-gray-100"}`}
           >
             {colWidths.map((width, colIdx) => (
               <td key={colIdx} className="px-3 py-2.5">
@@ -194,7 +194,7 @@ export default function MapSystemPanel({
 
   return (
     <div className="flex flex-col h-full">
-      <div className={`flex gap-1 p-1 mb-3 rounded-lg ${isDark ? "bg-slate-700/50" : "bg-slate-100"}`}>
+      <div className={`flex gap-1 p-1 mb-3 rounded-lg ${isDark ? "bg-white/[0.06]" : "bg-slate-100"}`}>
         {tabConfig.map(({ key, label, count, loading: tabLoading }) => (
           <button
             key={key}
@@ -215,7 +215,7 @@ export default function MapSystemPanel({
             ) : (
               <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${activeTab === key
                 ? isDark ? "bg-violet-500/40 text-violet-100" : "bg-violet-100 text-violet-600"
-                : isDark ? "bg-slate-600 text-slate-400" : "bg-slate-200 text-slate-500"
+                : isDark ? "bg-white/[0.10] text-slate-400" : "bg-slate-200 text-slate-500"
                 }`}>
                 {count}
               </span>
@@ -225,14 +225,14 @@ export default function MapSystemPanel({
       </div>
 
       <div
-        className={`border rounded-lg overflow-auto flex-1 ${isDark ? "border-slate-700/60" : "border-gray-200"}`}
+        className={`border rounded-lg overflow-auto flex-1 ${isDark ? "border-white/[0.08]" : "border-gray-200"}`}
         style={{ maxHeight: height }}
       >
         {activeTab === "systems" && loadingTools ? (
           <PanelTableSkeleton columns={3} rows={6} isDark={isDark} />
         ) : activeTab === "systems" ? (
           <table className="w-full text-sm">
-            <thead className={`sticky top-0 z-10 ${isDark ? "bg-slate-700/80" : "bg-gray-50"}`}>
+            <thead className={`sticky top-0 z-10 ${isDark ? "bg-white/[0.06]" : "bg-gray-50"}`}>
               <tr>
                 <th className={`text-left px-3 py-2 font-medium ${isDark ? "text-slate-400" : "text-gray-600"}`}>
                   {t("systems.map.toolList.headers.codeAndName")}
@@ -262,7 +262,7 @@ export default function MapSystemPanel({
                   <Fragment key={tt.tool_id}>
                     <tr
                       className={`border-t transition-colors ${isDark
-                        ? "border-slate-700/40 hover:bg-slate-700/30"
+                        ? "border-white/[0.08] hover:bg-white/[0.06]"
                         : "border-gray-100 hover:bg-gray-50"}`}
                     >
                       <td
@@ -317,7 +317,7 @@ export default function MapSystemPanel({
                             type="button"
                             onClick={() => onDetail(tt)}
                             className={`text-xs px-2 py-1 rounded border transition-colors ${isDark
-                              ? "border-slate-600 text-slate-400 hover:bg-slate-700"
+                              ? "border-white/[0.08] text-slate-400 hover:bg-white/[0.06]"
                               : "border-gray-300 text-gray-600 hover:bg-gray-100"}`}
                           >
                             {t("systems.map.toolList.detail")}
@@ -332,7 +332,7 @@ export default function MapSystemPanel({
                           return (
                             <tr
                               key={comp.tool_component_id}
-                              className={`border-t ${isDark ? "border-slate-700/30 bg-slate-800/40" : "border-gray-100 bg-slate-50/80"}`}
+                              className={`border-t ${isDark ? "border-white/[0.08] bg-[#0f1320]" : "border-gray-100 bg-slate-50/80"}`}
                             >
                               <td className="py-2 pr-3" style={{ paddingLeft: `${28 + level * 16}px` }}>
                                 <p className={`text-xs font-medium truncate max-w-40 ${isDark ? "text-slate-300" : "text-slate-700"}`}>
@@ -365,7 +365,7 @@ export default function MapSystemPanel({
                           );
                         })
                       ) : (
-                        <tr className={`border-t ${isDark ? "border-slate-700/30 bg-slate-800/30" : "border-gray-100 bg-slate-50/70"}`}>
+                        <tr className={`border-t ${isDark ? "border-white/[0.08] bg-[#0f1320]" : "border-gray-100 bg-slate-50/70"}`}>
                           <td colSpan={3} className={`px-8 py-2 text-[11px] ${isDark ? "text-slate-500" : "text-gray-400"}`}>
                             {t("systems.map.panel.noComponentsAttached")}
                           </td>
@@ -381,7 +381,7 @@ export default function MapSystemPanel({
           <PanelTableSkeleton columns={4} rows={5} isDark={isDark} />
         ) : (
           <table className="w-full text-sm">
-            <thead className={`sticky top-0 z-10 ${isDark ? "bg-slate-700/80" : "bg-gray-50"}`}>
+            <thead className={`sticky top-0 z-10 ${isDark ? "bg-white/[0.06]" : "bg-gray-50"}`}>
               <tr>
                 <th className={`text-left px-3 py-2 font-medium ${isDark ? "text-slate-400" : "text-gray-600"}`}>
                   {t("systems.map.panel.warehouseHeaders.component")}
@@ -411,7 +411,7 @@ export default function MapSystemPanel({
                   <tr
                     key={comp.tool_component_id}
                     className={`border-t transition-colors ${isDark
-                      ? "border-slate-700/40 hover:bg-slate-700/30"
+                      ? "border-white/[0.08] hover:bg-white/[0.06]"
                       : "border-gray-100 hover:bg-gray-50"}`}
                   >
                     <td className="px-3 py-2">

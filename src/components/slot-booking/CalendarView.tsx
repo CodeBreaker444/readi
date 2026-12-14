@@ -71,7 +71,7 @@ function FilterSelect({
           <ChevronDown size={13} className={cn('shrink-0 opacity-60 transition-transform', open && 'rotate-180')} />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" className={cn('w-64 p-1.5', isDark && 'bg-[#0f1320] border-white/[0.1] text-white')}>
+      <PopoverContent align="start" className={cn('w-64 p-1.5', isDark && 'bg-[#0f1320] border-white/[0.1] text-slate-100')}>
         <div className="max-h-64 overflow-y-auto space-y-0.5">
           {[{ value: '', label }, ...options].map((o) => (
             <button

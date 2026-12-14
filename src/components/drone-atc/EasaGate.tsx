@@ -15,7 +15,7 @@ export default function EasaGate() {
           </div>
         </div>
         <div className="space-y-2">
-          <h2 className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+          <h2 className={`text-lg font-semibold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
             EASA Operator Code Not Configured
           </h2>
           <p className={`text-sm leading-relaxed ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>

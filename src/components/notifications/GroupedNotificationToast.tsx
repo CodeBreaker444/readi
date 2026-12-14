@@ -160,7 +160,7 @@ export const GroupedNotificationToast: React.FC<Props> = ({ toast, isDark, onDis
       {/* Content */}
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 mb-0.5">
-          <span className={`text-[12px] font-semibold ${isDark ? 'text-white' : 'text-slate-800'}`}>
+          <span className={`text-[12px] font-semibold ${isDark ? 'text-slate-100' : 'text-slate-800'}`}>
             {toast.count > 1 ? `${toast.count} ${meta.label} alerts` : `New ${meta.label} alert`}
           </span>
           {toast.count > 1 && (

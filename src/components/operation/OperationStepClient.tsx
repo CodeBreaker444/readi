@@ -60,7 +60,7 @@ export function OperationStepClient({ clients, clientId, onClientChange, loading
             {selectedClient && (
                 <div className={cn('rounded-md border px-4 py-3 max-w-xs', isDark ? 'border-slate-600 bg-slate-700/40' : 'bg-muted/30')}>
                     <p className="text-xs text-muted-foreground">{t('operations.newOperation.client.selectedLabel')}</p>
-                    <p className={cn('font-medium text-sm mt-0.5', isDark && 'text-white')}>{selectedClient.client_name}</p>
+                    <p className={cn('font-medium text-sm mt-0.5', isDark && 'text-slate-100')}>{selectedClient.client_name}</p>
                 </div>
             )}
         </div>

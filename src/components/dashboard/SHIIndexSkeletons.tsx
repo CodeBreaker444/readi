@@ -2,8 +2,8 @@ import { cn } from "@/lib/utils";
 import { Skeleton } from "../ui/skeleton";
 
 export function GaugeSkeleton({ isDark }: { isDark: boolean }) {
-  const card    = isDark ? 'bg-slate-800/80 border-slate-700/60' : 'bg-white border-gray-200';
-  const divider = isDark ? 'border-slate-700/60 divide-slate-700/60' : 'border-gray-100 divide-gray-100';
+  const card    = isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200';
+  const divider = isDark ? 'border-slate-800 divide-slate-800' : 'border-gray-100 divide-gray-100';
   return (
     <div className={cn('rounded-xl border h-full flex flex-col', card)}>
       <div className={cn('px-5 py-4 border-b flex items-start justify-between', divider)}>
@@ -34,8 +34,8 @@ export function GaugeSkeleton({ isDark }: { isDark: boolean }) {
 }
 
 export function TrendChartSkeleton({ isDark }: { isDark: boolean }) {
-  const card    = isDark ? 'bg-slate-800/80 border-slate-700/60' : 'bg-white border-gray-200';
-  const divider = isDark ? 'border-slate-700/60 divide-slate-700/60' : 'border-gray-100 divide-gray-100';
+  const card    = isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200';
+  const divider = isDark ? 'border-slate-800 divide-slate-800' : 'border-gray-100 divide-gray-100';
   return (
     <div className={cn('rounded-xl border h-full flex flex-col', card)}>
       <div className={cn('px-5 py-4 border-b flex items-start justify-between gap-4', divider)}>
@@ -64,9 +64,9 @@ export function TrendChartSkeleton({ isDark }: { isDark: boolean }) {
 }
 
 export function AreaGaugesSkeleton({ isDark }: { isDark: boolean }) {
-  const card    = isDark ? 'bg-slate-800/80 border-slate-700/60' : 'bg-white border-gray-200';
-  const inner   = isDark ? 'bg-slate-700/40 border-slate-700/60' : 'bg-gray-50 border-gray-100';
-  const divider = isDark ? 'border-slate-700/60' : 'border-gray-100';
+  const card    = isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200';
+  const inner   = isDark ? 'bg-slate-700/40 border-slate-800' : 'bg-gray-50 border-gray-100';
+  const divider = isDark ? 'border-slate-800' : 'border-gray-100';
   return (
     <div className={cn('rounded-xl border', card)}>
       <div className={cn('px-5 py-4 border-b flex items-center justify-between', divider)}>
@@ -94,9 +94,9 @@ export function AreaGaugesSkeleton({ isDark }: { isDark: boolean }) {
 }
 
 export function IndicatorCardsSkeleton({ isDark }: { isDark: boolean }) {
-  const card    = isDark ? 'bg-slate-800/80 border-slate-700/60' : 'bg-white border-gray-200';
+  const card    = isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200';
   const inner   = isDark ? 'bg-slate-700/30 divide-slate-700' : 'bg-gray-50 divide-gray-100';
-  const divider = isDark ? 'bg-slate-700/60' : 'bg-gray-200';
+  const divider = isDark ? 'bg-slate-800' : 'bg-gray-200';
   return (
     <div className="space-y-6">
       {[1, 2].map(area => (
@@ -146,8 +146,8 @@ export function IndicatorCardsSkeleton({ isDark }: { isDark: boolean }) {
 }
 
 export function IndicatorTrendSkeleton({ isDark }: { isDark: boolean }) {
-  const card    = isDark ? 'bg-slate-800/80 border-slate-700/60' : 'bg-white border-gray-200';
-  const divider = isDark ? 'border-slate-700/60 divide-slate-700/60' : 'border-gray-100 divide-gray-100';
+  const card    = isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200';
+  const divider = isDark ? 'border-slate-800 divide-slate-800' : 'border-gray-100 divide-gray-100';
   return (
     <div className={cn('rounded-xl border', card)}>
       <div className={cn('px-5 py-4 border-b flex items-start justify-between gap-4', divider)}>

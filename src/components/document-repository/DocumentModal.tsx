@@ -285,15 +285,15 @@ export default function DocumentFormModal({ open, onClose, onSaved, docTypes, on
   }
 
   const inputCls = isDark
-    ? 'bg-slate-700 border-slate-600 text-slate-200 placeholder:text-slate-500 focus:border-violet-500/60 focus:ring-violet-500/15'
+    ? 'bg-slate-950 border-slate-700 text-slate-200 placeholder:text-slate-400 focus:border-violet-500/50 focus:ring-violet-500/15'
     : 'bg-gray-50 border-gray-200 text-gray-900 placeholder:text-gray-400 focus:border-violet-500/60 focus:ring-violet-500/15'
 
   const selectTriggerCls = isDark
-    ? 'bg-slate-700 border-slate-600 text-slate-200'
+    ? 'bg-slate-950 border-slate-700 text-slate-200'
     : 'bg-gray-50 border-gray-200 text-gray-700'
 
   const selectContentCls = isDark
-    ? 'bg-slate-800 border-slate-700 text-slate-200'
+    ? 'bg-[#0c0f1a] border-slate-800 text-slate-200'
     : ''
 
   const labelCls = `text-xs font-medium ${isDark ? 'text-slate-400' : 'text-gray-500'}`
@@ -302,10 +302,10 @@ export default function DocumentFormModal({ open, onClose, onSaved, docTypes, on
     <>
       <Dialog open={open} onOpenChange={(val) => !val && onClose()}>
         <DialogContent className={`w-[95vw] sm:max-w-3xl lg:max-w-5xl max-h-[95vh] flex flex-col p-0 overflow-hidden rounded-xl
-          ${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-200'}`}>
+          ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200'}`}>
 
-          <DialogHeader className={`px-4 sm:px-6 py-4 border-b shrink-0 ${isDark ? 'border-slate-700/60' : 'border-gray-100'}`}>
-            <DialogTitle className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+          <DialogHeader className={`px-4 sm:px-6 py-4 border-b shrink-0 ${isDark ? 'border-slate-800' : 'border-gray-100'}`}>
+            <DialogTitle className={`text-lg font-semibold ${isDark ? 'text-slate-100' : 'text-gray-900'}`}>
               {isEdit ? t('repository.form.editTitle') : t('repository.form.newTitle')}
             </DialogTitle>
           </DialogHeader>
@@ -406,7 +406,7 @@ export default function DocumentFormModal({ open, onClose, onSaved, docTypes, on
                         <div className="relative">
                           <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                           <input
-                            className={`w-full h-7 rounded-sm border pl-7 pr-2 text-xs outline-none focus:ring-1 focus:ring-violet-500/30 ${isDark ? 'bg-slate-700 border-slate-600 text-slate-200 placeholder:text-slate-500' : 'bg-background'}`}
+                            className={`w-full h-7 rounded-sm border pl-7 pr-2 text-xs outline-none focus:ring-1 focus:ring-violet-500/30 ${isDark ? 'bg-slate-700 border-slate-600 text-slate-200 placeholder:text-slate-400' : 'bg-background'}`}
                             placeholder="Search system..."
                             value={systemSearch}
                             onChange={e => setSystemSearch(e.target.value)}
@@ -498,7 +498,7 @@ export default function DocumentFormModal({ open, onClose, onSaved, docTypes, on
                           key={id}
                           className={cn(
                             'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border',
-                            isDark ? 'bg-slate-700 border-slate-600 text-slate-200' : 'bg-violet-50 border-violet-200 text-violet-700',
+                            isDark ? 'bg-slate-900 border-slate-700 text-slate-200' : 'bg-violet-50 border-violet-200 text-violet-700',
                           )}
                         >
                           {c ? (c.component_code || c.component_name || `#${id}`) : `#${id}`}
@@ -610,13 +610,13 @@ export default function DocumentFormModal({ open, onClose, onSaved, docTypes, on
             </div>
           </div>
 
-          <DialogFooter className={`px-4 sm:px-6 py-4 border-t gap-2 sm:gap-3 shrink-0 flex-col-reverse sm:flex-row ${isDark ? 'border-slate-700/60' : 'border-gray-100'}`}>
+          <DialogFooter className={`px-4 sm:px-6 py-4 border-t gap-2 sm:gap-3 shrink-0 flex-col-reverse sm:flex-row ${isDark ? 'border-slate-800' : 'border-gray-100'}`}>
             <Button
               variant="outline"
               onClick={onClose}
               disabled={saving}
               className={`w-full sm:w-auto ${isDark
-                ? 'border-slate-600 text-slate-300 hover:bg-slate-700 hover:text-slate-100'
+                ? 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-slate-100'
                 : 'border-gray-200 text-gray-700 hover:bg-gray-50'
               }`}
             >

@@ -147,10 +147,28 @@ function getAgent(pfxContent: string, pfxPassword: string, baseUrl: string): Age
 }
 
  
+// Pre-production hosts: pre.d-flight.it, pre-ussp.d-flight.it, ...
+function isDFlightPreHost(hostname: string): boolean {
+  return /^pre[.-][a-z0-9.-]*d-flight\.it$/i.test(hostname);
+}
+
+ 
+export function getDFlightBaseUrlError(baseUrl: string, clientId: string): string | null {
+  try {
+    const u = new URL(baseUrl.startsWith('http') ? baseUrl : `https://${baseUrl}`);
+    if (!isDFlightPreHost(u.hostname)) return null;
+    const segments = u.pathname.split('/').filter(Boolean);
+    if (segments.includes(clientId)) return null;
+    return `The D-Flight URL must include the client ID. Enter it as ${u.origin}/${clientId || '<client-id>'}`;
+  } catch {
+    return 'Invalid D-Flight URL.';
+  }
+}
+
 function dflightUrl(safeBaseUrl: string, clientId: string, path: string): string {
-  const isPreEnv = new URL(safeBaseUrl).hostname === 'pre.d-flight.it';
-  const alreadyHasClientSegment = safeBaseUrl.replace(/\/+$/, '').endsWith(`/${clientId}`);
-  return isPreEnv && !alreadyHasClientSegment ? `${safeBaseUrl}/${clientId}/${path}` : `${safeBaseUrl}/${path}`;
+  const error = getDFlightBaseUrlError(safeBaseUrl, clientId);
+  if (error) throw new Error(error);
+  return `${safeBaseUrl.replace(/\/+$/, '')}/${path}`;
 }
 
  
@@ -183,7 +201,7 @@ async function dFetch(
 ): Promise<DFetchResponse> {
   // D-Flight's pre-production gateway requires mTLS — the tenant's own
   // certificate/password uploaded via D-Flight settings, never an env fallback.
-  const isPreEnv = new URL(url).hostname === 'pre.d-flight.it';
+  const isPreEnv = isDFlightPreHost(new URL(url).hostname);
   if (isPreEnv && (!pfxContent || !pfxPassword)) {
     throw new Error(
       'D-Flight certificate is required for the pre-production environment. ' +
@@ -234,7 +252,7 @@ export async function getDFlightToken(
   pfxPassword?: string,
 ): Promise<DFlightTokenResponse> {
   const baseUrl = config.base_url.startsWith('http') ? config.base_url : `https://${config.base_url}`;
-  const isPreEnv = new URL(baseUrl).hostname === 'pre.d-flight.it';
+  const isPreEnv = isDFlightPreHost(new URL(baseUrl).hostname);
 
   const url = dflightUrl(baseUrl, config.client_id, 'iam/token');
   console.log('url:', url);
@@ -259,7 +277,7 @@ export async function getDFlightToken(
   }
   if (!res.ok) {
     const text = await res.text();
-    console.error('D-Flight token request failed:', text);
+    // console.error('D-Flight token request failed:', text);
     throw new Error(`D-Flight token request failed: ${describeDFlightError(res.status, text)}`);
   }
 

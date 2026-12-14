@@ -101,19 +101,19 @@ export function FlightRequestLinkMissionModal({ request, isDark, onClose, onLink
     router.push(`/operations/table?flightRequest=${request.request_id}`);
   }
 
-  const bg = isDark ? 'bg-slate-900 border-slate-700' : 'bg-white border-gray-200';
+  const bg = isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200';
   const muted = isDark ? 'text-slate-400' : 'text-gray-500';
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={onClose}>
       <div className={`w-full max-w-xl rounded-2xl border shadow-2xl flex flex-col h-[720px] max-h-[90vh] ${bg}`} onClick={(e) => e.stopPropagation()}>
-        <div className={`flex items-start justify-between px-6 py-4 border-b ${isDark ? 'border-slate-700/60' : 'border-gray-100'}`}>
+        <div className={`flex items-start justify-between px-6 py-4 border-b ${isDark ? 'border-slate-800' : 'border-gray-100'}`}>
           <div className="min-w-0">
             <p className={`text-[10px] font-semibold uppercase tracking-wider mb-0.5 ${muted}`}>{t('planning.flightRequests.link.title')}</p>
-            <h2 className={`text-base font-semibold font-mono truncate ${isDark ? 'text-white' : 'text-slate-900'}`}>{request.external_mission_id}</h2>
+            <h2 className={`text-base font-semibold font-mono truncate ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>{request.external_mission_id}</h2>
             <div className="mt-1.5"><ZoneBadge r={request} t={t} /></div>
           </div>
-          <button onClick={onClose} className={`cursor-pointer p-1.5 rounded-lg ${isDark ? 'text-slate-400 hover:text-white hover:bg-slate-700' : 'text-gray-400 hover:text-gray-600 hover:bg-gray-100'}`}>
+          <button onClick={onClose} className={`cursor-pointer p-1.5 rounded-lg ${isDark ? 'text-slate-400 hover:text-slate-100 hover:bg-slate-800' : 'text-gray-400 hover:text-gray-600 hover:bg-gray-100'}`}>
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -126,9 +126,9 @@ export function FlightRequestLinkMissionModal({ request, isDark, onClose, onLink
           <p className={`text-[11px] ${muted}`}>{t('planning.flightRequests.link.createNewHint')}</p>
 
           <div className={`flex items-center gap-3 text-[10px] font-semibold uppercase tracking-wider ${muted}`}>
-            <div className={`flex-1 h-px ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
+            <div className={`flex-1 h-px ${isDark ? 'bg-slate-800' : 'bg-gray-200'}`} />
             {t('planning.flightRequests.link.orExisting')}
-            <div className={`flex-1 h-px ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
+            <div className={`flex-1 h-px ${isDark ? 'bg-slate-800' : 'bg-gray-200'}`} />
           </div>
 
           {loading ? (
@@ -148,7 +148,7 @@ export function FlightRequestLinkMissionModal({ request, isDark, onClose, onLink
                     onClick={() => setSelected(m.pilot_mission_id)}
                     className={`w-full text-left rounded-lg border px-3 py-2.5 cursor-pointer transition-colors ${active
                       ? 'border-violet-500 bg-violet-500/10'
-                      : isDark ? 'border-slate-700 hover:border-slate-500' : 'border-gray-200 hover:border-gray-300'}`}
+                      : isDark ? 'border-slate-800 hover:border-slate-500' : 'border-gray-200 hover:border-gray-300'}`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className={`font-mono text-xs font-semibold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>{m.mission_code ?? `#${m.pilot_mission_id}`}</span>
@@ -186,8 +186,8 @@ export function FlightRequestLinkMissionModal({ request, isDark, onClose, onLink
           )}
         </div>
 
-        <div className={`px-6 py-4 border-t flex justify-end gap-2 ${isDark ? 'border-slate-700/60' : 'border-gray-100'}`}>
-          <Button variant="outline" onClick={onClose} className={`h-9 text-xs cursor-pointer ${isDark ? 'border-slate-600 text-slate-300 hover:bg-slate-700 bg-transparent' : ''}`}>
+        <div className={`px-6 py-4 border-t flex justify-end gap-2 ${isDark ? 'border-slate-800' : 'border-gray-100'}`}>
+          <Button variant="outline" onClick={onClose} className={`h-9 text-xs cursor-pointer ${isDark ? 'border-slate-700 text-slate-300 hover:bg-slate-800 bg-transparent' : ''}`}>
             {t('common.cancel')}
           </Button>
           <Button disabled={selected == null || linking} onClick={handleLink} className="h-9 text-xs cursor-pointer bg-violet-600 hover:bg-violet-500 text-white gap-2">

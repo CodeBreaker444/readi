@@ -249,10 +249,10 @@ export default function DroneToolMapPage() {
 
 
   return (
-    <div className="min-h-screen" >
+    <div className={`min-h-screen ${isDark ? "bg-[#0a0e1a]" : "bg-[#f4f6f9]"}`}>
       <div
         className={`top-0 z-10 backdrop-blur-md transition-colors ${isDark
-          ? "bg-slate-800 border-b border-slate-700 text-white"
+          ? "bg-[#0a0e1a]/90 border-b border-white/[0.06] text-slate-100"
           : "bg-white border-b border-slate-200 text-slate-900 shadow-[0_1px_3px_rgba(0,0,0,0.06)]"
           } px-3 sm:px-6 py-4`}
       >
@@ -261,7 +261,7 @@ export default function DroneToolMapPage() {
             <div className="flex items-center gap-3">
               <div className="w-1 h-6 shrink-0 rounded-full bg-violet-600" />
               <div>
-                <h1 className={`font-semibold text-base tracking-tight ${isDark ? "text-white" : "text-slate-900"}`}>
+                <h1 className={`font-semibold text-base tracking-tight ${isDark ? "text-slate-100" : "text-slate-900"}`}>
                   {t('systems.map.title')}
                 </h1>
                 <p className={`text-xs ${isDark ? "text-slate-500" : "text-slate-400"}`}>
@@ -275,7 +275,7 @@ export default function DroneToolMapPage() {
               onClick={refreshAll}
               disabled={loading}
               className={`sm:hidden h-8 gap-1.5 text-xs transition-all ${isDark
-                ? "border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white"
+                ? "border-white/[0.08] bg-[#0f1320] text-slate-300 hover:bg-white/[0.06] hover:text-slate-100"
                 : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"}`}
             >
               {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
@@ -289,7 +289,7 @@ export default function DroneToolMapPage() {
               onClick={refreshAll}
               disabled={loading}
               className={`hidden sm:flex h-8 gap-1.5 text-xs transition-all ${isDark
-                ? "border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white"
+                ? "border-white/[0.08] bg-[#0f1320] text-slate-300 hover:bg-white/[0.06] hover:text-slate-100"
                 : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"}`}
             >
               {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
@@ -322,13 +322,13 @@ export default function DroneToolMapPage() {
 
       <main className=" mx-auto px-3 sm:px-4 py-3 sm:py-4 space-y-4">
         <section className={`rounded-xl border shadow-sm p-4
-    ${isDark ? "bg-slate-800 border-slate-700" : "bg-white border-gray-200"}`}>
+    ${isDark ? "bg-[#0f1320] border-white/[0.08]" : "bg-white border-gray-200"}`}>
           <MapFilters filters={filters} clients={clients} onChange={handleFilterChange} />
         </section>
 
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <div className={`lg:col-span-4 rounded-xl border shadow-sm p-4
-      ${isDark ? "bg-slate-800 border-slate-700" : "bg-white border-gray-200"}`}>
+      ${isDark ? "bg-[#0f1320] border-white/[0.08]" : "bg-white border-gray-200"}`}>
             <MapSystemPanel
               tools={panelTools}
               components={componentData}
@@ -344,7 +344,7 @@ export default function DroneToolMapPage() {
           </div>
 
           <div id="drone-map-container" className={`lg:col-span-8 rounded-xl border shadow-sm p-4
-      ${isDark ? "bg-slate-800 border-slate-700" : "bg-white border-gray-200"}`}>
+      ${isDark ? "bg-[#0f1320] border-white/[0.08]" : "bg-white border-gray-200"}`}>
             {loading ? (
               <DroneMapSkeleton height={isFullscreen ? "100vh" : MAP_HEIGHT} />
             ) : (
@@ -374,7 +374,7 @@ export default function DroneToolMapPage() {
         </section>
 
         <section className={`rounded-xl border shadow-sm px-4 py-3
-    ${isDark ? "bg-slate-800 border-slate-700" : "bg-white border-gray-200"}`}>
+    ${isDark ? "bg-[#0f1320] border-white/[0.08]" : "bg-white border-gray-200"}`}>
           <MapLegend />
         </section>
       </main>

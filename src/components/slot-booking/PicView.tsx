@@ -77,7 +77,7 @@ export function PicView({ isDark, me, groups }: { isDark: boolean; me: SlotMe; g
   const [search, setSearch] = useState('');
   const [listTab, setListTab] = useState<'groups' | 'requests'>('groups');
   const query = search.trim().toLowerCase();
-  const [scope, setScope] = useState<GroupScope>('active');
+  const [scope, setScope] = useState<GroupScope>('all');
   const scoped = scope === 'all' ? groups : groups.filter((g) => !isGroupCompleted(g));
   const visibleGroups = query ? scoped.filter((g) => [g.name, g.description].some((v) => v?.toLowerCase().includes(query))) : scoped;
 
@@ -307,7 +307,7 @@ export function PicView({ isDark, me, groups }: { isDark: boolean; me: SlotMe; g
       )}
 
       <AlertDialog open={!!cancelTarget} onOpenChange={(o) => { if (!o && !cancelling) setCancelTarget(null); }}>
-        <AlertDialogContent className={isDark ? 'bg-[#0f1320] border-white/[0.08] text-white' : ''}>
+        <AlertDialogContent className={isDark ? 'bg-[#0f1320] border-white/[0.08] text-slate-100' : ''}>
           <AlertDialogHeader>
             <AlertDialogTitle>{t('slotBooking.pic.cancelTitle')}</AlertDialogTitle>
             <AlertDialogDescription>

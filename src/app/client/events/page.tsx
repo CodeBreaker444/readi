@@ -61,7 +61,7 @@ export default function ClientEventsPage() {
       <div
         className={cn(
           'top-0 z-10 mb-6 px-4 py-4 backdrop-blur-md transition-colors sm:px-6',
-          isDark ? 'border-b border-slate-800 bg-slate-900/80 text-white' : 'border-b border-slate-200 bg-white/80 text-slate-900',
+          isDark ? 'border-b border-slate-800 bg-slate-900/80 text-slate-100' : 'border-b border-slate-200 bg-white/80 text-slate-900',
         )}
       >
         <div className="mx-auto flex max-w-[1800px] items-center gap-3">

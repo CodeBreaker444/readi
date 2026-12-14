@@ -9,7 +9,7 @@ export default function PlanningMissionPage() {
   const { canEdit, canDelete } = usePermissions();
 
   return (
-    <div className={`${isDark ? 'bg-slate-900' : 'bg-gray-50'}`}>
+    <div className={`${isDark ? 'bg-slate-950' : 'bg-gray-50'}`}>
       <PlanningDashboard isDark={isDark} userCanEdit={canEdit('planning_dashboard')} userCanDelete={canDelete('planning_dashboard')} />
     </div>
   );

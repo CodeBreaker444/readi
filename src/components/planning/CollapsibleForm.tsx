@@ -20,14 +20,14 @@ const CollapsibleForm: React.FC<CollapsibleFormProps> = ({
   const [isOpen, setIsOpen] = useState(defaultOpen);
 
   return (
-    <div className={`${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-200'} rounded-lg shadow-sm border`}>
+    <div className={`${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200'} rounded-lg shadow-sm border`}>
       <div 
-        className={`p-4 border-b ${isDark ? 'border-slate-700' : 'border-gray-200'} cursor-pointer`}
+        className={`p-4 border-b ${isDark ? 'border-slate-800' : 'border-gray-200'} cursor-pointer`}
         onClick={() => setIsOpen(!isOpen)}
       >
         <div className="flex items-center justify-between">
           <div className="flex-1">
-            <h4 className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            <h4 className={`text-lg font-semibold ${isDark ? 'text-slate-100' : 'text-gray-900'}`}>
               {title}
             </h4>
             {subtitle && (

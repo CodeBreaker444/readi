@@ -120,18 +120,18 @@ export function EditCommunicationModal({
       <DialogContent
         className={`w-[95vw] sm:w-full !max-w-3xl max-h-[95vh] sm:max-h-[90vh] flex flex-col p-0 overflow-hidden border ${
           isDark
-            ? "bg-slate-900 border-slate-800 text-slate-100"
+            ? "bg-[#0c0f1a] border-slate-800 text-slate-100"
             : "bg-white border-slate-200 text-slate-900"
         }`}
       >
         <DialogHeader
           className={`px-4 sm:px-6 py-4 border-b shrink-0 ${
-            isDark ? "border-slate-800 bg-slate-900/50" : "border-slate-100 bg-slate-50"
+            isDark ? "border-slate-800 bg-[#0c0f1a]" : "border-slate-100 bg-slate-50"
           }`}
         >
           <DialogTitle
             className={`text-lg font-semibold flex items-center gap-2 ${
-              isDark ? "text-white" : "text-slate-900"
+              isDark ? "text-slate-100" : "text-slate-900"
             }`}
           >
             <HiPencil className="text-blue-500" />

@@ -125,8 +125,11 @@ export default function FlightRequestsTable() {
   async function handleAcknowledge(request_id: number) {
     setAssigning(request_id);
     try {
-      await axios.post('/api/planning/flight-requests/assign', { request_id });
-      toast.success(t('planning.flightRequests.acknowledged2'));
+      const { data } = await axios.post<{ code: number; dcc?: DccCallbackResult }>(
+        '/api/planning/flight-requests/assign',
+        { request_id },
+      );
+      toastAfterDccAction(t('planning.flightRequests.acknowledged2'), data.dcc);
       setSelectedRequest(null);
       await load();
     } catch (err: any) {
@@ -257,11 +260,12 @@ export default function FlightRequestsTable() {
     initialState: { pagination: { pageSize: 8 } },
   });
 
-  const card = isDark ? 'bg-slate-800/80 border-slate-700/60' : 'bg-white border-gray-200';
+  const card = isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200';
   const thCls = `px-2.5 py-2.5 text-left text-[10px] font-semibold uppercase tracking-wider ${isDark ? 'text-slate-500' : 'text-gray-400'}`;
   const tdCls = `px-2.5 py-3 text-xs ${isDark ? 'text-slate-300' : 'text-gray-700'}`;
   // The Actions column stays pinned to the right edge, so it is never scrolled out of view.
-  const stickyBg = isDark ? 'bg-slate-800' : 'bg-white';
+  // Opaque equivalents of the translucent card/row colours, so the pinned cell blends in.
+  const stickyBg = isDark ? 'bg-[#0c0f1a] group-hover:bg-slate-900' : 'bg-white group-hover:bg-[#fafafb]';
   const stickyCls = `sticky right-0 z-10 shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.25)] ${stickyBg}`;
 
   return (
@@ -301,20 +305,20 @@ export default function FlightRequestsTable() {
 
       <div className="max-w-[1600px] mx-auto w-full px-6 pb-8">
         <div className={`rounded-xl border shadow-sm ${card}`}>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto rounded-xl">
             <table className="w-full min-w-[1000px]">
-              <thead className={isDark ? 'bg-slate-700/50' : 'bg-gray-50/80'}>
+              <thead className={isDark ? 'bg-slate-950' : 'bg-gray-50'}>
                 {table.getHeaderGroups().map((hg) => (
                   <tr key={hg.id}>
                     {hg.headers.map((header) => (
-                      <th key={header.id} className={`${thCls} ${header.column.id === 'actions' ? `${stickyCls} ${isDark ? 'bg-slate-700' : 'bg-gray-50'}` : ''}`}>
+                      <th key={header.id} className={`${thCls} ${header.column.id === 'actions' ? `${stickyCls} ${isDark ? '!bg-slate-950' : '!bg-gray-50'}` : ''}`}>
                         {flexRender(header.column.columnDef.header, header.getContext())}
                       </th>
                     ))}
                   </tr>
                 ))}
               </thead>
-              <tbody className={`divide-y ${isDark ? 'divide-slate-700/40' : 'divide-gray-50'}`}>
+              <tbody className={`divide-y ${isDark ? 'divide-slate-800' : 'divide-gray-50'}`}>
                 {loading ? (
                   Array.from({ length: 8 }).map((_, i) => (
                     <tr key={i}>
@@ -332,7 +336,7 @@ export default function FlightRequestsTable() {
                   </tr>
                 ) : (
                   table.getRowModel().rows.map((row) => (
-                    <tr key={row.id} className={isDark ? 'hover:bg-slate-700/20' : 'hover:bg-gray-50/80'}>
+                    <tr key={row.id} className={`group ${isDark ? 'hover:bg-slate-700/20' : 'hover:bg-gray-50/80'}`}>
                       {row.getVisibleCells().map((cell) => (
                         <td key={cell.id} className={`${tdCls} ${cell.column.id === 'actions' ? stickyCls : ''}`}>
                           {flexRender(cell.column.columnDef.cell, cell.getContext())}
@@ -363,7 +367,7 @@ export default function FlightRequestsTable() {
       />
 
       <AlertDialog open={denyTarget !== null} onOpenChange={(open) => { if (!open) setDenyTarget(null); }}>
-        <AlertDialogContent className={isDark ? 'bg-slate-900 border-slate-700 text-slate-100' : ''}>
+        <AlertDialogContent className={isDark ? 'bg-[#0c0f1a] border-slate-800 text-slate-100' : ''}>
           <AlertDialogHeader>
             <AlertDialogTitle>{t('planning.flightRequests.denyTitle')}</AlertDialogTitle>
             <AlertDialogDescription className={isDark ? 'text-slate-400' : ''}>
@@ -376,10 +380,10 @@ export default function FlightRequestsTable() {
             maxLength={500}
             rows={3}
             placeholder={t('planning.flightRequests.denyNotePlaceholder')}
-            className={isDark ? 'bg-slate-800 border-slate-600 text-slate-100' : ''}
+            className={isDark ? 'bg-slate-950 border-slate-800 text-slate-100' : ''}
           />
           <AlertDialogFooter>
-            <AlertDialogCancel className={isDark ? 'border-slate-600 text-slate-300 hover:bg-slate-700 bg-transparent cursor-pointer' : 'cursor-pointer'}>
+            <AlertDialogCancel className={isDark ? 'border-slate-700 text-slate-300 hover:bg-slate-800 bg-transparent cursor-pointer' : 'cursor-pointer'}>
               {t('common.cancel')}
             </AlertDialogCancel>
             <AlertDialogAction onClick={confirmDeny} className="bg-red-600 cursor-pointer hover:bg-red-500 text-white">
@@ -390,7 +394,7 @@ export default function FlightRequestsTable() {
       </AlertDialog>
 
       <AlertDialog open={deleteConfirm !== null} onOpenChange={(open) => { if (!open) setDeleteConfirm(null); }}>
-        <AlertDialogContent className={isDark ? 'bg-slate-900 border-slate-700 text-slate-100' : ''}>
+        <AlertDialogContent className={isDark ? 'bg-[#0c0f1a] border-slate-800 text-slate-100' : ''}>
           <AlertDialogHeader>
             <AlertDialogTitle>{t('planning.flightRequests.deleteTitle')}</AlertDialogTitle>
             <AlertDialogDescription className={isDark ? 'text-slate-400' : ''}>
@@ -398,7 +402,7 @@ export default function FlightRequestsTable() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className={isDark ? 'border-slate-600 text-slate-300 hover:bg-slate-700 bg-transparent cursor-pointer' : 'cursor-pointer'}>
+            <AlertDialogCancel className={isDark ? 'border-slate-700 text-slate-300 hover:bg-slate-800 bg-transparent cursor-pointer' : 'cursor-pointer'}>
               {t('common.cancel')}
             </AlertDialogCancel>
             <AlertDialogAction onClick={handleDelete} className="bg-red-600 cursor-pointer hover:bg-red-500 text-white">

@@ -38,7 +38,7 @@ export function OperationsTable({ isDark, loading, table }: OperationsTableProps
     <div className="mx-auto px-6 py-4">
       <div
         className={`rounded-lg border shadow-sm overflow-hidden ${
-          isDark ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200'
+          isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-slate-200'
         }`}
       >
         <Table>
@@ -48,7 +48,7 @@ export function OperationsTable({ isDark, loading, table }: OperationsTableProps
                 key={headerGroup.id}
                 className={
                   isDark
-                    ? 'bg-slate-800/80 hover:bg-slate-800/80 border-slate-700'
+                    ? 'bg-slate-950/70 hover:bg-slate-950/70 border-slate-800'
                     : 'bg-muted/40 hover:bg-muted/40'
                 }
               >
@@ -57,6 +57,7 @@ export function OperationsTable({ isDark, loading, table }: OperationsTableProps
                     key={header.id}
                     className={cn(
                       'whitespace-nowrap',
+                      isDark && 'text-slate-400 text-xs font-semibold uppercase tracking-wide',
                       header.column.getCanSort() && 'cursor-pointer select-none'
                     )}
                     style={{
@@ -114,7 +115,7 @@ export function OperationsTable({ isDark, loading, table }: OperationsTableProps
                   key={row.id}
                   className={`group ${
                     isDark
-                      ? 'border-slate-700/60 hover:bg-slate-800/50'
+                      ? 'border-slate-800 hover:bg-slate-800/50'
                       : 'hover:bg-slate-50'
                   }`}
                 >

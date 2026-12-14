@@ -1,8 +1,8 @@
 
-import { createSpiKpiDefinition, updateSpiKpiDefinition } from '@/backend/services/safetyManagement/spi-kpi-service'
+import { createSpiKpiDefinition, SpiKpiError, updateSpiKpiDefinition } from '@/backend/services/safetyManagement/spi-kpi-service'
 import { AREAS, FREQUENCIES, TARGET_DIRECTIONS, TYPES } from '@/config/types/safetyMng'
 import { requireFeatureAccess, requirePermission } from '@/lib/auth/api-auth'
-import { internalError, zodError } from '@/lib/api-error'
+import { apiError, internalError, zodError } from '@/lib/api-error'
 import { E } from '@/lib/error-codes'
 import { NextRequest, NextResponse } from 'next/server'
 import z from 'zod'
@@ -28,12 +28,17 @@ const spiKpiUpdateSchema = spiKpiCreateSchema
   .omit({ indicator_code: true, indicator_type: true, indicator_area: true })
   .extend({
     id: z.coerce.number().int().positive(),
+    // No defaults on update: omitted fields must stay untouched, not be reset.
+    indicator_desc: z.string().max(1000).optional().nullable(),
+    target_direction: z.enum(TARGET_DIRECTIONS).optional(),
+    frequency: z.enum(FREQUENCIES).optional(),
+    is_active: z.coerce.number().int().min(0).max(1).optional(),
   })
 
 
 export async function POST(req: NextRequest) {
   try {
-    const { session: _session, error } = await requirePermission('view_safety_mgmt');
+    const { session, error } = await requirePermission('view_safety_mgmt');
     if (error) return error;
     const body = await req.json()
     const isUpdate = body.id && Number(body.id) > 0
@@ -46,17 +51,20 @@ export async function POST(req: NextRequest) {
       if (!parsed.success) {
         return zodError(E.VL001, parsed.error)
       }
-      const data = await updateSpiKpiDefinition(parsed.data)
+      const data = await updateSpiKpiDefinition(parsed.data, session!.user.ownerId)
       return NextResponse.json({ code: 1, data })
     } else {
       const parsed = spiKpiCreateSchema.safeParse(body)
       if (!parsed.success) {
         return zodError(E.VL001, parsed.error)
       }
-      const data = await createSpiKpiDefinition(parsed.data)
+      const data = await createSpiKpiDefinition(parsed.data, session!.user.ownerId)
       return NextResponse.json({ code: 1, data }, { status: 201 })
     }
   } catch (err) {
+    if (err instanceof SpiKpiError) {
+      return err.kind === 'NOT_FOUND' ? apiError(E.NF021, 404) : apiError(E.BL001, 409)
+    }
     return internalError(E.SV001, err)
   }
 }

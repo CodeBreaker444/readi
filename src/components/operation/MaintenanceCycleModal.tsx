@@ -164,7 +164,7 @@ function CycleProgressBar({
       <div
         className={cn(
           "h-1.5 w-full rounded-full overflow-hidden",
-          isDark ? "bg-slate-700" : "bg-slate-100"
+          isDark ? "bg-slate-800" : "bg-slate-100"
         )}
       >
         <div
@@ -176,7 +176,7 @@ function CycleProgressBar({
         className={cn("text-xs tabular-nums", isDark ? "text-slate-400" : "text-slate-500")}
       >
         {isHours ? formatHhmmHours(current) : current}
-        <span className={isDark ? "text-slate-600" : "text-slate-400"}> / {isHours ? formatHhmmHours(limit) : limit}</span>
+        <span className={isDark ? "text-slate-400" : "text-slate-400"}> / {isHours ? formatHhmmHours(limit) : limit}</span>
       </p>
     </div>
   );
@@ -416,13 +416,13 @@ export function MaintenanceCycleModal({
       <DialogContent
         className={cn(
           "!max-w-[680px] w-[95vw] max-h-[85vh] overflow-hidden flex flex-col p-0",
-          isDark ? "bg-[#0f1419] border-white/[0.08]" : "bg-white border-slate-200"
+          isDark ? "bg-[#0c0f1a] border-slate-800" : "bg-white border-slate-200"
         )}
       >
         <DialogHeader
           className={cn(
             "relative overflow-hidden px-6 pb-5 pt-6 shrink-0",
-            isDark ? "bg-slate-900/60" : "bg-slate-50 border-b border-slate-200"
+            isDark ? "bg-slate-950" : "bg-slate-50 border-b border-slate-200"
           )}
         >
           {isDark && (
@@ -439,7 +439,7 @@ export function MaintenanceCycleModal({
             </div>
             <div>
               <DialogTitle
-                className={cn("text-base font-bold", isDark ? "text-white" : "text-slate-900")}
+                className={cn("text-base font-bold", isDark ? "text-slate-100" : "text-slate-900")}
               >
                 {t("operations.table.detail.updateMaintenance")}
               </DialogTitle>
@@ -483,7 +483,7 @@ export function MaintenanceCycleModal({
           {loading ? (
             <div className={cn(
               "rounded-xl border p-4 space-y-4",
-              isDark ? "border-white/[0.06] bg-slate-900/40" : "border-slate-200 bg-white"
+              isDark ? "border-slate-800 bg-slate-950" : "border-slate-200 bg-white"
             )}>
               <Skeleton className="h-4 w-16 rounded" />
               <div className="grid grid-cols-3 gap-3">
@@ -495,7 +495,7 @@ export function MaintenanceCycleModal({
           ) : !hasComponents ? (
             <div className="py-12 text-center">
               <CheckCircle2
-                className={cn("mx-auto mb-3 h-8 w-8", isDark ? "text-slate-600" : "text-slate-300")}
+                className={cn("mx-auto mb-3 h-8 w-8", isDark ? "text-slate-400" : "text-slate-300")}
               />
               <p className={cn("text-sm", isDark ? "text-slate-500" : "text-slate-400")}>
                 {t("operations.table.empty")}
@@ -524,7 +524,7 @@ export function MaintenanceCycleModal({
                     className={cn(
                       "rounded-xl border p-4 transition-colors",
                       isDark
-                        ? "border-white/[0.06] bg-slate-900/40 hover:bg-slate-900/60"
+                        ? "border-slate-800 bg-slate-950 hover:bg-slate-900/60"
                         : "border-slate-200 bg-white hover:bg-slate-50/50"
                     )}
                   >
@@ -533,7 +533,7 @@ export function MaintenanceCycleModal({
                         <span
                           className={cn(
                             "px-2 py-0.5 rounded text-[10px] font-medium",
-                            isDark ? "bg-slate-700 text-slate-300" : "bg-slate-100 text-slate-600"
+                            isDark ? "bg-slate-800 text-slate-300" : "bg-slate-100 text-slate-600"
                           )}
                         >
                           {comp.component_type ?? "Component"}
@@ -560,13 +560,13 @@ export function MaintenanceCycleModal({
                     </div>
 
                     <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1">
-                      <span className={cn("text-[10px]", isDark ? "text-slate-600" : "text-slate-400")}>
+                      <span className={cn("text-[10px]", isDark ? "text-slate-400" : "text-slate-400")}>
                         {t("planning.missionTemplate.lastUpdate")}:{" "}
                         <span className={cn("font-medium", isDark ? "text-slate-400" : "text-slate-500")}>
                           {formatLastMaintenance(comp.last_maintenance_date)}
                         </span>
                       </span>
-                      <span className={cn("text-[10px]", isDark ? "text-slate-600" : "text-slate-400")}>
+                      <span className={cn("text-[10px]", isDark ? "text-slate-400" : "text-slate-400")}>
                         {t("operations.missionComplete.maintenance.activationDate")}{" "}
                         <span className={cn("font-medium", isDark ? "text-slate-400" : "text-slate-500")}>
                           {comp.activation_date ? formatDateInTz(comp.activation_date, timezone) : "—"}
@@ -609,7 +609,7 @@ export function MaintenanceCycleModal({
                     </div>
 
                     {maintenanceApplied ? (
-                      <div className={cn("rounded-lg border p-3", isDark ? "border-white/[0.04] bg-slate-800/40" : "border-slate-100 bg-slate-50/80")}>
+                      <div className={cn("rounded-lg border p-3", isDark ? "border-slate-800 bg-slate-950" : "border-slate-100 bg-slate-50/80")}>
                         <p className={cn("text-[10px] uppercase tracking-wider font-medium mb-2", isDark ? "text-slate-500" : "text-slate-400")}>
                           {t("operations.missionComplete.maintenance.recordedUsage")}
                         </p>
@@ -633,7 +633,7 @@ export function MaintenanceCycleModal({
                         )}
                       </div>
                     ) : (
-                    <div className={cn("rounded-lg border p-3", isDark ? "border-white/[0.04] bg-slate-800/40" : "border-slate-100 bg-slate-50/80")}>
+                    <div className={cn("rounded-lg border p-3", isDark ? "border-slate-800 bg-slate-950" : "border-slate-100 bg-slate-50/80")}>
                       <p className={cn("text-[10px] uppercase tracking-wider font-medium mb-2", isDark ? "text-slate-500" : "text-slate-400")}>
                         {t("operations.table.batch.autofillTasks")}
                       </p>
@@ -667,7 +667,7 @@ export function MaintenanceCycleModal({
                                     onChange={(e) => handleCyclesChange(comp.component_id, e.target.value)}
                                     className={cn(
                                       "h-7 w-[80px] rounded-md text-xs font-semibold border transition-colors text-center tabular-nums outline-none",
-                                      isDark ? "border-slate-600 bg-slate-700 text-slate-200" : "border-slate-200 bg-white text-slate-700"
+                                      isDark ? "border-slate-700 bg-slate-800 text-slate-200" : "border-slate-200 bg-white text-slate-700"
                                     )}
                                   />
                                 </>
@@ -685,7 +685,7 @@ export function MaintenanceCycleModal({
                                     "h-7 px-3 cursor-pointer rounded-md text-xs font-semibold border transition-colors",
                                     inp?.add_flights === 1
                                       ? (isDark ? "border-violet-500 bg-violet-500/20 text-violet-300" : "border-violet-500 bg-violet-50 text-violet-700")
-                                      : (isDark ? "border-slate-600 bg-slate-700 text-slate-200" : "border-slate-200 bg-white text-slate-700")
+                                      : (isDark ? "border-slate-700 bg-slate-800 text-slate-200" : "border-slate-200 bg-white text-slate-700")
                                   )}
                                 >
                                   +1 flight
@@ -714,7 +714,7 @@ export function MaintenanceCycleModal({
                               onChange={(e) => handleHoursChange(comp.component_id, e.target.value)}
                               className={cn(
                                 "h-7 w-[80px] rounded-md text-xs font-semibold border transition-colors text-center tabular-nums outline-none",
-                                isDark ? "border-slate-600 bg-slate-700 text-slate-200" : "border-slate-200 bg-white text-slate-700"
+                                isDark ? "border-slate-700 bg-slate-800 text-slate-200" : "border-slate-200 bg-white text-slate-700"
                               )}
                             />
                           </div>
@@ -741,7 +741,7 @@ export function MaintenanceCycleModal({
           )}
         </div>
 
-        <div className={cn("flex items-center justify-between gap-2 px-6 py-4 border-t", isDark ? "border-white/[0.06] bg-slate-900/30" : "border-slate-200 bg-slate-50")}>
+        <div className={cn("flex items-center justify-between gap-2 px-6 py-4 border-t", isDark ? "border-slate-800 bg-slate-950" : "border-slate-200 bg-slate-50")}>
           {onSkip ? (
             <div className={cn("flex items-center gap-1.5 rounded-lg px-3 py-2 text-[11px]", isDark ? "bg-amber-500/10 text-amber-400" : "bg-amber-50 text-amber-600")}>
               <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
@@ -752,7 +752,7 @@ export function MaintenanceCycleModal({
             <Button
               variant="outline"
               onClick={onSkip ?? onClose}
-              className={cn("h-9 px-4 text-sm", isDark ? "border-slate-600 text-slate-300 hover:bg-slate-700" : "")}
+              className={cn("h-9 px-4 text-sm", isDark ? "border-slate-700 text-slate-300 hover:bg-slate-800" : "")}
             >
               {onSkip ? t("operations.board.toast.revertSuccess").split(' ').slice(-3).join(' ') : t("planning.form.no")}
             </Button>

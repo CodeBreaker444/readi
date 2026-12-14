@@ -20,7 +20,7 @@ function IconAction({ label, onClick, destructive, className, children }: { labe
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Button size="icon" variant={destructive ? 'destructive' : 'outline'} className={`h-8 w-8 ${className ?? ''}`} aria-label={label} onClick={onClick}>
+        <Button size="icon" variant={destructive ? 'destructive' : 'outline'} className={`h-8 w-8 ${destructive ? 'dark:bg-red-500/20 dark:text-red-300 dark:border dark:border-red-500/50 dark:hover:bg-red-500/30' : ''} ${className ?? ''}`} aria-label={label} onClick={onClick}>
           {children}
         </Button>
       </TooltipTrigger>
@@ -84,15 +84,24 @@ interface SystemComponentsTableProps {
 }
 
 function StatusPill({ status }: { status?: string | null }) {
+  const { isDark } = useTheme();
   if (!status) return <span className="text-slate-400 text-xs">—</span>;
-  const cls: Record<string, string> = {
+  const light: Record<string, string> = {
     OPERATIONAL: 'bg-green-100 text-green-800',
     MAINTENANCE: 'bg-yellow-100 text-yellow-800',
     NOT_OPERATIONAL: 'bg-red-100 text-red-800',
     DECOMMISSIONED: 'bg-slate-200 text-slate-700',
     DISMISSED: 'bg-slate-300 text-slate-600',
   };
-  return <span className={`px-2 py-0.5 rounded text-xs font-medium ${cls[status] || 'bg-slate-100 text-slate-700'}`}>{status}</span>;
+  const dark: Record<string, string> = {
+    OPERATIONAL: 'bg-green-500/20 text-green-300 border border-green-500/50 font-semibold',
+    MAINTENANCE: 'bg-yellow-500/20 text-yellow-300 border border-yellow-500/50 font-semibold',
+    NOT_OPERATIONAL: 'bg-red-500/20 text-red-300 border border-red-500/50 font-semibold',
+    DECOMMISSIONED: 'bg-slate-500/20 text-slate-300 border border-slate-400/40 font-semibold',
+    DISMISSED: 'bg-slate-500/20 text-slate-300 border border-slate-400/40 font-semibold',
+  };
+  const cls = isDark ? dark[status] || 'bg-white/[0.06] text-slate-200 border border-white/[0.12]' : light[status] || 'bg-slate-100 text-slate-700';
+  return <span className={`px-2 py-0.5 rounded text-xs font-medium ${cls}`}>{status}</span>;
 }
 
 export default function SystemComponentsTable({
@@ -204,14 +213,14 @@ export default function SystemComponentsTable({
           setSearch(e.target.value);
           table.setPageIndex(0);
         }}
-        className="max-w-md"
+        className="max-w-md bg-gray-50 dark:bg-white/[0.06] dark:border-white/[0.08] dark:text-slate-200"
       />
 
-      <div className={`rounded-xl border overflow-hidden ${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-200'}`}>
+      <div className={`rounded-xl border overflow-hidden ${isDark ? 'bg-[#0f1320] border-white/[0.08]' : 'bg-white border-slate-200'}`}>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className={`border-b ${isDark ? 'bg-slate-900 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
+              <tr className={`border-b ${isDark ? 'bg-[#0a0e1a] border-white/[0.08]' : 'bg-slate-50 border-slate-200'}`}>
                 {[
                   t('systems.components.systemsTable.headers.systemComponent'),
                   t('systems.components.systemsTable.headers.clientSerial'),
@@ -229,7 +238,7 @@ export default function SystemComponentsTable({
             <tbody>
               {loading ? (
                 Array.from({ length: table.getState().pagination.pageSize }).map((_, i) => (
-                  <tr key={`s-${i}`} className={`border-t ${isDark ? 'border-slate-700' : 'border-slate-200'}`}>
+                  <tr key={`s-${i}`} className={`border-t ${isDark ? 'border-white/[0.08]' : 'border-slate-200'}`}>
                     <td className="px-3 py-3"><Skeleton className="h-8 w-full" /></td>
                     <td className="px-3 py-3"><Skeleton className="h-8 w-full" /></td>
                     <td className="px-3 py-3"><Skeleton className="h-8 w-24" /></td>
@@ -256,7 +265,7 @@ export default function SystemComponentsTable({
                   return (
                     <Fragment key={system.tool_id}>
                       <tr
-                        className={`border-t ${isDark ? 'border-slate-700 hover:bg-slate-700/40' : 'border-slate-200 hover:bg-slate-50'} cursor-pointer`}
+                        className={`border-t ${isDark ? 'border-white/[0.08] hover:bg-white/[0.06]' : 'border-slate-200 hover:bg-slate-50'} cursor-pointer`}
                         onClick={() => setExpanded((prev) => ({ ...prev, [system.tool_id]: !prev[system.tool_id] }))}
                       >
                         <td className="px-3 py-3">
@@ -306,7 +315,7 @@ export default function SystemComponentsTable({
                       {isOpen &&
                         (hierarchyRows.length ? (
                           hierarchyRows.map(({ comp, level }) => (
-                            <tr key={comp.tool_component_id} className={`border-t ${isDark ? 'border-slate-700 bg-slate-800/40' : 'border-slate-100 bg-slate-50/70'}`}>
+                            <tr key={comp.tool_component_id} className={`border-t ${isDark ? 'border-white/[0.08] bg-[#0f1320]/40' : 'border-slate-100 bg-slate-50/70'}`}>
                               <td className="pr-3 py-2.5" style={{ paddingLeft: `${40 + level * 24}px` }}>
                                 <div className="flex items-start gap-2">
                                   {parentIds.has(comp.tool_component_id) ? (
@@ -365,7 +374,7 @@ export default function SystemComponentsTable({
                             </tr>
                           ))
                         ) : (
-                          <tr className={`border-t ${isDark ? 'border-slate-700 bg-slate-800/30' : 'border-slate-100 bg-slate-50/70'}`}>
+                          <tr className={`border-t ${isDark ? 'border-white/[0.08] bg-[#0f1320]/30' : 'border-slate-100 bg-slate-50/70'}`}>
                             <td colSpan={6} className="px-10 py-3 text-xs text-slate-400">{t('systems.components.systemsTable.noComponentsAttached')}</td>
                           </tr>
                         ))}
@@ -376,7 +385,7 @@ export default function SystemComponentsTable({
             </tbody>
           </table>
         </div>
-        <div className={`border-t px-2 ${isDark ? 'border-slate-700' : 'border-slate-200'}`}>
+        <div className={`border-t px-2 ${isDark ? 'border-white/[0.08]' : 'border-slate-200'}`}>
           <TablePagination table={table} />
         </div>
       </div>

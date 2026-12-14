@@ -307,11 +307,11 @@ export function OperationBoard() {
     };
 
     return (
-        <div className={cn("min-h-screen transition-colors duration-300", isDark ? "bg-[#080c12]" : "bg-slate-50")}>
+        <div className={cn("min-h-screen transition-colors duration-300", isDark ? "bg-slate-950" : "bg-slate-50")}>
             <BoardHeader onRefresh={() => loadBoard(true)} isRefreshing={refreshing} isDark={isDark} />
 
             <Dialog open={!!abortMission} onOpenChange={(open) => { if (!open && !aborting) setAbortMission(null); }}>
-                <DialogContent className="sm:max-w-md">
+                <DialogContent className="sm:max-w-md dark:bg-[#0c0f1a] dark:border-slate-800">
                     <DialogHeader>
                         <DialogTitle>{t("operations.board.abort.title")}</DialogTitle>
                         <DialogDescription>
@@ -512,7 +512,7 @@ function MissionDetailSheet({ mission, isDark, onClose, onOpenLuc, onUpdateMaint
     return (
         <Sheet open={!!mission} onOpenChange={(o) => { if (!o) onClose(); }}>
             <SheetContent
-                className={cn("w-full sm:max-w-md overflow-y-auto p-6", isDark ? "bg-slate-900 border-slate-700 text-white" : "bg-white")}
+                className={cn("w-full sm:max-w-md overflow-y-auto p-6", isDark ? "bg-[#0c0f1a] border-slate-800 text-slate-100" : "bg-white")}
                 side="right"
             >
                 {mission && statusCfg && (
@@ -548,7 +548,7 @@ function MissionDetailSheet({ mission, isDark, onClose, onOpenLuc, onUpdateMaint
                                     </Badge>
                                 )}
                             </div>
-                            <SheetTitle className={cn("text-left text-base mt-1", isDark ? "text-white" : "")}>
+                            <SheetTitle className={cn("text-left text-base mt-1", isDark ? "text-slate-100" : "")}>
                                 {mission.mission_name || `${mission.vehicle_code}${mission.vehicle_desc ? ` — ${mission.vehicle_desc}` : ""}`}
                             </SheetTitle>
                         </SheetHeader>
@@ -566,7 +566,7 @@ function MissionDetailSheet({ mission, isDark, onClose, onOpenLuc, onUpdateMaint
                                             ? isDark ? "bg-emerald-950/20 border-emerald-700" : "bg-emerald-50 border-emerald-200"
                                             : !procAllDone
                                                 ? isDark ? "bg-amber-950/20 border-amber-700" : "bg-amber-50 border-amber-200"
-                                                : isDark ? "bg-slate-800 border-slate-700" : "bg-muted/30"
+                                                : isDark ? "bg-[#0c0f1a] border-slate-800" : "bg-muted/30"
                                     )}>
                                         <div className="flex items-center gap-2">
                                             {lucCompleted
@@ -633,7 +633,7 @@ function MissionDetailSheet({ mission, isDark, onClose, onOpenLuc, onUpdateMaint
                             <section className="space-y-3">
                                 <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t("operations.board.detail.timeline")}</h3>
                                 <div className="grid grid-cols-1 gap-2">
-                                    <div className={cn("rounded-lg border p-3 space-y-1", isDark ? "bg-slate-800 border-slate-700" : "bg-muted/30")}>
+                                    <div className={cn("rounded-lg border p-3 space-y-1", isDark ? "bg-[#0c0f1a] border-slate-800" : "bg-muted/30")}>
                                         <p className="text-xs text-muted-foreground flex items-center gap-1"><Calendar className="h-3 w-3" /> {t("operations.board.detail.plannedDate")}</p>
                                         <p className="text-sm font-medium">
                                             {mission.planned_at
@@ -643,11 +643,11 @@ function MissionDetailSheet({ mission, isDark, onClose, onOpenLuc, onUpdateMaint
                                                     : "—"}
                                         </p>
                                     </div>
-                                    <div className={cn("rounded-lg border p-3 space-y-1", isDark ? "bg-slate-800 border-slate-700" : "bg-muted/30")}>
+                                    <div className={cn("rounded-lg border p-3 space-y-1", isDark ? "bg-[#0c0f1a] border-slate-800" : "bg-muted/30")}>
                                         <p className="text-xs text-muted-foreground flex items-center gap-1"><Clock className="h-3 w-3 text-amber-500" /> {t("operations.board.detail.officialStart")}</p>
                                         <p className="text-sm font-medium">{mission.official_start ? formatBoardDate(mission.official_start, timezone) : "—"}</p>
                                     </div>
-                                    <div className={cn("rounded-lg border p-3 space-y-1", isDark ? "bg-slate-800 border-slate-700" : "bg-muted/30")}>
+                                    <div className={cn("rounded-lg border p-3 space-y-1", isDark ? "bg-[#0c0f1a] border-slate-800" : "bg-muted/30")}>
                                         <p className="text-xs text-muted-foreground flex items-center gap-1"><CheckCircle2 className="h-3 w-3 text-emerald-500" /> {t("operations.board.detail.officialEnd")}</p>
                                         <p className="text-sm font-medium">{mission.official_end ? formatBoardDate(mission.official_end, timezone) : "—"}</p>
                                     </div>
@@ -679,7 +679,7 @@ function MissionDetailSheet({ mission, isDark, onClose, onOpenLuc, onUpdateMaint
                                     <div className={cn("rounded-lg border p-3 space-y-1",
                                         isDone && mission.flown_time != null
                                             ? isDark ? "bg-emerald-950/20 border-emerald-800" : "bg-emerald-50 border-emerald-200"
-                                            : isDark ? "bg-slate-800 border-slate-700" : "bg-muted/30"
+                                            : isDark ? "bg-[#0c0f1a] border-slate-800" : "bg-muted/30"
                                     )}>
                                         <p className="text-xs text-muted-foreground flex items-center gap-1"><Clock className="h-3 w-3" /> {t("operations.board.detail.duration")}</p>
                                         <p className={cn("text-lg font-bold tabular-nums",
@@ -693,7 +693,7 @@ function MissionDetailSheet({ mission, isDark, onClose, onOpenLuc, onUpdateMaint
                                     <div className={cn("rounded-lg border p-3 space-y-1",
                                         isDone && mission.flown_meter != null
                                             ? isDark ? "bg-emerald-950/20 border-emerald-800" : "bg-emerald-50 border-emerald-200"
-                                            : isDark ? "bg-slate-800 border-slate-700" : "bg-muted/30"
+                                            : isDark ? "bg-[#0c0f1a] border-slate-800" : "bg-muted/30"
                                     )}>
                                         <p className="text-xs text-muted-foreground flex items-center gap-1"><Navigation className="h-3 w-3" /> {t("operations.board.detail.distance")}</p>
                                         <p className={cn("text-lg font-bold tabular-nums",
@@ -714,7 +714,7 @@ function MissionDetailSheet({ mission, isDark, onClose, onOpenLuc, onUpdateMaint
                                         <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
                                             <FileText className="h-3.5 w-3.5" /> {t("operations.board.detail.notes")}
                                         </h3>
-                                        <div className={cn("rounded-lg border p-3", isDark ? "bg-slate-800 border-slate-700" : "bg-muted/30")}>
+                                        <div className={cn("rounded-lg border p-3", isDark ? "bg-[#0c0f1a] border-slate-800" : "bg-muted/30")}>
                                             <p className="text-sm whitespace-pre-wrap">{mission.mission_notes}</p>
                                         </div>
                                     </section>

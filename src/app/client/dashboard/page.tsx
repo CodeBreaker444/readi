@@ -50,7 +50,7 @@ const STATUS_COLORS = {
 function CustomPieTooltip({ active, payload, isDark }: any) {
   if (!active || !payload?.length) return null;
   return (
-    <div className={cn('px-3 py-2 rounded-lg border shadow-lg text-xs', isDark ? 'bg-[#1a1f2e] border-white/10 text-white' : 'bg-white border-slate-200 text-slate-900')}>
+    <div className={cn('px-3 py-2 rounded-lg border shadow-lg text-xs', isDark ? 'bg-[#0c0f1a] border-slate-800 text-slate-100' : 'bg-white border-slate-200 text-slate-900')}>
       <p className="font-semibold">{payload[0].name}</p>
       <p style={{ color: payload[0].payload.fill }}>{payload[0].value} missions</p>
     </div>
@@ -72,11 +72,11 @@ export default function ClientDashboardPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  const textMain = isDark ? 'text-white' : 'text-slate-900';
+  const textMain = isDark ? 'text-slate-100' : 'text-slate-900';
   const textSub  = isDark ? 'text-slate-400' : 'text-slate-500';
   const card = cn(
     'rounded-2xl border p-5 flex flex-col gap-4',
-    isDark ? 'bg-[#1a1f2e] border-white/10' : 'bg-white border-slate-200 shadow-sm',
+    isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-slate-200 shadow-sm',
   );
 
   const stats = [
@@ -134,13 +134,13 @@ export default function ClientDashboardPage() {
   const total = data?.total_missions || 1;
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className={cn("flex flex-col min-h-screen", isDark && "bg-slate-950")}>
       {/* Header */}
       <div
         className={cn(
           'top-0 z-10 backdrop-blur-md transition-colors px-4 sm:px-6 py-4 mb-6',
           isDark
-            ? 'bg-slate-900/80 border-b border-slate-800 text-white'
+            ? 'bg-[#0c0f1a] border-b border-slate-800 text-slate-100'
             : 'bg-white/80 border-b border-slate-200 text-slate-900 shadow-[0_1px_3px_rgba(0,0,0,0.06)]',
         )}
       >
@@ -162,7 +162,7 @@ export default function ClientDashboardPage() {
           <>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
               {Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className={cn('rounded-2xl border p-5 flex flex-col gap-3', isDark ? 'bg-[#1a1f2e] border-white/10' : 'bg-white border-slate-200 shadow-sm')}>
+                <div key={i} className={cn('rounded-2xl border p-5 flex flex-col gap-3', isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-slate-200 shadow-sm')}>
                   <div className="flex items-center justify-between">
                     <Skeleton className="h-4 w-24" />
                     <Skeleton className="h-8 w-8 rounded-xl" />
@@ -172,7 +172,7 @@ export default function ClientDashboardPage() {
               ))}
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
-              <div className={cn('rounded-2xl border p-5 lg:col-span-2', isDark ? 'bg-[#1a1f2e] border-white/10' : 'bg-white border-slate-200 shadow-sm')}>
+              <div className={cn('rounded-2xl border p-5 lg:col-span-2', isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-slate-200 shadow-sm')}>
                 <Skeleton className="h-4 w-32 mb-4" />
                 <div className="flex gap-6">
                   <Skeleton className="h-40 w-40 rounded-full shrink-0" />
@@ -189,7 +189,7 @@ export default function ClientDashboardPage() {
                   </div>
                 </div>
               </div>
-              <div className={cn('rounded-2xl border p-5', isDark ? 'bg-[#1a1f2e] border-white/10' : 'bg-white border-slate-200 shadow-sm')}>
+              <div className={cn('rounded-2xl border p-5', isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-slate-200 shadow-sm')}>
                 <Skeleton className="h-4 w-28 mb-4" />
                 <div className="space-y-2">
                   {Array.from({ length: 4 }).map((_, i) => (
@@ -199,7 +199,7 @@ export default function ClientDashboardPage() {
               </div>
             </div>
             {/* Client info skeleton */}
-            <div className={cn('rounded-2xl border p-5', isDark ? 'bg-[#1a1f2e] border-white/10' : 'bg-white border-slate-200 shadow-sm')}>
+            <div className={cn('rounded-2xl border p-5', isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-slate-200 shadow-sm')}>
               <div className="flex items-start gap-4">
                 <div className="flex-1 space-y-2">
                   <div className="flex gap-2">
@@ -229,7 +229,7 @@ export default function ClientDashboardPage() {
                   key={stat.label}
                   className={cn(
                     'rounded-2xl border p-5 flex flex-col gap-3 relative overflow-hidden group transition-shadow hover:shadow-md',
-                    isDark ? 'bg-[#1a1f2e] border-white/10' : 'bg-white border-slate-200 shadow-sm',
+                    isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-slate-200 shadow-sm',
                   )}
                 >
                   {/* subtle gradient accent top-right */}
@@ -348,7 +348,7 @@ export default function ClientDashboardPage() {
             {(data?.total_missions ?? 0) > 0 && (
               <div className={cn(
                 'rounded-2xl border px-5 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3',
-                isDark ? 'bg-[#1a1f2e] border-white/10' : 'bg-white border-slate-200 shadow-sm',
+                isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-slate-200 shadow-sm',
               )}>
                 <div>
                   <p className={cn('text-sm font-semibold', textMain)}>Mission Completion Rate</p>
@@ -374,7 +374,7 @@ export default function ClientDashboardPage() {
             {data?.client_info && (
               <div className={cn(
                 'rounded-2xl border p-5',
-                isDark ? 'bg-[#1a1f2e] border-white/10' : 'bg-white border-slate-200 shadow-sm',
+                isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-slate-200 shadow-sm',
               )}>
                 <div className="flex items-start gap-4">
                   <div className="flex-1 min-w-0">

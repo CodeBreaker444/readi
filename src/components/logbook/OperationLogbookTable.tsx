@@ -80,7 +80,7 @@ const table = useReactTable({
     <div
       className={`rounded-xl border overflow-hidden transition-colors ${
         isDark
-          ? "border-slate-800 bg-slate-900/60 backdrop-blur-sm"
+          ? "border-slate-800 bg-slate-950 backdrop-blur-sm"
           : "border-slate-200 bg-white shadow-sm"
       }`}
     >
@@ -94,7 +94,7 @@ const table = useReactTable({
             <Skeleton className={`h-4 w-28 ${isDark ? "bg-slate-800" : "bg-slate-200"}`} />
           ) : (
             <span className="text-xs">
-              <span className={`font-semibold ${isDark ? "text-white" : "text-slate-800"}`}>
+              <span className={`font-semibold ${isDark ? "text-slate-100" : "text-slate-800"}`}>
                 {table.getFilteredRowModel().rows.length}
               </span>
               <span className={isDark ? "text-slate-500" : "text-slate-400"}>
@@ -117,7 +117,7 @@ const table = useReactTable({
             disabled={loading}
             className={`h-7 pl-8 text-xs ${
               isDark
-                ? "bg-slate-800 border-slate-700 text-slate-300 placeholder:text-slate-600 focus:border-violet-500"
+                ? "bg-[#0c0f1a] border-slate-800 text-slate-300 placeholder:text-slate-400 focus:border-violet-500"
                 : "bg-slate-50 border-slate-200 text-slate-700 placeholder:text-slate-400 focus:border-violet-400"
             }`}
           />
@@ -158,13 +158,13 @@ const table = useReactTable({
                     "border-b",
                     isDark ? "border-slate-800/70" : "border-slate-100",
                     isDark
-                      ? rowIdx % 2 !== 0 && "bg-slate-900/30"
+                      ? rowIdx % 2 !== 0 && "bg-slate-950"
                       : rowIdx % 2 !== 0 && "bg-slate-50/60"
                   )}
                 >
                   {SKELETON_COL_WIDTHS.map((colW, colIdx) => {
                     const skBase = isDark ? "bg-slate-800" : "bg-slate-200";
-                    const skFaint = isDark ? "bg-slate-800/60" : "bg-slate-100";
+                    const skFaint = isDark ? "bg-slate-950" : "bg-slate-100";
                     const ratio = 0.5 + ((rowIdx * 3 + colIdx * 7) % 30) / 100;
 
                     const isDouble = [1, 2, 3, 7, 9, 10].includes(colIdx);
@@ -207,7 +207,7 @@ const table = useReactTable({
                     <span className={`text-xs ${isDark ? "text-slate-500" : "text-slate-400"}`}>
                       No flights found
                     </span>
-                    <span className={`text-[11px] ${isDark ? "text-slate-600" : "text-slate-300"}`}>
+                    <span className={`text-[11px] ${isDark ? "text-slate-400" : "text-slate-300"}`}>
                       Adjust filters and search again
                     </span>
                   </div>
@@ -223,7 +223,7 @@ const table = useReactTable({
                       ? "border-slate-800/70 hover:bg-slate-800/40"
                       : "border-slate-100 hover:bg-slate-50",
                     isDark
-                      ? i % 2 !== 0 && "bg-slate-900/30"
+                      ? i % 2 !== 0 && "bg-slate-950"
                       : i % 2 !== 0 && "bg-slate-50/60"
                   )}
                 >

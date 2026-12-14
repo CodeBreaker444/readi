@@ -435,10 +435,10 @@ export default function DroneToolPage({ dFlightEnabled }: DroneToolPageProps) {
     ];
 
     return (
-        <div className="min-h-screen">
+        <div className={`min-h-screen ${isDark ? 'bg-[#0a0e1a]' : 'bg-[#f4f6f9]'}`}>
             <div
                 className={`top-0 z-10 backdrop-blur-md transition-colors ${isDark
-                    ? 'bg-slate-900/80 border-b border-slate-800 text-white'
+                    ? 'bg-[#0a0e1a]/90 border-b border-white/[0.06] text-slate-100'
                     : 'bg-white/80 border-b border-slate-200 text-slate-900 shadow-[0_1px_3px_rgba(0,0,0,0.06)]'
                     } px-3 sm:px-6 py-4`}
             >
@@ -447,7 +447,7 @@ export default function DroneToolPage({ dFlightEnabled }: DroneToolPageProps) {
                         <div className="flex items-center gap-3">
                             <div className="w-1 h-6 shrink-0 rounded-full bg-violet-600" />
                             <div>
-                                <h1 className={`font-semibold text-base tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                                <h1 className={`font-semibold text-base tracking-tight ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
                                     {t('systems.manage.title')}
                                 </h1>
                                 <p className={`text-xs ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
@@ -461,7 +461,7 @@ export default function DroneToolPage({ dFlightEnabled }: DroneToolPageProps) {
                             onClick={() => { fetchToolData(); fetchModels(); fetchAllComponents(); }}
                             disabled={loading}
                             className={`sm:hidden h-8 gap-1.5 text-xs transition-all ${isDark
-                                ? 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white'
+                                ? 'border-white/[0.08] bg-[#0f1320] text-slate-300 hover:bg-white/[0.06] hover:text-slate-100'
                                 : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
                                 }`}
                         >
@@ -476,7 +476,7 @@ export default function DroneToolPage({ dFlightEnabled }: DroneToolPageProps) {
                             onClick={() => { fetchToolData(); fetchModels(); fetchAllComponents(); }}
                             disabled={loading}
                             className={`hidden sm:flex h-8 gap-1.5 text-xs transition-all ${isDark
-                                ? 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white'
+                                ? 'border-white/[0.08] bg-[#0f1320] text-slate-300 hover:bg-white/[0.06] hover:text-slate-100'
                                 : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
                                 }`}
                         >
@@ -507,8 +507,8 @@ export default function DroneToolPage({ dFlightEnabled }: DroneToolPageProps) {
             </div>
 
             <div className="p-3 sm:p-6 mx-auto max-w-[1800px]">
-                <Card className={`${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white'}`}>
-                    <div className={`flex gap-1  p-1 ml-3 rounded-lg w-fit ${isDark ? 'bg-slate-800' : 'bg-slate-100'}`}>
+                <Card className={`${isDark ? 'bg-[#0f1320] border-white/[0.06]' : 'bg-white'}`}>
+                    <div className={`flex gap-1  p-1 ml-3 rounded-lg w-fit ${isDark ? 'bg-white/[0.05]' : 'bg-slate-100'}`}>
                         {tabConfig.map(({ key, label }) => (
                             <button
                                 key={key}
@@ -680,9 +680,9 @@ export default function DroneToolPage({ dFlightEnabled }: DroneToolPageProps) {
 
             {deleteConfirm && (
                 <Dialog open={deleteConfirm.open} onOpenChange={() => setDeleteConfirm(null)}>
-                    <DialogContent className={`max-w-lg ${isDark ? 'bg-slate-800 border-slate-700' : ''}`}>
+                    <DialogContent className={`max-w-lg ${isDark ? 'bg-[#0f1320] border-white/[0.08]' : ''}`}>
                         <DialogHeader>
-                            <DialogTitle className={`flex items-center gap-2 ${isDark ? 'text-white' : ''}`}>
+                            <DialogTitle className={`flex items-center gap-2 ${isDark ? 'text-slate-100' : ''}`}>
                                 <AlertTriangle className={`h-5 w-5 ${deleteConfirm.canDelete ? 'text-amber-500'
                                     : deleteConfirm.attachedSystemCode ? 'text-amber-500'
                                         : 'text-red-500'
@@ -712,7 +712,7 @@ export default function DroneToolPage({ dFlightEnabled }: DroneToolPageProps) {
                                             <p className={`text-xs font-medium mb-1 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>{t('systems.manage.deleteDialog.systemsUsingModel')}</p>
                                             <div className="flex flex-wrap gap-1">
                                                 {deleteConfirm.usedBy.systems.map((s: any) => (
-                                                    <span key={s.id} className={`px-2 py-0.5 rounded text-xs ${isDark ? 'bg-slate-700 text-slate-300' : 'bg-slate-100 text-slate-700'}`}>
+                                                    <span key={s.id} className={`px-2 py-0.5 rounded text-xs ${isDark ? 'bg-white/[0.06] text-slate-300' : 'bg-slate-100 text-slate-700'}`}>
                                                         {s.code}
                                                     </span>
                                                 ))}
@@ -724,7 +724,7 @@ export default function DroneToolPage({ dFlightEnabled }: DroneToolPageProps) {
                                             <p className={`text-xs font-medium mb-1 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>{t('systems.manage.deleteDialog.componentsUsingModel')}</p>
                                             <div className="flex flex-wrap gap-1">
                                                 {deleteConfirm.usedBy.components.map((c: any) => (
-                                                    <span key={c.id} className={`px-2 py-0.5 rounded text-xs ${isDark ? 'bg-slate-700 text-slate-300' : 'bg-slate-100 text-slate-700'}`}>
+                                                    <span key={c.id} className={`px-2 py-0.5 rounded text-xs ${isDark ? 'bg-white/[0.06] text-slate-300' : 'bg-slate-100 text-slate-700'}`}>
                                                         {c.code} ({c.type})
                                                     </span>
                                                 ))}
@@ -735,7 +735,7 @@ export default function DroneToolPage({ dFlightEnabled }: DroneToolPageProps) {
                             )}
 
                             {deleteConfirm.type === 'component' && deleteConfirm.attachedSystemCode && (
-                                <div className={`rounded-lg p-3 text-xs space-y-2 ${isDark ? 'bg-slate-700/50 border border-slate-600' : 'bg-slate-50 border border-slate-200'}`}>
+                                <div className={`rounded-lg p-3 text-xs space-y-2 ${isDark ? 'bg-white/[0.06] border border-white/[0.08]' : 'bg-slate-50 border border-slate-200'}`}>
                                     <p className={`font-medium ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
                                       {t('systems.manage.deleteDialog.attachedToSystemLabel')}
                                         <span className={`ml-2 px-2 py-0.5 rounded font-semibold ${isDark ? 'bg-violet-900/40 text-violet-300' : 'bg-violet-50 text-violet-700'}`}>
@@ -750,7 +750,7 @@ export default function DroneToolPage({ dFlightEnabled }: DroneToolPageProps) {
                                         variant="outline"
                                         disabled={detachingComponent}
                                         onClick={handleDetachFromSystem}
-                                        className={`mt-1 ${isDark ? 'border-slate-500 text-slate-300 hover:bg-slate-600' : 'border-slate-300 hover:bg-slate-100'}`}
+                                        className={`mt-1 ${isDark ? 'border-slate-500 text-slate-300 hover:bg-white/[0.10]' : 'border-slate-300 hover:bg-slate-100'}`}
                                     >
                                         {detachingComponent ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : null}
                                         {detachingComponent ? t('systems.manage.deleteDialog.detaching') : t('systems.manage.deleteDialog.detachFrom', { code: deleteConfirm.attachedSystemCode })}
@@ -761,11 +761,11 @@ export default function DroneToolPage({ dFlightEnabled }: DroneToolPageProps) {
 
                         <DialogFooter className="gap-2">
                             <Button variant="outline" onClick={() => setDeleteConfirm(null)}
-                                className={isDark ? 'border-slate-600 text-slate-300 hover:bg-slate-700' : ''}>
+                                className={isDark ? 'border-white/[0.08] text-slate-300 hover:bg-white/[0.06]' : ''}>
                                 {deleteConfirm.canDelete ? t('systems.manage.deleteDialog.cancel') : t('systems.manage.deleteDialog.close')}
                             </Button>
                             {deleteConfirm.canDelete && !deleteConfirm.attachedSystemCode && (
-                                <Button variant="destructive" disabled={deleting} onClick={handleConfirmDelete}>
+                                <Button variant="destructive" className="dark:bg-red-500/20 dark:text-red-300 dark:border dark:border-red-500/50 dark:hover:bg-red-500/30" disabled={deleting} onClick={handleConfirmDelete}>
                                     {deleting ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : null}
                                     {deleting ? t('systems.manage.deleteDialog.deleting') : t('systems.manage.deleteDialog.confirmDelete')}
                                 </Button>

@@ -69,12 +69,12 @@ export default function NotificationList({
                     : ''
                     } ${isDark ? 'hover:bg-slate-700' : 'hover:bg-gray-50'}`}
                 >
-                  <td className={`px-4 py-3 text-sm text-center font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                  <td className={`px-4 py-3 text-sm text-center font-medium ${isDark ? 'text-slate-100' : 'text-gray-900'}`}>
                     {notification.notification_id}
                   </td>
 
                   <td className="px-4 py-3 text-sm">
-                    <div className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                    <div className={`font-medium ${isDark ? 'text-slate-100' : 'text-gray-900'}`}>
                       {notification.message}
                     </div>
                     <div className={`text-xs mt-1 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>

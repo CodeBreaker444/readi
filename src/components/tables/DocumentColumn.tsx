@@ -90,7 +90,7 @@ export function getRepositoryColumns(actions: ColumnActions): ColumnDef<Reposito
       cell: ({ row }) => (
         <div className="flex flex-col gap-0.5">
           <div className="flex items-center gap-1.5">
-            <span className="text-xs font-medium text-slate-800 dark:text-white">
+            <span className="text-xs font-medium text-slate-800 dark:text-slate-100">
               {row.original.title}
             </span>
             {row.original.tool_status === 'NOT_OPERATIONAL' && (
@@ -139,7 +139,7 @@ export function getRepositoryColumns(actions: ColumnActions): ColumnDef<Reposito
             className={`text-[10px] border ${
               isActive 
                 ? "bg-emerald-500/15 text-emerald-600 border-emerald-500/30" 
-                : "bg-slate-100 text-slate-500 border-slate-200"
+                : "bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700"
             }`}
           >
             {val}

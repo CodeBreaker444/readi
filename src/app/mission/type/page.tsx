@@ -93,11 +93,11 @@ export default function MissionTypePage() {
           <div className="flex items-center gap-3.5">
             <div className="w-1 h-6 rounded-full bg-violet-600" />
             <div>
-              <h1 className={`text-[15px] font-semibold tracking-[-0.01em] ${isDark ? 'text-white' : 'text-gray-900'}`}>{t('missionType.title')}</h1>
+              <h1 className={`text-[15px] font-semibold tracking-[-0.01em] ${isDark ? 'text-slate-100' : 'text-gray-900'}`}>{t('missionType.title')}</h1>
               <p className={`text-[11px] mt-0.5 tracking-wide ${isDark ? 'text-gray-500' : 'text-gray-400'}`}>{t('missionType.summary', { total: missionTypes.length })}</p>
             </div>
           </div>
-          <Button size="sm" onClick={() => setIsAddDialogOpen(true)} className="h-8 gap-1.5 px-3.5 text-xs font-medium rounded-lg transition-all cursor-pointer bg-violet-600 hover:bg-violet-700">
+          <Button size="sm" onClick={() => setIsAddDialogOpen(true)} className="h-8 gap-1.5 px-3.5 text-xs font-medium rounded-lg transition-all cursor-pointer bg-violet-600 hover:bg-violet-700 text-white">
             <Plus size={13} strokeWidth={2.5} /><span>{t('missionType.new')}</span>
           </Button>
         </div>
@@ -105,32 +105,32 @@ export default function MissionTypePage() {
       <div className="mx-auto max-w-[1600px] px-6 py-6">
         <div className={`rounded-xl border overflow-hidden ${isDark ? 'bg-[#0f1320] border-white/[0.06] shadow-[0_0_0_1px_rgba(255,255,255,0.02)]' : 'bg-white border-gray-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.02)]'}`}>
           <div className={`px-5 py-4 border-b ${isDark ? 'border-white/[0.06]' : 'border-gray-100'}`}>
-            <h2 className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>{t('missionType.definitions')}</h2>
+            <h2 className={`text-sm font-semibold ${isDark ? 'text-slate-100' : 'text-gray-900'}`}>{t('missionType.definitions')}</h2>
             <p className={`text-[11px] mt-0.5 ${isDark ? 'text-gray-500' : 'text-gray-400'}`}>{t('missionType.description')}</p>
           </div>
           <div className="p-0"><MissionTypeTable data={missionTypes} onDelete={(id) => setDeleteId(id)} onEdit={handleOpenEdit} isDark={isDark} /></div>
         </div>
       </div>
       <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
-        <DialogContent className={`w-[95vw] sm:w-full sm:max-w-2xl rounded-xl ${isDark ? 'bg-[#0f1320] border-white/[0.08] text-white shadow-[0_25px_60px_rgba(0,0,0,0.5)]' : 'bg-white border-gray-200 shadow-2xl'}`}>
+        <DialogContent className={`w-[95vw] sm:w-full sm:max-w-2xl rounded-xl ${isDark ? 'bg-[#0f1320] border-white/[0.08] text-slate-100 shadow-[0_25px_60px_rgba(0,0,0,0.5)]' : 'bg-white border-gray-200 shadow-2xl'}`}>
           <DialogHeader>
-            <DialogTitle className={`text-base font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>{t('missionType.createTitle')}</DialogTitle>
+            <DialogTitle className={`text-base font-semibold ${isDark ? 'text-slate-100' : 'text-gray-900'}`}>{t('missionType.createTitle')}</DialogTitle>
             <DialogDescription className={`text-xs ${isDark ? 'text-gray-500' : 'text-gray-400'}`}>{t('missionType.createDescription')}</DialogDescription>
           </DialogHeader>
           <MissionTypeForm onSubmit={handleAddMissionType} isDark={isDark} mode="add" />
         </DialogContent>
       </Dialog>
       <Dialog open={isEditDialogOpen} onOpenChange={(open) => { setIsEditDialogOpen(open); if (!open) setEditItem(null); }}>
-        <DialogContent className={`w-[95vw] sm:w-full sm:max-w-2xl rounded-xl ${isDark ? 'bg-[#0f1320] border-white/[0.08] text-white shadow-[0_25px_60px_rgba(0,0,0,0.5)]' : 'bg-white border-gray-200 shadow-2xl'}`}>
+        <DialogContent className={`w-[95vw] sm:w-full sm:max-w-2xl rounded-xl ${isDark ? 'bg-[#0f1320] border-white/[0.08] text-slate-100 shadow-[0_25px_60px_rgba(0,0,0,0.5)]' : 'bg-white border-gray-200 shadow-2xl'}`}>
           <DialogHeader>
-            <DialogTitle className={`text-base font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>{t('missionType.editTitle')}</DialogTitle>
+            <DialogTitle className={`text-base font-semibold ${isDark ? 'text-slate-100' : 'text-gray-900'}`}>{t('missionType.editTitle')}</DialogTitle>
             <DialogDescription className={`text-xs ${isDark ? 'text-gray-500' : 'text-gray-400'}`}>{t('missionType.editDescription')}</DialogDescription>
           </DialogHeader>
           {editItem && <MissionTypeForm key={editItem.id} onSubmit={handleSaveEdit} isDark={isDark} initialData={editItem} mode="edit" />}
         </DialogContent>
       </Dialog>
       <AlertDialog open={deleteId !== null} onOpenChange={(open) => { if (!open) setDeleteId(null); }}>
-        <AlertDialogContent className={isDark ? 'bg-[#0f1320] border-white/[0.08] text-white' : ''}>
+        <AlertDialogContent className={isDark ? 'bg-[#0f1320] border-white/[0.08] text-slate-100' : ''}>
           <AlertDialogHeader>
             <AlertDialogTitle>{t('missionType.deleteTitle')}</AlertDialogTitle>
             <AlertDialogDescription>{t('missionType.deleteDescription')}</AlertDialogDescription>

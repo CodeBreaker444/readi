@@ -36,7 +36,7 @@ export function OperationsStats({
         <div
           key={s.labelKey}
           className={`rounded-lg border px-4 py-2.5 ${
-            isDark ? 'bg-slate-800/60 border-slate-700' : 'bg-muted/30 border-slate-200'
+            isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-muted/30 border-slate-200'
           }`}
         >
           <p className="text-xs text-muted-foreground">{t(s.labelKey)}</p>

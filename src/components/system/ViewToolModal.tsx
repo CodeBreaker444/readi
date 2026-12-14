@@ -365,11 +365,11 @@ export default function ViewSystemModal({ open, toolId, onClose }: ViewSystemMod
               <TabsContent value="general" className="space-y-4 pt-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <p className="text-sm font-medium text-gray-500">{t('systems.components.viewTool.fields.systemCode')}</p>
+                    <p className="text-sm font-medium text-gray-500 dark:text-slate-400">{t('systems.components.viewTool.fields.systemCode')}</p>
                     <p className="text-base font-semibold">{toolData?.tool_code || 'N/A'}</p>
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-gray-500">{t('systems.components.viewTool.fields.status')}</p>
+                    <p className="text-sm font-medium text-gray-500 dark:text-slate-400">{t('systems.components.viewTool.fields.status')}</p>
                     <Badge variant={
                       toolData?.tool_status === 'MAINTENANCE' ? 'destructive' :
                       toolData?.tool_status === 'OPERATIONAL' ? 'default' : 'secondary'
@@ -378,18 +378,18 @@ export default function ViewSystemModal({ open, toolId, onClose }: ViewSystemMod
                     </Badge>
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-gray-500">{t('systems.components.viewTool.fields.active')}</p>
+                    <p className="text-sm font-medium text-gray-500 dark:text-slate-400">{t('systems.components.viewTool.fields.active')}</p>
                     <Badge variant={toolData?.active === 'Y' ? 'default' : 'destructive'}>
                       {toolData?.active === 'Y' ? t('systems.components.common.phaseOutOptions.yes') : t('systems.components.common.phaseOutOptions.no')}
                     </Badge>
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-gray-500">{t('systems.components.viewTool.fields.client')}</p>
+                    <p className="text-sm font-medium text-gray-500 dark:text-slate-400">{t('systems.components.viewTool.fields.client')}</p>
                     <p className="text-base">{toolData?.client_name || 'N/A'}</p>
                   </div>
                   <div className="col-span-2 border-t pt-2">
-                    <p className="text-sm font-medium text-gray-500">{t('systems.components.viewTool.fields.description')}</p>
-                    <p className="text-sm text-gray-700">
+                    <p className="text-sm font-medium text-gray-500 dark:text-slate-400">{t('systems.components.viewTool.fields.description')}</p>
+                    <p className="text-sm text-gray-700 dark:text-slate-300">
                       {toolData?.tool_desc || t('systems.components.viewTool.noDescription')}
                     </p>
                   </div>
@@ -400,15 +400,15 @@ export default function ViewSystemModal({ open, toolId, onClose }: ViewSystemMod
               <TabsContent value="specifications" className="space-y-4 pt-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <p className="text-sm font-medium text-gray-500">{t('systems.components.viewTool.fields.latitude')}</p>
+                    <p className="text-sm font-medium text-gray-500 dark:text-slate-400">{t('systems.components.viewTool.fields.latitude')}</p>
                     <p className="text-base">{toolData?.tool_latitude || 'N/A'}</p>
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-gray-500">{t('systems.components.viewTool.fields.longitude')}</p>
+                    <p className="text-sm font-medium text-gray-500 dark:text-slate-400">{t('systems.components.viewTool.fields.longitude')}</p>
                     <p className="text-base">{toolData?.tool_longitude || 'N/A'}</p>
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-gray-500">{t('systems.components.common.pseudoName')}</p>
+                    <p className="text-sm font-medium text-gray-500 dark:text-slate-400">{t('systems.components.common.pseudoName')}</p>
                     <p className="text-base">{toolData?.location_pseudo_name || 'N/A'}</p>
                   </div>
                 </div>
@@ -416,7 +416,7 @@ export default function ViewSystemModal({ open, toolId, onClose }: ViewSystemMod
 
               <TabsContent value="components" className="pt-4">
                 {components.length === 0 ? (
-                  <div className="text-center py-8 text-gray-500 border rounded-lg border-dashed">
+                  <div className="text-center py-8 text-gray-500 dark:text-slate-400 border rounded-lg border-dashed">
                     {t('systems.components.viewTool.noComponents')}
                   </div>
                 ) : (() => {
@@ -432,28 +432,28 @@ export default function ViewSystemModal({ open, toolId, onClose }: ViewSystemMod
                     const children = childrenOf(component.tool_component_id);
                     return (
                       <div key={component.tool_component_id} className={isChild ? 'ml-6' : ''}>
-                        <div className={`border rounded-lg p-4 shadow-sm ${isChild ? 'border-l-4 border-l-violet-300' : ''} ${inMaintenance ? 'border-yellow-300 bg-yellow-50' : ''}`}>
+                        <div className={`border rounded-lg p-4 shadow-sm ${isChild ? 'border-l-4 border-l-violet-300' : ''} ${inMaintenance ? "border-yellow-300 bg-yellow-50 dark:border-yellow-500/40 dark:bg-yellow-500/10" : ""}`}>
                           <div className="flex justify-between items-start">
                             <div>
                               <div className="flex items-center gap-2 flex-wrap">
                                 {isChild && (
-                                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-violet-500 bg-violet-50 border border-violet-200 rounded px-1.5 py-0.5">
+                                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-violet-500 bg-violet-50 border border-violet-200 dark:bg-violet-500/15 dark:text-violet-300 dark:border-violet-500/30 rounded px-1.5 py-0.5">
                                     {t('systems.components.relations.child')}
                                   </span>
                                 )}
                                 <h4 className="font-semibold">{component.factory_model || component.component_code || `#${component.tool_component_id}`}</h4>
                                 {inMaintenance && (
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold bg-yellow-200 text-yellow-800 border border-yellow-300">
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold bg-yellow-200 text-yellow-800 border border-yellow-300 dark:bg-yellow-500/20 dark:text-yellow-300 dark:border-yellow-500/40">
                                     {t('systems.components.viewTool.inMaintenance')}
                                   </span>
                                 )}
                                 {parentIds.has(component.tool_component_id) && (
-                                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500 bg-slate-100 border border-slate-200 rounded px-1.5 py-0.5">
+                                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500 bg-slate-100 border border-slate-200 rounded px-1.5 py-0.5 dark:text-slate-400 dark:bg-[#0f1320] dark:border-white/[0.08]">
                                     {t('systems.components.relations.parent')}
                                   </span>
                                 )}
                               </div>
-                              <p className="text-sm text-gray-500">{component.component_type}</p>
+                              <p className="text-sm text-gray-500 dark:text-slate-400">{component.component_type}</p>
                             </div>
                             {!inMaintenance && (
                               <Badge variant={component.component_status === 'OPERATIONAL' ? 'default' : 'secondary'}>
@@ -462,20 +462,20 @@ export default function ViewSystemModal({ open, toolId, onClose }: ViewSystemMod
                             )}
                           </div>
                           <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
-                            <div><span className="text-gray-500">{t('systems.components.viewTool.componentFields.code')}</span> {component.component_code || component.factory_serie || '—'}</div>
-                            <div><span className="text-gray-500">{t('systems.components.viewTool.componentFields.serial')}</span> {component.component_sn || 'N/A'}</div>
+                            <div><span className="text-gray-500 dark:text-slate-400">{t('systems.components.viewTool.componentFields.code')}</span> {component.component_code || component.factory_serie || '—'}</div>
+                            <div><span className="text-gray-500 dark:text-slate-400">{t('systems.components.viewTool.componentFields.serial')}</span> {component.component_sn || 'N/A'}</div>
                           </div>
                           <div className="mt-2 grid grid-cols-3 gap-2 text-xs">
-                            <div className="bg-gray-50 rounded px-2 py-1">
-                              <p className="text-gray-400">{t('systems.components.viewTool.componentFields.sinceLastMaint')}</p>
+                            <div className="bg-gray-50 rounded px-2 py-1 dark:bg-white/[0.05]">
+                              <p className="text-gray-400 dark:text-slate-500">{t('systems.components.viewTool.componentFields.sinceLastMaint')}</p>
                               <p className="font-semibold">{Number(component.current_maintenance_hours || 0).toFixed(1)} h</p>
                             </div>
-                            <div className="bg-gray-50 rounded px-2 py-1">
-                              <p className="text-gray-400">{t('systems.components.viewTool.componentFields.days')}</p>
+                            <div className="bg-gray-50 rounded px-2 py-1 dark:bg-white/[0.05]">
+                              <p className="text-gray-400 dark:text-slate-500">{t('systems.components.viewTool.componentFields.days')}</p>
                               <p className="font-semibold">{component.current_maintenance_days ?? 0} d</p>
                             </div>
-                            <div className="bg-gray-50 rounded px-2 py-1">
-                              <p className="text-gray-400">{t('systems.components.viewTool.componentFields.flights')}</p>
+                            <div className="bg-gray-50 rounded px-2 py-1 dark:bg-white/[0.05]">
+                              <p className="text-gray-400 dark:text-slate-500">{t('systems.components.viewTool.componentFields.flights')}</p>
                               <p className="font-semibold">{component.current_maintenance_flights ?? 0}</p>
                             </div>
                           </div>
@@ -503,16 +503,16 @@ export default function ViewSystemModal({ open, toolId, onClose }: ViewSystemMod
                     {[1, 2, 3].map((i) => <Skeleton key={i} className="h-20 w-full" />)}
                   </div>
                 ) : maintenanceTickets.length === 0 ? (
-                  <div className="text-center py-8 text-gray-500 border rounded-lg border-dashed">
+                  <div className="text-center py-8 text-gray-500 dark:text-slate-400 border rounded-lg border-dashed">
                     {t('systems.components.viewTool.noMaintenance')}
                   </div>
                 ) : (
                   <div className="space-y-3">
                     {maintenanceTickets.map((ticket: any) => (
-                      <div key={ticket.ticket_id} className="border rounded-lg p-4 shadow-sm">
+                      <div key={ticket.ticket_id} className="border rounded-lg p-4 shadow-sm dark:border-white/[0.08]">
                         <div className="flex justify-between items-start mb-2">
                           <div className="flex items-center gap-2">
-                            <span className="text-sm font-semibold text-gray-700">#{ticket.ticket_id}</span>
+                            <span className="text-sm font-semibold text-gray-700 dark:text-slate-300">#{ticket.ticket_id}</span>
                             <Badge variant={
                               ticket.ticket_status === 'CLOSED' ? 'default' :
                               ticket.ticket_status === 'IN_PROGRESS' ? 'secondary' : 'outline'
@@ -526,20 +526,20 @@ export default function ViewSystemModal({ open, toolId, onClose }: ViewSystemMod
                               {ticket.ticket_priority}
                             </Badge>
                           </div>
-                          <span className="text-xs text-gray-400">
+                          <span className="text-xs text-gray-400 dark:text-slate-500">
                             {new Date(ticket.opened_at).toLocaleDateString()}
                           </span>
                         </div>
                         <div className="grid grid-cols-3 gap-2 text-sm">
-                          <div><span className="text-gray-500">{t('systems.components.viewTool.maintenanceFields.type')}</span> {ticket.ticket_type}</div>
-                          <div><span className="text-gray-500">{t('systems.components.viewTool.maintenanceFields.assigned')}</span> {ticket.assigner_name || t('systems.components.viewTool.maintenanceFields.unassigned')}</div>
+                          <div><span className="text-gray-500 dark:text-slate-400">{t('systems.components.viewTool.maintenanceFields.type')}</span> {ticket.ticket_type}</div>
+                          <div><span className="text-gray-500 dark:text-slate-400">{t('systems.components.viewTool.maintenanceFields.assigned')}</span> {ticket.assigner_name || t('systems.components.viewTool.maintenanceFields.unassigned')}</div>
                           <div>
-                            <span className="text-gray-500">{t('systems.components.viewTool.maintenanceFields.closed')}</span>{' '}
+                            <span className="text-gray-500 dark:text-slate-400">{t('systems.components.viewTool.maintenanceFields.closed')}</span>{' '}
                             {ticket.closed_at ? new Date(ticket.closed_at).toLocaleDateString() : '—'}
                           </div>
                         </div>
                         {ticket.note && (
-                          <p className="mt-2 text-xs text-gray-600 bg-gray-50 rounded p-2">{ticket.note}</p>
+                          <p className="mt-2 text-xs text-gray-600 bg-gray-50 rounded p-2 dark:bg-white/[0.05] dark:text-slate-300">{ticket.note}</p>
                         )}
                       </div>
                     ))}

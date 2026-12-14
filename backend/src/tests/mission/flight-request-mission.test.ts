@@ -155,7 +155,7 @@ describe('applyIntakeZoneCheck', () => {
       where: { request_id: 100 },
       data: expect.objectContaining({ dcc_status: 'REJECTED', zone_validated: false, deny_note: expect.stringMatching(/SYS-MI/) }),
     }));
-    expect(notifyDccDenial).toHaveBeenCalledWith(OWNER, 'EXT-1', expect.any(String), CLIENT);
+    expect(notifyDccDenial).toHaveBeenCalledWith(OWNER, 'EXT-1', expect.any(String), CLIENT, expect.objectContaining({ source: 'ZONE_CHECK', nearestSystemCode: 'SYS-MI' }));
   });
 
   it('keeps a covered request NEW and stores the matched system', async () => {
@@ -213,7 +213,7 @@ describe('linkFlightRequestToMission', () => {
     expect(prismaMock.pilot_mission.updateMany).toHaveBeenCalledWith(expect.objectContaining({
       data: expect.objectContaining({ opm_approval_status: 'APPROVED' }),
     }));
-    expect(notifyDccAcceptanceForMission).toHaveBeenCalledWith(OWNER, 5, 9);
+    expect(notifyDccAcceptanceForMission).toHaveBeenCalledWith(OWNER, 5, 9, 77);
   });
 
   it('refuses a request that is not acknowledged', async () => {

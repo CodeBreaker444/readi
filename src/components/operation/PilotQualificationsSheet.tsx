@@ -59,9 +59,9 @@ export function PilotQualificationsSheet({ open, onOpenChange, pilotId, pilotNam
 
     return (
         <Sheet open={open} onOpenChange={onOpenChange}>
-            <SheetContent className="sm:max-w-lg overflow-y-auto">
+            <SheetContent className={cn("sm:max-w-lg overflow-y-auto", isDark && "bg-slate-900 border-slate-700 text-slate-100 [&>button]:text-slate-300")}>
                 <SheetHeader>
-                    <SheetTitle>{pilotName || t('operations.newOperation.pilotQualifications.title')}</SheetTitle>
+                    <SheetTitle className={isDark ? "text-slate-100" : ""}>{pilotName || t('operations.newOperation.pilotQualifications.title')}</SheetTitle>
                 </SheetHeader>
 
                 <div className="px-4 pb-6 space-y-6">

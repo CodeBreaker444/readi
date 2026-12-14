@@ -93,13 +93,13 @@ export function ComponentFlightLogsModal({ open, onClose, componentId, component
     }
   }
 
-  const bg = isDark ? 'bg-slate-900' : 'bg-slate-50';
-  const card = isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-slate-200 shadow-sm';
-  const headerBorder = isDark ? 'border-slate-700' : 'border-slate-200';
-  const textPrimary = isDark ? 'text-white' : 'text-slate-900';
+  const bg = isDark ? 'bg-[#0a0e1a]' : 'bg-slate-50';
+  const card = isDark ? 'bg-[#0c0f1a] border-white/[0.06]' : 'bg-white border-slate-200 shadow-sm';
+  const headerBorder = isDark ? 'border-white/[0.08]' : 'border-slate-200';
+  const textPrimary = isDark ? 'text-slate-100' : 'text-slate-900';
   const textSecondary = isDark ? 'text-slate-400' : 'text-slate-500';
-  const divider = isDark ? 'divide-slate-800/60' : 'divide-slate-100';
-  const rowHover = isDark ? 'hover:bg-slate-800/50' : 'hover:bg-slate-50';
+  const divider = isDark ? 'divide-white/[0.06]' : 'divide-slate-100';
+  const rowHover = isDark ? 'hover:bg-[#0f1320]/50' : 'hover:bg-slate-50';
   const rowSelected = isDark
     ? 'bg-violet-950/40 border-l-2 border-violet-500'
     : 'bg-violet-50 border-l-2 border-violet-500';
@@ -139,18 +139,18 @@ export function ComponentFlightLogsModal({ open, onClose, componentId, component
             <div className={`flex items-center justify-center gap-6 pt-2 text-sm ${textSecondary}`}>
               {selected.flight_duration != null && (
                 <div className="text-center">
-                  <p className={`text-[10px] uppercase tracking-wide font-semibold mb-0.5 ${isDark ? 'text-slate-600' : 'text-slate-400'}`}>Duration</p>
+                  <p className={`text-[10px] uppercase tracking-wide font-semibold mb-0.5 ${isDark ? 'text-slate-400' : 'text-slate-400'}`}>Duration</p>
                   <p className="font-medium">{formatDuration(selected.flight_duration)}</p>
                 </div>
               )}
               {selected.distance_flown != null && (
                 <div className="text-center">
-                  <p className={`text-[10px] uppercase tracking-wide font-semibold mb-0.5 ${isDark ? 'text-slate-600' : 'text-slate-400'}`}>Distance</p>
+                  <p className={`text-[10px] uppercase tracking-wide font-semibold mb-0.5 ${isDark ? 'text-slate-400' : 'text-slate-400'}`}>Distance</p>
                   <p className="font-medium">{formatDistance(selected.distance_flown)}</p>
                 </div>
               )}
             </div>
-            <p className={`text-xs pt-1 ${isDark ? 'text-slate-600' : 'text-slate-400'}`}>
+            <p className={`text-xs pt-1 ${isDark ? 'text-slate-400' : 'text-slate-400'}`}>
               {selected.original_filename}
             </p>
           </div>
@@ -171,7 +171,7 @@ export function ComponentFlightLogsModal({ open, onClose, componentId, component
 
   const LogList = (
     <div className={`flex flex-col flex-1 min-h-0 rounded-xl border overflow-hidden ${card}`}>
-      <div className={`px-4 py-3 border-b shrink-0 flex items-center justify-between ${isDark ? 'border-slate-800' : 'border-slate-200'}`}>
+      <div className={`px-4 py-3 border-b shrink-0 flex items-center justify-between ${isDark ? 'border-white/[0.06]' : 'border-slate-200'}`}>
         <span className={`text-xs font-semibold uppercase tracking-widest ${textSecondary}`}>
           Flight Logs
         </span>
@@ -184,9 +184,9 @@ export function ComponentFlightLogsModal({ open, onClose, componentId, component
         {loading &&
           Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="px-4 py-3.5 space-y-2">
-              <Skeleton className={`h-3 w-2/3 ${isDark ? 'bg-slate-800' : 'bg-slate-200'}`} />
-              <Skeleton className={`h-2.5 w-1/2 ${isDark ? 'bg-slate-800' : 'bg-slate-200'}`} />
-              <Skeleton className={`h-2.5 w-3/4 ${isDark ? 'bg-slate-800' : 'bg-slate-200'}`} />
+              <Skeleton className={`h-3 w-2/3 ${isDark ? 'bg-[#0f1320]' : 'bg-slate-200'}`} />
+              <Skeleton className={`h-2.5 w-1/2 ${isDark ? 'bg-[#0f1320]' : 'bg-slate-200'}`} />
+              <Skeleton className={`h-2.5 w-3/4 ${isDark ? 'bg-[#0f1320]' : 'bg-slate-200'}`} />
             </div>
           ))}
 
@@ -247,7 +247,7 @@ export function ComponentFlightLogsModal({ open, onClose, componentId, component
                             ? 'bg-emerald-900/50 text-emerald-300'
                             : 'bg-emerald-100 text-emerald-700'
                           : isDark
-                            ? 'bg-slate-700 text-slate-400'
+                            ? 'bg-white/[0.06] text-slate-400'
                             : 'bg-slate-100 text-slate-600'
                     }`}
                   >
@@ -264,7 +264,7 @@ export function ComponentFlightLogsModal({ open, onClose, componentId, component
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
       <DialogContent
-        className={`w-full max-w-[95vw] xl:max-w-[90vw] 2xl:max-w-[85vw] h-[92vh] flex flex-col overflow-hidden p-0 ${isDark ? `${bg} border-slate-700` : bg}`}
+        className={`w-full max-w-[95vw] xl:max-w-[90vw] 2xl:max-w-[85vw] h-[92vh] flex flex-col overflow-hidden p-0 ${isDark ? `${bg} border-white/[0.08]` : bg}`}
       >
         <DialogHeader className={`px-5 sm:px-7 pt-5 pb-4 border-b shrink-0 ${headerBorder} ${isDark ? bg : 'bg-white'}`}>
           <div className="flex items-center gap-3 mr-8">
@@ -295,7 +295,7 @@ export function ComponentFlightLogsModal({ open, onClose, componentId, component
               <div className="flex flex-col flex-1 min-h-0">
                 <button
                   onClick={() => setMobileView('list')}
-                  className={`flex items-center gap-1.5 mb-3 shrink-0 text-xs font-medium w-fit ${isDark ? 'text-slate-400 hover:text-white' : 'text-slate-500 hover:text-slate-800'}`}
+                  className={`flex items-center gap-1.5 mb-3 shrink-0 text-xs font-medium w-fit ${isDark ? 'text-slate-400 hover:text-slate-100' : 'text-slate-500 hover:text-slate-800'}`}
                 >
                   <HiArrowLeft className="w-3.5 h-3.5" />
                   Back to logs

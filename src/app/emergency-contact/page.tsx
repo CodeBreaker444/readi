@@ -263,18 +263,18 @@ export default function EmergencyContactPage() {
   ]
 
   return (
-    <div className={`min-h-screen transition-colors duration-300 ${isDark ? 'bg-slate-900 text-white' : 'bg-slate-50 text-gray-900'}`}>
+    <div className={`min-h-screen transition-colors duration-300 ${isDark ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-gray-900'}`}>
 
       {/* Page header */}
       <div className={`top-0 z-10 backdrop-blur-md transition-colors ${isDark
-        ? 'bg-slate-900/80 border-b border-slate-800 text-white'
+        ? 'bg-[#0c0f1a] border-b border-slate-800 text-slate-100'
         : 'bg-white/80 border-b border-slate-200 text-slate-900 shadow-[0_1px_3px_rgba(0,0,0,0.06)]'
         } px-6 py-4`}>
         <div className="mx-auto max-w-[1800px] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="w-1 h-6 rounded-full bg-violet-600" />
             <div>
-              <h1 className={`font-semibold text-base tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
+              <h1 className={`font-semibold text-base tracking-tight ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
                 {t('erp.pageTitle')}
               </h1>
               <p className={`text-xs ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
@@ -289,7 +289,7 @@ export default function EmergencyContactPage() {
               disabled={isLoading || groupsLoading}
               variant="ghost"
               size="sm"
-              className={`h-8 gap-1.5 text-xs ${isDark ? 'text-slate-400 hover:text-white' : 'text-slate-500 hover:text-slate-900'}`}
+              className={`h-8 gap-1.5 text-xs ${isDark ? 'text-slate-400 hover:text-slate-100' : 'text-slate-500 hover:text-slate-900'}`}
             >
               <RefreshCw className={`w-3.5 h-3.5 ${(isLoading || groupsLoading) ? 'animate-spin' : ''}`} />
             </Button>
@@ -350,14 +350,14 @@ export default function EmergencyContactPage() {
                 { label: t('erp.stats.general'), value: data.filter((d) => d.type === 'GENERAL').length, color: 'text-blue-500' },
                 { label: t('erp.stats.other'), value: data.filter((d) => d.type !== 'GENERAL').length, color: 'text-emerald-500' },
               ].map((stat) => (
-                <div key={stat.label} className={`p-5 rounded-xl border transition-all ${isDark ? 'bg-slate-800 border-slate-700 shadow-xl' : 'bg-white border-slate-200 shadow-sm'}`}>
+                <div key={stat.label} className={`p-5 rounded-xl border transition-all ${isDark ? 'bg-[#0c0f1a] border-slate-800 shadow-xl' : 'bg-white border-slate-200 shadow-sm'}`}>
                   <div className="flex items-center gap-4">
-                    <div className={`p-2.5 rounded-lg ${isDark ? 'bg-slate-900' : 'bg-slate-50'}`}>
+                    <div className={`p-2.5 rounded-lg ${isDark ? 'bg-slate-950' : 'bg-slate-50'}`}>
                       <ShieldAlert className={`w-5 h-5 ${stat.color}`} />
                     </div>
                     <div>
                       <p className={`text-[10px] font-bold uppercase tracking-widest ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>{stat.label}</p>
-                      <p className={`text-2xl font-bold font-mono ${isDark ? 'text-white' : 'text-gray-900'}`}>{stat.value}</p>
+                      <p className={`text-2xl font-bold font-mono ${isDark ? 'text-slate-100' : 'text-gray-900'}`}>{stat.value}</p>
                     </div>
                   </div>
                 </div>
@@ -369,11 +369,11 @@ export default function EmergencyContactPage() {
               {t('erp.infoBanner')}
             </div>
 
-            <div className={`rounded-xl border overflow-hidden transition-all ${isDark ? 'bg-slate-800 border-slate-700 shadow-2xl' : 'bg-white border-slate-200 shadow-sm'}`}>
+            <div className={`rounded-xl border overflow-hidden transition-all ${isDark ? 'bg-[#0c0f1a] border-slate-800 shadow-2xl' : 'bg-white border-slate-200 shadow-sm'}`}>
               <Table>
-                <TableHeader className={isDark ? 'bg-slate-900/50' : 'bg-slate-50'}>
+                <TableHeader className={isDark ? 'bg-slate-950' : 'bg-slate-50'}>
                   {table.getHeaderGroups().map((headerGroup) => (
-                    <TableRow key={headerGroup.id} className={isDark ? 'border-slate-700' : 'border-slate-200'}>
+                    <TableRow key={headerGroup.id} className={isDark ? 'border-slate-800' : 'border-slate-200'}>
                       {headerGroup.headers.map((header) => (
                         <TableHead
                           key={header.id}
@@ -388,7 +388,7 @@ export default function EmergencyContactPage() {
                 <TableBody>
                   {isLoading ? (
                     Array.from({ length: 8 }).map((_, rowIndex) => (
-                      <TableRow key={`skeleton-row-${rowIndex}`} className={isDark ? 'border-slate-700' : 'border-slate-200'}>
+                      <TableRow key={`skeleton-row-${rowIndex}`} className={isDark ? 'border-slate-800' : 'border-slate-200'}>
                         {columns.map((_, cellIndex) => (
                           <TableCell key={`skeleton-cell-${cellIndex}`} className="py-4">
                             <Skeleton className={`h-4 rounded-md ${isDark ? 'bg-slate-700' : 'bg-slate-200'} ${cellIndex === 0 ? 'w-20' : cellIndex === 1 ? 'w-32' : 'w-full'}`} />
@@ -400,7 +400,7 @@ export default function EmergencyContactPage() {
                     table.getRowModel().rows.map((row) => (
                       <TableRow
                         key={row.id}
-                        className={`group transition-colors ${isDark ? 'border-slate-700 hover:bg-slate-700/30' : 'border-slate-200 hover:bg-slate-50/80'}`}
+                        className={`group transition-colors ${isDark ? 'border-slate-800 hover:bg-slate-800' : 'border-slate-200 hover:bg-slate-50/80'}`}
                       >
                         {row.getVisibleCells().map((cell) => (
                           <TableCell key={cell.id} className="py-3">
@@ -433,14 +433,14 @@ export default function EmergencyContactPage() {
                 { label: 'Active', value: groups.filter(g => g.is_active).length, color: 'text-emerald-500' },
                 { label: 'Inactive', value: groups.filter(g => !g.is_active).length, color: 'text-slate-400' },
               ].map((stat) => (
-                <div key={stat.label} className={`p-5 rounded-xl border transition-all ${isDark ? 'bg-slate-800 border-slate-700 shadow-xl' : 'bg-white border-slate-200 shadow-sm'}`}>
+                <div key={stat.label} className={`p-5 rounded-xl border transition-all ${isDark ? 'bg-[#0c0f1a] border-slate-800 shadow-xl' : 'bg-white border-slate-200 shadow-sm'}`}>
                   <div className="flex items-center gap-4">
-                    <div className={`p-2.5 rounded-lg ${isDark ? 'bg-slate-900' : 'bg-slate-50'}`}>
+                    <div className={`p-2.5 rounded-lg ${isDark ? 'bg-slate-950' : 'bg-slate-50'}`}>
                       <Layers className={`w-5 h-5 ${stat.color}`} />
                     </div>
                     <div>
                       <p className={`text-[10px] font-bold uppercase tracking-widest ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>{stat.label}</p>
-                      <p className={`text-2xl font-bold font-mono ${isDark ? 'text-white' : 'text-gray-900'}`}>{stat.value}</p>
+                      <p className={`text-2xl font-bold font-mono ${isDark ? 'text-slate-100' : 'text-gray-900'}`}>{stat.value}</p>
                     </div>
                   </div>
                 </div>
@@ -450,7 +450,7 @@ export default function EmergencyContactPage() {
             {groupsLoading ? (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                 {Array.from({ length: 3 }).map((_, i) => (
-                  <div key={i} className={`p-5 rounded-xl border ${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-200'}`}>
+                  <div key={i} className={`p-5 rounded-xl border ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-slate-200'}`}>
                     <Skeleton className={`h-5 w-2/3 mb-3 ${isDark ? 'bg-slate-700' : 'bg-slate-200'}`} />
                     <Skeleton className={`h-3 w-full mb-1.5 ${isDark ? 'bg-slate-700' : 'bg-slate-200'}`} />
                     <Skeleton className={`h-3 w-3/4 ${isDark ? 'bg-slate-700' : 'bg-slate-200'}`} />
@@ -458,10 +458,10 @@ export default function EmergencyContactPage() {
                 ))}
               </div>
             ) : groups.length === 0 ? (
-              <div className={`rounded-xl border p-12 text-center ${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-200'}`}>
+              <div className={`rounded-xl border p-12 text-center ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-slate-200'}`}>
                 <FolderOpen className="w-10 h-10 mx-auto mb-3 opacity-20" />
                 <p className={`text-sm ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>No location groups yet</p>
-                <p className={`text-xs mt-1 ${isDark ? 'text-slate-600' : 'text-slate-300'}`}>Create a group to organize contacts by location zone</p>
+                <p className={`text-xs mt-1 ${isDark ? 'text-slate-400' : 'text-slate-300'}`}>Create a group to organize contacts by location zone</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -470,7 +470,7 @@ export default function EmergencyContactPage() {
                     key={group.group_id}
                     className={cn(
                       'p-5 rounded-xl border transition-all',
-                      isDark ? 'bg-slate-800 border-slate-700 shadow-xl hover:border-slate-600' : 'bg-white border-slate-200 shadow-sm hover:border-slate-300'
+                      isDark ? 'bg-[#0c0f1a] border-slate-800 shadow-xl hover:border-slate-700' : 'bg-white border-slate-200 shadow-sm hover:border-slate-300'
                     )}
                   >
                     <div className="flex items-start justify-between gap-2 mb-3">
@@ -479,15 +479,15 @@ export default function EmergencyContactPage() {
                           <span className={cn(
                             'inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold',
                             group.is_active
-                              ? 'bg-emerald-500/10 text-emerald-600 border border-emerald-500/20'
+                              ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30'
                               : isDark
-                                ? 'bg-slate-700 text-slate-400 border border-slate-600'
+                                ? 'bg-slate-800 text-slate-400 border border-slate-700'
                                 : 'bg-slate-100 text-slate-500 border border-slate-200'
                           )}>
                             {group.is_active ? 'ACTIVE' : 'INACTIVE'}
                           </span>
                         </div>
-                        <h3 className={`font-semibold text-sm leading-snug truncate ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                        <h3 className={`font-semibold text-sm leading-snug truncate ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
                           {group.name}
                         </h3>
                       </div>
@@ -496,7 +496,7 @@ export default function EmergencyContactPage() {
                           variant="ghost"
                           size="icon"
                           onClick={() => { setEditGroup(group); setGroupDialogOpen(true) }}
-                          className={`h-7 w-7 ${isDark ? 'text-slate-400 hover:text-blue-400 hover:bg-slate-700' : 'text-slate-400 hover:text-blue-600 hover:bg-blue-50'}`}
+                          className={`h-7 w-7 ${isDark ? 'text-slate-400 hover:text-blue-400 hover:bg-slate-800' : 'text-slate-400 hover:text-blue-600 hover:bg-blue-50'}`}
                         >
                           <Pencil className="h-3.5 w-3.5" />
                         </Button>
@@ -504,7 +504,7 @@ export default function EmergencyContactPage() {
                           variant="ghost"
                           size="icon"
                           onClick={() => setDeleteGroup(group)}
-                          className={`h-7 w-7 ${isDark ? 'text-slate-400 hover:text-red-400 hover:bg-slate-700' : 'text-slate-400 hover:text-red-600 hover:bg-red-50'}`}
+                          className={`h-7 w-7 ${isDark ? 'text-slate-400 hover:text-red-400 hover:bg-slate-800' : 'text-slate-400 hover:text-red-600 hover:bg-red-50'}`}
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </Button>
@@ -517,7 +517,7 @@ export default function EmergencyContactPage() {
                       </p>
                     )}
 
-                    <div className={`flex items-center gap-3 text-xs pt-3 border-t ${isDark ? 'border-slate-700' : 'border-slate-100'}`}>
+                    <div className={`flex items-center gap-3 text-xs pt-3 border-t ${isDark ? 'border-slate-800' : 'border-slate-100'}`}>
                       <span className={`flex items-center gap-1 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
                         <MapPin className="h-3 w-3 text-violet-500" />
                         {group.locations.length} location{group.locations.length !== 1 ? 's' : ''}
@@ -534,13 +534,13 @@ export default function EmergencyContactPage() {
                           <Badge
                             key={c.id}
                             variant="outline"
-                            className={`text-[10px] py-0 ${isDark ? 'border-slate-600 text-slate-400' : 'border-slate-200 text-slate-500'}`}
+                            className={`text-[10px] py-0 ${isDark ? 'border-slate-700 text-slate-400' : 'border-slate-200 text-slate-500'}`}
                           >
                             {c.contact}
                           </Badge>
                         ))}
                         {group.contacts.length > 3 && (
-                          <Badge variant="outline" className={`text-[10px] py-0 ${isDark ? 'border-slate-600 text-slate-500' : 'border-slate-200 text-slate-400'}`}>
+                          <Badge variant="outline" className={`text-[10px] py-0 ${isDark ? 'border-slate-700 text-slate-500' : 'border-slate-200 text-slate-400'}`}>
                             +{group.contacts.length - 3} more
                           </Badge>
                         )}
@@ -575,15 +575,15 @@ export default function EmergencyContactPage() {
       />
 
       <AlertDialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
-        <AlertDialogContent className={isDark ? 'bg-slate-800 border-slate-700 text-white' : ''}>
+        <AlertDialogContent className={isDark ? 'bg-[#0c0f1a] border-slate-800 text-slate-100' : ''}>
           <AlertDialogHeader>
-            <AlertDialogTitle className={isDark ? 'text-white' : ''}>{t('erp.deleteDialog.title')}</AlertDialogTitle>
+            <AlertDialogTitle className={isDark ? 'text-slate-100' : ''}>{t('erp.deleteDialog.title')}</AlertDialogTitle>
             <AlertDialogDescription className={isDark ? 'text-slate-400' : ''}>
               {t('erp.deleteDialog.description')}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className={isDark ? 'bg-slate-700 border-slate-600 text-slate-200 hover:bg-slate-600' : ''}>
+            <AlertDialogCancel className={isDark ? 'bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700' : ''}>
               {t('common.cancel')}
             </AlertDialogCancel>
             <AlertDialogAction onClick={handleDelete} className="bg-red-600 text-white hover:bg-red-700">
@@ -594,15 +594,15 @@ export default function EmergencyContactPage() {
       </AlertDialog>
 
       <AlertDialog open={!!deleteGroup} onOpenChange={(open) => !open && setDeleteGroup(null)}>
-        <AlertDialogContent className={isDark ? 'bg-slate-800 border-slate-700 text-white' : ''}>
+        <AlertDialogContent className={isDark ? 'bg-[#0c0f1a] border-slate-800 text-slate-100' : ''}>
           <AlertDialogHeader>
-            <AlertDialogTitle className={isDark ? 'text-white' : ''}>{t('erp.locationGroup.deleteDialogTitle')}</AlertDialogTitle>
+            <AlertDialogTitle className={isDark ? 'text-slate-100' : ''}>{t('erp.locationGroup.deleteDialogTitle')}</AlertDialogTitle>
             <AlertDialogDescription className={isDark ? 'text-slate-400' : ''}>
               {t('erp.locationGroup.deleteDialogDescription', { name: deleteGroup?.name })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className={isDark ? 'bg-slate-700 border-slate-600 text-slate-200 hover:bg-slate-600' : ''}>
+            <AlertDialogCancel className={isDark ? 'bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700' : ''}>
               {t('common.cancel')}
             </AlertDialogCancel>
             <AlertDialogAction onClick={handleGroupDelete} className="bg-red-600 text-white hover:bg-red-700">

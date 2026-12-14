@@ -107,17 +107,17 @@ const onSubmit = async (data: CreateShiftInput) => {
     onClose()
   }
 
-  const inputClass = `${isDark ? 'bg-slate-700 border-slate-600 text-white placeholder:text-slate-400' : 'bg-white border-slate-300 text-slate-900'} focus:ring-2 focus:ring-blue-500`
+  const inputClass = `${isDark ? 'bg-slate-700 border-slate-600 text-slate-100 placeholder:text-slate-400' : 'bg-white border-slate-300 text-slate-900'} focus:ring-2 focus:ring-blue-500`
   const labelClass = `text-sm font-medium ${isDark ? 'text-slate-300' : 'text-slate-700'}`
   const errorClass = 'text-red-400 text-xs mt-1'
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent
-        className={`max-w-2xl max-h-[90vh] overflow-y-auto ${isDark ? 'bg-slate-800 border-slate-700 text-white' : 'bg-white border-slate-200 text-slate-900'}`}
+        className={`max-w-2xl max-h-[90vh] overflow-y-auto ${isDark ? 'bg-slate-800 border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-900'}`}
       >
         <DialogHeader>
-          <DialogTitle className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+          <DialogTitle className={`text-lg font-semibold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
             New Pilot Shift
           </DialogTitle>
         </DialogHeader>
@@ -147,7 +147,7 @@ const onSubmit = async (data: CreateShiftInput) => {
                     </SelectTrigger>
                     <SelectContent className={isDark ? 'bg-slate-700 border-slate-600' : ''}>
                       {TIME_OPTIONS.map((t) => (
-                        <SelectItem key={t} value={t} className={isDark ? 'text-white focus:bg-slate-600' : ''}>
+                        <SelectItem key={t} value={t} className={isDark ? 'text-slate-100 focus:bg-slate-600' : ''}>
                           {t.slice(0, 5)}
                         </SelectItem>
                       ))}
@@ -185,7 +185,7 @@ const onSubmit = async (data: CreateShiftInput) => {
                     </SelectTrigger>
                     <SelectContent className={isDark ? 'bg-slate-700 border-slate-600' : ''}>
                       {TIME_OPTIONS.map((t) => (
-                        <SelectItem key={t} value={t} className={isDark ? 'text-white focus:bg-slate-600' : ''}>
+                        <SelectItem key={t} value={t} className={isDark ? 'text-slate-100 focus:bg-slate-600' : ''}>
                           {t.slice(0, 5)}
                         </SelectItem>
                       ))}
@@ -212,7 +212,7 @@ const onSubmit = async (data: CreateShiftInput) => {
                     </SelectTrigger>
                     <SelectContent className={isDark ? 'bg-slate-700 border-slate-600' : ''}>
                       {(['ON_DUTY', 'STANDBY', 'OFF_DUTY', 'TRAINING'] as const).map((cat) => (
-                        <SelectItem key={cat} value={cat} className={isDark ? 'text-white focus:bg-slate-600' : ''}>
+                        <SelectItem key={cat} value={cat} className={isDark ? 'text-slate-100 focus:bg-slate-600' : ''}>
                           {cat.replace('_', ' ')}
                         </SelectItem>
                       ))}

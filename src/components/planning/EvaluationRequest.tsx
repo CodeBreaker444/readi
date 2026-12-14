@@ -111,18 +111,18 @@ const EvaluationRequest: React.FC = () => {
   const handleEditArea = (id: string) => mapDrawingRef.current?.editArea(id);
   const handleDeleteArea = (id: string) => mapDrawingRef.current?.removeArea(id);
 
-  const bg = isDark ? 'bg-gray-950' : 'bg-gray-50';
-  const cardBg = isDark ? 'bg-gray-900 border-gray-700/60' : 'bg-white border-gray-200';
+  const bg = isDark ? 'bg-slate-950' : 'bg-gray-50';
+  const cardBg = isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200';
   const headingColor = isDark ? 'text-gray-100' : 'text-gray-900';
   const subColor = isDark ? 'text-gray-400' : 'text-gray-500';
-  const dividerColor = isDark ? 'border-gray-700/60' : 'border-gray-200';
+  const dividerColor = isDark ? 'border-slate-800' : 'border-gray-200';
 
   return (
     <div className={`min-h-screen ${bg} transition-colors duration-200`}>
       <div
         className={`top-0 z-10 backdrop-blur-md transition-colors ${
           isDark
-            ? 'bg-slate-900/80 border-b border-slate-800 text-white'
+            ? 'bg-[#0c0f1a] border-b border-slate-800 text-slate-100'
             : 'bg-white/80 border-b border-slate-200 text-slate-900 shadow-[0_1px_3px_rgba(0,0,0,0.06)]'
         } px-6 py-4 mb-8`}
       >
@@ -130,7 +130,7 @@ const EvaluationRequest: React.FC = () => {
           <div className="flex items-center gap-3">
             <div className="w-1 h-6 rounded-full bg-violet-600" />
             <div>
-              <h1 className={`font-semibold text-base ${isDark ? 'text-white' : 'text-slate-900'}`}>
+              <h1 className={`font-semibold text-base ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
                 {t('planning.evaluationRequest.pageTitle')}
               </h1>
               <p className={`text-[11px] ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>

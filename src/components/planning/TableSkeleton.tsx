@@ -11,7 +11,7 @@ export const TableSkeleton = ({ columns, isDark }: { columns: number; isDark: bo
             <TableCell key={j} className="px-3 py-3">
               <Skeleton className={cn(
                 "h-4 w-full",
-                isDark ? "bg-slate-800" : "bg-slate-100"
+                isDark ? "bg-[#0c0f1a]" : "bg-slate-100"
               )} />
             </TableCell>
           ))}

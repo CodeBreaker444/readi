@@ -118,11 +118,11 @@ export default function EventLogbookPage() {
   };
 
   return (
-    <div className={cn('min-h-screen font-sans transition-colors', isDark ? 'bg-slate-950 text-white' : 'bg-slate-50 text-gray-900')}>
+    <div className={cn('min-h-screen font-sans transition-colors', isDark ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-gray-900')}>
       <div
         className={cn(
           'px-6 py-4 backdrop-blur-md',
-          isDark ? 'border-b border-slate-800 bg-slate-900/80' : 'border-b border-slate-200 bg-white/80',
+          isDark ? 'border-b border-slate-800 bg-[#0c0f1a]' : 'border-b border-slate-200 bg-white/80',
         )}
       >
         <div className="mx-auto flex max-w-[1800px] flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">

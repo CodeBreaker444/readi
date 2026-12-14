@@ -176,8 +176,8 @@ export default function DccIntegrationSettings() {
 
   const selectedClient = clients.find((c) => String(c.client_id) === clientId) ?? null;
 
-  const card  = isDark ? 'bg-slate-800/80 border-slate-700/60' : 'bg-white border-gray-200';
-  const input = isDark ? 'bg-slate-900 border-slate-600 text-slate-200 placeholder:text-slate-500' : '';
+  const card  = isDark ? 'bg-[#0f1320] border-white/[0.08]' : 'bg-white border-gray-200';
+  const input = isDark ? 'bg-[#0a0e1a] border-white/[0.08] text-slate-200 placeholder:text-slate-400' : '';
   const label = isDark ? 'text-slate-400' : 'text-gray-500';
   const th    = `px-4 py-2.5 text-left text-[10px] font-semibold uppercase tracking-wider ${isDark ? 'text-slate-500' : 'text-gray-400'}`;
   const td    = `px-4 py-3 text-xs align-top ${isDark ? 'text-slate-300' : 'text-gray-700'}`;
@@ -289,7 +289,7 @@ export default function DccIntegrationSettings() {
               <ShieldCheck className="h-4 w-4 text-emerald-500" />
             </div>
             <div>
-              <h2 className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>{t('settings.integrations.dcc.vpn.title')}</h2>
+              <h2 className={`text-sm font-semibold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>{t('settings.integrations.dcc.vpn.title')}</h2>
               <p className={`text-xs ${label}`}>{t('settings.integrations.dcc.vpn.subtitle')}</p>
             </div>
           </div>
@@ -317,7 +317,7 @@ export default function DccIntegrationSettings() {
             <Globe className="h-4 w-4 text-violet-500" />
           </div>
           <div>
-            <h2 className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>{t('settings.integrations.dcc.integrations.title')}</h2>
+            <h2 className={`text-sm font-semibold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>{t('settings.integrations.dcc.integrations.title')}</h2>
             <p className={`text-xs ${label}`}>{t('settings.integrations.dcc.integrations.subtitle')}</p>
           </div>
         </div>
@@ -329,7 +329,7 @@ export default function DccIntegrationSettings() {
             </p>
             <p className={`text-xs ${label}`}>{t('settings.integrations.dcc.integrations.keyRevealHint')}</p>
             <div className="flex items-center gap-2">
-              <code className={`flex-1 break-all rounded px-2 py-1.5 text-xs ${isDark ? 'bg-slate-900 text-slate-200' : 'bg-white text-slate-800'}`}>{revealedKey.key}</code>
+              <code className={`flex-1 break-all rounded px-2 py-1.5 text-xs ${isDark ? 'bg-[#0a0e1a] text-slate-200' : 'bg-white text-slate-800'}`}>{revealedKey.key}</code>
               <Button
                 size="sm"
                 variant="outline"
@@ -353,7 +353,7 @@ export default function DccIntegrationSettings() {
                 <PopoverTrigger asChild>
                   <button
                     type="button"
-                    className={`flex h-9 w-full items-center justify-between gap-2 rounded-md border px-2.5 text-xs ${isDark ? 'bg-slate-900 border-slate-600 text-slate-200' : 'bg-white border-gray-200'}`}
+                    className={`flex h-9 w-full items-center justify-between gap-2 rounded-md border px-2.5 text-xs ${isDark ? 'bg-[#0a0e1a] border-white/[0.08] text-slate-200' : 'bg-white border-gray-200'}`}
                   >
                     <span className={`truncate ${selectedClient ? '' : isDark ? 'text-slate-500' : 'text-gray-400'}`}>
                       {selectedClient ? selectedClient.client_name : t('settings.integrations.dcc.integrations.selectClient')}
@@ -361,7 +361,7 @@ export default function DccIntegrationSettings() {
                     <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-60" />
                   </button>
                 </PopoverTrigger>
-                <PopoverContent align="start" className="w-[280px] p-0">
+                <PopoverContent align="start" className={`w-[280px] p-0 ${isDark ? "bg-[#0f1320] border-white/[0.08] text-slate-200" : ""}`}>
                   <Command>
                     <CommandInput placeholder={t('settings.integrations.dcc.integrations.searchClients')} />
                     <CommandList className="max-h-64">
@@ -401,7 +401,7 @@ export default function DccIntegrationSettings() {
                 <SelectTrigger className={`h-9 w-full text-xs ${input}`}>
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className={isDark ? "bg-[#0f1320] border-white/[0.08] text-slate-200" : ""}>
                   {SCOPES.map((s) => (
                     <SelectItem key={s} value={s} className="text-xs">{t(`settings.integrations.dcc.integrations.scope.${s}`)}</SelectItem>
                   ))}
@@ -441,7 +441,7 @@ export default function DccIntegrationSettings() {
         {loadingIntegrations ? (
           <div className="space-y-2" aria-busy="true">
             {[0, 1, 2].map((n) => (
-              <div key={n} className={`flex flex-wrap items-center gap-3 rounded-lg border px-3 py-2 ${isDark ? 'border-slate-700' : 'border-gray-200'}`}>
+              <div key={n} className={`flex flex-wrap items-center gap-3 rounded-lg border px-3 py-2 ${isDark ? 'border-white/[0.08]' : 'border-gray-200'}`}>
                 <div className="w-40 shrink-0 space-y-1.5">
                   <Skeleton className="h-3.5 w-28" />
                   <Skeleton className="h-4 w-14 rounded-full" />
@@ -460,13 +460,13 @@ export default function DccIntegrationSettings() {
             ))}
           </div>
         ) : integrations.length === 0 ? (
-          <p className={`rounded-lg border border-dashed px-3 py-4 text-center text-xs ${isDark ? 'border-slate-700' : 'border-gray-200'} ${label}`}>
+          <p className={`rounded-lg border border-dashed px-3 py-4 text-center text-xs ${isDark ? 'border-white/[0.08]' : 'border-gray-200'} ${label}`}>
             {t('settings.integrations.dcc.integrations.empty')}
           </p>
         ) : (
           <div className="space-y-2">
             {pagedIntegrations.map((i) => (
-              <div key={i.fk_client_id} className={`flex flex-wrap items-center gap-3 rounded-lg border px-3 py-2 ${isDark ? 'border-slate-700' : 'border-gray-200'}`}>
+              <div key={i.fk_client_id} className={`flex flex-wrap items-center gap-3 rounded-lg border px-3 py-2 ${isDark ? 'border-white/[0.08]' : 'border-gray-200'}`}>
                 <div className="w-40 shrink-0 space-y-1">
                   <span className={`block text-xs font-medium truncate ${isDark ? 'text-slate-200' : 'text-gray-800'}`}>{i.client_name}</span>
                   <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold ${SCOPE_BADGE[i.mission_scope ?? 'ALL']}`}>
@@ -528,17 +528,17 @@ export default function DccIntegrationSettings() {
       {/* Callbacks that failed or are waiting for an automatic retry */}
       <div className={`rounded-xl border p-6 space-y-3 ${card}`}>
         <div>
-          <h2 className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>{t('settings.integrations.dcc.callbacks.title')}</h2>
+          <h2 className={`text-sm font-semibold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>{t('settings.integrations.dcc.callbacks.title')}</h2>
           <p className={`text-xs ${label}`}>{t('settings.integrations.dcc.callbacks.subtitle')}</p>
         </div>
         <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
           {outbox.length === 0 && (
-            <p className={`rounded-lg border border-dashed px-3 py-4 text-center text-xs ${isDark ? 'border-slate-700' : 'border-gray-200'} ${label}`}>
+            <p className={`rounded-lg border border-dashed px-3 py-4 text-center text-xs ${isDark ? 'border-white/[0.08]' : 'border-gray-200'} ${label}`}>
               {t('settings.integrations.dcc.callbacks.empty')}
             </p>
           )}
           {outbox.map((o) => (
-            <div key={o.id} className={`flex items-center gap-3 rounded-lg border px-3 py-2 ${isDark ? 'border-slate-700' : 'border-gray-200'}`}>
+            <div key={o.id} className={`flex items-center gap-3 rounded-lg border px-3 py-2 ${isDark ? 'border-white/[0.08]' : 'border-gray-200'}`}>
               <div className="flex-1 min-w-0 space-y-0.5">
                 <code className={`block text-[11px] break-all ${isDark ? 'text-violet-400' : 'text-violet-600'}`}>{o.path}</code>
                 <p className={`text-[11px] ${label}`}>
@@ -573,10 +573,10 @@ export default function DccIntegrationSettings() {
           type="button"
           aria-expanded={endpointsOpen}
           onClick={() => setEndpointsOpen((o) => !o)}
-          className={`flex w-full items-center justify-between gap-3 px-5 py-3.5 text-left ${endpointsOpen ? 'border-b' : ''} ${isDark ? 'border-slate-700/60 bg-slate-800/60' : 'border-gray-100 bg-gray-50/80'}`}
+          className={`flex w-full items-center justify-between gap-3 px-5 py-3.5 text-left ${endpointsOpen ? 'border-b' : ''} ${isDark ? 'border-white/[0.08] bg-[#0f1320]' : 'border-gray-100 bg-gray-50/80'}`}
         >
           <div>
-            <h2 className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+            <h2 className={`text-sm font-semibold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
               {t('settings.integrations.dcc.statusEndpoints')}
             </h2>
             <p className={`text-xs mt-0.5 ${label}`}>
@@ -589,16 +589,16 @@ export default function DccIntegrationSettings() {
         {endpointsOpen && (
         <div className="overflow-x-auto">
           <table className="w-full">
-            <thead className={isDark ? 'bg-slate-700/40' : 'bg-gray-50/80'}>
+            <thead className={isDark ? 'bg-white/[0.06]' : 'bg-gray-50/80'}>
               <tr>
                 {tableHeaders.map((h) => (
                   <th key={h} className={th}>{h}</th>
                 ))}
               </tr>
             </thead>
-            <tbody className={`divide-y ${isDark ? 'divide-slate-700/40' : 'divide-gray-100'}`}>
+            <tbody className={`divide-y ${isDark ? 'divide-white/[0.08]' : 'divide-gray-100'}`}>
               {ENDPOINTS.map((ep) => (
-                <tr key={ep.path} className={isDark ? 'hover:bg-slate-700/20' : 'hover:bg-gray-50/60'}>
+                <tr key={ep.path} className={isDark ? 'hover:bg-white/[0.06]' : 'hover:bg-gray-50/60'}>
                   <td className={td}>
                     <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold ${METHOD_COLOR[ep.method] ?? ''}`}>
                       {ep.method}
@@ -659,7 +659,7 @@ export default function DccIntegrationSettings() {
         )}
       </div>
       <AlertDialog open={pendingAction !== null} onOpenChange={(open) => { if (!open) setPendingAction(null); }}>
-        <AlertDialogContent>
+        <AlertDialogContent className={isDark ? "bg-[#0f1320] border-white/[0.08] text-slate-200" : ""}>
           <AlertDialogHeader>
             <AlertDialogTitle>
               {t(pendingAction?.type === 'delete' ? 'settings.integrations.dcc.integrations.deleteTitle' : 'settings.integrations.dcc.integrations.rotateTitle')}

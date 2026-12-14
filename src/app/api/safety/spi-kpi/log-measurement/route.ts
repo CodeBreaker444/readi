@@ -1,6 +1,6 @@
-import { logSpiKpiMeasurement } from '@/backend/services/safetyManagement/spi-kpi-service'
+import { logSpiKpiMeasurement, SpiKpiError } from '@/backend/services/safetyManagement/spi-kpi-service'
 import { requireFeatureAccess, requirePermission } from '@/lib/auth/api-auth'
-import { internalError, zodError } from '@/lib/api-error'
+import { apiError, internalError, zodError } from '@/lib/api-error'
 import { E } from '@/lib/error-codes'
 import { NextRequest, NextResponse } from 'next/server'
 import z from 'zod'
@@ -33,6 +33,9 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ code: 1, data }, { status: 201 })
   } catch (err) {
+    if (err instanceof SpiKpiError) {
+      return err.kind === 'NOT_FOUND' ? apiError(E.NF021, 404) : apiError(E.BL001, 409)
+    }
     return internalError(E.SV001, err)
   }
 }

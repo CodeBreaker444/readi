@@ -327,23 +327,23 @@ export default function TrainingCoursesPage() {
   }, [users, userSearch]);
 
 
-  const cardBg = isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-200';
-  const textPrimary = isDark ? 'text-white' : 'text-slate-900';
+  const cardBg = isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200';
+  const textPrimary = isDark ? 'text-slate-100' : 'text-slate-900';
   const textMuted = isDark ? 'text-slate-500' : 'text-slate-400';
   const inputCls = isDark
-    ? 'bg-slate-900 border-slate-700 text-slate-200 placeholder:text-slate-600 focus:border-violet-500/50'
+    ? 'bg-slate-950 border-slate-700 text-slate-200 placeholder:text-slate-400 focus:border-violet-500/50'
     : 'bg-gray-50 border-gray-200 text-gray-900 placeholder-gray-400 focus:border-violet-400';
-  const selectCls = isDark ? 'bg-slate-900 border-slate-700 text-slate-200' : 'bg-gray-50 border-gray-200';
-  const borderMuted = isDark ? 'border-slate-700' : 'border-gray-100';
+  const selectCls = isDark ? 'bg-slate-950 border-slate-700 text-slate-200' : 'bg-gray-50 border-gray-200';
+  const borderMuted = isDark ? 'border-slate-800' : 'border-gray-100';
   const btnOutline = isDark
-    ? 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white'
+    ? 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-slate-100'
     : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50';
 
   return (
-    <div className={`min-h-screen ${isDark ? 'bg-slate-900' : 'bg-gray-50'}`}>
+    <div className={`min-h-screen ${isDark ? 'bg-slate-950' : 'bg-gray-50'}`}>
 
       <div className={`top-0 z-10 backdrop-blur-md transition-colors ${isDark
-        ? 'bg-slate-900/80 border-b border-slate-800'
+        ? 'bg-[#0c0f1a] border-b border-slate-800'
         : 'bg-white/80 border-b border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.06)]'
         } px-3 sm:px-6 py-4`}>
         <div className="mx-auto max-w-[1800px] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
@@ -469,13 +469,13 @@ export default function TrainingCoursesPage() {
 
           <div className="overflow-x-auto">
               <Table>
-                <TableHeader className={isDark ? 'bg-slate-900/40' : 'bg-slate-50'}>
+                <TableHeader className={isDark ? 'bg-slate-900' : 'bg-slate-50'}>
                   {table.getHeaderGroups().map((hg) => (
                     <TableRow key={hg.id} className={`${borderMuted} hover:bg-transparent`}>
                       {hg.headers.map((header) => (
                         <TableHead
                           key={header.id}
-                          className={`text-[11px] font-bold uppercase tracking-wider ${textMuted}`}
+                          className={`px-2.5 py-2.5 text-left text-[10px] font-semibold uppercase tracking-wider ${isDark ? 'text-slate-500' : 'text-gray-400'}`}
                           style={{ width: header.getSize() !== 150 ? header.getSize() : undefined }}
                         >
                           {flexRender(header.column.columnDef.header, header.getContext())}
@@ -491,7 +491,7 @@ export default function TrainingCoursesPage() {
                       <TableRow key={i} className={borderMuted}>
                         {columns.map((_, j) => (
                           <TableCell key={j}>
-                            <div className={`h-3 rounded animate-pulse ${isDark ? 'bg-slate-700' : 'bg-gray-100'}`} />
+                            <div className={`h-3 rounded animate-pulse ${isDark ? 'bg-slate-800' : 'bg-gray-100'}`} />
                           </TableCell>
                         ))}
                       </TableRow>
@@ -499,7 +499,7 @@ export default function TrainingCoursesPage() {
                   ) : table.getRowModel().rows.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={columns.length} className="py-20 text-center">
-                        <BookOpen size={32} className={`mx-auto mb-3 ${isDark ? 'text-slate-700' : 'text-gray-300'}`} />
+                        <BookOpen size={32} className={`mx-auto mb-3 ${isDark ? 'text-slate-400' : 'text-gray-300'}`} />
                         <p className={`text-sm ${textMuted}`}>{t('training.courses.noRecords')}</p>
                       </TableCell>
                     </TableRow>
@@ -507,10 +507,10 @@ export default function TrainingCoursesPage() {
                     table.getRowModel().rows.map((row) => (
                       <TableRow
                         key={row.id}
-                        className={`border-b transition-colors ${borderMuted} ${isDark ? 'hover:bg-slate-700/50' : 'hover:bg-gray-50'}`}
+                        className={`border-b transition-colors ${borderMuted} ${isDark ? 'hover:bg-slate-700/20' : 'hover:bg-gray-50'}`}
                       >
                         {row.getVisibleCells().map((cell) => (
-                          <TableCell key={cell.id}>
+                          <TableCell key={cell.id} className={`px-2.5 py-3 text-xs ${isDark ? 'text-slate-300' : 'text-gray-700'}`}>
                             {flexRender(cell.column.columnDef.cell, cell.getContext())}
                           </TableCell>
                         ))}
@@ -527,14 +527,14 @@ export default function TrainingCoursesPage() {
 
 
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60">
-          <div className={`w-[95vw] sm:w-full max-w-3xl max-h-[95vh] sm:max-h-[90vh] flex flex-col rounded-md border shadow-2xl ${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-200'}`}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-sm">
+          <div className={`w-[95vw] sm:w-full max-w-3xl max-h-[95vh] sm:max-h-[90vh] flex flex-col rounded-md border shadow-2xl overflow-hidden ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200'}`}>
 
             <div className={`flex items-center justify-between px-4 sm:px-6 py-4 border-b shrink-0 ${borderMuted}`}>
               <h2 className={`text-sm font-semibold ${textPrimary}`}>
                 {form.attendance_id ? t('training.courses.editRecord') : t('training.courses.newRecord')}
               </h2>
-              <Button variant="ghost" size="icon" onClick={() => setModalOpen(false)} className={`h-7 w-7 ${isDark ? 'text-slate-400 hover:bg-slate-700 hover:text-white' : 'text-gray-400 hover:bg-gray-100'}`}>
+              <Button variant="ghost" size="icon" onClick={() => setModalOpen(false)} className={`h-7 w-7 ${isDark ? 'text-slate-400 hover:bg-slate-700 hover:text-slate-100' : 'text-gray-400 hover:bg-gray-100'}`}>
                 <X size={15} />
               </Button>
             </div>
@@ -687,7 +687,7 @@ export default function TrainingCoursesPage() {
 
       {viewTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-          <div className={`w-full max-w-3xl rounded-2xl border shadow-2xl flex flex-col max-h-[85vh] ${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-200'}`}>
+          <div className={`w-full max-w-3xl rounded-md border shadow-2xl flex flex-col h-[80vh] overflow-hidden ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200'}`}>
 
             <div className={`flex items-center justify-between px-6 py-4 border-b ${borderMuted}`}>
               <div className="flex items-center gap-2.5">
@@ -697,21 +697,21 @@ export default function TrainingCoursesPage() {
                   <p className={`text-[11px] mt-0.5 ${textMuted}`}>{viewTarget.user_name ?? `User #${viewTarget.fk_user_id}`}</p>
                 </div>
               </div>
-              <Button variant="ghost" size="icon" onClick={() => setViewTarget(null)} className={`h-7 w-7 ${isDark ? 'text-slate-400 hover:bg-slate-700 hover:text-white' : 'text-gray-400 hover:bg-gray-100'}`}>
+              <Button variant="ghost" size="icon" onClick={() => setViewTarget(null)} className={`h-7 w-7 ${isDark ? 'text-slate-400 hover:bg-slate-700 hover:text-slate-100' : 'text-gray-400 hover:bg-gray-100'}`}>
                 <X size={15} />
               </Button>
             </div>
 
-            <div className="px-6 py-5 overflow-y-auto space-y-5">
+            <div className="px-6 py-5 flex-1 min-h-0 overflow-y-auto space-y-5">
               {viewLoading ? (
-                <div className="space-y-3 py-4">
-                  {[1, 2, 3].map((n) => (
-                    <div key={n} className={`h-3 rounded animate-pulse ${isDark ? 'bg-slate-700' : 'bg-gray-100'}`} />
+                <div className="space-y-3">
+                  {[1, 2, 3, 4, 5, 6].map((n) => (
+                    <div key={n} className={`h-10 animate-pulse ${isDark ? 'bg-slate-800' : 'bg-gray-100'}`} />
                   ))}
                 </div>
               ) : viewCurriculum.length === 0 ? (
                 <div className="text-center py-12">
-                  <GraduationCap size={32} className={`mx-auto mb-3 ${isDark ? 'text-slate-700' : 'text-gray-300'}`} />
+                  <GraduationCap size={32} className={`mx-auto mb-3 ${isDark ? 'text-slate-400' : 'text-gray-300'}`} />
                   <p className={`text-sm ${textMuted}`}>{t('training.courses.noUserRecords')}</p>
                 </div>
               ) : (
@@ -722,7 +722,7 @@ export default function TrainingCoursesPage() {
                         <CheckCircle2 size={13} className="text-emerald-500" />
                         <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-500">{t('training.courses.active')}</p>
                       </div>
-                      <div className={`rounded-xl border overflow-hidden ${borderMuted}`}>
+                      <div className={`rounded-md border overflow-hidden ${borderMuted}`}>
                         <Table>
                           <TableHeader>
                             <TableRow className={`${isDark ? 'bg-slate-900/40 border-slate-700' : 'bg-slate-50 border-gray-100'}`}>
@@ -743,7 +743,7 @@ export default function TrainingCoursesPage() {
                                     <Badge variant="outline" className={`text-[10px] font-bold ${r.certificate_type === 'QUALIFICATION' ? 'bg-amber-500/10 text-amber-500 border-amber-500/20' : 'bg-teal-500/10 text-teal-500 border-teal-500/20'}`}>
                                       {r.certificate_type === 'PARTICIPATION' ? t('training.courses.participation') : r.certificate_type === 'QUALIFICATION' ? t('training.courses.qualification') : r.certificate_type}
                                     </Badge>
-                                  ) : <span className={`text-[11px] ${isDark ? 'text-slate-600' : 'text-gray-300'}`}>—</span>}
+                                  ) : <span className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-gray-300'}`}>—</span>}
                                 </TableCell>
                                 <TableCell className={`text-xs ${textMuted}`}>{fmtCurrDate(r.completion_date)}</TableCell>
                                 <TableCell className={`text-xs ${textMuted}`}>{fmtCurrDate(r.expiry_date)}</TableCell>
@@ -764,7 +764,7 @@ export default function TrainingCoursesPage() {
                         <Clock size={13} className={textMuted} />
                         <p className={`text-[10px] font-bold uppercase tracking-wider ${textMuted}`}>{t('training.courses.history')}</p>
                       </div>
-                      <div className={`rounded-xl border overflow-hidden opacity-60 ${borderMuted}`}>
+                      <div className={`rounded-md border overflow-hidden opacity-60 ${borderMuted}`}>
                         <Table>
                           <TableHeader>
                             <TableRow className={`${isDark ? 'bg-slate-900/40 border-slate-700' : 'bg-slate-50 border-gray-100'}`}>
@@ -785,7 +785,7 @@ export default function TrainingCoursesPage() {
                                     <Badge variant="outline" className={`text-[10px] font-bold ${r.certificate_type === 'QUALIFICATION' ? 'bg-amber-500/10 text-amber-500 border-amber-500/20' : 'bg-teal-500/10 text-teal-500 border-teal-500/20'}`}>
                                       {r.certificate_type === 'PARTICIPATION' ? t('training.courses.participation') : r.certificate_type === 'QUALIFICATION' ? t('training.courses.qualification') : r.certificate_type}
                                     </Badge>
-                                  ) : <span className={`text-[11px] ${isDark ? 'text-slate-600' : 'text-gray-300'}`}>—</span>}
+                                  ) : <span className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-gray-300'}`}>—</span>}
                                 </TableCell>
                                 <TableCell className={`text-xs ${textMuted}`}>{fmtCurrDate(r.completion_date)}</TableCell>
                                 <TableCell className="text-xs text-rose-400 font-medium">{fmtCurrDate(r.expiry_date)}</TableCell>
@@ -813,28 +813,28 @@ export default function TrainingCoursesPage() {
       )}
 
       <Dialog open={!!deleteTarget} onOpenChange={(open) => { if (!open) setDeleteTarget(null); }}>
-        <DialogContent className={`max-w-md ${isDark ? 'bg-slate-800 border-slate-700' : ''}`}>
-          <DialogHeader>
-            <DialogTitle className={`flex items-center gap-2 ${isDark ? 'text-white' : ''}`}>
+        <DialogContent className={`max-w-md rounded-md gap-0 p-0 overflow-hidden ${isDark ? 'bg-[#0c0f1a] border-slate-800' : ''}`}>
+          <DialogHeader className={`px-6 py-4 border-b ${borderMuted}`}>
+            <DialogTitle className={`flex items-center gap-2 text-sm font-semibold ${textPrimary}`}>
               <AlertTriangle className="h-5 w-5 text-red-500" />
               {t('training.courses.deleteRecord')}
             </DialogTitle>
           </DialogHeader>
 
           {deleteTarget && (
-            <div className="space-y-3 py-1">
+            <div className="space-y-3 px-6 py-5">
               <p className={`text-sm ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
                 <span className="font-semibold">{deleteTarget.user_name ?? t('training.courses.thisUser')}</span> — {deleteTarget.training_name}
               </p>
-              <div className={`rounded-lg p-3 text-sm ${isDark ? 'bg-red-950/40 text-red-300 border border-red-800/50' : 'bg-red-50 text-red-800 border border-red-200'}`}>
+              <div className={`rounded-md p-3 text-sm ${isDark ? 'bg-red-950/40 text-red-300 border border-red-800/50' : 'bg-red-50 text-red-800 border border-red-200'}`}>
                 {t('training.courses.deleteMessage', { userName: deleteTarget.user_name ?? t('training.courses.thisUser'), trainingName: deleteTarget.training_name })}
               </div>
             </div>
           )}
 
-          <DialogFooter className="gap-2">
+          <DialogFooter className={`gap-2 px-6 py-4 border-t ${borderMuted}`}>
             <Button variant="outline" onClick={() => setDeleteTarget(null)}
-              className={isDark ? 'border-slate-600 text-slate-300 hover:bg-slate-700' : ''}>
+              className={isDark ? 'border-slate-700 text-slate-300 hover:bg-slate-700' : ''}>
               {t('training.courses.cancel')}
             </Button>
             <Button variant="destructive" disabled={deleting} onClick={handleDelete}>

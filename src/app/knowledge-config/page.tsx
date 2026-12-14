@@ -22,7 +22,7 @@ interface DocumentRecord {
 function DocumentListSkeleton({ isDark }: { isDark: boolean }) {
     const bg = isDark ? 'bg-slate-800' : '';
     return (
-        <div className={`divide-y ${isDark ? 'divide-slate-700/50' : 'divide-gray-100'}`}>
+        <div className={`divide-y ${isDark ? 'divide-slate-800' : 'divide-gray-100'}`}>
             {Array.from({ length: 4 }).map((_, i) => (
                 <div key={i} className="p-5 space-y-3">
                     <div className="flex items-start justify-between gap-3">
@@ -180,9 +180,9 @@ export default function KnowledgeConfigPage() {
 
     if (isAuthorized === null) {
         return (
-            <div className={`min-h-screen ${isDark ? 'bg-slate-950' : 'bg-gray-50'}`}>
+            <div className={`flow-root min-h-screen ${isDark ? 'bg-slate-950' : 'bg-gray-50'}`}>
                 {/* Header skeleton */}
-                <div className={`border-b px-6 py-4 ${isDark ? 'bg-slate-900/80 border-slate-700/60' : 'bg-white/80 border-gray-200'}`}>
+                <div className={`border-b px-6 py-4 ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white/80 border-gray-200'}`}>
                     <div className="flex items-center gap-4">
                         <Skeleton className={`w-8 h-8 rounded-lg ${isDark ? 'bg-slate-800' : ''}`} />
                         <div className="flex-1 space-y-1.5">
@@ -195,14 +195,14 @@ export default function KnowledgeConfigPage() {
                 {/* Content skeleton */}
                 <main className="px-6 py-8">
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                        <div className={`rounded-2xl border p-5 space-y-4 ${isDark ? 'bg-slate-900 border-slate-700/60' : 'bg-white border-gray-200'}`}>
+                        <div className={`rounded-2xl border p-5 space-y-4 ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200'}`}>
                             <Skeleton className={`h-3 w-36 rounded-md ${isDark ? 'bg-slate-800' : ''}`} />
                             <Skeleton className={`h-32 w-full rounded-xl ${isDark ? 'bg-slate-800' : ''}`} />
                             <Skeleton className={`h-20 w-full rounded-xl ${isDark ? 'bg-slate-800' : ''}`} />
                             <Skeleton className={`h-16 w-full rounded-xl ${isDark ? 'bg-slate-800' : ''}`} />
                         </div>
-                        <div className={`lg:col-span-2 rounded-2xl border overflow-hidden ${isDark ? 'bg-slate-900 border-slate-700/60' : 'bg-white border-gray-200'}`}>
-                            <div className={`flex items-center justify-between px-5 py-4 border-b ${isDark ? 'border-slate-700/60' : 'border-gray-100'}`}>
+                        <div className={`lg:col-span-2 rounded-2xl border overflow-hidden ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200'}`}>
+                            <div className={`flex items-center justify-between px-5 py-4 border-b ${isDark ? 'border-slate-800' : 'border-gray-100'}`}>
                                 <Skeleton className={`h-3 w-28 rounded-md ${isDark ? 'bg-slate-800' : ''}`} />
                                 <Skeleton className={`h-7 w-48 rounded-lg ${isDark ? 'bg-slate-800' : ''}`} />
                             </div>
@@ -216,7 +216,7 @@ export default function KnowledgeConfigPage() {
 
     if (!isAuthorized) {
         return (
-            <div className={`min-h-screen flex flex-col items-center justify-center gap-6 ${isDark ? 'bg-slate-950 text-white' : 'bg-gray-50 text-gray-900'}`}>
+            <div className={`min-h-screen flex flex-col items-center justify-center gap-6 ${isDark ? 'bg-slate-950 text-slate-100' : 'bg-gray-50 text-gray-900'}`}>
                 <div className={`p-4 rounded-2xl ${isDark ? 'bg-red-500/10 ring-1 ring-red-500/30' : 'bg-red-50 ring-1 ring-red-200'}`}>
                     <AlertCircle className="w-10 h-10 text-red-400" />
                 </div>
@@ -228,7 +228,7 @@ export default function KnowledgeConfigPage() {
                 </div>
                 <button
                     onClick={() => router.back()}
-                    className={`px-5 py-2.5 cursor-pointer rounded-xl text-sm font-semibold transition-colors ${isDark ? 'bg-slate-800 hover:bg-slate-700 text-white' : 'bg-white hover:bg-gray-100 text-gray-800 border border-gray-200'}`}
+                    className={`px-5 py-2.5 cursor-pointer rounded-xl text-sm font-semibold transition-colors ${isDark ? 'bg-[#0c0f1a] hover:bg-slate-800 text-slate-100' : 'bg-white hover:bg-gray-100 text-gray-800 border border-gray-200'}`}
                 >
                     {t('knowledge.goBack')}
                 </button>
@@ -237,23 +237,23 @@ export default function KnowledgeConfigPage() {
     }
 
     return (
-        <div className={`min-h-screen ${isDark ? 'bg-slate-950' : 'bg-gray-50'}`}>
-            <div className={`border-b px-6 py-4 ${isDark ? 'bg-slate-900/80 border-slate-700/60 backdrop-blur' : 'bg-white/80 border-gray-200 backdrop-blur'}`}>
+        <div className={`flow-root min-h-screen ${isDark ? 'bg-slate-950' : 'bg-gray-50'}`}>
+            <div className={`border-b px-6 py-4 ${isDark ? 'bg-[#0c0f1a] border-slate-800 backdrop-blur' : 'bg-white/80 border-gray-200 backdrop-blur'}`}>
                 <div className="flex items-center gap-4">
                     <button
                         onClick={() => router.back()}
-                        className={`p-2 cursor-pointer rounded-lg transition-colors ${isDark ? 'hover:bg-slate-700 text-slate-400 hover:text-white' : 'hover:bg-gray-100 text-gray-500 hover:text-gray-900'}`}
+                        className={`p-2 cursor-pointer rounded-lg transition-colors ${isDark ? 'hover:bg-slate-800 text-slate-400 hover:text-slate-100' : 'hover:bg-gray-100 text-gray-500 hover:text-gray-900'}`}
                     >
                         <ArrowLeft size={18} />
                     </button>
                     <div className="flex-1 min-w-0">
-                        <h1 className={`font-semibold text-sm tracking-tight leading-tight ${isDark ? 'text-white' : 'text-gray-900'}`}>{t('knowledge.title')}</h1>
+                        <h1 className={`font-semibold text-sm tracking-tight leading-tight ${isDark ? 'text-slate-100' : 'text-gray-900'}`}>{t('knowledge.title')}</h1>
                         <p className={`text-xs ${isDark ? 'text-slate-500' : 'text-gray-400'}`}>{t('knowledge.subtitle')}</p>
                     </div>
 
                     <div className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-semibold ${limitReached
                         ? (isDark ? 'bg-red-500/10 border-red-500/30 text-red-400' : 'bg-red-50 border-red-200 text-red-600')
-                        : (isDark ? 'bg-slate-800 border-slate-700 text-slate-400' : 'bg-white border-gray-200 text-gray-500')}`}>
+                        : (isDark ? 'bg-[#0c0f1a] border-slate-800 text-slate-400' : 'bg-white border-gray-200 text-gray-500')}`}>
                         <HardDrive size={13} />
                         <span>{t('knowledge.filesCount', { total: totalFiles, max: MAX_PDF_FILES })}</span>
                     </div>
@@ -265,7 +265,7 @@ export default function KnowledgeConfigPage() {
 
                     {/* Left: upload panel */}
                     <div className="space-y-4">
-                        <div className={`rounded-2xl border p-5 ${isDark ? 'bg-slate-900 border-slate-700/60' : 'bg-white border-gray-200'}`}>
+                        <div className={`rounded-2xl border p-5 ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200'}`}>
                             <h2 className={`text-xs font-bold uppercase tracking-wider mb-4 flex items-center gap-2 ${isDark ? 'text-slate-400' : 'text-gray-500'}`}>
                                 <Upload size={13} /> {t('knowledge.ingestNewDocument')}
                             </h2>
@@ -274,7 +274,7 @@ export default function KnowledgeConfigPage() {
                                 ? 'opacity-40 pointer-events-none border-red-400/30'
                                 : isUploading
                                     ? 'pointer-events-none opacity-60'
-                                    : (isDark ? 'border-slate-700 hover:border-violet-500/50 hover:bg-violet-500/5' : 'border-gray-200 hover:border-violet-400/50 hover:bg-violet-50/50')
+                                    : (isDark ? 'border-slate-800 hover:border-violet-500/50 hover:bg-violet-500/5' : 'border-gray-200 hover:border-violet-400/50 hover:bg-violet-50/50')
                             }`}>
                                 <input type="file" className="hidden" accept=".pdf,.txt" onChange={handleFileUpload} disabled={limitReached} />
                                 <Upload size={22} className={`mx-auto mb-3 ${isDark ? 'text-slate-500' : 'text-gray-400'}`} />
@@ -317,7 +317,7 @@ export default function KnowledgeConfigPage() {
                                 <p>{t('knowledge.adminOnly')}</p>
                             </div>
 
-                            <div className={`mt-3 p-3 rounded-xl border text-xs space-y-1 ${isDark ? 'bg-slate-800/50 border-slate-700/50 text-slate-400' : 'bg-gray-50 border-gray-100 text-gray-500'}`}>
+                            <div className={`mt-3 p-3 rounded-xl border text-xs space-y-1 ${isDark ? 'bg-slate-950 border-slate-800 text-slate-400' : 'bg-gray-50 border-gray-100 text-gray-500'}`}>
                                 <p className={`font-bold uppercase tracking-wider text-[9px] mb-1.5 ${isDark ? 'text-slate-500' : 'text-gray-400'}`}>{t('knowledge.howItWorks')}</p>
                                 <p>{t('knowledge.how.chunked')}</p>
                                 <p>{t('knowledge.how.searchable')}</p>
@@ -328,8 +328,8 @@ export default function KnowledgeConfigPage() {
 
                     {/* Right: document list */}
                     <div className="lg:col-span-2">
-                        <div className={`rounded-2xl border overflow-hidden ${isDark ? 'bg-slate-900 border-slate-700/60' : 'bg-white border-gray-200'}`}>
-                            <div className={`flex items-center justify-between px-5 py-4 border-b ${isDark ? 'border-slate-700/60' : 'border-gray-100'}`}>
+                        <div className={`rounded-2xl border overflow-hidden ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200'}`}>
+                            <div className={`flex items-center justify-between px-5 py-4 border-b ${isDark ? 'border-slate-800' : 'border-gray-100'}`}>
                                 <h2 className={`text-xs font-bold uppercase tracking-wider flex items-center gap-2 ${isDark ? 'text-slate-400' : 'text-gray-500'}`}>
                                     <FileText size={13} /> {t('knowledge.activeStore')}
                                 </h2>
@@ -341,7 +341,7 @@ export default function KnowledgeConfigPage() {
                                         value={searchQuery}
                                         onChange={(e) => setSearchQuery(e.target.value)}
                                         className={`pl-8 pr-3 py-1.5 rounded-lg border text-xs outline-none transition-colors w-48 ${isDark
-                                            ? 'bg-slate-800 border-slate-600 text-white placeholder-slate-500 focus:border-violet-500/50'
+                                            ? 'bg-slate-950 border-slate-800 text-slate-100 placeholder-slate-500 focus:border-violet-500/50'
                                             : 'bg-gray-50 border-gray-200 text-gray-900 placeholder-gray-400 focus:border-violet-400/50'}`}
                                     />
                                 </div>
@@ -352,26 +352,26 @@ export default function KnowledgeConfigPage() {
                                     <DocumentListSkeleton isDark={isDark} />
                                 ) : filteredSources.length === 0 ? (
                                     <div className="flex flex-col items-center justify-center py-16 gap-3">
-                                        <FileText size={36} className={isDark ? 'text-slate-700' : 'text-gray-300'} />
+                                        <FileText size={36} className={isDark ? 'text-slate-400' : 'text-gray-300'} />
                                         <p className={`text-xs ${isDark ? 'text-slate-500' : 'text-gray-400'}`}>
                                             {searchQuery ? t('knowledge.emptySearch') : t('knowledge.empty')}
                                         </p>
                                     </div>
                                 ) : (
-                                    <div className={`divide-y ${isDark ? 'divide-slate-700/50' : 'divide-gray-100'}`}>
+                                    <div className={`divide-y ${isDark ? 'divide-slate-800' : 'divide-gray-100'}`}>
                                         {filteredSources.map((source) => (
-                                            <div key={source} className={`group p-5 transition-colors ${isDark ? 'hover:bg-slate-800/40' : 'hover:bg-gray-50'}`}>
+                                            <div key={source} className={`group p-5 transition-colors ${isDark ? 'hover:bg-slate-900/60' : 'hover:bg-gray-50'}`}>
                                                 <div className="flex items-start justify-between gap-3">
                                                     <div className="flex items-start gap-3 min-w-0">
                                                         <div className={`p-2.5 rounded-xl shrink-0 transition-colors ${isDark ? 'bg-violet-500/10 group-hover:bg-violet-500/20' : 'bg-violet-50 group-hover:bg-violet-100'}`}>
                                                             <FileText size={16} className="text-violet-500" />
                                                         </div>
                                                         <div className="min-w-0">
-                                                            <p className={`text-sm font-semibold truncate ${isDark ? 'text-slate-200 group-hover:text-white' : 'text-gray-800 group-hover:text-gray-900'}`}>
+                                                            <p className={`text-sm font-semibold truncate ${isDark ? 'text-slate-200 group-hover:text-slate-100' : 'text-gray-800 group-hover:text-gray-900'}`}>
                                                                 {source}
                                                             </p>
                                                             <div className="flex items-center gap-2 mt-1">
-                                                                <span className={`text-[10px] px-1.5 py-0.5 rounded-md border ${isDark ? 'bg-slate-800 border-slate-600 text-slate-400' : 'bg-gray-100 border-gray-200 text-gray-500'}`}>
+                                                                <span className={`text-[10px] px-1.5 py-0.5 rounded-md border ${isDark ? 'bg-slate-950 border-slate-700 text-slate-400' : 'bg-gray-100 border-gray-200 text-gray-500'}`}>
                                                                     {t('knowledge.sectionsCount', { count: groupedDocs[source].length })}
                                                                 </span>
                                                                 <span className={`text-[10px] ${isDark ? 'text-slate-500' : 'text-gray-400'}`}>
@@ -397,7 +397,7 @@ export default function KnowledgeConfigPage() {
                                                             href={`/docs/${doc.doc_key}`}
                                                             target="_blank"
                                                             className={`group/item cursor-pointer flex items-center justify-between px-3 py-2 rounded-lg border text-[11px] transition-colors no-underline ${isDark
-                                                                ? 'bg-slate-800/50 border-slate-700/50 text-slate-400 hover:border-slate-500 hover:text-white'
+                                                                ? 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-700 hover:text-slate-100'
                                                                 : 'bg-gray-50 border-gray-100 text-gray-500 hover:border-gray-200 hover:text-gray-800'}`}
                                                         >
                                                             <span className="truncate pr-2">{doc.section_title || t('knowledge.untitledSection')}</span>
@@ -405,7 +405,7 @@ export default function KnowledgeConfigPage() {
                                                         </a>
                                                     ))}
                                                     {groupedDocs[source].length > 4 && (
-                                                        <p className={`px-3 py-2 text-[10px] italic ${isDark ? 'text-slate-600' : 'text-gray-400'}`}>
+                                                        <p className={`px-3 py-2 text-[10px] italic ${isDark ? 'text-slate-400' : 'text-gray-400'}`}>
                                                             {t('knowledge.moreSections', { count: groupedDocs[source].length - 4 })}
                                                         </p>
                                                     )}
@@ -425,21 +425,21 @@ export default function KnowledgeConfigPage() {
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4" onClick={() => setDeleteTarget(null)}>
                     <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
                     <div
-                        className={`relative w-full max-w-md rounded-2xl border p-8 shadow-2xl ${isDark ? 'bg-slate-900 border-slate-700' : 'bg-white border-gray-200'}`}
+                        className={`relative w-full max-w-md rounded-2xl border p-8 shadow-2xl ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200'}`}
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-5 ${isDark ? 'bg-red-500/10 ring-1 ring-red-500/30' : 'bg-red-50 ring-1 ring-red-200'}`}>
                             <Trash2 size={24} className="text-red-400" />
                         </div>
-                        <h2 className={`text-lg font-bold text-center mb-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>{t('knowledge.removeTitle')}</h2>
+                        <h2 className={`text-lg font-bold text-center mb-2 ${isDark ? 'text-slate-100' : 'text-gray-900'}`}>{t('knowledge.removeTitle')}</h2>
                         <p className={`text-sm text-center mb-6 leading-relaxed ${isDark ? 'text-slate-400' : 'text-gray-500'}`}>
-                            <span className={`font-semibold ${isDark ? 'text-white' : 'text-gray-800'}`}>"{deleteTarget}"</span> and its{' '}
+                            <span className={`font-semibold ${isDark ? 'text-slate-100' : 'text-gray-800'}`}>"{deleteTarget}"</span> and its{' '}
                             {t('knowledge.removeDescription', { count: groupedDocs[deleteTarget]?.length ?? 0 })}
                         </p>
                         <div className="flex gap-3">
                             <button
                                 onClick={() => setDeleteTarget(null)}
-                                className={`flex-1 py-2.5 cursor-pointer rounded-xl border text-sm font-semibold transition-colors ${isDark ? 'border-slate-600 bg-slate-800 hover:bg-slate-700 text-slate-300' : 'border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-700'}`}
+                                className={`flex-1 py-2.5 cursor-pointer rounded-xl border text-sm font-semibold transition-colors ${isDark ? 'border-slate-800 bg-[#0c0f1a] hover:bg-slate-800 text-slate-300' : 'border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-700'}`}
                             >
                                 {t('common.cancel')}
                             </button>

@@ -192,7 +192,7 @@ export function TaskCompletionTable({
                             className={cn(
                                 'h-7 text-xs gap-1.5',
                                 isDark
-                                    ? 'border-violet-500/40 text-violet-400 bg-violet-500/10 hover:bg-violet-500/20'
+                                    ? 'border-violet-400/50 text-violet-200 bg-violet-500/25 hover:bg-violet-500/40 hover:text-white hover:border-violet-300'
                                     : 'border-violet-200 text-violet-700 bg-violet-50 hover:bg-violet-100'
                             )}
                             onClick={() => setModal({ type: 'communication' })}
@@ -203,7 +203,7 @@ export function TaskCompletionTable({
                     </div>
                 </div>
 
-                <div className={cn('rounded-md border overflow-hidden', isDark ? 'border-slate-700' : 'border-slate-200')}>
+                <div className={cn('rounded-md border overflow-hidden', isDark ? 'border-slate-800' : 'border-slate-200')}>
                     <Table>
                         <TableHeader>
                             {table.getHeaderGroups().map((hg) => (
@@ -212,7 +212,7 @@ export function TaskCompletionTable({
                                     className={cn(
                                         'hover:bg-transparent border-b',
                                         isDark
-                                            ? 'bg-slate-800/60 border-slate-700'
+                                            ? 'bg-[#0c0f1a] border-slate-800'
                                             : 'bg-slate-50 hover:bg-slate-50 border-slate-200'
                                     )}
                                 >
@@ -230,10 +230,10 @@ export function TaskCompletionTable({
                         <TableBody>
                             {isLoading ? (
                                 Array.from({ length: 3 }).map((_, i) => (
-                                    <TableRow key={i} className={cn('border-b', isDark ? 'border-slate-700/60' : '')}>
+                                    <TableRow key={i} className={cn('border-b', isDark ? 'border-slate-800' : '')}>
                                         {columns.map((_, j) => (
                                             <TableCell key={j} className="px-3 py-2">
-                                                <Skeleton className={cn('h-4 w-full', isDark ? 'bg-slate-700' : 'bg-slate-100')} />
+                                                <Skeleton className={cn('h-4 w-full', isDark ? 'bg-slate-800' : 'bg-slate-100')} />
                                             </TableCell>
                                         ))}
                                     </TableRow>
@@ -254,7 +254,7 @@ export function TaskCompletionTable({
                                         className={cn(
                                             'border-b transition-colors',
                                             isDark
-                                                ? 'border-slate-700/60 hover:bg-slate-800/60'
+                                                ? 'border-slate-800 hover:bg-slate-800/60'
                                                 : 'border-slate-100 hover:bg-slate-50/50'
                                         )}
                                     >

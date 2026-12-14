@@ -33,13 +33,13 @@ const EvaluationDashboard: React.FC<EvaluationProps> = ({ isDark }) => {
 
     return (
         <>
-            <div className={cn('min-h-screen', isDark ? 'bg-slate-900' : 'bg-slate-50/60')}>
-                <div className={cn('border-b py-4 top-0 z-10', isDark ? 'border-slate-700 bg-slate-800' : 'border-slate-200 bg-white')}>
+            <div className={cn('min-h-screen', isDark ? 'bg-slate-950' : 'bg-slate-50/60')}>
+                <div className={cn('border-b py-4 top-0 z-10', isDark ? 'border-slate-800 bg-[#0c0f1a]' : 'border-slate-200 bg-white')}>
                     <div className="mx-4 flex items-center justify-between">
                         <div className="flex items-center gap-3">
                             <div className="w-1 h-6 rounded-full bg-violet-600" />
                             <div>
-                                <h1 className={cn('text-base font-semibold', isDark ? 'text-white' : 'text-slate-900')}>
+                                <h1 className={cn('text-base font-semibold', isDark ? 'text-slate-100' : 'text-slate-900')}>
                                     {t("planning.evaluation.dashboardTitle")}
                                 </h1>
                                 <p className={cn('text-xs', isDark ? 'text-slate-400' : 'text-slate-500')}>
@@ -51,11 +51,11 @@ const EvaluationDashboard: React.FC<EvaluationProps> = ({ isDark }) => {
                 </div>
 
                 <div className="mx-auto px-6 py-6 space-y-5">
-                    <Card className={cn('shadow-sm', isDark ? 'bg-slate-800 border-slate-700' : 'border-slate-200')}>
+                    <Card className={cn('shadow-sm', isDark ? 'bg-[#0c0f1a] border-slate-800' : 'border-slate-200')}>
                         <CardHeader className="pb-3">
                             <div className="flex items-center gap-2">
                                 <BookOpen className={cn('w-4 h-4', isDark ? 'text-slate-400' : 'text-slate-500')} />
-                                <CardTitle className={cn('text-sm font-semibold', isDark ? 'text-white' : 'text-slate-900')}>
+                                <CardTitle className={cn('text-sm font-semibold', isDark ? 'text-slate-100' : 'text-slate-900')}>
                                     {t("planning.evaluation.logbookTitle")}
                                 </CardTitle>
                             </div>

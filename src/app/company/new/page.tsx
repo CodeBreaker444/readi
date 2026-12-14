@@ -87,7 +87,7 @@ function Field({
                 value={value}
                 onChange={onChange}
                 placeholder={placeholder}
-                className="h-9 text-sm"
+                className="h-9 text-sm dark:bg-white/[0.06] dark:border-white/[0.08] dark:text-slate-200"
             />
         </div>
     );
@@ -107,13 +107,13 @@ function SectionCard({
     isDark: boolean;
 }) {
     return (
-        <div className={`rounded-lg border ${isDark ? 'border-slate-800 bg-slate-900/50' : 'border-slate-200 bg-white'} overflow-hidden`}>
-            <div className={`px-6 py-4 border-b ${isDark ? 'border-slate-800 bg-slate-900/30' : 'border-slate-100 bg-slate-50/60'} flex items-center gap-3`}>
-                <div className={`w-7 h-7 rounded-md flex items-center justify-center ${isDark ? 'bg-slate-800' : 'bg-violet-50'}`}>
+        <div className={`rounded-lg border ${isDark ? 'border-white/[0.06] bg-[#0a0e1a]/50' : 'border-slate-200 bg-white'} overflow-hidden`}>
+            <div className={`px-6 py-4 border-b ${isDark ? 'border-white/[0.06] bg-[#0a0e1a]/30' : 'border-slate-100 bg-slate-50/60'} flex items-center gap-3`}>
+                <div className={`w-7 h-7 rounded-md flex items-center justify-center ${isDark ? 'bg-[#0f1320]' : 'bg-violet-50'}`}>
                     <Icon size={14} className={isDark ? 'text-slate-300' : 'text-violet-600'} />
                 </div>
                 <div>
-                    <p className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>{title}</p>
+                    <p className={`text-sm font-semibold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>{title}</p>
                     <p className={`text-xs ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>{description}</p>
                 </div>
             </div>
@@ -277,19 +277,19 @@ export default function NewCompanyPage() {
     };
 
     return (
-        <div className="min-h-screen flex flex-col">
+        <div className={`min-h-screen flex flex-col ${isDark ? "bg-[#0a0e1a]" : "bg-[#f4f6f9]"}`}>
             <div className={`top-0 z-10 backdrop-blur-md transition-colors ${
                 isDark
-                    ? 'bg-slate-900/80 border-b border-slate-800'
+                    ? 'bg-[#0a0e1a]/80 border-b border-white/[0.06]'
                     : 'bg-white/80 border-b border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.06)]'
             } px-4 sm:px-6 py-4`}>
                 <div className="mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
-                        <div className={`w-9 h-9 shrink-0 rounded-lg flex items-center justify-center ${isDark ? 'bg-slate-800' : 'bg-violet-50'}`}>
+                        <div className={`w-9 h-9 shrink-0 rounded-lg flex items-center justify-center ${isDark ? 'bg-[#0f1320]' : 'bg-violet-50'}`}>
                             <Building2 size={18} className={isDark ? 'text-slate-300' : 'text-violet-600'} />
                         </div>
                         <div className="min-w-0">
-                            <h1 className={`font-semibold text-base tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                            <h1 className={`font-semibold text-base tracking-tight ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
                                 Create Company
                             </h1>
                             <p className={`text-xs ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
@@ -323,14 +323,14 @@ export default function NewCompanyPage() {
                 </div>
             </div>
 
-            <div className={`px-4 sm:px-6 py-2.5 border-b ${isDark ? 'border-slate-800 bg-slate-900/40' : 'border-slate-100 bg-slate-50/60'}`}>
+            <div className={`px-4 sm:px-6 py-2.5 border-b ${isDark ? 'border-white/[0.06] bg-[#0a0e1a]/40' : 'border-slate-100 bg-slate-50/60'}`}>
                 <div className="mx-auto">
                     <Breadcrumb>
                         <BreadcrumbList>
                             <BreadcrumbItem>
                                 <BreadcrumbLink
                                     href="/company"
-                                    className={`flex items-center gap-1 text-xs ${isDark ? 'text-slate-400 hover:text-white' : 'text-slate-500 hover:text-slate-900'}`}
+                                    className={`flex items-center gap-1 text-xs ${isDark ? 'text-slate-400 hover:text-slate-100' : 'text-slate-500 hover:text-slate-900'}`}
                                 >
                                     <House size={12} /> Company
                                 </BreadcrumbLink>
@@ -360,7 +360,7 @@ export default function NewCompanyPage() {
                                 <button
                                     type="button"
                                     onClick={() => logoInputRef.current?.click()}
-                                    className={`w-16 h-16 rounded-lg flex items-center justify-center overflow-hidden ${isDark ? 'bg-slate-800' : 'bg-violet-50'}`}
+                                    className={`w-16 h-16 rounded-lg flex items-center justify-center overflow-hidden ${isDark ? 'bg-[#0f1320]' : 'bg-violet-50'}`}
                                 >
                                     {logoPreview ? (
                                         <img src={logoPreview} alt="Company logo preview" className="w-full h-full object-contain" />
@@ -384,7 +384,7 @@ export default function NewCompanyPage() {
                                 />
                             </div>
                             <div>
-                                <p className={`text-sm font-medium ${isDark ? 'text-white' : 'text-slate-900'}`}>Company Logo</p>
+                                <p className={`text-sm font-medium ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>Company Logo</p>
                                 <p className="text-xs text-muted-foreground mt-0.5">JPEG, PNG, or WebP — up to 5MB, at least 128x128px. Optional, can be added later.</p>
                             </div>
                         </div>
@@ -401,41 +401,41 @@ export default function NewCompanyPage() {
                                 <Label htmlFor="owner_code" className="text-xs font-medium text-muted-foreground">
                                     Code<span className="text-red-500 ml-0.5">*</span>
                                 </Label>
-                                <Input id="owner_code" name="owner_code" value={form.owner_code} onChange={handleChange} onBlur={() => checkUnique('owner_code', 'owner', 'owner_code', form.owner_code)} placeholder="e.g. ACME" className="h-9 text-sm" />
+                                <Input id="owner_code" name="owner_code" value={form.owner_code} onChange={handleChange} onBlur={() => checkUnique('owner_code', 'owner', 'owner_code', form.owner_code)} placeholder="e.g. ACME" className="h-9 text-sm dark:bg-white/[0.06] dark:border-white/[0.08] dark:text-slate-200" />
                                 {inputErr('owner_code')}
                             </div>
                             <div className="space-y-1.5">
                                 <Label htmlFor="owner_name" className="text-xs font-medium text-muted-foreground">
                                     Company Name<span className="text-red-500 ml-0.5">*</span>
                                 </Label>
-                                <Input id="owner_name" name="owner_name" value={form.owner_name} onChange={handleChange} placeholder="Acme Corp" className="h-9 text-sm" />
+                                <Input id="owner_name" name="owner_name" value={form.owner_name} onChange={handleChange} placeholder="Acme Corp" className="h-9 text-sm dark:bg-white/[0.06] dark:border-white/[0.08] dark:text-slate-200" />
                                 {inputErr('owner_name')}
                             </div>
                             <div className="space-y-1.5">
                                 <Label htmlFor="owner_legal_name" className="text-xs font-medium text-muted-foreground">Legal Name</Label>
-                                <Input id="owner_legal_name" name="owner_legal_name" value={form.owner_legal_name} onChange={handleChange} placeholder="Acme Corporation Ltd." className="h-9 text-sm" />
+                                <Input id="owner_legal_name" name="owner_legal_name" value={form.owner_legal_name} onChange={handleChange} placeholder="Acme Corporation Ltd." className="h-9 text-sm dark:bg-white/[0.06] dark:border-white/[0.08] dark:text-slate-200" />
                             </div>
                             <div className="space-y-1.5">
                                 <Label htmlFor="owner_type" className="text-xs font-medium text-muted-foreground">Company Type</Label>
-                                <Input id="owner_type" name="owner_type" value={form.owner_type} onChange={handleChange} placeholder="e.g. Private, NGO" className="h-9 text-sm" />
+                                <Input id="owner_type" name="owner_type" value={form.owner_type} onChange={handleChange} placeholder="e.g. Private, NGO" className="h-9 text-sm dark:bg-white/[0.06] dark:border-white/[0.08] dark:text-slate-200" />
                             </div>
                             <div className="space-y-1.5">
                                 <Label htmlFor="owner_email" className="text-xs font-medium text-muted-foreground">
                                     Email<span className="text-red-500 ml-0.5">*</span>
                                 </Label>
-                                <Input id="owner_email" name="owner_email" type="email" value={form.owner_email} onChange={handleChange} placeholder="contact@acme.com" className="h-9 text-sm" />
+                                <Input id="owner_email" name="owner_email" type="email" value={form.owner_email} onChange={handleChange} placeholder="contact@acme.com" className="h-9 text-sm dark:bg-white/[0.06] dark:border-white/[0.08] dark:text-slate-200" />
                                 {inputErr('owner_email')}
                             </div>
                             <div className="space-y-1.5">
                                 <Label htmlFor="owner_phone" className="text-xs font-medium text-muted-foreground">Phone</Label>
-                                <Input id="owner_phone" name="owner_phone" value={form.owner_phone} onChange={handleChange} onBlur={() => form.owner_phone && checkUnique('owner_phone', 'owner', 'owner_phone', form.owner_phone)} placeholder="+1 555 000 0000" className="h-9 text-sm" />
+                                <Input id="owner_phone" name="owner_phone" value={form.owner_phone} onChange={handleChange} onBlur={() => form.owner_phone && checkUnique('owner_phone', 'owner', 'owner_phone', form.owner_phone)} placeholder="+1 555 000 0000" className="h-9 text-sm dark:bg-white/[0.06] dark:border-white/[0.08] dark:text-slate-200" />
                                 {inputErr('owner_phone')}
                             </div>
                             <div className="space-y-1.5 sm:col-span-2 lg:col-span-3">
                                 <Label htmlFor="owner_website" className="text-xs font-medium text-muted-foreground">
                                     Website<span className="text-red-500 ml-0.5">*</span>
                                 </Label>
-                                <Input id="owner_website" name="owner_website" value={form.owner_website} onChange={handleChange} placeholder="https://acme.com" className="h-9 text-sm" />
+                                <Input id="owner_website" name="owner_website" value={form.owner_website} onChange={handleChange} placeholder="https://acme.com" className="h-9 text-sm dark:bg-white/[0.06] dark:border-white/[0.08] dark:text-slate-200" />
                                 {inputErr('owner_website')}
                             </div>
                         </div>
@@ -450,7 +450,7 @@ export default function NewCompanyPage() {
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                             <div className="space-y-1.5 sm:col-span-2 lg:col-span-3">
                                 <Label htmlFor="owner_address" className="text-xs font-medium text-muted-foreground">Street Address</Label>
-                                <Input id="owner_address" name="owner_address" value={form.owner_address} onChange={handleChange} placeholder="123 Main Street" className="h-9 text-sm" />
+                                <Input id="owner_address" name="owner_address" value={form.owner_address} onChange={handleChange} placeholder="123 Main Street" className="h-9 text-sm dark:bg-white/[0.06] dark:border-white/[0.08] dark:text-slate-200" />
                             </div>
                             <Field label="City" name="owner_city" value={form.owner_city} onChange={handleChange} placeholder="Berlin" />
                             <Field label="State / Region" name="owner_state" value={form.owner_state} onChange={handleChange} placeholder="Bavaria" />
@@ -486,10 +486,10 @@ export default function NewCompanyPage() {
                                         Status<span className="text-red-500 ml-0.5">*</span>
                                     </Label>
                                     <Select value={form.owner_active} onValueChange={(v) => setField('owner_active', v)}>
-                                        <SelectTrigger className="h-9 text-sm">
+                                        <SelectTrigger className="h-9 text-sm dark:bg-white/[0.06] dark:border-white/[0.08] dark:text-slate-200">
                                             <SelectValue />
                                         </SelectTrigger>
-                                        <SelectContent>
+                                        <SelectContent className="dark:bg-[#0f1320] dark:border-white/[0.08] dark:text-slate-200">
                                             <SelectItem value="Y">Active</SelectItem>
                                             <SelectItem value="N">Disabled</SelectItem>
                                         </SelectContent>
@@ -504,7 +504,7 @@ export default function NewCompanyPage() {
                                 <div className="flex items-center justify-between gap-4 py-1">
                                     <div>
                                         <div className="flex items-center gap-2">
-                                            <p className={`text-sm font-medium ${isDark ? 'text-white' : 'text-slate-900'}`}>Drone ATC</p>
+                                            <p className={`text-sm font-medium ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>Drone ATC</p>
                                         </div>
                                         <p className="text-xs text-muted-foreground mt-0.5">Air Traffic Control integration</p>
                                     </div>
@@ -517,7 +517,7 @@ export default function NewCompanyPage() {
                                 <div className="flex items-center justify-between gap-4 py-1">
                                     <div>
                                         <div className="flex items-center gap-2">
-                                            <p className={`text-sm font-medium ${isDark ? 'text-white' : 'text-slate-900'}`}>Default Email Notifications</p>
+                                            <p className={`text-sm font-medium ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>Default Email Notifications</p>
                                         </div>
                                         <p className="text-xs text-muted-foreground mt-0.5">Account activation, password reset emails</p>
                                     </div>
@@ -530,7 +530,7 @@ export default function NewCompanyPage() {
                                  <div className="flex items-center justify-between gap-4 py-1">
                                     <div>
                                         <div className="flex items-center gap-2">
-                                            <p className={`text-sm font-medium ${isDark ? 'text-white' : 'text-slate-900'}`}>FlytRelay</p>
+                                            <p className={`text-sm font-medium ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>FlytRelay</p>
                                         </div>
                                         <p className="text-xs text-muted-foreground mt-0.5">FlytRelay drone flight logs and telemetry integration</p>
                                     </div>
@@ -544,7 +544,7 @@ export default function NewCompanyPage() {
                                 <div className="flex items-center justify-between gap-4 py-1">
                                     <div>
                                         <div className="flex items-center gap-2">
-                                            <p className={`text-sm font-medium ${isDark ? 'text-white' : 'text-slate-900'}`}>System Email Notifications</p>
+                                            <p className={`text-sm font-medium ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>System Email Notifications</p>
                                         </div>
                                         <p className="text-xs text-muted-foreground mt-0.5">System/maintenance email notifications</p>
                                     </div>
@@ -557,7 +557,7 @@ export default function NewCompanyPage() {
                                 <div className="flex items-center justify-between gap-4 py-1">
                                     <div>
                                         <div className="flex items-center gap-2">
-                                            <p className={`text-sm font-medium ${isDark ? 'text-white' : 'text-slate-900'}`}>D-Flight</p>
+                                            <p className={`text-sm font-medium ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>D-Flight</p>
                                         </div>
                                         <p className="text-xs text-muted-foreground mt-0.5">D-Flight USSP integration for drone registration and fleet management</p>
                                     </div>
@@ -571,7 +571,7 @@ export default function NewCompanyPage() {
                                  <div className="flex items-center justify-between gap-4 py-1">
                                     <div>
                                         <div className="flex items-center gap-2">
-                                            <p className={`text-sm font-medium ${isDark ? 'text-white' : 'text-slate-900'}`}>Operations Email Notifications</p>
+                                            <p className={`text-sm font-medium ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>Operations Email Notifications</p>
                                         </div>
                                         <p className="text-xs text-muted-foreground mt-0.5">Operations-related email notifications</p>
                                     </div>
@@ -594,7 +594,7 @@ export default function NewCompanyPage() {
                         <div className="space-y-4">
                             <div className="flex items-center justify-between gap-4 py-1">
                                 <div>
-                                    <p className={`text-sm font-medium ${isDark ? 'text-white' : 'text-slate-900'}`}>VPN</p>
+                                    <p className={`text-sm font-medium ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>VPN</p>
                                     <p className="text-xs text-muted-foreground mt-0.5">
                                         Every DCC call carries the X-Proxy-Key header; incoming flight requests without it are rejected with 403
                                     </p>
@@ -625,13 +625,13 @@ export default function NewCompanyPage() {
                                             autoComplete="off"
                                             spellCheck={false}
                                             placeholder="Paste the X-Proxy-Key value"
-                                            className="h-9 text-sm pr-9 font-mono"
+                                            className="h-9 text-sm pr-9 font-mono dark:bg-white/[0.06] dark:border-white/[0.08] dark:text-slate-200"
                                         />
                                         <button
                                             type="button"
                                             onClick={() => setShowProxyKey((v) => !v)}
                                             aria-label={showProxyKey ? 'Hide key' : 'Show key'}
-                                            className={`absolute right-2.5 top-1/2 -translate-y-1/2 ${isDark ? 'text-slate-400 hover:text-white' : 'text-slate-400 hover:text-slate-700'}`}
+                                            className={`absolute right-2.5 top-1/2 -translate-y-1/2 ${isDark ? 'text-slate-400 hover:text-slate-100' : 'text-slate-400 hover:text-slate-700'}`}
                                         >
                                             {showProxyKey ? <EyeOff size={14} /> : <Eye size={14} />}
                                         </button>
@@ -656,35 +656,35 @@ export default function NewCompanyPage() {
                                 <Label htmlFor="admin_username" className="text-xs font-medium text-muted-foreground">
                                     Username<span className="text-red-500 ml-0.5">*</span>
                                 </Label>
-                                <Input id="admin_username" name="admin_username" value={form.admin_username} onChange={handleChange} onBlur={() => checkUnique('admin_username', 'users', 'username', form.admin_username)} placeholder="john.doe" className="h-9 text-sm" />
+                                <Input id="admin_username" name="admin_username" value={form.admin_username} onChange={handleChange} onBlur={() => checkUnique('admin_username', 'users', 'username', form.admin_username)} placeholder="john.doe" className="h-9 text-sm dark:bg-white/[0.06] dark:border-white/[0.08] dark:text-slate-200" />
                                 {inputErr('admin_username')}
                             </div>
                             <div className="space-y-1.5">
                                 <Label htmlFor="admin_fullname" className="text-xs font-medium text-muted-foreground">
                                     Full Name<span className="text-red-500 ml-0.5">*</span>
                                 </Label>
-                                <Input id="admin_fullname" name="admin_fullname" value={form.admin_fullname} onChange={handleChange} placeholder="John Doe" className="h-9 text-sm" />
+                                <Input id="admin_fullname" name="admin_fullname" value={form.admin_fullname} onChange={handleChange} placeholder="John Doe" className="h-9 text-sm dark:bg-white/[0.06] dark:border-white/[0.08] dark:text-slate-200" />
                                 {inputErr('admin_fullname')}
                             </div>
                             <div className="space-y-1.5">
                                 <Label htmlFor="admin_email" className="text-xs font-medium text-muted-foreground">
                                     Email<span className="text-red-500 ml-0.5">*</span>
                                 </Label>
-                                <Input id="admin_email" name="admin_email" type="email" value={form.admin_email} onChange={handleChange} onBlur={() => checkUnique('admin_email', 'users', 'email', form.admin_email)} placeholder="john@acme.com" className="h-9 text-sm" />
+                                <Input id="admin_email" name="admin_email" type="email" value={form.admin_email} onChange={handleChange} onBlur={() => checkUnique('admin_email', 'users', 'email', form.admin_email)} placeholder="john@acme.com" className="h-9 text-sm dark:bg-white/[0.06] dark:border-white/[0.08] dark:text-slate-200" />
                                 {inputErr('admin_email')}
                             </div>
                             <div className="space-y-1.5">
                                 <Label htmlFor="admin_phone" className="text-xs font-medium text-muted-foreground">Phone</Label>
-                                <Input id="admin_phone" name="admin_phone" value={form.admin_phone} onChange={handleChange} onBlur={() => form.admin_phone && checkUnique('admin_phone', 'users', 'phone', form.admin_phone)} placeholder="+1 555 000 0000" className="h-9 text-sm" />
+                                <Input id="admin_phone" name="admin_phone" value={form.admin_phone} onChange={handleChange} onBlur={() => form.admin_phone && checkUnique('admin_phone', 'users', 'phone', form.admin_phone)} placeholder="+1 555 000 0000" className="h-9 text-sm dark:bg-white/[0.06] dark:border-white/[0.08] dark:text-slate-200" />
                                 {inputErr('admin_phone')}
                             </div>
                             <div className="space-y-1.5 sm:col-span-1 lg:col-span-2">
                                 <Label className="text-xs font-medium text-muted-foreground">Timezone</Label>
                                 <Select value={form.admin_timezone} onValueChange={(v) => setField('admin_timezone', v)}>
-                                    <SelectTrigger className="h-9 text-sm">
+                                    <SelectTrigger className="h-9 text-sm dark:bg-white/[0.06] dark:border-white/[0.08] dark:text-slate-200">
                                         <SelectValue placeholder="Select timezone" />
                                     </SelectTrigger>
-                                    <SelectContent>
+                                    <SelectContent className="dark:bg-[#0f1320] dark:border-white/[0.08] dark:text-slate-200">
                                         <SelectItem value="Europe/Berlin">Central Europe (CET/CEST)</SelectItem>
                                         <SelectItem value="Europe/London">UK / Ireland (GMT/BST)</SelectItem>
                                         <SelectItem value="Europe/Paris">France / Belgium (CET/CEST)</SelectItem>
@@ -705,7 +705,7 @@ export default function NewCompanyPage() {
                     </SectionCard>
 
                     {/* Bottom action bar */}
-                    <div className={`rounded-lg border ${isDark ? 'border-slate-800 bg-slate-900/50' : 'border-slate-200 bg-white'} px-6 py-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3`}>
+                    <div className={`rounded-lg border ${isDark ? 'border-white/[0.06] bg-[#0a0e1a]/50' : 'border-slate-200 bg-white'} px-6 py-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3`}>
                         <p className={`text-xs ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
                             An activation email will be sent to the admin user after creation.
                         </p>

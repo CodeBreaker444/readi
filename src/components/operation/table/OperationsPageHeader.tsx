@@ -23,7 +23,7 @@ export function OperationsPageHeader({
     <div
       className={`top-0 z-10 backdrop-blur-md transition-colors ${
         isDark
-          ? 'bg-slate-900/80 border-b border-slate-800 text-white'
+          ? 'bg-[#0c0f1a] border-b border-slate-800 text-slate-100'
           : 'bg-white/80 border-b border-slate-200 text-slate-900 shadow-[0_1px_3px_rgba(0,0,0,0.06)]'
       } px-6 py-4 mb-8`}
     >
@@ -33,7 +33,7 @@ export function OperationsPageHeader({
           <div>
             <h1
               className={`font-semibold text-base tracking-tight ${
-                isDark ? 'text-white' : 'text-slate-900'
+                isDark ? 'text-slate-100' : 'text-slate-900'
               }`}
             >
               {t('operations.table.title')}
@@ -52,7 +52,7 @@ export function OperationsPageHeader({
             onClick={onCommunication}
             className={`h-8 gap-1.5 text-xs ${
               isDark
-                ? 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700'
+                ? 'border-slate-800 bg-[#0c0f1a] text-slate-300 hover:bg-slate-800'
                 : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
             }`}
           >
@@ -66,7 +66,7 @@ export function OperationsPageHeader({
             onClick={onImport}
             className={`h-8 gap-1.5 text-xs ${
               isDark
-                ? 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700'
+                ? 'border-slate-800 bg-[#0c0f1a] text-slate-300 hover:bg-slate-800'
                 : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
             }`}
           >

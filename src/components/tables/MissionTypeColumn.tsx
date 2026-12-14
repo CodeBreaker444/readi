@@ -31,7 +31,7 @@ export function getMissionTypeColumns({
     //   accessorKey: 'id',
     //   header: () => <span className={headerClass}>#</span>,
     //   cell: ({ row }) => (
-    //     <span className={`text-[11px] font-mono tabular-nums ${isDark ? 'text-gray-600' : 'text-gray-300'}`}>
+    //     <span className={`text-[11px] font-mono tabular-nums ${isDark ? 'text-gray-400' : 'text-gray-300'}`}>
     //       {String(row.original.id).padStart(3, '0')}
     //     </span>
     //   ),
@@ -64,7 +64,7 @@ export function getMissionTypeColumns({
       header: () => <span className={headerClass}>{t('missionType.table.colDescription')}</span>,
       cell: ({ row }) => (
         <span className={`text-xs truncate max-w-[280px] block leading-relaxed ${isDark ? 'text-gray-500' : 'text-gray-400'}`} title={row.original.description}>
-          {row.original.description || <span className={`italic ${isDark ? 'text-gray-700' : 'text-gray-300'}`}>—</span>}
+          {row.original.description || <span className={`italic ${isDark ? 'text-gray-400' : 'text-gray-300'}`}>—</span>}
         </span>
       ),
     },

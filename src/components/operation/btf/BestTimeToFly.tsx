@@ -257,10 +257,10 @@ export function BestTimeToFly({ isDark }: { isDark: boolean }) {
   const onLimitsSaved = (modelId: number, next: FlightLimits) =>
     setFleet((cur) => cur.map((d) => (d.modelId === modelId ? { ...d, limits: next, limitsSource: 'custom' } : d)))
 
-  const card = isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-200'
+  const card = isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200'
   const label = `mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider ${isDark ? 'text-slate-400' : 'text-slate-500'}`
   const muted = isDark ? 'text-slate-500' : 'text-slate-400'
-  const divider = isDark ? 'border-slate-700' : 'border-slate-200'
+  const divider = isDark ? 'border-slate-800' : 'border-slate-200'
 
   // The models behind the limits, so a cell's detail can say what it was scored against.
   const modelNames = [...new Set(activeDrones.map((d) => d.modelName).filter((n): n is string => n !== null))]
@@ -464,7 +464,7 @@ function Segmented<T extends string | number>({
   isDark: boolean
 }) {
   return (
-    <div className={`inline-flex h-9 items-center rounded-lg border p-0.5 ${isDark ? 'border-slate-600 bg-slate-700/40' : 'border-slate-200 bg-slate-50'}`}>
+    <div className={`inline-flex h-9 items-center rounded-lg border p-0.5 ${isDark ? 'border-slate-800 bg-slate-950' : 'border-slate-200 bg-slate-50'}`}>
       {options.map((o) => {
         const on = o.value === value
         return (
@@ -475,7 +475,7 @@ function Segmented<T extends string | number>({
             aria-pressed={on}
             className={`h-full cursor-pointer rounded-md px-3 text-xs font-semibold transition-colors ${
               on
-                ? isDark ? 'bg-slate-900 text-violet-300 shadow-sm ring-1 ring-violet-500/60' : 'bg-white text-violet-700 shadow-sm ring-1 ring-violet-300'
+                ? isDark ? 'bg-[#0c0f1a] text-violet-300 shadow-sm ring-1 ring-violet-500/60' : 'bg-white text-violet-700 shadow-sm ring-1 ring-violet-300'
                 : isDark ? 'text-slate-400 hover:text-slate-200' : 'text-slate-500 hover:text-slate-800'
             }`}
           >
@@ -541,7 +541,7 @@ function LegendHelp({ isDark }: { isDark: boolean }) {
         <button
           type="button"
           className={`flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-colors ${
-            isDark ? 'border-slate-600 text-slate-300 hover:bg-slate-700' : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+            isDark ? 'border-slate-700 text-slate-300 hover:bg-slate-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'
           }`}
         >
           <Info size={14} /> {t('operations.calendar.btf.helpButton')}
@@ -761,7 +761,7 @@ function DroneSelector({
             <button
               type="button"
               className={`flex h-9 cursor-pointer items-center gap-1 rounded-lg border px-3 text-[13px] font-semibold transition-colors ${
-                isDark ? 'border-slate-600 text-slate-300 hover:bg-slate-700' : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                isDark ? 'border-slate-700 text-slate-300 hover:bg-slate-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'
               }`}
             >
               {hidden > 0 ? `+${hidden}` : t('operations.calendar.btf.selectDrones')}
@@ -866,12 +866,12 @@ function Chip({
 }) {
   const tone = disabled
     ? isDark
-      ? 'border-dashed border-slate-700 bg-slate-800/40 text-slate-500'
+      ? 'border-dashed border-slate-800 bg-slate-950 text-slate-500'
       : 'border-dashed border-slate-200 bg-slate-100 text-slate-500'
     : active
       ? 'border-violet-600 bg-violet-600 text-white shadow-sm'
       : isDark
-        ? 'border-slate-600 bg-slate-700/40 text-slate-200 hover:bg-slate-700'
+        ? 'border-slate-800 bg-slate-950 text-slate-200 hover:bg-slate-800'
         : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
   return (
     <div className={`flex h-9 items-stretch rounded-lg border text-[13px] font-semibold transition-colors ${tone}`}>
@@ -931,7 +931,7 @@ function LocationDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg dark:bg-[#0c0f1a] dark:border-slate-800 dark:text-slate-100">
         <DialogHeader>
           <DialogTitle>{t('operations.calendar.btf.pickLocationTitle')}</DialogTitle>
           <DialogDescription>{t('operations.calendar.btf.pickLocationDesc')}</DialogDescription>

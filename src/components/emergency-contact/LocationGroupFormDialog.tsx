@@ -122,10 +122,10 @@ export function LocationGroupFormDialog({ open, onClose, onSubmit, loading, isDa
     })
   }
 
-  const bg = isDark ? 'bg-slate-900 border-slate-700 text-white' : 'bg-white border-slate-200'
-  const inputCls = isDark ? 'bg-slate-800 border-slate-700 text-white placeholder:text-slate-500' : 'bg-slate-50 border-slate-200 text-gray-900'
+  const bg = isDark ? 'bg-[#0c0f1a] border-slate-800 text-slate-100' : 'bg-white border-slate-200'
+  const inputCls = isDark ? 'bg-[#0c0f1a] border-slate-800 text-slate-100 placeholder:text-slate-400' : 'bg-slate-50 border-slate-200 text-gray-900'
   const labelCls = `text-[10px] uppercase tracking-widest font-bold ${isDark ? 'text-slate-400' : 'text-slate-500'}`
-  const sectionCls = `p-4 rounded-lg border space-y-3 ${isDark ? 'border-slate-700 bg-slate-800/50' : 'border-slate-200 bg-slate-50/60'}`
+  const sectionCls = `p-4 rounded-lg border space-y-3 ${isDark ? 'border-slate-800 bg-slate-950' : 'border-slate-200 bg-slate-50/60'}`
 
   const ERP_TYPE_LABELS: Record<ErpType, string> = {
     GENERAL: t('erp.types.GENERAL'), MEDICAL: t('erp.types.MEDICAL'),
@@ -167,7 +167,7 @@ export function LocationGroupFormDialog({ open, onClose, onSubmit, loading, isDa
 
             <div className="flex items-center gap-3">
               <button type="button" onClick={() => setIsActive(v => !v)}
-                className={cn('relative cursor-pointer inline-flex h-5 w-9 items-center rounded-full transition-colors shrink-0', isActive ? 'bg-emerald-500' : isDark ? 'bg-slate-600' : 'bg-slate-300')}>
+                className={cn('relative cursor-pointer inline-flex h-5 w-9 items-center rounded-full transition-colors shrink-0', isActive ? 'bg-emerald-500' : isDark ? 'bg-slate-700' : 'bg-slate-300')}>
                 <span className={cn('inline-block h-3.5 w-3.5 rounded-full bg-white shadow transition-transform', isActive ? 'translate-x-4' : 'translate-x-0.5')} />
               </button>
               <span className={`text-sm font-medium ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>{isActive ? t('erp.locationGroup.statusActive') : t('erp.locationGroup.statusInactive')}</span>
@@ -197,10 +197,10 @@ export function LocationGroupFormDialog({ open, onClose, onSubmit, loading, isDa
                   )}
                 </div>
                 {showLocationResults && locationResults.length > 0 && (
-                  <div className={cn('absolute z-50 w-full mt-1 rounded-md border shadow-lg max-h-44 overflow-y-auto', isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-200')}>
+                  <div className={cn('absolute z-50 w-full mt-1 rounded-md border shadow-lg max-h-44 overflow-y-auto', isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-slate-200')}>
                     {locationResults.map(r => (
                       <button key={r.place_id} type="button" onMouseDown={() => handleAddLocation(r)}
-                        className={cn('cursor-pointer w-full text-left px-3 py-2 text-xs flex items-start gap-2 transition-colors', isDark ? 'hover:bg-slate-700 text-slate-200' : 'hover:bg-violet-50 text-slate-700')}>
+                        className={cn('cursor-pointer w-full text-left px-3 py-2 text-xs flex items-start gap-2 transition-colors', isDark ? 'hover:bg-slate-800 text-slate-200' : 'hover:bg-violet-50 text-slate-700')}>
                         <MapPin className="h-3 w-3 text-violet-500 shrink-0 mt-0.5" />
                         <span className="leading-relaxed">{r.display_name}</span>
                       </button>
@@ -212,7 +212,7 @@ export function LocationGroupFormDialog({ open, onClose, onSubmit, loading, isDa
               {locations.length > 0 && (
                 <div className="space-y-1.5 max-h-40 overflow-y-auto">
                   {locations.map((loc, idx) => (
-                    <div key={idx} className={cn('flex items-start gap-2 px-3 py-2 rounded-md text-xs', isDark ? 'bg-slate-700/60 text-slate-300' : 'bg-white text-slate-600 border border-slate-200')}>
+                    <div key={idx} className={cn('flex items-start gap-2 px-3 py-2 rounded-md text-xs', isDark ? 'bg-slate-800 text-slate-300' : 'bg-white text-slate-600 border border-slate-200')}>
                       <span className="shrink-0 h-4 w-4 rounded-full bg-violet-500 flex items-center justify-center text-[9px] font-bold text-white">{idx + 1}</span>
                       <span className="flex-1 leading-relaxed line-clamp-2">{loc.name}</span>
                       {loc.lat != null && <span className={`font-mono text-[10px] shrink-0 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>{loc.lat.toFixed(3)}, {loc.lng?.toFixed(3)}</span>}
@@ -238,15 +238,15 @@ export function LocationGroupFormDialog({ open, onClose, onSubmit, loading, isDa
                     <Search className={`absolute left-2.5 top-1/2 -translate-y-1/2 h-3 w-3 ${isDark ? 'text-slate-500' : 'text-slate-400'}`} />
                     <Input value={erpSearch} onChange={e => setErpSearch(e.target.value)} placeholder={t('erp.locationGroup.contactSearchPlaceholder')} className={`h-8 pl-7 text-xs ${inputCls}`} />
                   </div>
-                  <div className={cn('rounded-md border overflow-y-auto max-h-32', isDark ? 'border-slate-700' : 'border-slate-200')}>
+                  <div className={cn('rounded-md border overflow-y-auto max-h-32', isDark ? 'border-slate-800' : 'border-slate-200')}>
                     {filteredErps.length === 0
                       ? <p className={`text-xs px-3 py-2 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>{t('erp.locationGroup.noContactsFound')}</p>
                       : filteredErps.map(erp => {
                           const checked = selectedErpIds.includes(erp.id)
                           return (
                             <button key={erp.id} type="button" onClick={() => setSelectedErpIds(p => p.includes(erp.id) ? p.filter(x => x !== erp.id) : [...p, erp.id])}
-                              className={cn('cursor-pointer w-full flex items-center gap-2.5 px-3 py-2 text-xs text-left transition-colors border-b last:border-b-0', isDark ? 'border-slate-700 hover:bg-slate-700/50' : 'border-slate-100 hover:bg-slate-50', checked && (isDark ? 'bg-violet-900/20' : 'bg-violet-50'))}>
-                              <span className={cn('h-3.5 w-3.5 rounded border flex items-center justify-center shrink-0', checked ? 'bg-violet-600 border-violet-600' : isDark ? 'border-slate-600' : 'border-slate-300')}>
+                              className={cn('cursor-pointer w-full flex items-center gap-2.5 px-3 py-2 text-xs text-left transition-colors border-b last:border-b-0', isDark ? 'border-slate-800 hover:bg-slate-800' : 'border-slate-100 hover:bg-slate-50', checked && (isDark ? 'bg-violet-900/20' : 'bg-violet-50'))}>
+                              <span className={cn('h-3.5 w-3.5 rounded border flex items-center justify-center shrink-0', checked ? 'bg-violet-600 border-violet-600' : isDark ? 'border-slate-700' : 'border-slate-300')}>
                                 {checked && <span className="text-white text-[8px] font-bold">✓</span>}
                               </span>
                               <span className={`font-medium flex-1 ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>{erp.contact}</span>
@@ -273,7 +273,7 @@ export function LocationGroupFormDialog({ open, onClose, onSubmit, loading, isDa
                 <div className="space-y-1">
                   <Label className={cn(labelCls, 'text-[9px]')}>{t('erp.locationGroup.pendingContactsLabel')}</Label>
                   {pendingNewContacts.map(c => (
-                    <div key={c._key} className={cn('flex items-center gap-2 px-3 py-2 rounded-md text-xs', isDark ? 'bg-slate-700/60 text-slate-300' : 'bg-white text-slate-600 border border-slate-200')}>
+                    <div key={c._key} className={cn('flex items-center gap-2 px-3 py-2 rounded-md text-xs', isDark ? 'bg-slate-800 text-slate-300' : 'bg-white text-slate-600 border border-slate-200')}>
                       <span className="font-medium">{c.contact}</span>
                       <span className={isDark ? 'text-slate-500' : 'text-slate-400'}>{c.type}</span>
                       <button type="button" onClick={() => setPendingNewContacts(p => p.filter(x => x._key !== c._key))} className="cursor-pointer ml-auto text-red-400 hover:text-red-500 transition-colors"><Trash2 className="h-3 w-3" /></button>
@@ -283,11 +283,11 @@ export function LocationGroupFormDialog({ open, onClose, onSubmit, loading, isDa
               )}
 
               {showNewContactForm ? (
-                <div className={cn('p-3 rounded-md border space-y-2.5', isDark ? 'border-slate-600 bg-slate-800' : 'border-slate-200 bg-white')}>
+                <div className={cn('p-3 rounded-md border space-y-2.5', isDark ? 'border-slate-700 bg-[#0c0f1a]' : 'border-slate-200 bg-white')}>
                   <Label className={cn(labelCls, 'text-[9px]')}>{t('erp.locationGroup.newContactLabel')}</Label>
                   <Select value={newContact.type} onValueChange={v => setNewContact(p => ({ ...p, type: v as ErpType }))}>
                     <SelectTrigger className={`h-8 text-xs ${inputCls}`}><SelectValue /></SelectTrigger>
-                    <SelectContent className={isDark ? 'bg-slate-800 border-slate-700 text-white' : 'bg-white'}>
+                    <SelectContent className={isDark ? 'bg-[#0c0f1a] border-slate-800 text-slate-100' : 'bg-white'}>
                       {ERP_TYPES.map(tp => <SelectItem key={tp} value={tp} className="text-xs">{ERP_TYPE_LABELS[tp]}</SelectItem>)}
                     </SelectContent>
                   </Select>
@@ -299,12 +299,12 @@ export function LocationGroupFormDialog({ open, onClose, onSubmit, loading, isDa
                       setPendingNewContacts(p => [...p, { ...newContact, _key: `${Date.now()}-${Math.random()}` }])
                       setNewContact(DEFAULT_CONTACT); setShowNewContactForm(false)
                     }} disabled={!newContact.contact.trim() || !newContact.description.trim()} className="h-7 text-xs bg-violet-600 hover:bg-violet-500 text-white px-3">{t('erp.locationGroup.addContact')}</Button>
-                    <Button type="button" size="sm" variant="ghost" onClick={() => { setShowNewContactForm(false); setNewContact(DEFAULT_CONTACT) }} className={`h-7 text-xs ${isDark ? 'text-slate-400 hover:text-white' : 'text-slate-500'}`}>{t('erp.locationGroup.cancelContact')}</Button>
+                    <Button type="button" size="sm" variant="ghost" onClick={() => { setShowNewContactForm(false); setNewContact(DEFAULT_CONTACT) }} className={`h-7 text-xs ${isDark ? 'text-slate-400 hover:text-slate-100' : 'text-slate-500'}`}>{t('erp.locationGroup.cancelContact')}</Button>
                   </div>
                 </div>
               ) : (
                 <button type="button" onClick={() => setShowNewContactForm(true)}
-                  className={cn('flex cursor-pointer items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-md border border-dashed transition-colors w-full', isDark ? 'border-slate-600 text-slate-400 hover:border-violet-500 hover:text-violet-400' : 'border-slate-300 text-slate-500 hover:border-violet-400 hover:text-violet-600')}>
+                  className={cn('flex cursor-pointer items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-md border border-dashed transition-colors w-full', isDark ? 'border-slate-700 text-slate-400 hover:border-violet-500 hover:text-violet-400' : 'border-slate-300 text-slate-500 hover:border-violet-400 hover:text-violet-600')}>
                   <Plus className="h-3.5 w-3.5" /> {t('erp.locationGroup.createNewContact')}
                 </button>
               )}
@@ -312,8 +312,8 @@ export function LocationGroupFormDialog({ open, onClose, onSubmit, loading, isDa
 
           </div>
 
-          <div className={cn('w-full lg:w-80 shrink-0 flex flex-col border-t lg:border-t-0 lg:border-l', isDark ? 'border-slate-700' : 'border-slate-200')}>
-            <div className={cn('px-3 py-2 text-[10px] font-bold uppercase tracking-widest flex items-center gap-2 shrink-0 border-b', isDark ? 'text-slate-400 border-slate-700' : 'text-slate-500 border-slate-200')}>
+          <div className={cn('w-full lg:w-80 shrink-0 flex flex-col border-t lg:border-t-0 lg:border-l', isDark ? 'border-slate-800' : 'border-slate-200')}>
+            <div className={cn('px-3 py-2 text-[10px] font-bold uppercase tracking-widest flex items-center gap-2 shrink-0 border-b', isDark ? 'text-slate-400 border-slate-800' : 'text-slate-500 border-slate-200')}>
               <MapPin className="h-3 w-3 text-violet-500" />
               {t('erp.locationGroup.mapPreviewTitle')}
               {locations.length > 0 && (
@@ -327,8 +327,8 @@ export function LocationGroupFormDialog({ open, onClose, onSubmit, loading, isDa
 
         </div>
 
-        <DialogFooter className={cn('shrink-0 px-6 py-4 border-t', isDark ? 'border-slate-700' : 'border-slate-200')}>
-          <Button type="button" variant="ghost" onClick={onClose} className={isDark ? 'text-slate-400 hover:text-white hover:bg-slate-800' : 'text-slate-500 hover:bg-slate-100'}>
+        <DialogFooter className={cn('shrink-0 px-6 py-4 border-t', isDark ? 'border-slate-800' : 'border-slate-200')}>
+          <Button type="button" variant="ghost" onClick={onClose} className={isDark ? 'text-slate-400 hover:text-slate-100 hover:bg-slate-800' : 'text-slate-500 hover:bg-slate-100'}>
             {t('erp.locationGroup.cancel')}
           </Button>
           <Button type="button" disabled={loading || !name.trim()} onClick={handleSubmit} className="bg-violet-600 hover:bg-violet-500 text-white px-8 shadow-lg shadow-violet-500/20">

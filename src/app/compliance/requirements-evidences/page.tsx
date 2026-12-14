@@ -386,23 +386,23 @@ export default function RequirementsEvidencesPage() {
 
 
   const bg = isDark ? 'bg-[#0a0e1a]' : 'bg-[#f4f6f9]';
-  const cardBg = isDark ? 'bg-[#0f1320] border-white/6' : 'bg-white border-gray-200';
-  const textPrimary = isDark ? 'text-white' : 'text-gray-900';
+  const cardBg = isDark ? 'bg-[#0f1320] border-slate-800' : 'bg-white border-gray-200';
+  const textPrimary = isDark ? 'text-slate-100' : 'text-gray-900';
   const textMuted = isDark ? 'text-gray-500' : 'text-gray-400';
   const inputCls = isDark
-    ? 'bg-white/4 border-white/8 text-white placeholder-gray-600 focus:border-violet-500/50'
+    ? 'bg-white/4 border-slate-700/60 text-slate-100 placeholder-gray-600 focus:border-violet-500/50'
     : 'bg-gray-50 border-gray-200 text-gray-900 placeholder-gray-400 focus:border-violet-400';
-  const borderMuted = isDark ? 'border-white/6' : 'border-gray-100';
+  const borderMuted = isDark ? 'border-slate-800' : 'border-gray-100';
   const btnOutline = isDark
-    ? 'border-white/10 hover:bg-white/5 text-white'
+    ? 'border-slate-700 hover:bg-white/5 text-slate-100'
     : 'border-gray-200 hover:bg-gray-50 text-gray-700';
   const tableHeadBg = isDark ? 'bg-white/2' : 'bg-gray-50/50';
-  const selectTrigger = isDark ? 'bg-white/4 border-white/8 text-white' : 'bg-gray-50 border-gray-200';
+  const selectTrigger = isDark ? 'bg-white/4 border-slate-700/60 text-slate-100' : 'bg-gray-50 border-gray-200';
 
 
   return (
     <div className={`min-h-screen ${bg}`}>
-      <div className={`backdrop-blur-xl border-b ${isDark ? 'bg-[#0a0e1a]/90 border-white/6' : 'bg-white/80 border-black/6 shadow-[0_1px_2px_rgba(0,0,0,0.04)]'}`}>
+      <div className={`backdrop-blur-xl border-b ${isDark ? 'bg-[#0a0e1a]/90 border-slate-800' : 'bg-white/80 border-black/6 shadow-[0_1px_2px_rgba(0,0,0,0.04)]'}`}>
         <div className="mx-auto px-6 py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-3.5">
             <div className="w-1 h-6 rounded-full bg-violet-600" />
@@ -564,7 +564,7 @@ export default function RequirementsEvidencesPage() {
                 ) : records.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={columns.length + 1} className="py-20 text-center">
-                      <ShieldCheck size={32} className={`mx-auto mb-3 ${isDark ? 'text-gray-700' : 'text-gray-300'}`} />
+                      <ShieldCheck size={32} className={`mx-auto mb-3 ${isDark ? 'text-gray-400' : 'text-gray-300'}`} />
                       <p className={`text-sm ${textMuted}`}>{t('compliance.requirementsEvidences.table.empty')}</p>
                     </TableCell>
                   </TableRow>
@@ -612,7 +612,7 @@ export default function RequirementsEvidencesPage() {
 
       {reqModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50">
-          <div className={`w-[95vw] sm:w-full max-w-3xl max-h-[95vh] sm:max-h-[90vh] flex flex-col rounded-xl border shadow-2xl ${isDark ? 'bg-[#0f1320] border-white/8' : 'bg-white border-gray-200'}`}>
+          <div className={`w-[95vw] sm:w-full max-w-3xl max-h-[95vh] sm:max-h-[90vh] flex flex-col rounded-xl border shadow-2xl ${isDark ? 'bg-[#0f1320] border-slate-700/60' : 'bg-white border-gray-200'}`}>
             <div className={`flex items-center justify-between px-4 sm:px-6 py-4 border-b shrink-0 ${borderMuted}`}>
               <h2 className={`text-sm font-semibold ${textPrimary}`}>
                 {reqForm.requirement_id
@@ -703,7 +703,7 @@ export default function RequirementsEvidencesPage() {
               </div>
             </div>
             <div className={`flex flex-col-reverse sm:flex-row justify-end gap-2 px-4 sm:px-6 py-4 border-t shrink-0 ${borderMuted}`}>
-              <Button variant="outline" size="sm" onClick={() => setReqModalOpen(false)} className={`h-8 text-xs w-full sm:w-auto ${isDark ? 'border-white/8 hover:bg-white/5 text-gray-300' : ''}`}>
+              <Button variant="outline" size="sm" onClick={() => setReqModalOpen(false)} className={`h-8 text-xs w-full sm:w-auto ${isDark ? 'border-slate-700/60 hover:bg-white/5 text-gray-300' : ''}`}>
                 {t('compliance.requirementsEvidences.requirementModal.cancel')}
               </Button>
               <Button size="sm" onClick={handleSaveReq} disabled={saving || !reqForm.requirement_code.trim() || !reqForm.requirement_title.trim()} className="h-8 text-xs w-full sm:w-auto bg-violet-600 hover:bg-violet-700 text-white">
@@ -720,7 +720,7 @@ export default function RequirementsEvidencesPage() {
 
       {deleteTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
-          <div className={`w-full max-w-sm rounded-xl border ${isDark ? 'bg-[#0f1320] border-white/8' : 'bg-white border-gray-200'}`}>
+          <div className={`w-full max-w-sm rounded-xl border ${isDark ? 'bg-[#0f1320] border-slate-700/60' : 'bg-white border-gray-200'}`}>
             <div className="px-6 py-5">
               <div className="w-10 h-10 rounded-full bg-red-500/10 flex items-center justify-center mb-4">
                 <AlertTriangle size={18} className="text-red-400" />
@@ -733,7 +733,7 @@ export default function RequirementsEvidencesPage() {
               </p>
             </div>
             <div className={`flex justify-end gap-2 px-6 py-4 border-t ${borderMuted}`}>
-              <Button variant="outline" size="sm" onClick={() => setDeleteTarget(null)} className={`h-8 text-xs ${isDark ? 'border-white/8 hover:bg-white/5 text-gray-300' : ''}`}>
+              <Button variant="outline" size="sm" onClick={() => setDeleteTarget(null)} className={`h-8 text-xs ${isDark ? 'border-slate-700/60 hover:bg-white/5 text-gray-300' : ''}`}>
                 {t('compliance.requirementsEvidences.deleteModal.cancel')}
               </Button>
               <Button size="sm" onClick={handleDeleteReq} className="h-8 text-xs bg-red-600 hover:bg-red-700 text-white">
@@ -746,7 +746,7 @@ export default function RequirementsEvidencesPage() {
 
       {statusTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
-          <div className={`w-full max-w-sm rounded-xl border ${isDark ? 'bg-[#0f1320] border-white/8' : 'bg-white border-gray-200'}`}>
+          <div className={`w-full max-w-sm rounded-xl border ${isDark ? 'bg-[#0f1320] border-slate-700/60' : 'bg-white border-gray-200'}`}>
             <div className={`flex items-center justify-between px-6 py-4 border-b ${borderMuted}`}>
               <h2 className={`text-sm font-semibold ${textPrimary}`}>
                 {t('compliance.requirementsEvidences.statusModal.title')}
@@ -777,7 +777,7 @@ export default function RequirementsEvidencesPage() {
               </div>
             </div>
             <div className={`flex justify-end gap-2 px-6 py-4 border-t ${borderMuted}`}>
-              <Button variant="outline" size="sm" onClick={() => setStatusTarget(null)} className={`h-8 text-xs ${isDark ? 'border-white/8 hover:bg-white/5 text-gray-300' : ''}`}>
+              <Button variant="outline" size="sm" onClick={() => setStatusTarget(null)} className={`h-8 text-xs ${isDark ? 'border-slate-700/60 hover:bg-white/5 text-gray-300' : ''}`}>
                 {t('compliance.requirementsEvidences.statusModal.cancel')}
               </Button>
               <Button size="sm" onClick={handleStatusChange} disabled={statusSaving} className="h-8 text-xs bg-violet-600 hover:bg-violet-700 text-white">
@@ -792,7 +792,7 @@ export default function RequirementsEvidencesPage() {
 
       {eviTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50">
-          <div className={`w-[95vw] sm:w-full max-w-2xl max-h-[95vh] sm:max-h-[90vh] flex flex-col rounded-xl border shadow-2xl ${isDark ? 'bg-[#0f1320] border-white/8' : 'bg-white border-gray-200'}`}>
+          <div className={`w-[95vw] sm:w-full max-w-2xl max-h-[95vh] sm:max-h-[90vh] flex flex-col rounded-xl border shadow-2xl ${isDark ? 'bg-[#0f1320] border-slate-700/60' : 'bg-white border-gray-200'}`}>
             <div className={`flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b shrink-0 ${borderMuted}`}>
               <div className="min-w-0">
                 <h2 className={`text-sm font-semibold ${textPrimary}`}>
@@ -815,7 +815,7 @@ export default function RequirementsEvidencesPage() {
                 </div>
               ) : (
                 evidences.map((ev) => (
-                  <div key={ev.evidence_id} className={`flex items-start justify-between gap-3 p-3 rounded-lg border ${isDark ? 'bg-white/3 border-white/6' : 'bg-gray-50 border-gray-100'}`}>
+                  <div key={ev.evidence_id} className={`flex items-start justify-between gap-3 p-3 rounded-lg border ${isDark ? 'bg-white/3 border-slate-800' : 'bg-gray-50 border-gray-100'}`}>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
                         <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${isDark ? 'bg-violet-500/10 text-violet-300' : 'bg-violet-50 text-violet-700'}`}>
@@ -833,7 +833,7 @@ export default function RequirementsEvidencesPage() {
                     <FeatureGate feature="compliance_requirements_evidence" require="delete">
                       <button
                         onClick={() => handleDeleteEvidence(ev.evidence_id)}
-                        className={`p-1.5 cursor-pointer rounded-md shrink-0 transition-colors ${isDark ? 'text-slate-600 hover:text-red-400 hover:bg-red-500/8' : 'text-slate-400 hover:text-red-500 hover:bg-red-50'}`}
+                        className={`p-1.5 cursor-pointer rounded-md shrink-0 transition-colors ${isDark ? 'text-slate-400 hover:text-red-400 hover:bg-red-500/8' : 'text-slate-400 hover:text-red-500 hover:bg-red-50'}`}
                       >
                         <X size={13} />
                       </button>

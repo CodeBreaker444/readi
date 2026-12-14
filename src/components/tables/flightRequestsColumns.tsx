@@ -93,7 +93,7 @@ const PRIORITY_COLORS: Record<string, string> = {
 
 function StatusBadge({ status, t }: { status: string; t: (key: string) => string }) {
   return (
-    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold border ${STATUS_COLORS[status] ?? 'bg-gray-100 text-gray-600 border-gray-200'}`}>
+    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold border ${STATUS_COLORS[status] ?? 'bg-gray-100 text-gray-600 border-gray-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'}`}>
       {t(`planning.flightRequests.statuses.${status}`)}
     </span>
   );

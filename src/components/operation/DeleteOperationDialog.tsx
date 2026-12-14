@@ -79,9 +79,9 @@ export function DeleteOperationDialog({
 
     return (
         <AlertDialog open={open} onOpenChange={onClose}>
-            <AlertDialogContent className={isDark ? 'bg-slate-800 border-slate-700 text-white' : 'bg-white border-slate-200'}>
+            <AlertDialogContent className={isDark ? 'bg-slate-800 border-slate-700 text-slate-100' : 'bg-white border-slate-200'}>
                 <AlertDialogHeader>
-                    <AlertDialogTitle className={isDark ? 'text-white' : 'text-slate-900'}>
+                    <AlertDialogTitle className={isDark ? 'text-slate-100' : 'text-slate-900'}>
                         {t('operations.table.batch.deleteSelected')} #{operation?.pilot_mission_id}
                     </AlertDialogTitle>
                     <AlertDialogDescription className={isDark ? 'text-slate-400' : 'text-slate-500'}>

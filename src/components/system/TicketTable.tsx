@@ -29,7 +29,7 @@ function ActionIcon({
 }) {
   const styles = {
     default:
-      "text-slate-500 hover:text-slate-700 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-700",
+      "text-slate-500 hover:text-slate-700 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-white/[0.06]",
     success:
       "text-emerald-500 hover:text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:text-emerald-300 dark:hover:bg-emerald-900/30",
     danger:
@@ -157,7 +157,7 @@ export function TicketTable({
               <div>
                 <p
                   className={`text-sm font-semibold tabular-nums ${
-                    isDark ? "text-white" : "text-slate-800"
+                    isDark ? "text-slate-100" : "text-slate-800"
                   }`}
                 >
                   #{t.ticket_id}
@@ -224,7 +224,7 @@ export function TicketTable({
           }
 
           return (
-            <span className={`text-xs ${isDark ? "text-slate-600" : "text-slate-300"}`}>—</span>
+            <span className={`text-xs ${isDark ? "text-slate-400" : "text-slate-300"}`}>—</span>
           );
         },
       },
@@ -238,7 +238,7 @@ export function TicketTable({
               {note}
             </span>
           ) : (
-            <span className={`text-xs ${isDark ? "text-slate-600" : "text-slate-300"}`}>—</span>
+            <span className={`text-xs ${isDark ? "text-slate-400" : "text-slate-300"}`}>—</span>
           );
         },
       },
@@ -250,7 +250,7 @@ export function TicketTable({
           const lon = row.original.location_longitude;
           const pseudoName = row.original.location_pseudo_name;
           if (lat === null || lat === undefined || lon === null || lon === undefined) {
-            return <span className={`text-xs ${isDark ? "text-slate-600" : "text-slate-300"}`}>—</span>;
+            return <span className={`text-xs ${isDark ? "text-slate-400" : "text-slate-300"}`}>—</span>;
           }
           return (
             <div className="flex flex-col gap-0.5">
@@ -345,7 +345,7 @@ export function TicketTable({
                 isDark ? "text-slate-400" : "text-slate-500"
               }`}
             >
-              {val ? fmtDate(val, timezone) : <span className={isDark ? "text-slate-600" : "text-slate-300"}>—</span>}
+              {val ? fmtDate(val, timezone) : <span className={isDark ? "text-slate-400" : "text-slate-300"}>—</span>}
             </span>
           );
         },
@@ -453,7 +453,7 @@ export function TicketTable({
   return (
     <div
       className={`rounded-xl border overflow-hidden ${
-        isDark ? "bg-slate-800 border-slate-700" : "bg-white border-slate-200"
+        isDark ? "bg-[#0f1320] border-white/[0.08]" : "bg-white border-slate-200"
       }`}
     >
       <div className="overflow-x-auto">
@@ -462,7 +462,7 @@ export function TicketTable({
             <tr
               className={`border-b ${
                 isDark
-                  ? "bg-slate-800 border-slate-700"
+                  ? "bg-[#0f1320] border-white/[0.08]"
                   : "bg-slate-50 border-slate-200"
               }`}
             >
@@ -487,7 +487,7 @@ export function TicketTable({
                   key={row.id}
                   className={`border-t transition-colors ${
                     isDark
-                      ? "border-slate-700 hover:bg-slate-700/40"
+                      ? "border-white/[0.08] hover:bg-white/[0.06]"
                       : "border-slate-100 hover:bg-slate-50/80"
                   }`}
                 >
@@ -506,7 +506,7 @@ export function TicketTable({
         </table>
       </div>
 
-      <div className={`border-t px-2 flex items-center justify-between ${isDark ? "border-slate-700" : "border-slate-200"}`}>
+      <div className={`border-t px-2 flex items-center justify-between ${isDark ? "border-white/[0.08]" : "border-slate-200"}`}>
         <ExportButtons
           filename={t('systems.maintenanceLogbook.exportFilename')}
           headers={[
@@ -550,7 +550,7 @@ function SkeletonRows({ cols, isDark }: { cols: number; isDark: boolean }) {
             <td key={j} className="px-3 py-3">
               <div
                 className={`h-4 rounded w-20 ${
-                  isDark ? "bg-slate-700" : "bg-slate-200"
+                  isDark ? "bg-white/[0.06]" : "bg-slate-200"
                 }`}
               />
             </td>
@@ -573,7 +573,7 @@ function EmptyRow({ cols, isDark }: { cols: number; isDark: boolean }) {
       >
         <svg
           className={`w-10 h-10 mx-auto mb-3 ${
-            isDark ? "text-slate-600" : "text-slate-300"
+            isDark ? "text-slate-400" : "text-slate-300"
           }`}
           fill="none"
           viewBox="0 0 24 24"

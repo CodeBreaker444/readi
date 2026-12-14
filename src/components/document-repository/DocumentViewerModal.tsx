@@ -60,7 +60,7 @@ export function DocumentViewerModal({ open, onClose, revId, fileName, title }: P
         <DialogHeader className={cn('px-4 py-3 border-b shrink-0', isDark ? 'border-slate-700/60' : 'border-gray-100')}>
           <div className="flex items-center justify-between gap-3 pr-6">
             <DialogTitle
-              className={cn('text-sm font-semibold truncate', isDark ? 'text-white' : '')}
+              className={cn('text-sm font-semibold truncate', isDark ? 'text-slate-100' : '')}
               title={title ?? fileName ?? ''}
             >
               {title ?? fileName ?? t('repository.viewer.title')}

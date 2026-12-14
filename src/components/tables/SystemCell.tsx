@@ -20,13 +20,13 @@ const styles: Record<SystemCellSize, { code: string; sub: string }> = {
     sub:  'text-xs text-muted-foreground truncate max-w-40',
   },
   lg: {
-    code: 'text-md font-semibold text-slate-900 dark:text-white',
+    code: 'text-md font-semibold text-slate-900 dark:text-slate-100',
     sub:  'text-sm text-muted-foreground truncate max-w-48',
   },
 };
 
 export function SystemCell({ code, primaryDrone, size = 'md', toolStatus }: SystemCellProps) {
-  if (!code) return <span className="text-slate-300 dark:text-slate-600">—</span>;
+  if (!code) return <span className="text-slate-300 dark:text-slate-400">—</span>;
 
   const isNonOp = toolStatus === 'NOT_OPERATIONAL';
   const s = styles[size];

@@ -1,5 +1,6 @@
 "use client";
 
+import { OrgFilterBar, type ActiveFilter } from "@/components/organization/OrgFilterBar";
 import { useAuthorization } from "@/components/authorization/AuthorizationProvider";
 import { AddCommunicationForm, CommunicationModal } from "@/components/organization/AddCommunicationForm";
 import { CommunicationTable } from "@/components/organization/CommunicationTable";
@@ -8,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { useTheme } from "@/components/useTheme";
 import { Communication } from "@/config/types/communication";
 import axios from "axios";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { HiPlus, HiRefresh } from "react-icons/hi";
 import { toast } from "sonner";
@@ -20,6 +21,19 @@ export default function CommunicationPage() {
   const [communications, setCommunications] = useState<Communication[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isAddOpen, setIsAddOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const [activeFilter, setActiveFilter] = useState<ActiveFilter>("ALL");
+  // Memoized: a new array identity every render makes the table reset its page
+  // index and re-render in an endless loop.
+  const filtered = useMemo(
+    () =>
+      communications.filter((c) => {
+        if (activeFilter !== "ALL" && c.communication_active !== activeFilter) return false;
+        const q = search.trim().toLowerCase();
+        return !q || c.communication_code?.toLowerCase().includes(q) || c.communication_desc?.toLowerCase().includes(q);
+      }),
+    [communications, activeFilter, search],
+  );
 
   const [editTarget, setEditTarget] = useState<Communication | null>(null);
   const [isEditOpen, setIsEditOpen] = useState(false);
@@ -106,19 +120,19 @@ export default function CommunicationPage() {
 
   return (
     <div
-      className={`min-h-screen transition-colors duration-300 ${isDark ? "bg-slate-950 text-slate-300" : "bg-slate-50 text-slate-700"
+      className={`flow-root min-h-screen transition-colors duration-300 ${isDark ? "bg-slate-950 text-slate-300" : "bg-slate-50 text-slate-700"
         }`}
     >
       <div className="space-y-8 animate-in fade-in duration-700">
         <div className={` top-0 z-10 backdrop-blur-md transition-colors w-full ${isDark
-            ? "bg-slate-900/80 border-b border-slate-800 text-white"
+            ? "bg-[#0c0f1a] border-b border-slate-800 text-slate-100"
             : "bg-white/80 border-b border-slate-200 text-slate-900 shadow-[0_1px_3px_rgba(0,0,0,0.06)]"
           } px-6 py-4 mb-8`}>
           <div className="mx-auto max-w-[1800px] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="w-1 h-6 rounded-full bg-violet-600" />
               <div>
-                <h1 className={`font-semibold text-base tracking-tight ${isDark ? "text-white" : "text-slate-900"}`}>
+                <h1 className={`font-semibold text-base tracking-tight ${isDark ? "text-slate-100" : "text-slate-900"}`}>
                   {t('organization.communication.title')}
                 </h1>
                 <p className={`text-xs ${isDark ? "text-slate-500" : "text-slate-400"}`}>
@@ -134,7 +148,7 @@ export default function CommunicationPage() {
                 onClick={fetchCommunications}
                 disabled={isLoading}
                 className={`h-8 gap-1.5 text-xs transition-all ${isDark
-                    ? "border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white"
+                    ? "border-slate-800 bg-[#0c0f1a] text-slate-300 hover:bg-slate-700 hover:text-slate-100"
                     : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                   }`}
               >
@@ -185,8 +199,17 @@ export default function CommunicationPage() {
             )}
           </div> */}
 
+          <OrgFilterBar
+            isDark={isDark}
+            search={search}
+            onSearchChange={setSearch}
+            searchPlaceholder={t('common.search')}
+            active={activeFilter}
+            onActiveChange={setActiveFilter}
+          />
+
           <CommunicationTable
-            data={communications}
+            data={filtered}
             loading={isLoading}
             isDark={isDark}
             onEdit={handleEdit}

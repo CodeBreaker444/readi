@@ -33,7 +33,7 @@ export default function FlightLogbookOffcanvas({
       >
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-slate-700">
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+          <h2 className="text-xl font-semibold text-gray-900 dark:text-slate-100">
             Mission Details
           </h2>
           <button
@@ -77,7 +77,7 @@ export default function FlightLogbookOffcanvas({
                       <Clock className="w-3 h-3" />
                       <span>Start Time</span>
                     </div>
-                    <p className="text-sm font-medium text-gray-900 dark:text-white">
+                    <p className="text-sm font-medium text-gray-900 dark:text-slate-100">
                       {missionData.startDate}
                     </p>
                   </div>
@@ -86,7 +86,7 @@ export default function FlightLogbookOffcanvas({
                       <Clock className="w-3 h-3" />
                       <span>End Time</span>
                     </div>
-                    <p className="text-sm font-medium text-gray-900 dark:text-white">
+                    <p className="text-sm font-medium text-gray-900 dark:text-slate-100">
                       {missionData.endDate}
                     </p>
                   </div>
@@ -108,7 +108,7 @@ export default function FlightLogbookOffcanvas({
                     <p className="text-xs text-gray-500 dark:text-gray-400">
                       Pilot in Command
                     </p>
-                    <p className="text-sm font-medium text-gray-900 dark:text-white">
+                    <p className="text-sm font-medium text-gray-900 dark:text-slate-100">
                       {missionData.pic}
                     </p>
                   </div>
@@ -119,7 +119,7 @@ export default function FlightLogbookOffcanvas({
                   </div>
                   <div>
                     <p className="text-xs text-gray-500 dark:text-gray-400">Client</p>
-                    <p className="text-sm font-medium text-gray-900 dark:text-white">
+                    <p className="text-sm font-medium text-gray-900 dark:text-slate-100">
                       {missionData.client}
                     </p>
                   </div>
@@ -238,7 +238,7 @@ export default function FlightLogbookOffcanvas({
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center h-full text-center">
-              <FileText className="w-12 h-12 text-gray-300 dark:text-gray-600 mb-3" />
+              <FileText className="w-12 h-12 text-gray-300 dark:text-gray-400 mb-3" />
               <p className="text-gray-500 dark:text-gray-400">
                 Select a mission to view details
               </p>
@@ -266,7 +266,7 @@ function DetailRow({
       </div>
       <div className="flex-1">
         <p className="text-xs text-gray-500 dark:text-gray-400">{label}</p>
-        <p className="text-sm font-medium text-gray-900 dark:text-white">
+        <p className="text-sm font-medium text-gray-900 dark:text-slate-100">
           {value}
         </p>
       </div>
@@ -310,7 +310,7 @@ function DetailCard({
           {value}
         </span>
       ) : (
-        <p className="text-sm font-semibold text-gray-900 dark:text-white">
+        <p className="text-sm font-semibold text-gray-900 dark:text-slate-100">
           {value}
         </p>
       )}

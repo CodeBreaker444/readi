@@ -33,12 +33,12 @@ export default function SecuritySettingsPage() {
   useEffect(() => { loadKey(); }, []);
 
   return (
-    <div className={`min-h-screen ${isDark ? 'bg-slate-950' : 'bg-gray-50'}`}>
-      <div className={`border-b px-6 py-4 ${isDark ? 'bg-slate-900/80 border-slate-700/60' : 'bg-white/80 border-gray-200'}`}>
+    <div className={`min-h-screen ${isDark ? 'bg-[#0a0e1a]' : 'bg-[#f4f6f9]'}`}>
+      <div className={`border-b px-6 py-4 ${isDark ? 'bg-[#0a0e1a]/80 border-white/[0.08]' : 'bg-white/80 border-gray-200'}`}>
         <div className="mx-auto flex items-center gap-3">
           <div className="w-1 h-6 rounded-full bg-violet-600" />
           <div>
-            <h1 className={`font-semibold text-base ${isDark ? 'text-white' : 'text-slate-900'}`}>
+            <h1 className={`font-semibold text-base ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
               {t('settings.security.title')}
             </h1>
             <p className={`text-xs ${isDark ? 'text-slate-500' : 'text-gray-400'}`}>
@@ -52,7 +52,7 @@ export default function SecuritySettingsPage() {
         {/* Authorization PIN */}
         <section>
           <div className="mb-3">
-            <h2 className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+            <h2 className={`text-sm font-semibold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
               {t('settings.security.pin.title')}
             </h2>
             <p className={`text-xs mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
@@ -69,7 +69,7 @@ export default function SecuritySettingsPage() {
           )}
 
           {hasPin && keyInfo && (
-            <div className={`mt-3 rounded-lg border px-4 py-3 text-xs ${isDark ? 'bg-slate-800/40 border-slate-700/60' : 'bg-slate-50 border-slate-200'}`}>
+            <div className={`mt-3 rounded-lg border px-4 py-3 text-xs ${isDark ? 'bg-[#0f1320] border-white/[0.08]' : 'bg-slate-50 border-slate-200'}`}>
               <div className="flex items-center justify-between gap-4 flex-wrap">
                 <div>
                   <span className={isDark ? 'text-slate-500' : 'text-slate-400'}>{t('settings.security.pin.publicKeyFingerprint')}</span>
@@ -91,7 +91,7 @@ export default function SecuritySettingsPage() {
         {/* API Keys */}
         <section>
           <div className="mb-3">
-            <h2 className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+            <h2 className={`text-sm font-semibold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
               {t('settings.security.apiKeys.title')}
             </h2>
             <p className={`text-xs mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>

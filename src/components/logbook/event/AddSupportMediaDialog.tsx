@@ -114,7 +114,7 @@ export function AddSupportMediaDialog({ eventId, isDark, onClose, onAdded }: Pro
           }}
           className={cn(
             'flex min-h-32 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed p-4 text-center transition-colors',
-            dragging ? 'border-violet-500 bg-violet-500/10' : 'border-slate-300 hover:border-violet-400 dark:border-slate-600',
+            dragging ? 'border-violet-500 bg-violet-500/10' : 'border-slate-300 hover:border-violet-400 dark:border-slate-700',
           )}
         >
           <UploadCloud className={cn('h-7 w-7', ui.faint)} />
@@ -138,7 +138,7 @@ export function AddSupportMediaDialog({ eventId, isDark, onClose, onAdded }: Pro
         {files.length > 0 && (
           <ul className="flex flex-wrap gap-2">
             {files.map((f) => (
-              <li key={f.id} className="relative h-20 w-24 overflow-hidden rounded-md border border-slate-200 bg-slate-100 dark:border-slate-700 dark:bg-slate-800">
+              <li key={f.id} className="relative h-20 w-24 overflow-hidden rounded-md border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-950">
                 {f.previewUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={f.previewUrl} alt={f.file.name} className="h-full w-full object-cover" />
@@ -162,7 +162,7 @@ export function AddSupportMediaDialog({ eventId, isDark, onClose, onAdded }: Pro
           </ul>
         )}
 
-        <div className="flex items-center justify-between border-t border-slate-200 pt-3 dark:border-slate-700">
+        <div className="flex items-center justify-between border-t border-slate-200 pt-3 dark:border-slate-800">
           <Button variant="outline" disabled={saving} onClick={onClose}>
             {m('cancel')}
           </Button>

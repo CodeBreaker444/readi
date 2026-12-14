@@ -136,7 +136,7 @@ export default function PlanningDashboard({ isDark, userCanEdit, userCanDelete }
     [isDark, triggerDeleteConfirm, handleOpen, handleViewDetails, t, userCanDelete]
   );
 
-  const bg = isDark ? "bg-slate-900" : "bg-slate-50";
+  const bg = isDark ? "bg-slate-950" : "bg-slate-50";
   const text = isDark ? "text-slate-100" : "text-slate-900";
 
   return (
@@ -170,10 +170,10 @@ export default function PlanningDashboard({ isDark, userCanEdit, userCanDelete }
         />
       </div>
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <AlertDialogContent>
+        <AlertDialogContent className={isDark ? "bg-[#0c0f1a] border-slate-800 text-slate-100" : ""}>
           <AlertDialogHeader>
-            <AlertDialogTitle>{t("planning.dashboard.deleteConfirmTitle")}</AlertDialogTitle>
-            <AlertDialogDescription>
+            <AlertDialogTitle className={isDark ? "text-slate-100" : ""}>{t("planning.dashboard.deleteConfirmTitle")}</AlertDialogTitle>
+            <AlertDialogDescription className={isDark ? "text-slate-400" : ""}>
               {t("planning.dashboard.deleteConfirmDesc")}{" "}
               <span className="font-bold text-destructive">
                 {rowToDelete ? `PLAN_${rowToDelete.planning_year}_${rowToDelete.planning_id}` : ""}
@@ -181,10 +181,10 @@ export default function PlanningDashboard({ isDark, userCanEdit, userCanDelete }
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
+            <AlertDialogCancel className={isDark ? "bg-slate-800 border-slate-700 text-slate-100 hover:bg-slate-700 hover:text-white" : ""}>{t("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
-              className="bg-red-600 text-destructive-foreground hover:bg-red-500 cursor-pointer"
+              className="bg-red-600 text-white hover:bg-red-500 cursor-pointer"
             >
               {t("planning.dashboard.confirmDelete")}
             </AlertDialogAction>

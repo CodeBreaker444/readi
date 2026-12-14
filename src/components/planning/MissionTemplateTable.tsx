@@ -30,7 +30,7 @@ const MissionTemplateTable: React.FC<MissionTemplateTableProps> = ({ data, isDar
   ];
 
   return (
-    <div className={`rounded-lg shadow-sm ${isDark ? 'bg-slate-800' : 'bg-white'} p-4`}>
+    <div className={`rounded-lg shadow-sm ${isDark ? 'bg-[#0c0f1a]' : 'bg-white'} p-4`}>
       <DataTable
         id="missionPlanningTemplateTableData"
         columns={columns}

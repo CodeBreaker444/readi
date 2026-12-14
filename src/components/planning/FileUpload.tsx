@@ -115,7 +115,7 @@ const FileUpload: React.FC<FileUploadProps> = ({
 
   const inputClass = `w-full px-3 py-2 rounded-lg border text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500/40 ${
     isDark
-      ? 'bg-gray-800 border-gray-600 text-gray-100 placeholder:text-gray-500'
+      ? 'bg-slate-950 border-slate-700 text-gray-100 placeholder:text-slate-400'
       : 'bg-white border-gray-300 text-gray-900 placeholder:text-gray-400'
   } ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`;
 
@@ -128,7 +128,7 @@ const FileUpload: React.FC<FileUploadProps> = ({
   return (
     <div className="space-y-5">
       {files.length > 0 && (
-        <div className={`rounded-xl border ${isDark ? 'border-gray-700/60 bg-gray-900/50' : 'border-gray-200 bg-gray-50'} p-4`}>
+        <div className={`rounded-xl border ${isDark ? 'border-slate-800 bg-[#0c0f1a]' : 'border-gray-200 bg-gray-50'} p-4`}>
           <h3 className={`text-sm font-semibold mb-3 flex items-center gap-2 ${isDark ? 'text-gray-200' : 'text-gray-800'}`}>
             <FileText size={15} className={isDark ? 'text-blue-400' : 'text-blue-600'} />
             {t('planning.files.attached')}
@@ -141,7 +141,7 @@ const FileUpload: React.FC<FileUploadProps> = ({
               <div
                 key={file.id}
                 className={`flex items-center gap-3 p-3 rounded-lg border ${
-                  isDark ? 'bg-gray-800 border-gray-700/60' : 'bg-white border-gray-200'
+                  isDark ? 'bg-slate-950 border-slate-800' : 'bg-white border-gray-200'
                 }`}
               >
                 <div className={`flex-shrink-0 w-9 h-9 flex items-center justify-center rounded-lg ${
@@ -172,7 +172,7 @@ const FileUpload: React.FC<FileUploadProps> = ({
         </div>
       )}
 
-      <div className={`rounded-xl border ${isDark ? 'border-gray-700/60' : 'border-gray-200'} p-4`}>
+      <div className={`rounded-xl border ${isDark ? 'border-slate-800' : 'border-gray-200'} p-4`}>
         <h3 className={`text-sm font-semibold mb-4 flex items-center gap-2 ${isDark ? 'text-gray-200' : 'text-gray-800'}`}>
           <Upload size={15} className={isDark ? 'text-violet-400' : 'text-violet-600'} />
           {t('planning.files.addNew')}

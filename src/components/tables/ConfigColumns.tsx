@@ -37,7 +37,7 @@ export function getOrgColumns({ isDark, t, onEdit, onDelete }: OrgColumnsOptions
           <div className={`w-7 h-7 rounded-md flex items-center justify-center text-xs font-bold shrink-0 ${isDark ? 'bg-violet-500/20 text-violet-300' : 'bg-violet-50 text-violet-600'}`}>
             {String(getValue()).slice(0, 2).toUpperCase()}
           </div>
-          <span className={`font-medium text-sm ${isDark ? 'text-white' : 'text-slate-900'}`}>
+          <span className={`font-medium text-sm ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
             {String(getValue())}
           </span>
         </div>
@@ -57,7 +57,7 @@ export function getOrgColumns({ isDark, t, onEdit, onDelete }: OrgColumnsOptions
       header: t('flytbase.c2Config.organizations.table.client'),
       cell: ({ getValue }) => {
         const value = getValue();
-        if (!value) return <span className={`text-xs italic ${isDark ? 'text-slate-600' : 'text-slate-400'}`}>{t('flytbase.c2Config.organizations.noClient')}</span>;
+        if (!value) return <span className={`text-xs italic ${isDark ? 'text-slate-400' : 'text-slate-400'}`}>{t('flytbase.c2Config.organizations.noClient')}</span>;
         return <span className={`text-sm ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>{String(value)}</span>;
       },
     },
@@ -92,7 +92,7 @@ export function getOrgColumns({ isDark, t, onEdit, onDelete }: OrgColumnsOptions
               variant="ghost"
               size="sm"
               className={`h-7 w-7 p-0 rounded-md transition-colors ${isDark
-                ? 'text-slate-400 hover:text-white hover:bg-slate-700'
+                ? 'text-slate-400 hover:text-slate-100 hover:bg-slate-700'
                 : 'text-slate-400 hover:text-slate-700 hover:bg-slate-100'
               }`}
             >
@@ -155,7 +155,7 @@ export function getUserColumns({ isDark, t, onEdit }: UserColumnsOptions): Colum
             <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${colorClass}`}>
               {initials}
             </div>
-            <span className={`font-medium text-sm ${isDark ? 'text-white' : 'text-slate-900'}`}>
+            <span className={`font-medium text-sm ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
               {name}
             </span>
           </div>
@@ -198,7 +198,7 @@ export function getUserColumns({ isDark, t, onEdit }: UserColumnsOptions): Colum
         const orgs = (getValue() as Organization[]) || [];
         if (orgs.length === 0) {
           return (
-            <span className={`text-xs italic ${isDark ? 'text-slate-600' : 'text-slate-400'}`}>
+            <span className={`text-xs italic ${isDark ? 'text-slate-400' : 'text-slate-400'}`}>
               {t('flytbase.c2Config.permissions.noAssignedOrgs')}
             </span>
           );
@@ -238,7 +238,7 @@ export function getUserColumns({ isDark, t, onEdit }: UserColumnsOptions): Colum
             variant="ghost"
             size="sm"
             className={`h-7 w-7 p-0 rounded-md transition-colors ${isDark
-              ? 'text-slate-400 hover:text-white hover:bg-slate-700'
+              ? 'text-slate-400 hover:text-slate-100 hover:bg-slate-700'
               : 'text-slate-400 hover:text-slate-700 hover:bg-slate-100'
             }`}
           >

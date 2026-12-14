@@ -79,7 +79,7 @@ export function OperationsBatchBar({
     <div
       className={cn(
         'mx-6 mt-4 flex items-center gap-2 rounded-lg border px-4 py-2.5',
-        isDark ? 'bg-slate-800 border-slate-700' : 'bg-violet-50 border-violet-200'
+        isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-violet-50 border-violet-200'
       )}
     >
       <span className={cn('text-sm font-medium', isDark ? 'text-slate-200' : 'text-violet-800')}>
@@ -94,7 +94,7 @@ export function OperationsBatchBar({
           disabled={batchSettingPilot}
         >
           <SelectTrigger
-            className={cn('h-8 w-44 text-xs cursor-pointer', isDark ? 'border-slate-600 bg-slate-700' : '')}
+            className={cn('h-8 w-44 text-xs cursor-pointer', isDark ? 'border-slate-700 bg-slate-800' : '')}
           >
             <SelectValue
               placeholder={
@@ -120,7 +120,7 @@ export function OperationsBatchBar({
           className={cn(
             'h-8 gap-1 text-xs cursor-pointer',
             isDark
-              ? 'border-slate-600 bg-slate-700 text-slate-300 hover:bg-slate-600'
+              ? 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-600'
               : 'border-violet-300 text-violet-700 hover:bg-violet-100'
           )}
         >
@@ -137,7 +137,7 @@ export function OperationsBatchBar({
           className={cn(
             'h-8 gap-1.5 text-xs cursor-pointer',
             isDark
-              ? 'border-slate-600 bg-slate-700 text-slate-300 hover:bg-slate-600'
+              ? 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-600'
               : 'border-emerald-200 text-emerald-700 hover:bg-emerald-50'
           )}
         >
@@ -154,7 +154,7 @@ export function OperationsBatchBar({
           disabled={batchUpdating}
         >
           <SelectTrigger
-            className={cn('h-8 w-44 text-xs cursor-pointer', isDark ? 'border-slate-600 bg-slate-700' : '')}
+            className={cn('h-8 w-44 text-xs cursor-pointer', isDark ? 'border-slate-700 bg-slate-800' : '')}
           >
             <SelectValue
               placeholder={
@@ -180,7 +180,7 @@ export function OperationsBatchBar({
           className={cn(
             'h-8 gap-1 text-xs cursor-pointer',
             isDark
-              ? 'border-slate-600 bg-slate-700 text-slate-300 hover:bg-slate-600'
+              ? 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-600'
               : 'border-violet-300 text-violet-700 hover:bg-violet-100'
           )}
         >

@@ -160,7 +160,7 @@ export function OperationStepDrone({
                                             </span>
                                         )}
                                         {!d.is_non_operational && d.is_dismissed && (
-                                            <span className="text-[10px] font-semibold text-slate-600 bg-slate-100 border border-slate-300 rounded px-1.5 py-0.5 leading-none">
+                                            <span className="text-[10px] font-semibold text-slate-600 bg-slate-100 border border-slate-300 rounded px-1.5 py-0.5 leading-none dark:text-slate-300 dark:bg-slate-800 dark:border-slate-600">
                                                 {t('operations.newOperation.drone.dismissedTag')}
                                             </span>
                                         )}
@@ -331,7 +331,7 @@ export function OperationStepDrone({
                                             <span className="flex items-center gap-2">
                                                 <span>{p.planning_name}</span>
                                                 {!isActive && (
-                                                    <span className="text-[10px] font-semibold text-slate-500 bg-slate-100 border border-slate-200 rounded px-1.5 py-0.5 leading-none">
+                                                    <span className="text-[10px] font-semibold text-slate-500 bg-slate-100 border border-slate-200 rounded px-1.5 py-0.5 leading-none dark:text-slate-400 dark:bg-slate-800 dark:border-slate-700">
                                                         Inactive
                                                     </span>
                                                 )}
@@ -372,7 +372,7 @@ export function OperationStepDrone({
                                             <span className="flex items-center gap-2">
                                                 <span>{m.mission_planning_code} — {m.mission_planning_desc}</span>
                                                 {!isActive && (
-                                                    <span className="text-[10px] font-semibold text-slate-500 bg-slate-100 border border-slate-200 rounded px-1.5 py-0.5 leading-none">
+                                                    <span className="text-[10px] font-semibold text-slate-500 bg-slate-100 border border-slate-200 rounded px-1.5 py-0.5 leading-none dark:text-slate-400 dark:bg-slate-800 dark:border-slate-700">
                                                         Inactive
                                                     </span>
                                                 )}

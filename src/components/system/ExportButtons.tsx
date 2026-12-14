@@ -179,7 +179,7 @@ export default function ExportButtons({ filename, headers, rows, pdfColumnWidths
             disabled={!!loading}
             className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs font-medium transition-colors disabled:opacity-60 disabled:cursor-not-allowed
               ${isDark
-                ? 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white'
+                ? 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-slate-100'
                 : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900'
               }`}
           >
@@ -202,7 +202,7 @@ export default function ExportButtons({ filename, headers, rows, pdfColumnWidths
           <DropdownMenuItem
             onClick={() => setPendingFormat('csv')}
             disabled={!!loading}
-            className={`text-xs gap-2 cursor-pointer ${isDark ? 'hover:bg-slate-700' : ''}`}
+            className={`text-xs gap-2 cursor-pointer ${isDark ? 'hover:bg-slate-700 hover:text-slate-50 focus:bg-slate-700 focus:text-slate-50 data-[highlighted]:bg-slate-700 data-[highlighted]:text-slate-50' : ''}`}
           >
             <FaFileCsv className="w-3.5 h-3.5 text-emerald-600" />
             CSV (.csv)
@@ -211,7 +211,7 @@ export default function ExportButtons({ filename, headers, rows, pdfColumnWidths
           <DropdownMenuItem
             onClick={() => setPendingFormat('xlsx')}
             disabled={!!loading}
-            className={`text-xs gap-2 cursor-pointer ${isDark ? 'hover:bg-slate-700' : ''}`}
+            className={`text-xs gap-2 cursor-pointer ${isDark ? 'hover:bg-slate-700 hover:text-slate-50 focus:bg-slate-700 focus:text-slate-50 data-[highlighted]:bg-slate-700 data-[highlighted]:text-slate-50' : ''}`}
           >
             <FaFileExcel className="w-3.5 h-3.5 text-emerald-600" />
             Excel (.xlsx)
@@ -220,7 +220,7 @@ export default function ExportButtons({ filename, headers, rows, pdfColumnWidths
           <DropdownMenuItem
             onClick={() => setPendingFormat('pdf')}
             disabled={!!loading}
-            className={`text-xs gap-2 cursor-pointer ${isDark ? 'hover:bg-slate-700' : ''}`}
+            className={`text-xs gap-2 cursor-pointer ${isDark ? 'hover:bg-slate-700 hover:text-slate-50 focus:bg-slate-700 focus:text-slate-50 data-[highlighted]:bg-slate-700 data-[highlighted]:text-slate-50' : ''}`}
           >
             <FaFilePdf className="w-3.5 h-3.5 text-red-500" />
             PDF (.pdf)

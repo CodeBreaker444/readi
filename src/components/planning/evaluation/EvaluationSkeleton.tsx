@@ -6,9 +6,9 @@ interface EvaluationDetailSkeletonProps {
 }
 
 export const EvaluationDetailSkeleton = ({ isDark = false }: EvaluationDetailSkeletonProps) => {
-  const card    = isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-200';
-  const header  = isDark ? 'border-slate-700 bg-slate-800' : 'border-slate-200 bg-white';
-  const pagesBg = isDark ? 'bg-slate-900' : 'bg-slate-50/60';
+  const card    = isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-slate-200';
+  const header  = isDark ? 'border-slate-800 bg-[#0c0f1a]' : 'border-slate-200 bg-white';
+  const pagesBg = isDark ? 'bg-slate-950' : 'bg-slate-50/60';
 
   return (
     <div className={cn('min-h-screen', pagesBg)}>

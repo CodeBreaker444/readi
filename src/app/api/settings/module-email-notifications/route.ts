@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { 
+  ModuleEmailConfigError,
   getAllModuleEmailConfigs,
   getModuleEmailConfigs,
   updateModuleEmailConfig,
@@ -69,6 +70,9 @@ export async function PUT(request: NextRequest) {
 
     return NextResponse.json({ data: config });
   } catch (error: any) {
+    if (error instanceof ModuleEmailConfigError) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
     console.error('Error updating module email config:', error);
     return NextResponse.json(
       { error: error.message || 'Failed to update module email config' },

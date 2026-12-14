@@ -60,7 +60,7 @@ export function DailyDeclarationModal({ open, onClose, onSuccess, isDark }: Prop
 
   const overlay = isDark ? "bg-black/60" : "bg-black/40";
   const panel = isDark
-    ? "bg-[#0d1117] border border-white/10 text-white"
+    ? "bg-[#0c0f1a] border border-white/10 text-slate-100"
     : "bg-white border border-slate-200 text-slate-900";
   const itemBg = isDark ? "bg-white/5 hover:bg-white/10" : "bg-slate-50 hover:bg-slate-100";
   const btnPrimary = allChecked

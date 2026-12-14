@@ -67,17 +67,17 @@ export const FC_CALENDAR_CSS = `
 .fc-dark .fc-timegrid-slot-label { color: #475569; font-size: 11px; }
 .fc-dark .fc-scrollgrid { border-color: #1e293b !important; }
 .fc-dark .fc-scrollgrid-section > td { border-color: #1e293b !important; }
-.fc-dark .fc-timegrid-slot { border-color: #0f172a !important; }
-.fc-dark .fc-col-header-cell { border-color: #1e293b !important; background: #0f172a; }
+.fc-dark .fc-timegrid-slot { border-color: #0c0f1a !important; }
+.fc-dark .fc-col-header-cell { border-color: #1e293b !important; background: #0c0f1a; }
 .fc-dark .fc-daygrid-day { border-color: #1e293b !important; }
 .fc-dark .fc-day-today { background: #082f49 !important; }
-.fc-dark .fc-list-day-cushion { background: #0f172a; }
+.fc-dark .fc-list-day-cushion { background: #0c0f1a; }
 .fc-dark .fc-list-day-text,
 .fc-dark .fc-list-day-side-text { color: #64748b; font-weight: 700; font-size: 12px; }
 .fc-dark .fc-list-event-title { color: #e2e8f0; }
 .fc-dark .fc-list-event-time { color: #475569; font-size: 11px; }
 .fc-dark .fc-list-table td { border-color: #1e293b; }
-.fc-dark .fc-list-table tr:hover td { background: #0f172a; }
+.fc-dark .fc-list-table tr:hover td { background: #0c0f1a; }
 .fc-dark .fc-list-empty { color: #475569; }
 .fc-dark .fc-theme-standard td,
 .fc-dark .fc-theme-standard th { border-color: #1e293b; }

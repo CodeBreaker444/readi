@@ -453,12 +453,12 @@ const table = useReactTable({
     <TooltipProvider>
       <div
         className={`min-h-screen transition-colors duration-300 ${
-          isDark ? 'bg-[#080c12] text-white' : 'bg-slate-50 text-slate-900'
+          isDark ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900'
         }`}
       >
         <div
           className={`border-b ${
-            isDark ? 'bg-slate-900/80 border-slate-800' : 'bg-white border-slate-200'
+            isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-slate-200'
           }`}
         >
           <div className="mx-auto">

@@ -78,13 +78,13 @@ export function AddCommunicationForm({ onSuccess, isDark }: AddCommunicationForm
 
   const inputClass = `cursor-text ${
     isDark
-      ? "bg-gray-800 border-gray-700 text-gray-100 placeholder:text-gray-500 focus-visible:border-blue-500 focus-visible:ring-blue-500/20"
+      ? "bg-slate-950 border-slate-700 text-slate-100 placeholder:text-slate-400 focus-visible:border-blue-500 focus-visible:ring-blue-500/20"
       : "bg-white border-gray-200 text-gray-900 placeholder:text-gray-400 focus-visible:border-blue-500 focus-visible:ring-blue-500/20"
   }`;
 
   const selectClass = `cursor-pointer ${
     isDark
-      ? "bg-gray-800 border-gray-700 text-gray-100 focus-visible:border-blue-500 focus-visible:ring-blue-500/20"
+      ? "bg-slate-950 border-slate-700 text-slate-100 focus-visible:border-blue-500 focus-visible:ring-blue-500/20"
       : "bg-white border-gray-200 text-gray-900 focus-visible:border-blue-500 focus-visible:ring-blue-500/20"
   }`;
 
@@ -127,7 +127,7 @@ export function AddCommunicationForm({ onSuccess, isDark }: AddCommunicationForm
               <SelectValue placeholder={t('organization.common.selectStatus')} />
             </SelectTrigger>
             <SelectContent
-              className={isDark ? "bg-gray-800 border-gray-700 text-gray-100" : ""}
+              className={isDark ? "bg-slate-950 border-slate-700 text-slate-100" : ""}
             >
               <SelectItem value="Y" className="cursor-pointer">
                 <span className="flex items-center gap-2">
@@ -161,7 +161,7 @@ export function AddCommunicationForm({ onSuccess, isDark }: AddCommunicationForm
         />
       </div>
 
-      <Separator className={isDark ? "bg-gray-700/60" : "bg-gray-100"} />
+      <Separator className={isDark ? "bg-slate-800" : "bg-gray-100"} />
 
       {/* JSON Schema */}
       <div className="space-y-1.5">
@@ -174,7 +174,7 @@ export function AddCommunicationForm({ onSuccess, isDark }: AddCommunicationForm
             onClick={handlePrettify}
             className={`cursor-pointer h-7 px-3 text-xs gap-1.5 ${
               isDark
-                ? "border-gray-700 bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-gray-200"
+                ? "border-slate-700 bg-slate-950 text-gray-400 hover:bg-slate-700 hover:text-slate-100"
                 : "border-gray-200 bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-700"
             }`}
           >
@@ -186,12 +186,12 @@ export function AddCommunicationForm({ onSuccess, isDark }: AddCommunicationForm
         {/* Code-editor styled wrapper */}
         <div
           className={`rounded-xl border overflow-hidden ${
-            isDark ? "border-gray-700" : "border-gray-200"
+            isDark ? "border-slate-700" : "border-gray-200"
           }`}
         >
           <div
             className={`flex items-center gap-2 px-4 py-2 border-b ${
-              isDark ? "bg-gray-800 border-gray-700" : "bg-gray-50 border-gray-200"
+              isDark ? "bg-slate-950 border-slate-700" : "bg-gray-50 border-gray-200"
             }`}
           >
             <div className="flex gap-1.5">
@@ -211,7 +211,7 @@ export function AddCommunicationForm({ onSuccess, isDark }: AddCommunicationForm
             placeholder={'{\n  "schema": "v1"\n}'}
             className={`cursor-text rounded-none border-0 font-mono text-xs resize-none leading-relaxed focus-visible:ring-0 focus-visible:ring-offset-0 ${
               isDark
-                ? "bg-gray-900 text-gray-200 placeholder:text-gray-600"
+                ? "bg-[#0c0f1a] text-gray-200 placeholder:text-slate-400"
                 : "bg-white text-gray-800 placeholder:text-gray-400"
             }`}
           />
@@ -227,7 +227,7 @@ export function AddCommunicationForm({ onSuccess, isDark }: AddCommunicationForm
             isSubmitting
               ? `cursor-not-allowed ${
                   isDark
-                    ? "bg-gray-800 text-gray-500 border border-gray-700 hover:bg-gray-800"
+                    ? "bg-slate-950 text-gray-500 border border-slate-700 hover:bg-slate-950"
                     : "bg-gray-100 text-gray-400 border border-gray-200 hover:bg-gray-100"
                 }`
               : "bg-violet-600 hover:bg-violet-500 text-white shadow-sm active:scale-[0.99]"
@@ -265,22 +265,22 @@ export function CommunicationModal({
   return (
     <Dialog open={open} onOpenChange={(val) => !val && onClose()}>
       <DialogContent
-        className={`w-[95vw] sm:w-full !max-w-3xl max-h-[95vh] sm:max-h-[90vh] flex flex-col p-0 gap-0 overflow-hidden rounded-2xl border shadow-2xl ${
+        className={`w-[95vw] sm:w-full !max-w-3xl max-h-[95vh] sm:max-h-[90vh] flex flex-col p-0 gap-0 overflow-hidden rounded-xl border shadow-2xl ${
           isDark
-            ? "bg-gray-900 border-gray-700/60 text-gray-100"
+            ? "bg-[#0c0f1a] border-slate-800 text-slate-100"
             : "bg-white border-gray-200 text-gray-900"
         }`}
         style={{ backdropFilter: "none" }}
       >
         <DialogHeader
           className={`px-4 sm:px-6 py-4 border-b flex flex-row items-center justify-between space-y-0 shrink-0 ${
-            isDark ? "border-gray-700/60 bg-gray-900" : "border-gray-100 bg-gray-50"
+            isDark ? "border-slate-800 bg-[#0c0f1a]" : "border-gray-100 bg-gray-50"
           }`}
         >
           <div className="flex items-center gap-3">
             <DialogTitle
               className={`text-base font-semibold tracking-tight ${
-                isDark ? "text-gray-100" : "text-gray-900"
+                isDark ? "text-slate-100" : "text-gray-900"
               }`}
             >
               {t('organization.communication.addModalTitle')}

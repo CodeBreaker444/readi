@@ -1,25 +1,27 @@
-/**
- * Per-company email configuration: which module events send email and to whom.
- *
- *  - owner-level module switches (operation / system / training / default)
- *  - per-event config rows (module_email_notification_config)
- *  - recipient resolution (roles + specific users)
- *
- * Sending (daily limit, counters, admin warnings) lives in module-email-dispatch.ts.
- */
+ 
+import {
+  AVAILABLE_ROLES,
+  MAINTENANCE_EVENTS,
+  OPERATIONS_EVENTS,
+  TRAINING_EVENTS,
+} from "@/config/types/email-notification";
 import { prisma } from "@/lib/prisma";
+import type { module_email_notification_config } from "@prisma/client";
 
-export interface ModuleEmailNotificationConfig {
-  config_id: number;
-  fk_owner_id: number;
-  module_name: string;
-  event_type: string;
-  is_enabled: boolean | null;
-  notification_roles: string[];
-  notification_user_ids: number[];
-  created_at: Date | null;
-  updated_at: Date | null;
+export type ModuleEmailNotificationConfig = module_email_notification_config;
+
+export class ModuleEmailConfigError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'ModuleEmailConfigError';
+  }
 }
+
+const MODULE_EVENT_TYPES: Record<string, readonly string[]> = {
+  maintenance: MAINTENANCE_EVENTS.map((e) => e.eventType),
+  operations: OPERATIONS_EVENTS.map((e) => e.eventType),
+  training: TRAINING_EVENTS.map((e) => e.eventType),
+};
 
 export interface OwnerEmailFlags {
   email_notifications_enabled: boolean | null;
@@ -41,8 +43,9 @@ export function isModuleFlagEnabled(owner: OwnerEmailFlags, moduleName: string):
 }
 
 /**
- * Pure recipient merge: role users first, then specific users not already included (by user_id).
- * Users without an email address are skipped.
+ * Pure recipient merge: role users first, then specific users not already included.
+ * Users without an email address are skipped. Duplicates are removed by user_id and by
+ * email address (case-insensitive), so two users sharing an address get one email.
  */
 export function mergeRecipientEmails(
   roleUsers: { user_id: number; email: string | null }[],
@@ -50,22 +53,45 @@ export function mergeRecipientEmails(
 ): string[] {
   const emails: string[] = [];
   const userIds = new Set<number>();
+  const seenEmails = new Set<string>();
 
-  for (const user of roleUsers) {
-    if (user.email) {
-      userIds.add(user.user_id);
-      emails.push(user.email);
-    }
-  }
-
-  for (const user of specificUsers) {
-    if (user.email && !userIds.has(user.user_id)) {
-      userIds.add(user.user_id);
-      emails.push(user.email);
-    }
+  for (const user of [...roleUsers, ...specificUsers]) {
+    if (!user.email || userIds.has(user.user_id)) continue;
+    const key = user.email.trim().toLowerCase();
+    if (!key || seenEmails.has(key)) continue;
+    userIds.add(user.user_id);
+    seenEmails.add(key);
+    emails.push(user.email);
   }
 
   return emails;
+}
+
+/**
+ * Returns the event's config row only if email is enabled for it: the company-level module
+ * flag is on AND the event itself is enabled. Otherwise null. The owner flags and the config
+ * row are fetched in parallel, once, so callers don't need to re-query the config.
+ */
+export async function getEnabledModuleEmailConfig(
+  ownerId: number,
+  moduleName: string,
+  eventType: string
+): Promise<ModuleEmailNotificationConfig | null> {
+  const [owner, config] = await Promise.all([
+    prisma.owner.findUnique({
+      where: { owner_id: ownerId },
+      select: {
+        email_notifications_enabled: true,
+        operation_email_enabled: true,
+        system_email_enabled: true,
+        training_email_enabled: true,
+      },
+    }),
+    getModuleEmailConfig(ownerId, moduleName, eventType),
+  ]);
+
+  if (!owner || !isModuleFlagEnabled(owner, moduleName)) return null;
+  return config?.is_enabled === true ? config : null;
 }
 
 /**
@@ -76,39 +102,7 @@ export async function isModuleEventEmailEnabled(
   moduleName: string,
   eventType: string
 ): Promise<boolean> {
-  // Check the appropriate company-level email flag based on module
-  const owner = await prisma.owner.findUnique({
-    where: { owner_id: ownerId },
-    select: {
-      email_notifications_enabled: true,
-      operation_email_enabled: true,
-      system_email_enabled: true,
-      training_email_enabled: true,
-    },
-  });
-
-  if (!owner) {
-    console.log('[isModuleEventEmailEnabled] Owner not found for ownerId:', ownerId);
-    return false;
-  }
-
-  if (!isModuleFlagEnabled(owner, moduleName)) {
-    console.log('[isModuleEventEmailEnabled] Module email is disabled, returning false');
-    return false;
-  }
-
-  const config = await prisma.module_email_notification_config.findUnique({
-    where: {
-      fk_owner_id_module_name_event_type: {
-        fk_owner_id: ownerId,
-        module_name: moduleName,
-        event_type: eventType,
-      },
-    },
-    select: { is_enabled: true },
-  });
-
-  return config?.is_enabled === true;
+  return (await getEnabledModuleEmailConfig(ownerId, moduleName, eventType)) !== null;
 }
 
 /**
@@ -171,6 +165,30 @@ export async function updateModuleEmailConfig(
     notification_user_ids: number[];
   }
 ): Promise<ModuleEmailNotificationConfig> {
+  const allowedEvents = MODULE_EVENT_TYPES[moduleName];
+  if (!allowedEvents) {
+    throw new ModuleEmailConfigError(`Unknown module "${moduleName}"`);
+  }
+  if (!allowedEvents.includes(eventType)) {
+    throw new ModuleEmailConfigError(`Unknown event "${eventType}" for module "${moduleName}"`);
+  }
+
+  const roles = [...new Set(data.notification_roles)];
+  const invalidRoles = roles.filter((r) => !AVAILABLE_ROLES.includes(r));
+  if (invalidRoles.length > 0) {
+    throw new ModuleEmailConfigError(`Unknown role(s): ${invalidRoles.join(', ')}`);
+  }
+
+  const userIds = [...new Set(data.notification_user_ids)];
+  if (userIds.length > 0) {
+    const found = await prisma.public_users.count({
+      where: { user_id: { in: userIds }, fk_owner_id: ownerId },
+    });
+    if (found !== userIds.length) {
+      throw new ModuleEmailConfigError('One or more selected users do not belong to this company');
+    }
+  }
+
   return await prisma.module_email_notification_config.upsert({
     where: {
       fk_owner_id_module_name_event_type: {
@@ -181,8 +199,8 @@ export async function updateModuleEmailConfig(
     },
     update: {
       is_enabled: data.is_enabled,
-      notification_roles: data.notification_roles,
-      notification_user_ids: data.notification_user_ids,
+      notification_roles: roles,
+      notification_user_ids: userIds,
       updated_at: new Date(),
     },
     create: {
@@ -190,10 +208,22 @@ export async function updateModuleEmailConfig(
       module_name: moduleName,
       event_type: eventType,
       is_enabled: data.is_enabled,
-      notification_roles: data.notification_roles,
-      notification_user_ids: data.notification_user_ids,
+      notification_roles: roles,
+      notification_user_ids: userIds,
     },
   });
+}
+
+/**
+ * Emails of active users of this company, from an explicit list of user ids.
+ */
+export async function getActiveUserEmails(ownerId: number, userIds: number[]): Promise<string[]> {
+  if (userIds.length === 0) return [];
+  const users = await prisma.public_users.findMany({
+    where: { user_id: { in: userIds }, fk_owner_id: ownerId, user_active: 'Y' },
+    select: { user_id: true, email: true },
+  });
+  return mergeRecipientEmails([], users);
 }
 
 /**
@@ -205,14 +235,18 @@ export async function getRecipientEmails(
   eventType: string
 ): Promise<string[]> {
   const config = await getModuleEmailConfig(ownerId, moduleName, eventType);
+  if (!config || !config.is_enabled) return [];
+  return resolveConfiguredRecipientEmails(ownerId, config);
+}
 
-  console.log('[getRecipientEmails] Config:', config);
-
-  if (!config || !config.is_enabled) {
-    console.log('[getRecipientEmails] Config not found or not enabled, returning empty emails');
-    return [];
-  }
-
+/**
+ * Resolve recipients for an already-loaded config row: users with the configured roles
+ * plus the specifically selected users, all restricted to this company's active users.
+ */
+export async function resolveConfiguredRecipientEmails(
+  ownerId: number,
+  config: ModuleEmailNotificationConfig
+): Promise<string[]> {
   // Users from specified roles
   const roleUsers = config.notification_roles.length > 0
     ? await prisma.public_users.findMany({
@@ -230,6 +264,7 @@ export async function getRecipientEmails(
     ? await prisma.public_users.findMany({
         where: {
           user_id: { in: config.notification_user_ids },
+          fk_owner_id: ownerId,
           user_active: 'Y',
         },
         select: { user_id: true, email: true },

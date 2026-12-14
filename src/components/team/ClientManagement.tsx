@@ -48,8 +48,8 @@ interface ClientManagementProps {
 const STAT_CONFIG = [
   {
     key: 'total' as const,
-    accent: { dark: 'from-slate-800 to-slate-900 border-slate-700', light: 'from-white to-slate-50 border-slate-200' },
-    valueColor: { dark: 'text-white', light: 'text-slate-800' },
+    accent: { dark: 'from-[#0f1320] to-[#0a0e1a] border-white/[0.08]', light: 'from-white to-slate-50 border-slate-200' },
+    valueColor: { dark: 'text-slate-100', light: 'text-slate-800' },
   },
   {
     key: 'active' as const,
@@ -277,17 +277,17 @@ export default function ClientManagement({ session }: ClientManagementProps) {
   });
 
   return (
-    <div className={`min-h-screen ${isDark ? 'bg-slate-900 text-white' : 'bg-gray-50 text-gray-900'}`}>
+    <div className={`min-h-screen ${isDark ? 'bg-[#0a0e1a] text-slate-100' : 'bg-[#f4f6f9] text-gray-900'}`}>
 
       <div className={`top-0 z-10 backdrop-blur-md transition-colors ${isDark
-        ? 'bg-slate-900/80 border-b border-slate-800'
+        ? 'bg-[#0a0e1a]/80 border-b border-white/[0.06]'
         : 'bg-white/80 border-b border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.06)]'
       } px-6 py-4`}>
         <div className="mx-auto max-w-[1800px] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="w-1 h-6 rounded-full bg-violet-600" />
             <div>
-              <h1 className={`font-semibold text-base tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>{t('team.client.title')}</h1>
+              <h1 className={`font-semibold text-base tracking-tight ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>{t('team.client.title')}</h1>
               <p className={`text-xs ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>{t('team.client.subtitle')}</p>
             </div>
           </div>
@@ -295,7 +295,7 @@ export default function ClientManagement({ session }: ClientManagementProps) {
             size="sm"
             onClick={() => setShowAddModal(true)}
             className={`h-8 gap-1.5 text-xs font-semibold shadow-sm ${isDark
-              ? 'bg-white hover:bg-white/90 text-black'
+              ? 'bg-violet-600 hover:bg-violet-500 text-white'
               : 'bg-violet-600 hover:bg-violet-700 text-white'
             }`}
           >
@@ -325,7 +325,7 @@ export default function ClientManagement({ session }: ClientManagementProps) {
           }
         </div>
 
-        <div className={`rounded-xl border p-4 ${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-200'}`}>
+        <div className={`rounded-xl border p-4 ${isDark ? 'bg-[#0f1320] border-white/[0.08]' : 'bg-white border-gray-200'}`}>
           <div className={`grid grid-cols-1 gap-3 ${isSuperAdmin ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
             <div className="space-y-1.5">
               <Label className={`flex items-center gap-1.5 text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
@@ -335,7 +335,7 @@ export default function ClientManagement({ session }: ClientManagementProps) {
                 placeholder={t('team.client.searchPlaceholder')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className={`h-8 text-sm ${isDark ? 'bg-gray-900 border-gray-700 text-gray-200 placeholder:text-gray-600' : ''}`}
+                className={`h-8 text-sm ${isDark ? 'bg-gray-900 border-gray-700 text-gray-200 placeholder:text-slate-400' : ''}`}
               />
             </div>
             <div className="space-y-1.5">
@@ -346,7 +346,7 @@ export default function ClientManagement({ session }: ClientManagementProps) {
                 <SelectTrigger className={`h-8 text-sm ${isDark ? 'bg-gray-900 border-gray-700 text-gray-200' : ''}`}>
                   <SelectValue placeholder={t('team.client.allStatus')} />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className={isDark ? "bg-[#0f1320] border-white/[0.08] text-slate-200" : ""}>
                   <SelectItem value="ALL">{t('team.client.allStatus')}</SelectItem>
                   <SelectItem value="ACTIVE">{t('common.active')}</SelectItem>
                   <SelectItem value="INACTIVE">{t('common.inactive')}</SelectItem>
@@ -362,7 +362,7 @@ export default function ClientManagement({ session }: ClientManagementProps) {
                   <SelectTrigger className={`h-8 text-sm ${isDark ? 'bg-gray-900 border-gray-700 text-gray-200' : ''}`}>
                     <SelectValue placeholder={t('team.client.allCompanies')} />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className={isDark ? "bg-[#0f1320] border-white/[0.08] text-slate-200" : ""}>
                     <SelectItem value="ALL">{t('team.client.allCompanies')}</SelectItem>
                     {uniqueCompanies.map((name) => (
                       <SelectItem key={name} value={name!}>{name}</SelectItem>
@@ -374,11 +374,11 @@ export default function ClientManagement({ session }: ClientManagementProps) {
           </div>
         </div>
 
-        <div className={`rounded-xl border overflow-hidden shadow-sm ${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-200'}`}>
+        <div className={`rounded-xl border overflow-hidden shadow-sm ${isDark ? 'bg-[#0f1320] border-white/[0.08]' : 'bg-white border-gray-200'}`}>
           <Table>
-            <TableHeader className={isDark ? 'bg-slate-700' : 'bg-gradient-to-r from-blue-50 to-indigo-50'}>
+            <TableHeader className={isDark ? 'bg-white/[0.06]' : 'bg-gradient-to-r from-blue-50 to-indigo-50'}>
               {table.getHeaderGroups().map((hg) => (
-                <TableRow key={hg.id} className={isDark ? 'border-slate-600 hover:bg-transparent' : 'hover:bg-transparent'}>
+                <TableRow key={hg.id} className={isDark ? 'border-white/[0.08] hover:bg-transparent' : 'hover:bg-transparent'}>
                   {hg.headers.map((header) => (
                     <TableHead key={header.id} className={isDark ? 'text-slate-300' : 'text-gray-700'}>
                       {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
@@ -405,7 +405,7 @@ export default function ClientManagement({ session }: ClientManagementProps) {
                 table.getRowModel().rows.map((row) => (
                   <TableRow
                     key={row.id}
-                    className={`transition-colors ${isDark ? 'border-slate-700 hover:bg-slate-700/50' : 'hover:bg-gray-50'}`}
+                    className={`transition-colors ${isDark ? 'border-white/[0.08] hover:bg-white/[0.06]' : 'hover:bg-gray-50'}`}
                   >
                     {row.getVisibleCells().map((cell) => (
                       <TableCell key={cell.id}>

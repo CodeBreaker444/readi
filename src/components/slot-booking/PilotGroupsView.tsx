@@ -60,11 +60,11 @@ function MemberPicker({
   }, [candidates, q]);
 
   const allVisibleOn = visible.length > 0 && visible.every((c) => selected.has(c.userId));
-  const line = isDark ? 'border-white/[0.06]' : 'border-gray-100';
+  const line = isDark ? 'border-slate-800' : 'border-gray-100';
 
   // Always rendered inline (no floating panel) so every user can be reached by scrolling the list or the dialog.
   return (
-    <div className={cn('rounded-lg border overflow-hidden', isDark ? 'border-white/[0.1]' : 'border-gray-200')}>
+    <div className={cn('rounded-lg border overflow-hidden', isDark ? 'border-slate-700' : 'border-gray-200')}>
       <div className={cn('p-2 border-b', line)}>
         <SearchBox isDark={isDark} value={q} onChange={setQ} placeholder={t('slotBooking.pilotGroups.searchUsers')} />
       </div>
@@ -82,7 +82,7 @@ function MemberPicker({
           </button>
         )}
       </div>
-      <div className={cn('h-56 overflow-y-auto divide-y', isDark ? 'divide-white/[0.05]' : 'divide-gray-100')}>
+      <div className={cn('h-56 overflow-y-auto divide-y', isDark ? 'divide-slate-800' : 'divide-gray-100')}>
         {visible.length === 0 ? (
           <p className={cn('h-full flex items-center justify-center text-xs', muted(isDark))}>{t('slotBooking.pilotGroups.noUsers')}</p>
         ) : (
@@ -108,7 +108,7 @@ function MemberPicker({
                 <span
                   className={cn(
                     'shrink-0 w-4 h-4 rounded border inline-flex items-center justify-center',
-                    on ? 'bg-violet-600 border-violet-600 text-white' : isDark ? 'border-white/[0.2]' : 'border-gray-300',
+                    on ? 'bg-violet-600 border-violet-600 text-white' : isDark ? 'border-slate-600' : 'border-gray-300',
                   )}
                 >
                   {on && <Check size={11} strokeWidth={3} />}
@@ -143,16 +143,16 @@ function FlightLimitsTab({
   const shown = candidates.slice(cur * LIMITS_PAGE_SIZE, (cur + 1) * LIMITS_PAGE_SIZE);
   const pagerBtn = cn(
     'cursor-pointer h-7 w-7 inline-flex items-center justify-center rounded-md border transition-colors disabled:opacity-40 disabled:cursor-not-allowed',
-    isDark ? 'border-white/[0.1] text-gray-300 hover:bg-white/[0.05]' : 'border-gray-200 text-gray-600 hover:bg-gray-50',
+    isDark ? 'border-slate-700 text-gray-300 hover:bg-white/[0.05]' : 'border-gray-200 text-gray-600 hover:bg-gray-50',
   );
   return (
     <div className="space-y-2">
       <p className={cn('text-[11px]', muted(isDark))}>{t('slotBooking.pilotGroups.limits.hint')}</p>
       {candidates.length === 0 ? (
-        <p className={cn('rounded-lg border border-dashed py-8 text-center text-xs', isDark ? 'border-white/[0.1]' : 'border-gray-300', muted(isDark))}>{t('slotBooking.pilotGroups.limits.noMembers')}</p>
+        <p className={cn('rounded-lg border border-dashed py-8 text-center text-xs', isDark ? 'border-slate-700' : 'border-gray-300', muted(isDark))}>{t('slotBooking.pilotGroups.limits.noMembers')}</p>
       ) : (
         <>
-        <div className={cn('rounded-lg border divide-y', isDark ? 'border-white/[0.1] divide-white/[0.05]' : 'border-gray-200 divide-gray-100')}>
+        <div className={cn('rounded-lg border divide-y', isDark ? 'border-slate-700 divide-slate-800' : 'border-gray-200 divide-gray-100')}>
           {shown.map((c) => (
             <div key={c.userId} className="flex items-center gap-3 px-3 py-2">
               <Avatar person={c} />
@@ -320,7 +320,7 @@ function GroupFormDialog({
           <DialogDescription>{t('slotBooking.pilotGroups.formHint')}</DialogDescription>
         </DialogHeader>
 
-        <div className={cn('flex gap-1 border-b -mt-1', isDark ? 'border-white/[0.08]' : 'border-gray-200')}>
+        <div className={cn('flex gap-1 border-b -mt-1', isDark ? 'border-slate-700/60' : 'border-gray-200')}>
           {(['details', 'limits'] as const).map((k) => (
             <button
               key={k}
@@ -370,7 +370,7 @@ function GroupFormDialog({
             <FieldError message={errors.description} />
           </div>
 
-          <label className={cn('flex items-start gap-2 rounded-lg border p-3 mb-3 cursor-pointer', isDark ? 'border-white/[0.1]' : 'border-gray-200')}>
+          <label className={cn('flex items-start gap-2 rounded-lg border p-3 mb-3 cursor-pointer', isDark ? 'border-slate-700' : 'border-gray-200')}>
             <input type="checkbox" className="mt-0.5 accent-violet-600" checked={isExpert} onChange={(e) => setIsExpert(e.target.checked)} />
             <span>
               <span className={cn('text-xs font-medium block', heading(isDark))}>{t('slotBooking.pilotGroups.expert')}</span>
@@ -403,7 +403,7 @@ function GroupFormDialog({
 function EmptyState({ isDark, onCreate }: { isDark: boolean; onCreate: (preset?: string) => void }) {
   const { t } = useTranslation();
   return (
-    <div className={cn('rounded-xl border border-dashed px-6 py-12 flex flex-col items-center text-center', isDark ? 'border-white/[0.1]' : 'border-gray-300')}>
+    <div className={cn('rounded-xl border border-dashed px-6 py-12 flex flex-col items-center text-center', isDark ? 'border-slate-700' : 'border-gray-300')}>
       <span className={cn('w-12 h-12 rounded-full inline-flex items-center justify-center mb-4', isDark ? 'bg-violet-500/15 text-violet-300' : 'bg-violet-50 text-violet-600')}>
         <UsersRound size={22} />
       </span>
@@ -573,7 +573,7 @@ export function PilotGroupsView({ isDark }: { isDark: boolean }) {
       />
 
       <AlertDialog open={!!deleteTarget} onOpenChange={(o) => { if (!o && !deleting) setDeleteTarget(null); }}>
-        <AlertDialogContent className={isDark ? 'bg-[#0f1320] border-white/[0.08] text-white' : ''}>
+        <AlertDialogContent className={isDark ? 'bg-[#0f1320] border-slate-700/60 text-slate-100' : ''}>
           <AlertDialogHeader>
             <AlertDialogTitle>{t('slotBooking.pilotGroups.deleteTitle')}</AlertDialogTitle>
             <AlertDialogDescription>{t('slotBooking.pilotGroups.deleteBody', { name: deleteTarget?.name })}</AlertDialogDescription>

@@ -54,12 +54,12 @@ export function useSlotI18n() {
 export const card = (isDark: boolean) =>
   isDark ? 'bg-[#0f1320] border-white/[0.06]' : 'bg-white border-gray-200 shadow-sm';
 export const muted = (isDark: boolean) => (isDark ? 'text-gray-400' : 'text-gray-500');
-export const heading = (isDark: boolean) => (isDark ? 'text-white' : 'text-gray-900');
-export const dialogSurface = (isDark: boolean) => (isDark ? 'bg-[#0f1320] border-white/[0.08] text-white' : '');
+export const heading = (isDark: boolean) => (isDark ? 'text-slate-100' : 'text-gray-900');
+export const dialogSurface = (isDark: boolean) => (isDark ? 'bg-[#0f1320] border-white/[0.08] text-slate-100' : '');
 export const inputCls = (isDark: boolean) =>
   cn(
     'h-9 w-full rounded-lg border px-3 text-sm outline-none focus:ring-2 focus:ring-violet-500/40',
-    isDark ? 'bg-[#0a0e1a] border-white/[0.1] text-white' : 'bg-white border-gray-300 text-gray-900',
+    isDark ? 'bg-[#0a0e1a] border-white/[0.1] text-slate-100' : 'bg-white border-gray-300 text-gray-900',
   );
 
 export function Btn({
@@ -88,7 +88,7 @@ export function Btn({
       ? 'border-red-500/40 text-red-400 hover:bg-red-500/10'
       : 'border-red-300 text-red-600 hover:bg-red-50',
     ghost: isDark
-      ? 'border-white/[0.1] hover:bg-white/[0.05] text-white'
+      ? 'border-white/[0.1] hover:bg-white/[0.05] text-slate-100'
       : 'border-gray-200 hover:bg-gray-50 text-gray-700',
   }[variant];
   return (
@@ -560,7 +560,7 @@ export function GroupScopeFilter({
   counts: Record<GroupScope, number>;
 }) {
   const { t } = useTranslation();
-  const options: GroupScope[] = ['active', 'all'];
+  const options: GroupScope[] = ['all', 'active'];
   return (
     <div
       role="tablist"
@@ -581,7 +581,7 @@ export function GroupScopeFilter({
               on
                 ? 'bg-violet-600 text-white shadow-sm'
                 : isDark
-                  ? 'text-gray-400 hover:text-white hover:bg-white/[0.06]'
+                  ? 'text-gray-400 hover:text-slate-100 hover:bg-white/[0.06]'
                   : 'text-gray-600 hover:text-gray-900 hover:bg-white',
             )}
           >

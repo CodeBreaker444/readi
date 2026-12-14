@@ -331,14 +331,14 @@ export function AddEventWizard({ open, mode = 'event', onOpenChange, drones, mis
     }
   };
 
-  const fieldCls = 'border-slate-200 bg-white text-slate-800 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200';
+  const fieldCls = 'border-slate-200 bg-white text-slate-800 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200';
   const faint = 'text-slate-500 dark:text-slate-400';
 
   const title = done ? w('successTitle') : view === 'setup' ? w('setupTitle') : w('title');
 
   return (
     <Dialog open={open} onOpenChange={(v) => !submitting && onOpenChange(v)}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-5xl border-slate-200 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-5xl border-slate-200 bg-white text-slate-900 dark:border-slate-800 dark:bg-[#0c0f1a] dark:text-slate-100">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
@@ -360,7 +360,7 @@ export function AddEventWizard({ open, mode = 'event', onOpenChange, drones, mis
           </div>
         ) : view === 'setup' ? (
           <>
-            <div className={cn('flex gap-2 rounded-lg p-3 text-xs', isDark ? 'bg-slate-800' : 'bg-slate-100')}>
+            <div className={cn('flex gap-2 rounded-lg p-3 text-xs', isDark ? 'bg-[#0c0f1a]' : 'bg-slate-100')}>
               <Info className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
               <p className={faint}>{w('setupHint')}</p>
             </div>
@@ -432,7 +432,7 @@ export function AddEventWizard({ open, mode = 'event', onOpenChange, drones, mis
               </div>
             </div>
 
-            <div className="flex items-center justify-between border-t border-slate-200 pt-3 dark:border-slate-700">
+            <div className="flex items-center justify-between border-t border-slate-200 pt-3 dark:border-slate-800">
               <Button variant="outline" onClick={() => onOpenChange(false)}>
                 {w('cancel')}
               </Button>
@@ -444,7 +444,7 @@ export function AddEventWizard({ open, mode = 'event', onOpenChange, drones, mis
         ) : (
           <>
             {/* Read-only: pre-filled from the mission setup, which is edited from the page's Mission setup button. */}
-            <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-700">
+            <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-800">
               <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{w('setupTitle')}</p>
               <dl className="grid grid-cols-[90px_1fr] items-start gap-x-3 gap-y-2 text-sm">
                 <dt className={faint}>{w('system')}</dt>
@@ -558,7 +558,7 @@ export function AddEventWizard({ open, mode = 'event', onOpenChange, drones, mis
                 }}
                 className={cn(
   'flex min-h-40 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed p-4 text-center transition-colors lg:h-[344px]',
-                  dragging ? 'border-violet-500 bg-violet-500/10' : 'border-slate-300 hover:border-violet-400 dark:border-slate-600',
+                  dragging ? 'border-violet-500 bg-violet-500/10' : 'border-slate-300 hover:border-violet-400 dark:border-slate-700',
                 )}
               >
                 <UploadCloud className={cn('h-8 w-8 shrink-0', faint)} />
@@ -583,7 +583,7 @@ export function AddEventWizard({ open, mode = 'event', onOpenChange, drones, mis
               {files.length > 0 && (
                 <ul className="flex flex-wrap gap-2">
                   {files.map((f) => (
-                    <li key={f.id} className="relative h-20 w-24 overflow-hidden rounded-md border border-slate-200 bg-slate-100 dark:border-slate-700 dark:bg-slate-800">
+                    <li key={f.id} className="relative h-20 w-24 overflow-hidden rounded-md border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-950">
                       {f.previewUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={f.previewUrl} alt={f.file.name} className="h-full w-full object-cover" />
@@ -626,7 +626,7 @@ export function AddEventWizard({ open, mode = 'event', onOpenChange, drones, mis
               {mediaFiles.length > 0 && (
                 <ul className="flex flex-wrap gap-2">
                   {mediaFiles.map((f) => (
-                    <li key={f.id} className="relative h-20 w-24 overflow-hidden rounded-md border border-slate-200 bg-slate-100 dark:border-slate-700 dark:bg-slate-800">
+                    <li key={f.id} className="relative h-20 w-24 overflow-hidden rounded-md border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-950">
                       {f.previewUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={f.previewUrl} alt={f.file.name} className="h-full w-full object-cover" />
@@ -653,7 +653,7 @@ export function AddEventWizard({ open, mode = 'event', onOpenChange, drones, mis
               </p>
             </div>
 
-            <div className="flex items-center justify-between border-t border-slate-200 pt-3 dark:border-slate-700">
+            <div className="flex items-center justify-between border-t border-slate-200 pt-3 dark:border-slate-800">
               <Button variant="outline" disabled={submitting} onClick={() => onOpenChange(false)}>
                 {w('cancel')}
               </Button>

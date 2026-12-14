@@ -1,11 +1,8 @@
-import { prisma } from "@/lib/prisma";
 import {
   sendMissionCreatedEmail,
   sendMissionAssignedEmail,
   sendMissionStartedEmail,
   sendMissionCompletedEmail,
-  sendCalendarEventCreatedEmail,
-  sendCalendarEventUpdatedEmail,
   sendTicketCreatedEmail as sendTicketCreatedEmailTemplate,
   sendTicketAssignedEmail as sendTicketAssignedEmailTemplate,
   sendTicketClosedEmail as sendTicketClosedEmailTemplate,
@@ -18,8 +15,7 @@ import {
   sendTrainingDeletedEmail as sendTrainingDeletedEmailTemplate,
   sendTrainingCertificationExpiringEmail as sendTrainingCertificationExpiringEmailTemplate,
 } from "../../../../lib/resend/mail";
-import { isDailyEmailLimitReached, incrementDailyEmailCount } from "@/backend/services/email/email-limit-service";
-import { isModuleEventEmailEnabled } from "./module-email-config";
+import { getActiveUserEmails } from "./module-email-config";
 import { dispatchModuleEmail, EmailTemplateFn } from "./module-email-dispatch";
 
 /**
@@ -29,6 +25,7 @@ import { dispatchModuleEmail, EmailTemplateFn } from "./module-email-dispatch";
  * Limit / counter / admin warning: module-email-dispatch.ts
  */
 export {
+  ModuleEmailConfigError,
   isModuleEventEmailEnabled,
   getModuleEmailConfig,
   getAllModuleEmailConfigs,
@@ -68,18 +65,6 @@ export interface MissionEmailData {
   pilot?: string;
   notes?: string;
   description?: string;
-}
-
-export interface CalendarEventData {
-  eventTitle: string;
-  eventType: string;
-  createdBy?: string;
-  updatedBy?: string;
-  startDate: string;
-  endDate?: string;
-  location?: string;
-  description?: string;
-  changes?: string[];
 }
 
 export interface TrainingEmailData {
@@ -190,65 +175,25 @@ export async function sendTicketAssignedEmail(
   data: MaintenanceEmailData,
   assignedUserId?: number
 ): Promise<void> {
-  // Check if ticket assigned email is enabled
-  const isEnabled = await isModuleEventEmailEnabled(ownerId, 'maintenance', 'ticket_assigned');
-  if (!isEnabled) {
-    console.log('[sendTicketAssignedEmail] Ticket assigned email is disabled for owner:', ownerId);
-    return;
-  }
-
-  // If specific user ID is provided, send directly to them
-  if (assignedUserId) {
-    const user = await prisma.public_users.findUnique({
-      where: { user_id: assignedUserId },
-      select: { user_id: true, email: true },
-    });
-
-    if (!user?.email) {
-      console.log('[sendTicketAssignedEmail] No valid email found for assigned user ID:', assignedUserId);
-      return;
-    }
-
-    // Check daily email limit
-    const limitReached = await isDailyEmailLimitReached(ownerId);
-    if (limitReached) {
-      console.log('[sendTicketAssignedEmail] Daily email limit reached for owner:', ownerId);
-      return;
-    }
-
-    try {
-      await sendTicketAssignedEmailTemplate(
-        [user.email],
-        data.systemCode,
-        data.ticketTitle || 'Untitled Ticket',
-        data.ticketId || 0,
-        data.technicianName || 'Unknown Technician',
-        data.assignedByName || 'System',
-        data.note ||'No description provided',
-        data.ticketType,
-        data.ticketPriority
-      );
-      await incrementDailyEmailCount(ownerId);
-      // console.log('[sendTicketAssignedEmail] Email sent successfully to assigned user');
-    } catch (error) {
-      console.error('[sendTicketAssignedEmail] Failed to send email:', error);
-    }
-  } else {
-    // Fallback to role-based sending if no specific user ID provided
-    await sendMaintenanceModuleEmail(
-      ownerId,
-      'ticket_assigned',
-      sendTicketAssignedEmailTemplate,
+  // With a user id: that user only. Without: the configured roles/users for the event.
+  // Both go through the dispatcher (enabled check, limit, counter, admin warnings).
+  await dispatchModuleEmail(
+    ownerId,
+    'maintenance',
+    'ticket_assigned',
+    sendTicketAssignedEmailTemplate,
+    [
       data.systemCode,
       data.ticketTitle || 'Untitled Ticket',
       data.ticketId || 0,
       data.technicianName || 'Unknown Technician',
       data.assignedByName || 'System',
-      data.note,
+      data.note || 'No description provided',
       data.ticketType,
-      data.ticketPriority
-    );
-  }
+      data.ticketPriority,
+    ],
+    { directUserIds: assignedUserId ? [assignedUserId] : undefined }
+  );
 }
 
 /**
@@ -333,64 +278,24 @@ export async function sendMissionAssignedModuleEmail(
   data: MissionEmailData,
   recipientUserIds?: number[]
 ): Promise<void> {
-  // Check if mission assigned email is enabled
-  const isEnabled = await isModuleEventEmailEnabled(ownerId, 'operations', 'mission_assigned');
-  if (!isEnabled) {
-    console.log('[sendMissionAssignedModuleEmail] Mission assigned email is disabled for owner:', ownerId);
-    return;
-  }
-
-  // If specific user IDs are provided, send directly to them
-  if (recipientUserIds && recipientUserIds.length > 0) {
-    const users = await prisma.public_users.findMany({
-      where: { user_id: { in: recipientUserIds } },
-      select: { user_id: true, email: true },
-    });
-
-    const emails = users.map(u => u.email).filter(Boolean) as string[];
-    if (emails.length === 0) {
-      console.log('[sendMissionAssignedModuleEmail] No valid emails found for recipient user IDs');
-      return;
-    }
-
-    // Check daily email limit
-    const limitReached = await isDailyEmailLimitReached(ownerId);
-    if (limitReached) {
-      console.log('[sendMissionAssignedModuleEmail] Daily email limit reached for owner:', ownerId);
-      return;
-    }
-
-    try {
-      await sendMissionAssignedEmail(
-        emails,
-        data.missionCode,
-        data.missionType,
-        data.assignedBy || 'System',
-        data.assignedTo || 'Unknown',
-        data.role || 'Pilot',
-        data.scheduledDate ?? undefined,
-        data.description
-      );
-      await incrementDailyEmailCount(ownerId);
-      // console.log('[sendMissionAssignedModuleEmail] Email sent successfully to', emails.length, 'recipients');
-    } catch (error) {
-      console.error('[sendMissionAssignedModuleEmail] Failed to send email:', error);
-    }
-  } else {
-    // Fallback to role-based sending if no specific user IDs provided
-    await sendOperationsModuleEmail(
-      ownerId,
-      'mission_assigned',
-      sendMissionAssignedEmail,
+  // With user ids: those users only. Without: the configured roles/users for the event.
+  // Both go through the dispatcher (enabled check, limit, counter, admin warnings).
+  await dispatchModuleEmail(
+    ownerId,
+    'operations',
+    'mission_assigned',
+    sendMissionAssignedEmail,
+    [
       data.missionCode,
       data.missionType,
       data.assignedBy || 'System',
       data.assignedTo || 'Unknown',
       data.role || 'Pilot',
-      data.scheduledDate,
-      data.description
-    );
-  }
+      data.scheduledDate ?? undefined,
+      data.description,
+    ],
+    { directUserIds: recipientUserIds }
+  );
 }
 
 /**
@@ -433,52 +338,6 @@ export async function sendMissionCompletedModuleEmail(
 }
 
 /**
- * Send calendar event created email
- */
-/*
-export async function sendCalendarEventCreatedModuleEmail(
-  ownerId: number,
-  data: CalendarEventData
-): Promise<void> {
-  await sendOperationsModuleEmail(
-    ownerId,
-    'calendar_event_created',
-    sendCalendarEventCreatedEmail,
-    data.eventTitle,
-    data.eventType,
-    data.createdBy || 'System',
-    data.startDate,
-    data.endDate,
-    data.location,
-    data.description
-  );
-}
-*/
-
-/**
- * Send calendar event updated email
- */
-/*
-export async function sendCalendarEventUpdatedModuleEmail(
-  ownerId: number,
-  data: CalendarEventData
-): Promise<void> {
-  await sendOperationsModuleEmail(
-    ownerId,
-    'calendar_event_updated',
-    sendCalendarEventUpdatedEmail,
-    data.eventTitle,
-    data.eventType,
-    data.updatedBy || 'System',
-    data.changes || [],
-    data.startDate,
-    data.endDate,
-    data.location
-  );
-}
-*/
-
-/**
  * Send training module email notification
  */
 async function sendTrainingModuleEmail(
@@ -493,14 +352,11 @@ async function sendTrainingModuleEmail(
     // training events, independent of the configured roles/user list.
     extraRecipientEmails: async (emails) => {
       if (!courseOwnerUserId) return emails;
-      const ownerUser = await prisma.public_users.findUnique({
-        where: { user_id: courseOwnerUserId },
-        select: { email: true, user_active: true },
-      });
-      if (ownerUser?.email && ownerUser.user_active === 'Y' && !emails.includes(ownerUser.email)) {
-        emails.push(ownerUser.email);
-      }
-      return emails;
+      // Company-scoped + active only; case-insensitive de-dup; doesn't mutate the input list.
+      const [ownerEmail] = await getActiveUserEmails(ownerId, [courseOwnerUserId]);
+      if (!ownerEmail) return emails;
+      const exists = emails.some((e) => e.toLowerCase() === ownerEmail.toLowerCase());
+      return exists ? emails : [...emails, ownerEmail];
     },
   });
 }

@@ -162,9 +162,9 @@ export default function MissionZonesModal({ open, toolId, title, onClose }: Moda
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
-      <DialogContent className={`max-w-225! w-[92vw] max-h-[92vh] overflow-y-auto ${isDark ? 'bg-slate-800 border-slate-700' : ''}`}>
-        <DialogHeader className={`border-b pb-3 ${isDark ? 'border-slate-700/60' : 'border-gray-100'}`}>
-          <DialogTitle className={`flex items-center gap-2 ${isDark ? 'text-white' : ''}`}>
+      <DialogContent className={`max-w-225! w-[92vw] max-h-[92vh] overflow-y-auto ${isDark ? 'bg-[#0c0f1a] border-slate-800 text-slate-100' : ''}`}>
+        <DialogHeader className={`border-b pb-3 ${isDark ? 'border-slate-800' : 'border-gray-100'}`}>
+          <DialogTitle className={`flex items-center gap-2 ${isDark ? 'text-slate-100' : ''}`}>
             <Fence className="h-4 w-4 text-cyan-500" />
             {t('systems.zones.title', 'Operation zones')}{title ? ` — ${title}` : ''}
           </DialogTitle>

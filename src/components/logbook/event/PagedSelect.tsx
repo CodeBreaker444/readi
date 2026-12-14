@@ -99,7 +99,7 @@ export function PagedSelect({
           className={cn(
             'flex h-9 w-full items-center justify-between gap-2 rounded-md border px-3 text-left text-sm disabled:cursor-not-allowed disabled:opacity-50',
             isDark
-              ? 'border-slate-700 bg-slate-800/60 text-slate-200 hover:bg-slate-800'
+              ? 'border-slate-800 bg-slate-950 text-slate-200 hover:bg-slate-800'
               : 'border-slate-200 bg-white text-slate-800 hover:bg-slate-50',
             className,
           )}
@@ -117,7 +117,7 @@ export function PagedSelect({
         className={cn(
           'w-[var(--radix-popover-trigger-width)] min-w-64 max-h-[min(26rem,var(--radix-popover-content-available-height))] p-2',
           scrollable ? 'flex flex-col overflow-hidden' : 'overflow-y-auto',
-          isDark ? 'border-slate-700 bg-slate-900 text-slate-200' : 'border-slate-200 bg-white text-slate-800',
+          isDark ? 'border-slate-800 bg-[#0c0f1a] text-slate-200' : 'border-slate-200 bg-white text-slate-800',
         )}
       >
         <div className="relative mb-2 shrink-0">
@@ -129,7 +129,7 @@ export function PagedSelect({
             placeholder={t('logbooks.eventLogbook.searchOptions')}
             className={cn(
               'h-8 pl-8 text-xs',
-              isDark ? 'border-slate-700 bg-slate-800/60 text-slate-200' : 'border-slate-200 bg-white text-slate-800',
+              isDark ? 'border-slate-800 bg-slate-950 text-slate-200' : 'border-slate-200 bg-white text-slate-800',
             )}
           />
         </div>
@@ -173,7 +173,7 @@ export function PagedSelect({
           <div
             className={cn(
               'mt-2 flex items-center justify-between gap-2 border-t pt-2 text-xs',
-              isDark ? 'border-slate-700 text-slate-400' : 'border-slate-200 text-slate-500',
+              isDark ? 'border-slate-800 text-slate-400' : 'border-slate-200 text-slate-500',
             )}
           >
             <button

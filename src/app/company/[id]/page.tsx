@@ -365,14 +365,14 @@ export default function CompanyDetailPage() {
     const cancelSecurity = () => { if (owner) populateForms(owner); setSecurityEditing(false); };
     const cancelFeatures = () => { if (owner) populateForms(owner); setFeaturesEditing(false); };
 
-    const fieldClass = `text-sm ${isDark ? 'text-white' : 'text-slate-900'}`;
+    const fieldClass = `text-sm ${isDark ? 'text-slate-100' : 'text-slate-900'}`;
     const labelClass = `text-xs font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`;
-    const cardClass = `rounded-lg border ${isDark ? 'border-slate-800 bg-slate-900/50' : 'border-slate-200 bg-white'}`;
+    const cardClass = `rounded-lg border ${isDark ? 'border-white/[0.06] bg-[#0a0e1a]/50' : 'border-slate-200 bg-white'}`;
 
     if (loading) {
         return (
-            <div className="space-y-0">
-                <div className={`px-6 py-4 border-b ${isDark ? 'border-slate-800' : 'border-slate-200'}`}>
+            <div className={`space-y-0 min-h-screen ${isDark ? "bg-[#0a0e1a]" : "bg-[#f4f6f9]"}`}>
+                <div className={`px-6 py-4 border-b ${isDark ? 'border-white/[0.06]' : 'border-slate-200'}`}>
                     <div className="mx-auto max-w-[1800px]">
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-3">
@@ -388,7 +388,7 @@ export default function CompanyDetailPage() {
                         </div>
                     </div>
                 </div>
-                <div className={`px-6 py-3 border-b ${isDark ? 'border-slate-800' : 'border-slate-100'}`}>
+                <div className={`px-6 py-3 border-b ${isDark ? 'border-white/[0.06]' : 'border-slate-100'}`}>
                     <div className="mx-auto max-w-[1800px] flex items-center gap-2">
                         <Skeleton className="h-3 w-10" /><Skeleton className="h-3 w-3" /><Skeleton className="h-3 w-28" />
                     </div>
@@ -435,13 +435,13 @@ export default function CompanyDetailPage() {
     );
 
     return (
-        <div className="space-y-0">
+        <div className={`space-y-0 min-h-screen ${isDark ? "bg-[#0a0e1a]" : "bg-[#f4f6f9]"}`}>
             {/* Header */}
-            <div className={`top-0 z-10 backdrop-blur-md transition-colors ${isDark ? 'bg-slate-900/80 border-b border-slate-800' : 'bg-white/80 border-b border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.06)]'} px-6 py-4`}>
+            <div className={`top-0 z-10 backdrop-blur-md transition-colors ${isDark ? 'bg-[#0a0e1a]/80 border-b border-white/[0.06]' : 'bg-white/80 border-b border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.06)]'} px-6 py-4`}>
                 <div className="mx-auto max-w-[1800px]">
                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                         <div className="flex items-start gap-3 min-w-0">
-                            <div className={`w-9 h-9 shrink-0 rounded-lg flex items-center justify-center overflow-hidden ${isDark ? 'bg-slate-800' : 'bg-violet-50'}`}>
+                            <div className={`w-9 h-9 shrink-0 rounded-lg flex items-center justify-center overflow-hidden ${isDark ? 'bg-[#0f1320]' : 'bg-violet-50'}`}>
                                 {owner.owner_logo_url ? (
                                     <img src={owner.owner_logo_url} alt="Company logo" className="w-full h-full object-contain" />
                                 ) : (
@@ -450,8 +450,8 @@ export default function CompanyDetailPage() {
                             </div>
                             <div className="min-w-0">
                                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                    <h1 className={`font-semibold text-base tracking-tight leading-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>{owner.owner_name}</h1>
-                                    <span className={`text-xs px-1.5 py-0.5 rounded font-mono shrink-0 ${isDark ? 'bg-slate-800 text-slate-400' : 'bg-slate-100 text-slate-500'}`}>{owner.owner_code}</span>
+                                    <h1 className={`font-semibold text-base tracking-tight leading-tight ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>{owner.owner_name}</h1>
+                                    <span className={`text-xs px-1.5 py-0.5 rounded font-mono shrink-0 ${isDark ? 'bg-[#0f1320] text-slate-400' : 'bg-slate-100 text-slate-500'}`}>{owner.owner_code}</span>
                                     <span className={`text-xs px-2 py-0.5 rounded-full font-medium shrink-0 ${owner.owner_active === 'Y' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-600'}`}>
                                         {owner.owner_active === 'Y' ? 'Active' : 'Disabled'}
                                     </span>
@@ -478,12 +478,12 @@ export default function CompanyDetailPage() {
             </div>
 
             {/* Breadcrumbs */}
-            <div className={`px-6 py-2.5 border-b ${isDark ? 'border-slate-800 bg-slate-900/40' : 'border-slate-100 bg-slate-50/60'}`}>
+            <div className={`px-6 py-2.5 border-b ${isDark ? 'border-white/[0.06] bg-[#0a0e1a]/40' : 'border-slate-100 bg-slate-50/60'}`}>
                 <div className="mx-auto max-w-[1800px]">
                     <Breadcrumb>
                         <BreadcrumbList>
                             <BreadcrumbItem>
-                                <BreadcrumbLink href="/company" className={`flex items-center gap-1 text-xs ${isDark ? 'text-slate-400 hover:text-white' : 'text-slate-500 hover:text-slate-900'}`}>
+                                <BreadcrumbLink href="/company" className={`flex items-center gap-1 text-xs ${isDark ? 'text-slate-400 hover:text-slate-100' : 'text-slate-500 hover:text-slate-900'}`}>
                                     <House size={12} /> Company
                                 </BreadcrumbLink>
                             </BreadcrumbItem>
@@ -513,7 +513,7 @@ export default function CompanyDetailPage() {
                         <div className={`${cardClass} p-6 space-y-6`}>
                             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                                 <div>
-                                    <h2 className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>Company Information</h2>
+                                    <h2 className={`text-sm font-semibold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>Company Information</h2>
                                     <p className={`text-xs mt-0.5 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>Core company details and registration info</p>
                                 </div>
                                 {!generalEditing
@@ -530,7 +530,7 @@ export default function CompanyDetailPage() {
                                             onClick={() => logoInputRef.current?.click()}
                                             disabled={logoUploading}
                                             title="Change company logo"
-                                            className={`w-16 h-16 rounded-lg flex items-center justify-center overflow-hidden ${isDark ? 'bg-slate-800' : 'bg-violet-50'}`}
+                                            className={`w-16 h-16 rounded-lg flex items-center justify-center overflow-hidden ${isDark ? 'bg-[#0f1320]' : 'bg-violet-50'}`}
                                         >
                                             {owner.owner_logo_url ? (
                                                 <img src={owner.owner_logo_url} alt="Company logo" className="w-full h-full object-contain" />
@@ -580,7 +580,7 @@ export default function CompanyDetailPage() {
                                         <div key={key} className="space-y-1.5">
                                             <Label className={labelClass}>{label}{required && <span className="text-red-500 ml-0.5">*</span>}</Label>
                                             {generalEditing
-                                                ? <Input value={generalForm[key as keyof GeneralForm]} onChange={(e) => setGeneralForm(p => ({ ...p, [key]: e.target.value }))} className="h-8 text-sm" />
+                                                ? <Input value={generalForm[key as keyof GeneralForm]} onChange={(e) => setGeneralForm(p => ({ ...p, [key]: e.target.value }))} className="h-8 text-sm dark:bg-white/[0.06] dark:border-white/[0.08] dark:text-slate-200" />
                                                 : <p className={fieldClass}>{generalForm[key as keyof GeneralForm] || '—'}</p>}
                                         </div>
                                     ))}
@@ -597,7 +597,7 @@ export default function CompanyDetailPage() {
                                         <div key={key} className="space-y-1.5">
                                             <Label className={labelClass}>{label}</Label>
                                             {generalEditing
-                                                ? <Input value={generalForm[key as keyof GeneralForm]} onChange={(e) => setGeneralForm(p => ({ ...p, [key]: e.target.value }))} className="h-8 text-sm" />
+                                                ? <Input value={generalForm[key as keyof GeneralForm]} onChange={(e) => setGeneralForm(p => ({ ...p, [key]: e.target.value }))} className="h-8 text-sm dark:bg-white/[0.06] dark:border-white/[0.08] dark:text-slate-200" />
                                                 : <p className={fieldClass}>{generalForm[key as keyof GeneralForm] || '—'}</p>}
                                         </div>
                                     ))}
@@ -614,7 +614,7 @@ export default function CompanyDetailPage() {
                                         <div key={key} className="space-y-1.5">
                                             <Label className={labelClass}>{label}</Label>
                                             {generalEditing
-                                                ? <Input type={type || 'text'} value={generalForm[key as keyof GeneralForm]} onChange={(e) => setGeneralForm(p => ({ ...p, [key]: e.target.value }))} className="h-8 text-sm" />
+                                                ? <Input type={type || 'text'} value={generalForm[key as keyof GeneralForm]} onChange={(e) => setGeneralForm(p => ({ ...p, [key]: e.target.value }))} className="h-8 text-sm dark:bg-white/[0.06] dark:border-white/[0.08] dark:text-slate-200" />
                                                 : <p className={fieldClass}>{key === 'license_expiry' && generalForm.license_expiry ? new Date(generalForm.license_expiry).toLocaleDateString('en-GB') : generalForm[key as keyof GeneralForm] || '—'}</p>}
                                         </div>
                                     ))}
@@ -630,7 +630,7 @@ export default function CompanyDetailPage() {
                             <div className={`${cardClass} p-6 space-y-5`}>
                                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                                     <div>
-                                        <h2 className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>Account Status</h2>
+                                        <h2 className={`text-sm font-semibold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>Account Status</h2>
                                         <p className={`text-xs mt-0.5 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>Control whether this company can access the platform</p>
                                     </div>
                                     {!securityEditing
@@ -640,13 +640,13 @@ export default function CompanyDetailPage() {
                                 <Separator />
                                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                                     <div>
-                                        <p className={`text-sm font-medium ${isDark ? 'text-white' : 'text-slate-900'}`}>Company Active</p>
+                                        <p className={`text-sm font-medium ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>Company Active</p>
                                         <p className={`text-xs mt-0.5 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>Disabling blocks all users in this company from logging in</p>
                                     </div>
                                     {securityEditing ? (
                                         <Select value={securityForm.owner_active} onValueChange={(v) => setSecurityForm({ owner_active: v })}>
-                                            <SelectTrigger className="w-full sm:w-32 h-8 text-xs"><SelectValue /></SelectTrigger>
-                                            <SelectContent>
+                                            <SelectTrigger className="w-full sm:w-32 h-8 text-xs dark:bg-white/[0.06] dark:border-white/[0.08] dark:text-slate-200"><SelectValue /></SelectTrigger>
+                                            <SelectContent className="dark:bg-[#0f1320] dark:border-white/[0.08] dark:text-slate-200">
                                                 <SelectItem value="Y">Active</SelectItem>
                                                 <SelectItem value="N">Disabled</SelectItem>
                                             </SelectContent>
@@ -662,7 +662,7 @@ export default function CompanyDetailPage() {
                             {/* Admin User Info */}
                             <div className={`${cardClass} p-6 space-y-5`}>
                                 <div>
-                                    <h2 className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>Primary Admin User</h2>
+                                    <h2 className={`text-sm font-semibold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>Primary Admin User</h2>
                                     <p className={`text-xs mt-0.5 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>The admin user linked to this company</p>
                                 </div>
                                 <Separator />
@@ -729,7 +729,7 @@ export default function CompanyDetailPage() {
                             {owner.admin_user && (
                                 <div className={`${cardClass} p-6 space-y-5`}>
                                     <div>
-                                        <h2 className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>Update Admin Email</h2>
+                                        <h2 className={`text-sm font-semibold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>Update Admin Email</h2>
                                         <p className={`text-xs mt-0.5 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
                                             Change the login email for <span className="font-medium">{owner.admin_user.username}</span>.
                                         </p>
@@ -742,7 +742,7 @@ export default function CompanyDetailPage() {
                                             value={newAdminEmail}
                                             onChange={(e) => { setNewAdminEmail(e.target.value); setEmailError(''); }}
                                             placeholder="admin@company.com"
-                                            className="h-9 text-sm"
+                                            className="h-9 text-sm dark:bg-white/[0.06] dark:border-white/[0.08] dark:text-slate-200"
                                         />
                                     </div>
                                     {emailError && <p className="text-xs text-red-500">{emailError}</p>}
@@ -757,7 +757,7 @@ export default function CompanyDetailPage() {
                             {owner.admin_user && (
                                 <div className={`${cardClass} p-6 space-y-5`}>
                                     <div>
-                                        <h2 className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>Reset Admin Password</h2>
+                                        <h2 className={`text-sm font-semibold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>Reset Admin Password</h2>
                                         <p className={`text-xs mt-0.5 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
                                             Set a new password for <span className="font-medium">{owner.admin_user.username}</span>. It will be stored as a bcrypt hash.
                                         </p>
@@ -772,10 +772,10 @@ export default function CompanyDetailPage() {
                                                     value={newPassword}
                                                     onChange={(e) => { setNewPassword(e.target.value); setPwError(''); }}
                                                     placeholder="Min. 8 characters"
-                                                    className="h-9 text-sm pr-9"
+                                                    className="h-9 text-sm pr-9 dark:bg-white/[0.06] dark:border-white/[0.08] dark:text-slate-200"
                                                 />
                                                 <button type="button" onClick={() => setShowNewPw(v => !v)}
-                                                    className={`absolute right-2.5 top-1/2 -translate-y-1/2 ${isDark ? 'text-slate-400 hover:text-white' : 'text-slate-400 hover:text-slate-700'}`}>
+                                                    className={`absolute right-2.5 top-1/2 -translate-y-1/2 ${isDark ? 'text-slate-400 hover:text-slate-100' : 'text-slate-400 hover:text-slate-700'}`}>
                                                     {showNewPw ? <EyeOff size={14} /> : <Eye size={14} />}
                                                 </button>
                                             </div>
@@ -788,10 +788,10 @@ export default function CompanyDetailPage() {
                                                     value={confirmPassword}
                                                     onChange={(e) => { setConfirmPassword(e.target.value); setPwError(''); }}
                                                     placeholder="Repeat new password"
-                                                    className="h-9 text-sm pr-9"
+                                                    className="h-9 text-sm pr-9 dark:bg-white/[0.06] dark:border-white/[0.08] dark:text-slate-200"
                                                 />
                                                 <button type="button" onClick={() => setShowConfirmPw(v => !v)}
-                                                    className={`absolute right-2.5 top-1/2 -translate-y-1/2 ${isDark ? 'text-slate-400 hover:text-white' : 'text-slate-400 hover:text-slate-700'}`}>
+                                                    className={`absolute right-2.5 top-1/2 -translate-y-1/2 ${isDark ? 'text-slate-400 hover:text-slate-100' : 'text-slate-400 hover:text-slate-700'}`}>
                                                     {showConfirmPw ? <EyeOff size={14} /> : <Eye size={14} />}
                                                 </button>
                                             </div>
@@ -812,7 +812,7 @@ export default function CompanyDetailPage() {
                         <div className={`${cardClass} p-6 space-y-5`}>
                             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                                 <div>
-                                    <h2 className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>Feature Flags</h2>
+                                    <h2 className={`text-sm font-semibold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>Feature Flags</h2>
                                     <p className={`text-xs mt-0.5 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>Enable or disable platform features for this company</p>
                                 </div>
                                 {!featuresEditing
@@ -833,7 +833,7 @@ export default function CompanyDetailPage() {
                                     <div key={key}>
                                         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                                             <div>
-                                                <p className={`text-sm font-medium ${isDark ? 'text-white' : 'text-slate-900'}`}>{label}</p>
+                                                <p className={`text-sm font-medium ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>{label}</p>
                                                 <p className={`text-xs mt-0.5 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>{desc}</p>
                                             </div>
                                             <Switch checked={featuresForm[key]} onCheckedChange={(v) => setFeaturesForm(p => ({ ...p, [key]: v }))}
@@ -844,20 +844,20 @@ export default function CompanyDetailPage() {
                                 ))}
                                 <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
                                     <div>
-                                        <p className={`text-sm font-medium ${isDark ? 'text-white' : 'text-slate-900'}`}>EASA Operator Code</p>
+                                        <p className={`text-sm font-medium ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>EASA Operator Code</p>
                                         <p className={`text-xs mt-0.5 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>European Union Aviation Safety Agency operator registration code</p>
                                     </div>
                                     {featuresEditing
-                                        ? <Input value={featuresForm.easa_operator_code} onChange={(e) => setFeaturesForm(p => ({ ...p, easa_operator_code: e.target.value }))} placeholder="e.g. ITA-OP-12345" className="h-8 text-sm w-full sm:w-56" />
-                                        : <p className={`text-sm ${featuresForm.easa_operator_code ? fieldClass : isDark ? 'text-slate-600' : 'text-slate-400'}`}>{featuresForm.easa_operator_code || 'Not set'}</p>}
+                                        ? <Input value={featuresForm.easa_operator_code} onChange={(e) => setFeaturesForm(p => ({ ...p, easa_operator_code: e.target.value }))} placeholder="e.g. ITA-OP-12345" className="h-8 text-sm w-full sm:w-56 dark:bg-white/[0.06] dark:border-white/[0.08] dark:text-slate-200" />
+                                        : <p className={`text-sm ${featuresForm.easa_operator_code ? fieldClass : isDark ? 'text-slate-400' : 'text-slate-400'}`}>{featuresForm.easa_operator_code || 'Not set'}</p>}
                                 </div>
                                 <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
                                     <div>
-                                        <p className={`text-sm font-medium ${isDark ? 'text-white' : 'text-slate-900'}`}>Daily Email Limit</p>
+                                        <p className={`text-sm font-medium ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>Daily Email Limit</p>
                                         <p className={`text-xs mt-0.5 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>Maximum number of emails allowed per day (default: 100)</p>
                                     </div>
                                     {featuresEditing
-                                        ? <Input value={featuresForm.daily_email_limit} onChange={(e) => setFeaturesForm(p => ({ ...p, daily_email_limit: e.target.value === '' ? '' : (parseInt(e.target.value) || 0) as string | number }))}  className="h-8 text-sm w-full sm:w-32" />
+                                        ? <Input value={featuresForm.daily_email_limit} onChange={(e) => setFeaturesForm(p => ({ ...p, daily_email_limit: e.target.value === '' ? '' : (parseInt(e.target.value) || 0) as string | number }))}  className="h-8 text-sm w-full sm:w-32 dark:bg-white/[0.06] dark:border-white/[0.08] dark:text-slate-200" />
                                         : <p className={fieldClass}>{featuresForm.daily_email_limit}</p>}
                                 </div>
                             </div>
@@ -877,7 +877,7 @@ export default function CompanyDetailPage() {
                                 {[
                                     { label: 'Total Users', value: metricsLoading ? '—' : String(metrics?.total_users ?? 0), icon: Users, color: isDark ? 'text-violet-400' : 'text-violet-600', bg: isDark ? 'bg-violet-900/20' : 'bg-violet-50' },
                                     { label: 'Active Users', value: metricsLoading ? '—' : String(metrics?.active_users ?? 0), icon: Users, color: 'text-green-600', bg: isDark ? 'bg-green-900/20' : 'bg-green-50' },
-                                    { label: 'Inactive Users', value: metricsLoading ? '—' : String(metrics?.inactive_users ?? 0), icon: Users, color: isDark ? 'text-slate-400' : 'text-slate-500', bg: isDark ? 'bg-slate-800' : 'bg-slate-50' },
+                                    { label: 'Inactive Users', value: metricsLoading ? '—' : String(metrics?.inactive_users ?? 0), icon: Users, color: isDark ? 'text-slate-400' : 'text-slate-500', bg: isDark ? 'bg-[#0f1320]' : 'bg-slate-50' },
                                     { label: 'Tracked Storage', value: metricsLoading ? '—' : formatBytes(metrics?.storage_bytes ?? 0), icon: HardDrive, color: isDark ? 'text-blue-400' : 'text-blue-600', bg: isDark ? 'bg-blue-900/20' : 'bg-blue-50' },
                                 ].map(({ label, value, icon: Icon, color, bg }) => (
                                     <div key={label} className={`${cardClass} p-5 flex items-center gap-4`}>
@@ -886,7 +886,7 @@ export default function CompanyDetailPage() {
                                         </div>
                                         <div>
                                             <p className={`text-xs ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>{label}</p>
-                                            <p className={`text-2xl font-bold mt-0.5 ${isDark ? 'text-white' : 'text-slate-900'}`}>{value}</p>
+                                            <p className={`text-2xl font-bold mt-0.5 ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>{value}</p>
                                         </div>
                                     </div>
                                 ))}
@@ -897,7 +897,7 @@ export default function CompanyDetailPage() {
                                 <div className="flex items-start justify-between gap-4 mb-4">
                                     <div className="flex items-center gap-2">
                                         <HardDrive size={15} className={isDark ? 'text-slate-400' : 'text-slate-500'} />
-                                        <h2 className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>Tracked File Storage</h2>
+                                        <h2 className={`text-sm font-semibold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>Tracked File Storage</h2>
                                     </div>
                                     <p className={`text-xs ${isDark ? 'text-slate-500' : 'text-slate-400'} max-w-xs text-right`}>
                                         Covers documents, evaluation files, maintenance attachments, and repository files.
@@ -925,7 +925,7 @@ export default function CompanyDetailPage() {
 
                             {/* Users by role */}
                             <div className={`${cardClass} p-6`}>
-                                <h2 className={`text-sm font-semibold mb-4 ${isDark ? 'text-white' : 'text-slate-900'}`}>Users by Role</h2>
+                                <h2 className={`text-sm font-semibold mb-4 ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>Users by Role</h2>
                                 {metricsLoading ? <p className={`text-sm ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>Loading…</p>
                                     : metrics && Object.keys(metrics.users_by_role).length > 0 ? (
                                         <div className="space-y-2">
@@ -934,7 +934,7 @@ export default function CompanyDetailPage() {
                                                     <div className="w-36 shrink-0">
                                                         <span className={`text-xs font-medium ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>{ROLE_LABELS[role] ?? role}</span>
                                                     </div>
-                                                    <div className={`flex-1 h-2 rounded-full overflow-hidden ${isDark ? 'bg-slate-800' : 'bg-slate-100'}`}>
+                                                    <div className={`flex-1 h-2 rounded-full overflow-hidden ${isDark ? 'bg-[#0f1320]' : 'bg-slate-100'}`}>
                                                         <div className="h-full bg-violet-500 rounded-full" style={{ width: `${Math.round((count / (metrics.total_users || 1)) * 100)}%` }} />
                                                     </div>
                                                     <span className={`text-xs w-6 text-right tabular-nums ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>{count}</span>
@@ -948,7 +948,7 @@ export default function CompanyDetailPage() {
                             {owner.support_access_code && (
                                 <div className={`${cardClass} p-6 space-y-5`}>
                                     <div>
-                                        <h2 className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>Support Admin Login</h2>
+                                        <h2 className={`text-sm font-semibold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>Support Admin Login</h2>
                                         <p className={`text-xs mt-0.5 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>Hidden secondary admin for this company. Sign in with the email and password below to access the company as an admin.</p>
                                     </div>
                                     <Separator />
@@ -963,12 +963,12 @@ export default function CompanyDetailPage() {
                                         </div>
                                         <div className="space-y-1.5">
                                             <Label className={labelClass}>Access Code (6 digits)</Label>
-                                            <Input value={supportCode} maxLength={6} inputMode="numeric" className="h-9 text-sm font-mono"
+                                            <Input value={supportCode} maxLength={6} inputMode="numeric" className="h-9 text-sm font-mono dark:bg-white/[0.06] dark:border-white/[0.08] dark:text-slate-200"
                                                 onChange={(e) => { setSupportCode(e.target.value.replace(/\D/g, '')); setSupportError(''); }} />
                                         </div>
                                         <div className="space-y-1.5">
                                             <Label className={labelClass}>New Password (optional)</Label>
-                                            <Input type="password" value={supportPassword} autoComplete="new-password" className="h-9 text-sm"
+                                            <Input type="password" value={supportPassword} autoComplete="new-password" className="h-9 text-sm dark:bg-white/[0.06] dark:border-white/[0.08] dark:text-slate-200"
                                                 placeholder="Min 8 chars, A-Z, 0-9, special char"
                                                 onChange={(e) => { setSupportPassword(e.target.value); setSupportError(''); }} />
                                         </div>
@@ -983,7 +983,7 @@ export default function CompanyDetailPage() {
 
                             {/* Account overview */}
                             <div className={`${cardClass} p-6`}>
-                                <h2 className={`text-sm font-semibold mb-4 ${isDark ? 'text-white' : 'text-slate-900'}`}>Account Overview</h2>
+                                <h2 className={`text-sm font-semibold mb-4 ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>Account Overview</h2>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                                     {[
                                         { label: 'Company Code', value: owner.owner_code },

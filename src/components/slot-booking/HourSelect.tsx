@@ -42,7 +42,7 @@ export function HourSelect({
           <ChevronDown size={14} className={cn('transition-transform opacity-60', open && 'rotate-180')} />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" className={cn('w-64 p-2', isDark && 'bg-[#0f1320] border-white/[0.1] text-white')}>
+      <PopoverContent align="start" className={cn('w-64 p-2', isDark && 'bg-[#0f1320] border-white/[0.1] text-slate-100')}>
         <div className="grid grid-cols-4 gap-1 max-h-56 overflow-y-auto">
           {hours.map((h) => (
             <button

@@ -69,7 +69,7 @@ const MAX_RECIPIENTS = 20;
 const PAGE_SIZE = 8;
 const LIST_CLS = 'h-[34rem] overflow-y-auto pr-1';
 
-const inputCls = 'border-slate-200 bg-white text-slate-800 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200';
+const inputCls = 'border-slate-200 bg-white text-slate-800 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200';
 const hintCls = 'text-xs text-slate-500 dark:text-slate-400';
 
 export function EventNotificationSettings({ open, onOpenChange }: Props) {
@@ -263,7 +263,7 @@ export function EventNotificationSettings({ open, onOpenChange }: Props) {
 
   const pager = (page: number, count: number, total: number, onPage: (p: number) => void) =>
     total > PAGE_SIZE && (
-      <div className="flex items-center justify-between gap-2 border-t border-slate-200 pt-2 text-xs text-slate-500 dark:border-slate-700 dark:text-slate-400">
+      <div className="flex items-center justify-between gap-2 border-t border-slate-200 pt-2 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
         <Button size="sm" variant="ghost" className="h-7 gap-1 px-2" disabled={page === 0} onClick={() => onPage(page - 1)}>
           <ChevronLeft className="h-3.5 w-3.5" />
           {t('operations.newOperation.drone.pagePrevious')}
@@ -279,7 +279,7 @@ export function EventNotificationSettings({ open, onOpenChange }: Props) {
   const spinner = (
     <ul className="space-y-1.5">
       {[0, 1, 2, 3].map((i) => (
-        <li key={i} className="space-y-2 rounded-lg border border-slate-200 p-2 dark:border-slate-700">
+        <li key={i} className="space-y-2 rounded-lg border border-slate-200 p-2 dark:border-slate-800">
           <Skeleton className="h-4 w-1/3" />
           <Skeleton className="h-3 w-2/3" />
         </li>
@@ -296,7 +296,7 @@ export function EventNotificationSettings({ open, onOpenChange }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[95vh] overflow-y-auto sm:max-w-4xl border-slate-200 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+      <DialogContent className="max-h-[95vh] overflow-y-auto sm:max-w-4xl border-slate-200 bg-white text-slate-900 dark:border-slate-800 dark:bg-[#0c0f1a] dark:text-slate-100">
         <DialogHeader>
           <DialogTitle>{n('title')}</DialogTitle>
           <DialogDescription>{n('description')}</DialogDescription>
@@ -330,7 +330,7 @@ export function EventNotificationSettings({ open, onOpenChange }: Props) {
                     <SelectTrigger className={`w-full ${inputCls}`}>
                       <SelectValue placeholder={n('selectClient')} />
                     </SelectTrigger>
-                    <SelectContent className="border-slate-200 bg-white text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+                    <SelectContent className="border-slate-200 bg-white text-slate-800 dark:border-slate-800 dark:bg-[#0c0f1a] dark:text-slate-200">
                       {clients.map((c) => (
                         <SelectItem key={c.client_id} value={String(c.client_id)} disabled={isClientInactive(c.client_active)}>
                           {c.client_name}<ClientStatusTag clientActive={c.client_active} notActivated={c.not_activated} />
@@ -347,7 +347,7 @@ export function EventNotificationSettings({ open, onOpenChange }: Props) {
                   {contacts.length === 0 ? (
                     <p className={hintCls}>{n('noContactsYet')}</p>
                   ) : (
-                    <div className="rounded-lg border border-slate-200 p-2 dark:border-slate-700">
+                    <div className="rounded-lg border border-slate-200 p-2 dark:border-slate-800">
                       <Input className={`mb-1.5 h-8 text-xs ${inputCls}`} value={pickerSearch} placeholder={n('searchContacts')} onChange={(e) => setPickerSearch(e.target.value)} />
                       <ul className="max-h-72 space-y-0.5 overflow-y-auto">
                         {pickerContacts.map((c) => (
@@ -367,7 +367,7 @@ export function EventNotificationSettings({ open, onOpenChange }: Props) {
                   )}
                 </div>
 
-                <div className="flex justify-end gap-2 border-t border-slate-200 pt-3 dark:border-slate-700">
+                <div className="flex justify-end gap-2 border-t border-slate-200 pt-3 dark:border-slate-800">
                   <Button variant="outline" onClick={() => setDefaultForm(null)} disabled={saving}>
                     {n('cancel')}
                   </Button>
@@ -397,7 +397,7 @@ export function EventNotificationSettings({ open, onOpenChange }: Props) {
                   ) : (
                     <ul className="space-y-1.5">
                       {pagedDefaults.map((r) => (
-                        <li key={r.clientId} className="rounded-lg border border-slate-200 p-2 dark:border-slate-700">
+                        <li key={r.clientId} className="rounded-lg border border-slate-200 p-2 dark:border-slate-800">
                           <div className="flex flex-wrap items-start justify-between gap-2">
                             <div className="min-w-0 flex-1 text-left">
                               <p className="text-sm font-medium">{r.clientName}</p>
@@ -461,7 +461,7 @@ export function EventNotificationSettings({ open, onOpenChange }: Props) {
                   </Label>
                   <Textarea className={inputCls} rows={3} value={contactForm.notes} maxLength={1000} onChange={(e) => setContactForm({ ...contactForm, notes: e.target.value })} />
                 </div>
-                <div className="flex justify-end gap-2 border-t border-slate-200 pt-3 dark:border-slate-700">
+                <div className="flex justify-end gap-2 border-t border-slate-200 pt-3 dark:border-slate-800">
                   <Button variant="outline" onClick={() => setContactForm(null)} disabled={saving}>
                     {n('cancel')}
                   </Button>
@@ -491,7 +491,7 @@ export function EventNotificationSettings({ open, onOpenChange }: Props) {
                   ) : (
                     <ul className="space-y-1.5">
                       {pagedContacts.map((c) => (
-                        <li key={c.contact_id} className="flex items-start justify-between gap-2 rounded-lg border border-slate-200 p-2 dark:border-slate-700">
+                        <li key={c.contact_id} className="flex items-start justify-between gap-2 rounded-lg border border-slate-200 p-2 dark:border-slate-800">
                           <div className="min-w-0 flex-1 text-left">
                             <p className="text-sm font-medium">
                               {c.name}
@@ -537,7 +537,7 @@ export function EventNotificationSettings({ open, onOpenChange }: Props) {
         </Tabs>
 
         <AlertDialog open={!!deleteTarget} onOpenChange={(v) => !v && !deleting && setDeleteTarget(null)}>
-          <AlertDialogContent className="border-slate-200 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+          <AlertDialogContent className="border-slate-200 bg-white text-slate-900 dark:border-slate-800 dark:bg-[#0c0f1a] dark:text-slate-100">
             <AlertDialogHeader>
               <AlertDialogTitle>{deleteTarget?.kind === 'contact' ? n('deleteContactTitle') : n('deleteDefaultTitle')}</AlertDialogTitle>
               <AlertDialogDescription className="text-slate-500 dark:text-slate-400">
@@ -545,7 +545,7 @@ export function EventNotificationSettings({ open, onOpenChange }: Props) {
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel disabled={deleting} className="border-slate-200 bg-white text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+              <AlertDialogCancel disabled={deleting} className="border-slate-200 bg-white text-slate-800 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200">
                 {n('cancel')}
               </AlertDialogCancel>
               <AlertDialogAction

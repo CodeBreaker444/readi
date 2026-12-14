@@ -835,15 +835,15 @@ export function NewOperationModal({ open, onClose, onSuccess, isDark, editOperat
 
     return (
         <Dialog open={open} onOpenChange={v => !v && onClose()}>
-            <DialogContent className={cn('max-w-[calc(100%-1rem)] sm:max-w-4xl md:max-w-5xl lg:max-w-6xl gap-0 p-0 overflow-hidden max-h-[95dvh] flex flex-col', isDark && 'bg-slate-800 border-slate-700 text-white')}>
-                <DialogHeader className={cn('px-4 sm:px-6 pt-5 sm:pt-6 pb-3 sm:pb-4 border-b shrink-0', isDark ? 'border-slate-700' : 'border-gray-100')}>
-                    <DialogTitle className={cn('text-base font-semibold', isDark && 'text-white')}>
+            <DialogContent className={cn('max-w-[calc(100%-1rem)] sm:max-w-4xl md:max-w-5xl lg:max-w-6xl gap-0 p-0 overflow-hidden max-h-[95dvh] flex flex-col', isDark && 'bg-[#0c0f1a] border-slate-800 text-slate-100')}>
+                <DialogHeader className={cn('px-4 sm:px-6 pt-5 sm:pt-6 pb-3 sm:pb-4 border-b shrink-0', isDark ? 'border-slate-800' : 'border-gray-100')}>
+                    <DialogTitle className={cn('text-base font-semibold', isDark && 'text-slate-100')}>
                         {isEdit ? t('operations.newOperation.editTitle') : t('operations.newOperation.title')}
                     </DialogTitle>
                 </DialogHeader>
 
                 {fr && (
-                    <div className={cn('px-4 sm:px-6 py-3 border-b shrink-0 text-xs', isDark ? 'border-slate-700 bg-violet-500/10' : 'border-gray-100 bg-violet-50')}>
+                    <div className={cn('px-4 sm:px-6 py-3 border-b shrink-0 text-xs', isDark ? 'border-slate-800 bg-violet-500/10' : 'border-gray-100 bg-violet-50')}>
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                             <Plane className="h-3.5 w-3.5 text-violet-500" />
                             <span className={cn('font-semibold', isDark ? 'text-violet-300' : 'text-violet-700')}>{t('operations.flightRequestMission.header')}</span>
@@ -888,7 +888,7 @@ export function NewOperationModal({ open, onClose, onSuccess, isDark, editOperat
 
                 {/* Edit tab bar */}
                 {isEdit && (
-                    <div className={cn('flex border-b overflow-x-auto scrollbar-thin shrink-0', isDark ? 'border-slate-700' : 'border-gray-200')}>
+                    <div className={cn('flex border-b overflow-x-auto scrollbar-thin shrink-0', isDark ? 'border-slate-800' : 'border-gray-200')}>
                         {EDIT_TABS.map(tab => {
                             const Icon = tab.icon
                             return (
@@ -1152,13 +1152,13 @@ export function NewOperationModal({ open, onClose, onSuccess, isDark, editOperat
 
                 {/* Footer — data tab (step navigation) */}
                 {(!isEdit || editTab === 'data') && (
-                    <div className={cn('flex items-center justify-between gap-2 px-4 sm:px-6 pb-4 sm:pb-6 pt-3 sm:pt-2 border-t shrink-0', isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-muted/20')}>
+                    <div className={cn('flex items-center justify-between gap-2 px-4 sm:px-6 pb-4 sm:pb-6 pt-3 sm:pt-2 border-t shrink-0', isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-muted/20')}>
                         <Button
                             variant="outline"
                             size="sm"
                             onClick={() => step === 1 ? onClose() : setStep(s => s - 1)}
                             disabled={isSubmitting}
-                            className={cn('gap-1', isDark && 'border-slate-600 text-slate-300 hover:bg-slate-700')}
+                            className={cn('gap-1', isDark && 'border-slate-700 text-slate-300 hover:bg-slate-800')}
                         >
                             {step === 1 ? t('operations.newOperation.buttons.cancel') : <><ChevronLeft className="h-4 w-4" /> {t('operations.newOperation.buttons.previous')}</>}
                         </Button>
@@ -1190,8 +1190,8 @@ export function NewOperationModal({ open, onClose, onSuccess, isDark, editOperat
 
                 {/* Footer — other edit tabs */}
                 {isEdit && editTab !== 'data' && (
-                    <div className={cn('flex items-center justify-end gap-2 px-4 sm:px-6 pb-4 sm:pb-6 pt-3 sm:pt-2 border-t shrink-0', isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-muted/20')}>
-                        <Button variant="outline" size="sm" onClick={onClose} className={cn(isDark && 'border-slate-600 text-slate-300 hover:bg-slate-700')}>
+                    <div className={cn('flex items-center justify-end gap-2 px-4 sm:px-6 pb-4 sm:pb-6 pt-3 sm:pt-2 border-t shrink-0', isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-muted/20')}>
+                        <Button variant="outline" size="sm" onClick={onClose} className={cn(isDark && 'border-slate-700 text-slate-300 hover:bg-slate-800')}>
                             {t('operations.newOperation.buttons.close')}
                         </Button>
                         {editTab === 'postFlight' && (

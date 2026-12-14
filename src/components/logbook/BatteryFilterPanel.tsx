@@ -58,7 +58,7 @@ export function BatteryFilterPanel({
 
   const inputCls = `h-8 text-xs transition-colors ${
     isDark
-      ? "bg-slate-800/60 border-slate-700 text-slate-200 focus:border-violet-500 focus:ring-violet-500/20"
+      ? "bg-slate-950 border-slate-800 text-slate-200 focus:border-violet-500 focus:ring-violet-500/20"
       : "bg-white border-slate-200 text-slate-800 focus:border-violet-400 focus:ring-violet-400/20"
   }`;
 
@@ -70,7 +70,7 @@ export function BatteryFilterPanel({
     <div
       className={`rounded-xl border p-5 transition-colors ${
         isDark
-          ? "border-slate-800 bg-slate-900/60 backdrop-blur-sm"
+          ? "border-slate-800 bg-slate-950 backdrop-blur-sm"
           : "border-slate-200 bg-white shadow-sm"
       }`}
     >
@@ -154,7 +154,7 @@ export function BatteryFilterPanel({
           size="sm"
           className={`h-8 cursor-pointer gap-1.5 text-xs transition-all ${
             isDark
-              ? "border-slate-700 bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700"
+              ? "border-slate-800 bg-[#0c0f1a] text-slate-400 hover:text-slate-100 hover:bg-slate-800"
               : "border-slate-200 bg-white text-slate-500 hover:text-slate-800 hover:bg-slate-50"
           }`}
         >
@@ -197,7 +197,7 @@ function FilterSelect({
         <SelectTrigger
           className={`h-8 text-xs transition-colors ${
             isDark
-              ? "bg-slate-800/60 border-slate-700 text-slate-300 focus:ring-violet-500/20 focus:border-violet-500"
+              ? "bg-slate-950 border-slate-800 text-slate-300 focus:ring-violet-500/20 focus:border-violet-500"
               : "bg-white border-slate-200 text-slate-700 focus:ring-violet-400/20 focus:border-violet-400"
           }`}
         >
@@ -206,7 +206,7 @@ function FilterSelect({
         <SelectContent
           className={`${
             isDark
-              ? "bg-slate-900 border-slate-700 text-slate-200"
+              ? "bg-[#0c0f1a] border-slate-800 text-slate-200"
               : "bg-white border-slate-200 text-slate-800"
           }`}
         >

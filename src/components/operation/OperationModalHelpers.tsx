@@ -80,7 +80,7 @@ export function isoToLocalInput(iso: string | null | undefined): string {
 }
 
 export function inputCls(isDark: boolean) {
-    return isDark ? 'bg-slate-700 border-slate-600 text-white placeholder:text-slate-400' : ''
+    return isDark ? 'bg-slate-700 border-slate-600 text-slate-100 placeholder:text-slate-400' : ''
 }
 
 export function labelCls(isDark: boolean) {
@@ -88,11 +88,11 @@ export function labelCls(isDark: boolean) {
 }
 
 export function scCls(isDark: boolean) {
-    return isDark ? 'bg-slate-700 border-slate-600 text-white' : ''
+    return isDark ? 'bg-slate-700 border-slate-600 text-slate-100' : ''
 }
 
 export function siCls(isDark: boolean) {
-    return isDark ? 'focus:bg-slate-600 text-white' : ''
+    return isDark ? 'text-slate-100 focus:bg-slate-600 focus:text-white data-[highlighted]:bg-slate-600 data-[highlighted]:text-white [&_*]:focus:text-white' : ''
 }
 
 export function SectionTitle({ children, isDark }: { children: React.ReactNode; isDark: boolean }) {

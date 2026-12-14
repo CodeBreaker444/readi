@@ -225,61 +225,61 @@ export default function EditSystemModal({ open, toolId, onClose, onSuccess, onCo
     setFormData(prev => ({ ...prev, [field]: value }));
 
   const inputCls = isDark
-    ? 'bg-slate-700 border-slate-600 text-slate-200 placeholder:text-slate-500'
+    ? 'bg-white/[0.06] border-white/[0.08] text-slate-200 placeholder:text-slate-400'
     : 'bg-gray-50 border-gray-200 text-gray-900';
-  const selectTriggerCls = isDark ? 'bg-slate-700 border-slate-600 text-slate-200' : '';
-  const selectContentCls = isDark ? 'bg-slate-800 border-slate-700 text-slate-200' : '';
+  const selectTriggerCls = isDark ? 'bg-white/[0.06] border-white/[0.08] text-slate-200' : '';
+  const selectContentCls = isDark ? 'bg-[#0f1320] border-white/[0.08] text-slate-200' : '';
   const labelCls = `pb-2 text-xs font-medium ${isDark ? 'text-slate-400' : 'text-gray-600'}`;
   const sectionLabelCls = `text-sm font-medium mb-2 ${isDark ? 'text-slate-400' : 'text-muted-foreground'}`;
 
   return (
     <>
       <Dialog open={open} onOpenChange={onClose}>
-        <DialogContent className={`max-w-225! w-[90vw] h-[90vh] overflow-y-auto ${isDark ? 'bg-slate-800 border-slate-700' : ''}`}>
-          <DialogHeader className={`border-b pb-3 ${isDark ? 'border-slate-700/60' : 'border-gray-100'}`}>
-            <DialogTitle className={isDark ? 'text-white' : ''}>{t('systems.components.editSystem.title')}</DialogTitle>
+        <DialogContent className={`max-w-225! w-[90vw] h-[90vh] overflow-y-auto ${isDark ? 'bg-[#0f1320] border-white/[0.08]' : ''}`}>
+          <DialogHeader className={`border-b pb-3 ${isDark ? 'border-white/[0.08]' : 'border-gray-100'}`}>
+            <DialogTitle className={isDark ? 'text-slate-100' : ''}>{t('systems.components.editSystem.title')}</DialogTitle>
           </DialogHeader>
 
           {fetching ? (
             <div className="space-y-8 py-4">
               <div className="space-y-3">
-                <Skeleton className={`h-4 w-32 ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
+                <Skeleton className={`h-4 w-32 ${isDark ? 'bg-white/[0.06]' : 'bg-gray-200'}`} />
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
                   <div className="col-span-1 sm:col-span-2 space-y-2">
-                    <Skeleton className={`h-3 w-10 ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
-                    <Skeleton className={`h-10 w-full ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
+                    <Skeleton className={`h-3 w-10 ${isDark ? 'bg-white/[0.06]' : 'bg-gray-200'}`} />
+                    <Skeleton className={`h-10 w-full ${isDark ? 'bg-white/[0.06]' : 'bg-gray-200'}`} />
                   </div>
                   <div className="col-span-1 sm:col-span-3 space-y-2">
-                    <Skeleton className={`h-3 w-16 ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
-                    <Skeleton className={`h-10 w-full ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
+                    <Skeleton className={`h-3 w-16 ${isDark ? 'bg-white/[0.06]' : 'bg-gray-200'}`} />
+                    <Skeleton className={`h-10 w-full ${isDark ? 'bg-white/[0.06]' : 'bg-gray-200'}`} />
                   </div>
                 </div>
               </div>
               <div className="space-y-3">
-                <Skeleton className={`h-4 w-40 ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
+                <Skeleton className={`h-4 w-40 ${isDark ? 'bg-white/[0.06]' : 'bg-gray-200'}`} />
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
                   {[...Array(4)].map((_, i) => (
                     <div key={i} className="col-span-1 sm:col-span-3 space-y-2">
-                      <Skeleton className={`h-3 w-14 ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
-                      <Skeleton className={`h-10 w-full ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
+                      <Skeleton className={`h-3 w-14 ${isDark ? 'bg-white/[0.06]' : 'bg-gray-200'}`} />
+                      <Skeleton className={`h-10 w-full ${isDark ? 'bg-white/[0.06]' : 'bg-gray-200'}`} />
                     </div>
                   ))}
                 </div>
               </div>
               <div className="space-y-3">
-                <Skeleton className={`h-4 w-44 ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
+                <Skeleton className={`h-4 w-44 ${isDark ? 'bg-white/[0.06]' : 'bg-gray-200'}`} />
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
                   {[...Array(4)].map((_, i) => (
                     <div key={i} className="col-span-1 sm:col-span-3 space-y-2">
-                      <Skeleton className={`h-3 w-14 ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
-                      <Skeleton className={`h-10 w-full ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
+                      <Skeleton className={`h-3 w-14 ${isDark ? 'bg-white/[0.06]' : 'bg-gray-200'}`} />
+                      <Skeleton className={`h-10 w-full ${isDark ? 'bg-white/[0.06]' : 'bg-gray-200'}`} />
                     </div>
                   ))}
                 </div>
               </div>
               <div className="flex justify-end gap-2 pt-2 border-t border-transparent">
-                <Skeleton className={`h-10 w-24 ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
-                <Skeleton className={`h-10 w-32 ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
+                <Skeleton className={`h-10 w-24 ${isDark ? 'bg-white/[0.06]' : 'bg-gray-200'}`} />
+                <Skeleton className={`h-10 w-32 ${isDark ? 'bg-white/[0.06]' : 'bg-gray-200'}`} />
               </div>
             </div>
           ) : (
@@ -384,15 +384,15 @@ export default function EditSystemModal({ open, toolId, onClose, onSuccess, onCo
                 </div>
               </div>
 
-              <div className={`border-t pt-4 ${isDark ? 'border-slate-700/60' : 'border-gray-100'}`}>
+              <div className={`border-t pt-4 ${isDark ? 'border-white/[0.08]' : 'border-gray-100'}`}>
                 <p className={sectionLabelCls}>{t('systems.components.editSystem.sections.attachedComponents', { count: components.length })}</p>
                 {components.length === 0 ? (
                   <p className={`text-xs ${isDark ? 'text-slate-500' : 'text-gray-400'}`}>{t('systems.components.editSystem.noComponents')}</p>
                 ) : (
-                  <div className={`rounded-lg border overflow-hidden ${isDark ? 'border-slate-700' : 'border-gray-200'}`}>
+                  <div className={`rounded-lg border overflow-hidden ${isDark ? 'border-white/[0.08]' : 'border-gray-200'}`}>
                     <table className="w-full text-xs">
                       <thead>
-                        <tr className={isDark ? 'bg-slate-700/50' : 'bg-gray-50'}>
+                        <tr className={isDark ? 'bg-white/[0.06]' : 'bg-gray-50'}>
                           <th className={`text-left px-3 py-2 font-medium ${isDark ? 'text-slate-300' : 'text-gray-600'}`}>{t('systems.components.editSystem.componentTable.type')}</th>
                           <th className={`text-left px-3 py-2 font-medium ${isDark ? 'text-slate-300' : 'text-gray-600'}`}>{t('systems.components.editSystem.componentTable.code')}</th>
                           <th className={`text-left px-3 py-2 font-medium ${isDark ? 'text-slate-300' : 'text-gray-600'}`}>{t('systems.components.editSystem.componentTable.serialNo')}</th>
@@ -406,12 +406,12 @@ export default function EditSystemModal({ open, toolId, onClose, onSuccess, onCo
                             key={comp.tool_component_id}
                             className={`border-t ${
                               isDark
-                                ? 'border-slate-700 hover:bg-slate-700/30'
+                                ? 'border-white/[0.08] hover:bg-white/[0.06]'
                                 : idx % 2 === 0 ? 'bg-white hover:bg-gray-50' : 'bg-gray-50/50 hover:bg-gray-100/50'
                             }`}
                           >
                             <td className="px-3 py-2">
-                              <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${isDark ? 'bg-slate-600 text-slate-300' : 'bg-slate-100 text-slate-600'}`}>
+                              <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${isDark ? 'bg-white/[0.10] text-slate-300' : 'bg-slate-100 text-slate-600'}`}>
                                 {comp.component_type}
                               </span>
                             </td>
@@ -436,7 +436,7 @@ export default function EditSystemModal({ open, toolId, onClose, onSuccess, onCo
                                   type="button"
                                   size="sm"
                                   variant="outline"
-                                  className={`h-6 px-2 text-[10px] gap-1 ${isDark ? 'border-slate-600 text-slate-300 hover:bg-slate-700' : ''}`}
+                                  className={`h-6 px-2 text-[10px] gap-1 ${isDark ? 'border-white/[0.08] text-slate-300 hover:bg-white/[0.06]' : ''}`}
                                   onClick={() => setEditComponentId(comp.tool_component_id)}
                                 >
                                   <Pencil className="w-2.5 h-2.5" /> {t('systems.components.editSystem.buttons.edit')}
@@ -468,9 +468,9 @@ export default function EditSystemModal({ open, toolId, onClose, onSuccess, onCo
                 )}
               </div>
 
-              <div className={`flex justify-end gap-2 pt-2 border-t ${isDark ? 'border-slate-700/60' : 'border-gray-100'}`}>
+              <div className={`flex justify-end gap-2 pt-2 border-t ${isDark ? 'border-white/[0.08]' : 'border-gray-100'}`}>
                 <Button type="button" variant="outline" onClick={onClose}
-                  className={isDark ? 'border-slate-600 text-slate-300 hover:bg-slate-700' : ''}>
+                  className={isDark ? 'border-white/[0.08] text-slate-300 hover:bg-white/[0.06]' : ''}>
                   {t('systems.components.editSystem.buttons.cancel')}
                 </Button>
                 <Button type="submit" disabled={loading} className="bg-violet-600 hover:bg-violet-500 text-white">
@@ -483,9 +483,9 @@ export default function EditSystemModal({ open, toolId, onClose, onSuccess, onCo
       </Dialog>
 
       <Dialog open={!!detachConfirm} onOpenChange={() => setDetachConfirm(null)}>
-        <DialogContent className={`max-w-sm ${isDark ? 'bg-slate-800 border-slate-700' : ''}`}>
+        <DialogContent className={`max-w-sm ${isDark ? 'bg-[#0f1320] border-white/[0.08]' : ''}`}>
           <DialogHeader>
-            <DialogTitle className={`flex items-center gap-2 ${isDark ? 'text-white' : ''}`}>
+            <DialogTitle className={`flex items-center gap-2 ${isDark ? 'text-slate-100' : ''}`}>
               <AlertTriangle className="h-4 w-4 text-amber-500" />
               {t('systems.components.editSystem.removeDialog.title')}
             </DialogTitle>
@@ -498,7 +498,7 @@ export default function EditSystemModal({ open, toolId, onClose, onSuccess, onCo
           </p>
           <div className="flex justify-end gap-2 pt-1">
             <Button variant="outline" size="sm" onClick={() => setDetachConfirm(null)}
-              className={isDark ? 'border-slate-600 text-slate-300 hover:bg-slate-700' : ''}>
+              className={isDark ? 'border-white/[0.08] text-slate-300 hover:bg-white/[0.06]' : ''}>
               {t('systems.components.editSystem.buttons.cancel')}
             </Button>
             <Button

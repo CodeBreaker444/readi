@@ -72,7 +72,7 @@ function MetricCell({ icon, value, isDark, label }: { icon: React.ReactNode; val
       isDark ? 'bg-slate-800/50' : 'bg-slate-50'
     }`}>
       {label && (
-        <span className={`text-[7px] font-bold uppercase tracking-wide leading-none mb-0.5 ${isDark ? 'text-slate-600' : 'text-slate-400'}`}>
+        <span className={`text-[7px] font-bold uppercase tracking-wide leading-none mb-0.5 ${isDark ? 'text-slate-400' : 'text-slate-400'}`}>
           {label}
         </span>
       )}
@@ -91,7 +91,7 @@ function MetricPill({ icon, label, value, isDark }: { icon: React.ReactNode; lab
     }`}>
       <span className={`shrink-0 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>{icon}</span>
       <div className="flex flex-col leading-none min-w-0">
-        <span className={`text-[7px] font-bold uppercase tracking-wide ${isDark ? 'text-slate-600' : 'text-slate-400'}`}>
+        <span className={`text-[7px] font-bold uppercase tracking-wide ${isDark ? 'text-slate-400' : 'text-slate-400'}`}>
           {label}
         </span>
         <span className={`text-[11px] font-semibold font-mono truncate mt-0.5 ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>
@@ -255,7 +255,7 @@ function DroneCard({
                 {drone.model}
               </span>
             ) : (
-              <span className={`text-[9px] font-mono truncate block leading-tight mt-0.5 ${isDark ? 'text-slate-600' : 'text-slate-300'}`}>
+              <span className={`text-[9px] font-mono truncate block leading-tight mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-300'}`}>
                 {drone.drone_id}
               </span>
             )}
@@ -367,7 +367,7 @@ function AttachedDroneMini({ drone, isDark }: { drone: TelemetryData; isDark: bo
       </div>
 
       <div className={`mt-2 pt-2 border-t ${isDark ? 'border-slate-700/40' : 'border-slate-200'}`}>
-        <span className={`text-[8px] font-bold uppercase tracking-wide block ${isDark ? 'text-slate-600' : 'text-slate-400'}`}>Lat / Long</span>
+        <span className={`text-[8px] font-bold uppercase tracking-wide block ${isDark ? 'text-slate-400' : 'text-slate-400'}`}>Lat / Long</span>
         <span className={`text-[10px] font-mono font-semibold ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
           {drone.latitude.toFixed(4)}, {drone.longitude.toFixed(4)}
         </span>
@@ -611,7 +611,7 @@ export default function DroneList({
             placeholder="Filter by user..."
             value={userFilter}
             onChange={e => setUserFilter(e.target.value)}
-            className={`flex-1 text-[11px] bg-transparent outline-none ${isDark ? 'text-slate-200 placeholder:text-slate-600' : 'text-slate-700 placeholder:text-slate-400'}`}
+            className={`flex-1 text-[11px] bg-transparent outline-none ${isDark ? 'text-slate-200 placeholder:text-slate-400' : 'text-slate-700 placeholder:text-slate-400'}`}
           />
           {userFilter && (
             <button onClick={() => setUserFilter('')} className={`cursor-pointer text-[9px] px-1.5 py-0.5 rounded transition-colors ${isDark ? 'text-slate-500 hover:text-slate-300' : 'text-slate-400 hover:text-slate-600'}`}>✕</button>

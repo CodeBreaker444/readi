@@ -353,7 +353,7 @@ export function ClientFormModal({ isOpen, onClose, mode, clientData, onSubmit, i
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const inputClass = `h-9 text-sm ${isDark ? 'bg-slate-900 border-slate-700 text-slate-200 placeholder:text-slate-600' : ''}`;
+  const inputClass = `h-9 text-sm ${isDark ? 'bg-[#0a0e1a] border-white/[0.08] text-slate-200 placeholder:text-slate-400' : ''}`;
   const labelClass = `text-xs font-medium pb-1.5 block ${isDark ? 'text-slate-400' : 'text-slate-600'}`;
 
   const fieldClass = (key: keyof FormState) =>
@@ -392,9 +392,9 @@ export function ClientFormModal({ isOpen, onClose, mode, clientData, onSubmit, i
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className={`max-w-2xl max-h-[90vh] overflow-y-auto ${isDark ? 'bg-slate-800 border-slate-700 text-white' : ''}`}>
+      <DialogContent className={`max-w-2xl max-h-[90vh] overflow-y-auto ${isDark ? 'bg-[#0f1320] border-white/[0.08] text-slate-100' : ''}`}>
         <DialogHeader>
-          <DialogTitle className={`text-base font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+          <DialogTitle className={`text-base font-bold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
             {mode === 'add' ? 'Add New Client' : 'Edit Client'}
           </DialogTitle>
         </DialogHeader>
@@ -493,13 +493,13 @@ export function ClientFormModal({ isOpen, onClose, mode, clientData, onSubmit, i
                 <div>
                   <label className={labelClass}>Temporary Password</label>
                   <div className="flex items-center gap-1.5">
-                    <div className={`flex flex-1 items-center h-9 rounded-md border px-3 text-sm font-mono tracking-wider ${isDark ? 'bg-slate-900 border-slate-700 text-slate-200' : 'bg-slate-50 border-slate-200 text-slate-800'}`}>
+                    <div className={`flex flex-1 items-center h-9 rounded-md border px-3 text-sm font-mono tracking-wider ${isDark ? 'bg-[#0a0e1a] border-white/[0.08] text-slate-200' : 'bg-slate-50 border-slate-200 text-slate-800'}`}>
                       {showPassword ? generatedPassword : '•'.repeat(generatedPassword.length)}
                     </div>
                     <button
                       type="button"
                       onClick={() => setShowPassword((v) => !v)}
-                      className={`h-9 cursor-pointer w-9 flex items-center justify-center rounded-md border ${isDark ? 'border-slate-700 hover:bg-slate-700 text-slate-400' : 'border-slate-200 hover:bg-slate-100 text-slate-500'}`}
+                      className={`h-9 cursor-pointer w-9 flex items-center justify-center rounded-md border ${isDark ? 'border-white/[0.08] hover:bg-white/[0.06] text-slate-400' : 'border-slate-200 hover:bg-slate-100 text-slate-500'}`}
                     >
                       {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
                     </button>
@@ -510,7 +510,7 @@ export function ClientFormModal({ isOpen, onClose, mode, clientData, onSubmit, i
                       className={`h-9 cursor-pointer w-9 flex items-center justify-center rounded-md border transition-colors ${
                         copied
                           ? 'border-emerald-500 bg-emerald-500 text-white'
-                          : isDark ? 'border-slate-700 hover:bg-slate-700 text-slate-400' : 'border-slate-200 hover:bg-slate-100 text-slate-500'
+                          : isDark ? 'border-white/[0.08] hover:bg-white/[0.06] text-slate-400' : 'border-slate-200 hover:bg-slate-100 text-slate-500'
                       }`}
                     >
                       <Copy size={14} />
@@ -519,7 +519,7 @@ export function ClientFormModal({ isOpen, onClose, mode, clientData, onSubmit, i
                       type="button"
                       onClick={() => { setCopied(false); setGeneratedPassword(makePassword()); }}
                       title="Regenerate password"
-                      className={`h-9 cursor-pointer w-9 flex items-center justify-center rounded-md border ${isDark ? 'border-slate-700 hover:bg-slate-700 text-slate-400' : 'border-slate-200 hover:bg-slate-100 text-slate-500'}`}
+                      className={`h-9 cursor-pointer w-9 flex items-center justify-center rounded-md border ${isDark ? 'border-white/[0.08] hover:bg-white/[0.06] text-slate-400' : 'border-slate-200 hover:bg-slate-100 text-slate-500'}`}
                     >
                       <RefreshCw size={14} />
                     </button>
@@ -558,13 +558,13 @@ export function ClientFormModal({ isOpen, onClose, mode, clientData, onSubmit, i
               </div>
               <div className="flex gap-2 mt-3">
                 <Button type="button" variant="outline" size="sm" disabled={portalBusy !== null} onClick={() => savePortalUser(false)}
-                  className={isDark ? 'border-slate-600 text-slate-300 hover:bg-slate-700' : ''}>
+                  className={isDark ? 'border-white/[0.08] text-slate-300 hover:bg-white/[0.06]' : ''}>
                   {portalBusy === 'save' && <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" />}
                   Save Portal User
                 </Button>
                 <Button type="button" variant="outline" size="sm" disabled={portalBusy !== null}
                   onClick={() => setResetConfirmOpen(true)}
-                  className={isDark ? 'border-slate-600 text-slate-300 hover:bg-slate-700' : ''}>
+                  className={isDark ? 'border-white/[0.08] text-slate-300 hover:bg-white/[0.06]' : ''}>
                   {portalBusy === 'reset' ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" /> : <RefreshCw size={13} className="mr-1" />}
                   Reset Password
                 </Button>
@@ -628,10 +628,10 @@ export function ClientFormModal({ isOpen, onClose, mode, clientData, onSubmit, i
               <div>
                 <label className={labelClass}>Payment Terms</label>
                 <Select value={formData.payment_terms} onValueChange={(v) => setFormData((p) => ({ ...p, payment_terms: v }))}>
-                  <SelectTrigger className={`h-9 text-sm ${isDark ? 'bg-slate-900 border-slate-700 text-slate-200' : ''}`}>
+                  <SelectTrigger className={`h-9 text-sm ${isDark ? 'bg-[#0a0e1a] border-white/[0.08] text-slate-200' : ''}`}>
                     <SelectValue placeholder="Select terms" />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className={isDark ? "bg-[#0f1320] border-white/[0.08] text-slate-200" : ""}>
                     {PAYMENT_TERMS.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}
                   </SelectContent>
                 </Select>
@@ -649,10 +649,10 @@ export function ClientFormModal({ isOpen, onClose, mode, clientData, onSubmit, i
             <div className="w-1/2">
               <label className={labelClass}>Status</label>
               <Select value={formData.client_active} onValueChange={(v) => setFormData((p) => ({ ...p, client_active: v }))}>
-                <SelectTrigger className={`h-9 text-sm ${isDark ? 'bg-slate-900 border-slate-700 text-slate-200' : ''}`}>
+                <SelectTrigger className={`h-9 text-sm ${isDark ? 'bg-[#0a0e1a] border-white/[0.08] text-slate-200' : ''}`}>
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className={isDark ? "bg-[#0f1320] border-white/[0.08] text-slate-200" : ""}>
                   <SelectItem value="Y">Active</SelectItem>
                   <SelectItem value="N">Inactive</SelectItem>
                 </SelectContent>
@@ -660,8 +660,8 @@ export function ClientFormModal({ isOpen, onClose, mode, clientData, onSubmit, i
             </div>
           )}
 
-          <div className="flex justify-end gap-3 pt-2 border-t border-slate-200 dark:border-slate-700">
-            <Button type="button" variant="outline" size="sm" onClick={onClose} className={isDark ? 'border-slate-600 text-slate-300 hover:bg-slate-700' : ''}>
+          <div className="flex justify-end gap-3 pt-2 border-t border-slate-200 dark:border-white/[0.08]">
+            <Button type="button" variant="outline" size="sm" onClick={onClose} className={isDark ? 'border-white/[0.08] text-slate-300 hover:bg-white/[0.06]' : ''}>
               Cancel
             </Button>
             <Button

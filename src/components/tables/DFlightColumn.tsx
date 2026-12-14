@@ -76,7 +76,7 @@ export const fleetColumns = [
       const sn   = getValue();
       return sn
         ? <code className={`text-[11px] ${dark ? 'text-sky-400' : 'text-sky-600'}`}>{sn}</code>
-        : <span className={dark ? 'text-slate-600' : 'text-gray-300'}>—</span>;
+        : <span className={dark ? 'text-slate-400' : 'text-gray-300'}>—</span>;
     },
   }),
   helper.display({
@@ -88,7 +88,7 @@ export const fleetColumns = [
       const id   = r.storedDrc ?? r.dFlightId;
       return id
         ? <code className={`text-[11px] font-semibold ${dark ? 'text-violet-400' : 'text-violet-600'}`}>{id}</code>
-        : <span className={dark ? 'text-slate-600' : 'text-gray-300'}>—</span>;
+        : <span className={dark ? 'text-slate-400' : 'text-gray-300'}>—</span>;
     },
   }),
 
@@ -100,7 +100,7 @@ export const fleetColumns = [
       const id   = getValue();
       return id
         ? <code className={`text-[11px] ${dark ? 'text-slate-300' : 'text-gray-600'}`}>{id}</code>
-        : <span className={dark ? 'text-slate-600' : 'text-gray-300'}>—</span>;
+        : <span className={dark ? 'text-slate-400' : 'text-gray-300'}>—</span>;
     },
   }),
 
@@ -125,11 +125,11 @@ export const fleetColumns = [
       const status = getValue();
       return status
         ? (
-          <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold ${COMPONENT_STATUS_COLOR[status] ?? 'bg-gray-100 text-gray-500 border-gray-200'}`}>
+          <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold ${COMPONENT_STATUS_COLOR[status] ?? 'bg-gray-100 text-gray-500 border-gray-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'}`}>
             {status}
           </span>
         )
-        : <XCircle className={`h-3.5 w-3.5 ${dark ? 'text-slate-600' : 'text-gray-300'}`} />;
+        : <XCircle className={`h-3.5 w-3.5 ${dark ? 'text-slate-400' : 'text-gray-300'}`} />;
     },
   }),
 
@@ -141,11 +141,11 @@ export const fleetColumns = [
       const status = getValue();
       return status
         ? (
-          <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold ${STATUS_COLOR[status] ?? 'bg-gray-100 text-gray-500 border-gray-200'}`}>
+          <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold ${STATUS_COLOR[status] ?? 'bg-gray-100 text-gray-500 border-gray-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'}`}>
             {status}
           </span>
         )
-        : <XCircle className={`h-3.5 w-3.5 ${dark ? 'text-slate-600' : 'text-gray-300'}`} />;
+        : <XCircle className={`h-3.5 w-3.5 ${dark ? 'text-slate-400' : 'text-gray-300'}`} />;
     },
   }),
 

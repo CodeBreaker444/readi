@@ -304,15 +304,15 @@ export default function GeneralAuditPlanPage() {
   }
 
   const bg = isDark ? 'bg-[#0a0e1a]' : 'bg-[#f4f6f9]';
-  const cardBg = isDark ? 'bg-[#0f1320] border-white/6' : 'bg-white border-gray-200';
-  const textPrimary = isDark ? 'text-white' : 'text-gray-900';
+  const cardBg = isDark ? 'bg-[#0f1320] border-slate-800' : 'bg-white border-gray-200';
+  const textPrimary = isDark ? 'text-slate-100' : 'text-gray-900';
   const textMuted = isDark ? 'text-gray-500' : 'text-gray-400';
   const inputCls = isDark
-    ? 'bg-white/4 border-white/8 text-white placeholder-gray-600 focus:border-violet-500/50'
+    ? 'bg-white/4 border-slate-700/60 text-slate-100 placeholder-gray-600 focus:border-violet-500/50'
     : 'bg-gray-50 border-gray-200 text-gray-900 placeholder-gray-400 focus:border-violet-400';
-  const borderMuted = isDark ? 'border-white/6' : 'border-gray-100';
+  const borderMuted = isDark ? 'border-slate-800' : 'border-gray-100';
   const btnOutline = isDark
-    ? 'border-white/10 hover:bg-white/5 text-white'
+    ? 'border-slate-700 hover:bg-white/5 text-slate-100'
     : 'border-gray-200 hover:bg-gray-50 text-gray-700';
   const tableHeadBg = isDark ? 'bg-white/2' : 'bg-gray-50/50';
 
@@ -322,7 +322,7 @@ export default function GeneralAuditPlanPage() {
       <div
         className={`backdrop-blur-xl border-b ${
           isDark
-            ? 'bg-[#0a0e1a]/90 border-white/6'
+            ? 'bg-[#0a0e1a]/90 border-slate-800'
             : 'bg-white/80 border-black/6 shadow-[0_1px_2px_rgba(0,0,0,0.04)]'
         }`}
       >
@@ -389,7 +389,7 @@ export default function GeneralAuditPlanPage() {
             >
               <SelectTrigger
                 className={`h-8 w-44 text-xs ${
-                  isDark ? 'bg-white/4 border-white/8 text-white' : 'bg-gray-50 border-gray-200'
+                  isDark ? 'bg-white/4 border-slate-700/60 text-slate-100' : 'bg-gray-50 border-gray-200'
                 }`}
               >
                 <SelectValue placeholder={t('compliance.generalAuditPlan.filters.statusAll')} />
@@ -409,7 +409,7 @@ export default function GeneralAuditPlanPage() {
             >
               <SelectTrigger
                 className={`h-8 w-48 text-xs ${
-                  isDark ? 'bg-white/4 border-white/8 text-white' : 'bg-gray-50 border-gray-200'
+                  isDark ? 'bg-white/4 border-slate-700/60 text-slate-100' : 'bg-gray-50 border-gray-200'
                 }`}
               >
                 <SelectValue placeholder={t('compliance.generalAuditPlan.filters.areaAll')} />
@@ -599,7 +599,7 @@ export default function GeneralAuditPlanPage() {
                       <ShieldCheck
                         size={32}
                         className={`mx-auto mb-3 ${
-                          isDark ? 'text-gray-700' : 'text-gray-300'
+                          isDark ? 'text-gray-400' : 'text-gray-300'
                         }`}
                       />
                       <p className={`text-sm ${textMuted}`}>
@@ -640,7 +640,7 @@ export default function GeneralAuditPlanPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50">
           <div
             className={`w-[95vw] sm:w-full max-w-3xl max-h-[95vh] sm:max-h-[90vh] flex flex-col rounded-md border shadow-2xl ${
-              isDark ? 'bg-[#0f1320] border-white/8' : 'bg-white border-gray-200'
+              isDark ? 'bg-[#0f1320] border-slate-700/60' : 'bg-white border-gray-200'
             }`}
           >
             <div className={`flex items-center justify-between px-4 sm:px-6 py-4 border-b shrink-0 ${borderMuted}`}>
@@ -703,7 +703,7 @@ export default function GeneralAuditPlanPage() {
                     <SelectTrigger
                       className={`h-9 text-xs ${
                         isDark
-                          ? 'bg-white/4 border-white/8 text-white'
+                          ? 'bg-white/4 border-slate-700/60 text-slate-100'
                           : 'bg-gray-50 border-gray-200'
                       }`}
                     >
@@ -743,7 +743,7 @@ export default function GeneralAuditPlanPage() {
                     <SelectTrigger
                       className={`h-9 text-xs ${
                         isDark
-                          ? 'bg-white/4 border-white/8 text-white'
+                          ? 'bg-white/4 border-slate-700/60 text-slate-100'
                           : 'bg-gray-50 border-gray-200'
                       }`}
                     >
@@ -808,7 +808,7 @@ export default function GeneralAuditPlanPage() {
                 size="sm"
                 onClick={() => setModalOpen(false)}
                 className={`h-8 text-xs w-full sm:w-auto ${
-                  isDark ? 'border-white/8 hover:bg-white/5 text-gray-300' : ''
+                  isDark ? 'border-slate-700/60 hover:bg-white/5 text-gray-300' : ''
                 }`}
               >
                 {t('compliance.generalAuditPlan.modal.cancel')}
@@ -834,7 +834,7 @@ export default function GeneralAuditPlanPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
           <div
             className={`w-full max-w-sm rounded-md border  ${
-              isDark ? 'bg-[#0f1320] border-white/8' : 'bg-white border-gray-200'
+              isDark ? 'bg-[#0f1320] border-slate-700/60' : 'bg-white border-gray-200'
             }`}
           >
             <div className="px-6 py-5">
@@ -854,7 +854,7 @@ export default function GeneralAuditPlanPage() {
                 size="sm"
                 onClick={() => setDeleteTarget(null)}
                 className={`h-8 cursor-pointer text-xs ${
-                  isDark ? 'border-white/8 hover:bg-white/5 text-gray-300' : ''
+                  isDark ? 'border-slate-700/60 hover:bg-white/5 text-gray-300' : ''
                 }`}
               >
                 {t('compliance.generalAuditPlan.deleteModal.cancel')}

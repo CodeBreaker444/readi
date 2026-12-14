@@ -155,7 +155,7 @@ function CycleProgressBar({
       </div>
       <p className={cn("text-xs tabular-nums", isDark ? "text-slate-400" : "text-slate-500")}>
         {isHours ? formatHhmmHours(current) : current}
-        <span className={isDark ? "text-slate-600" : "text-slate-400"}> / {isHours ? formatHhmmHours(limit) : limit}</span>
+        <span className={isDark ? "text-slate-400" : "text-slate-400"}> / {isHours ? formatHhmmHours(limit) : limit}</span>
       </p>
     </div>
   );
@@ -229,7 +229,7 @@ export function MaintenanceTab({
   if (!hasComponents) {
     return (
       <div className="py-12 text-center">
-        <CheckCircle2 className={cn("mx-auto mb-3 h-8 w-8", isDark ? "text-slate-600" : "text-slate-300")} />
+        <CheckCircle2 className={cn("mx-auto mb-3 h-8 w-8", isDark ? "text-slate-400" : "text-slate-300")} />
         <p className={cn("text-sm", isDark ? "text-slate-500" : "text-slate-400")}>
           {t("operations.missionComplete.maintenance.noComponents")}
         </p>
@@ -312,13 +312,13 @@ export function MaintenanceTab({
               </div>
 
               <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span className={cn("text-[10px]", isDark ? "text-slate-600" : "text-slate-400")}>
+                <span className={cn("text-[10px]", isDark ? "text-slate-400" : "text-slate-400")}>
                   {t("operations.missionComplete.maintenance.lastUpdated")}{" "}
                   <span className={cn("font-medium", isDark ? "text-slate-400" : "text-slate-500")}>
                     {formatLastMaintenance(comp.last_maintenance_date, t, timezone)}
                   </span>
                 </span>
-                <span className={cn("text-[10px]", isDark ? "text-slate-600" : "text-slate-400")}>
+                <span className={cn("text-[10px]", isDark ? "text-slate-400" : "text-slate-400")}>
                   {t("operations.missionComplete.maintenance.activationDate")}{" "}
                   <span className={cn("font-medium", isDark ? "text-slate-400" : "text-slate-500")}>
                     {comp.activation_date ? formatDateInTz(comp.activation_date, timezone) : "—"}
@@ -427,7 +427,7 @@ export function MaintenanceTab({
                                 className={cn(
                                   "h-7 w-20 rounded-md text-xs font-semibold border transition-colors text-center tabular-nums outline-none",
                                   isDark
-                                    ? "border-slate-600 bg-slate-700 text-slate-200 placeholder:text-slate-600 focus:border-violet-500 focus:ring-1 focus:ring-violet-500/30"
+                                    ? "border-slate-600 bg-slate-700 text-slate-200 placeholder:text-slate-400 focus:border-violet-500 focus:ring-1 focus:ring-violet-500/30"
                                     : "border-slate-200 bg-white text-slate-700 placeholder:text-slate-300 focus:border-violet-500 focus:ring-1 focus:ring-violet-500/30",
                                   isAutoSynced && "opacity-50 cursor-not-allowed"
                                 )}
@@ -481,13 +481,13 @@ export function MaintenanceTab({
                             className={cn(
                               "h-7 w-20 rounded-md text-xs font-semibold border transition-colors text-center tabular-nums outline-none",
                               isDark
-                                ? "border-slate-600 bg-slate-700 text-slate-200 placeholder:text-slate-600 focus:border-violet-500 focus:ring-1 focus:ring-violet-500/30"
+                                ? "border-slate-600 bg-slate-700 text-slate-200 placeholder:text-slate-400 focus:border-violet-500 focus:ring-1 focus:ring-violet-500/30"
                                 : "border-slate-200 bg-white text-slate-700 placeholder:text-slate-300 focus:border-violet-500 focus:ring-1 focus:ring-violet-500/30",
                               isAutoSynced && "opacity-50 cursor-not-allowed"
                             )}
                           />
                         </div>
-                        <span className={cn("text-[9px] uppercase tracking-wider", isDark ? "text-slate-600" : "text-slate-400")}>
+                        <span className={cn("text-[9px] uppercase tracking-wider", isDark ? "text-slate-400" : "text-slate-400")}>
                           {t("operations.missionComplete.maintenance.hmin")}
                         </span>
                         {(inp?.add_hours ?? 0) > 0 && (
@@ -507,7 +507,7 @@ export function MaintenanceTab({
                     )}
                   </div>
                   {hasDayLimit && (
-                    <p className={cn("mt-2 text-[10px] italic", isDark ? "text-slate-600" : "text-slate-400")}>
+                    <p className={cn("mt-2 text-[10px] italic", isDark ? "text-slate-400" : "text-slate-400")}>
                       {t("operations.missionComplete.maintenance.daysTracked")}
                     </p>
                   )}

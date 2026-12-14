@@ -14,7 +14,7 @@ function Stat({ label, value, unit, isDark }: { label: string; value: string | n
       <span className={`text-[10px] uppercase tracking-wider font-medium ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
         {label}
       </span>
-      <span className={`text-sm font-semibold font-mono ${isDark ? 'text-white' : 'text-slate-800'}`}>
+      <span className={`text-sm font-semibold font-mono ${isDark ? 'text-slate-100' : 'text-slate-800'}`}>
         {value != null ? `${value}${unit ?? ''}` : '--'}
       </span>
     </div>
@@ -41,7 +41,7 @@ export default function TelemetryPanel({ drone, isDark }: TelemetryPanelProps) {
     <div className="p-4">
       <div className="flex items-center justify-between mb-3">
         <div>
-          <h3 className={`font-semibold ${isDark ? 'text-white' : 'text-slate-800'}`}>
+          <h3 className={`font-semibold ${isDark ? 'text-slate-100' : 'text-slate-800'}`}>
             {drone.name ?? drone.drone_id}
           </h3>
           {drone.model && (

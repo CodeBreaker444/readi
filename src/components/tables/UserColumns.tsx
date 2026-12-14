@@ -44,7 +44,7 @@ const ROLE_STYLES: Record<string, { light: string; dark: string; dot: string }> 
   CMM:        { light: 'bg-indigo-50 text-indigo-700 border-indigo-200',    dark: 'bg-indigo-950/50 text-indigo-300 border-indigo-700/50',    dot: 'bg-indigo-500' },
   RM:         { light: 'bg-rose-50 text-rose-700 border-rose-200',          dark: 'bg-rose-950/50 text-rose-300 border-rose-700/50',          dot: 'bg-rose-500' },
   TM:         { light: 'bg-amber-50 text-amber-700 border-amber-200',       dark: 'bg-amber-950/50 text-amber-300 border-amber-700/50',       dot: 'bg-amber-500' },
-  DC:         { light: 'bg-slate-100 text-slate-700 border-slate-200',      dark: 'bg-slate-800/60 text-slate-300 border-slate-600/50',       dot: 'bg-slate-500' },
+  DC:         { light: 'bg-slate-100 text-slate-700 border-slate-200',      dark: 'bg-[#0f1320]/60 text-slate-300 border-white/[0.08]',       dot: 'bg-slate-500' },
   SLA:        { light: 'bg-lime-50 text-lime-700 border-lime-200',          dark: 'bg-lime-950/50 text-lime-300 border-lime-700/50',          dot: 'bg-lime-500' },
   CLIENT:     { light: 'bg-teal-50 text-teal-700 border-teal-200',          dark: 'bg-teal-950/50 text-teal-300 border-teal-700/50',          dot: 'bg-teal-500' },
   OM:         { light: 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200', dark: 'bg-fuchsia-950/50 text-fuchsia-300 border-fuchsia-700/50', dot: 'bg-fuchsia-500' },
@@ -111,7 +111,7 @@ export function getUserColumns({
                 className={`${profileImage ? 'hidden' : ''} ${isDark ? 'text-gray-500' : 'text-gray-400'}`}
               />
             </div>
-            <span className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            <span className={`text-sm font-semibold ${isDark ? 'text-slate-100' : 'text-gray-900'}`}>
               {row.original.fullname}
             </span>
              

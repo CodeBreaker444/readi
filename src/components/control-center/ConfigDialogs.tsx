@@ -95,7 +95,7 @@ export function DeleteAlertDialog({ open, onOpenChange, onConfirm, isDark }: Del
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent className={isDark ? 'bg-slate-900 border-slate-800' : 'bg-white'}>
         <AlertDialogHeader>
-          <AlertDialogTitle className={isDark ? 'text-white' : 'text-slate-900'}>
+          <AlertDialogTitle className={isDark ? 'text-slate-100' : 'text-slate-900'}>
             {t('flytbase.c2Config.organizations.deleteTitle')}
           </AlertDialogTitle>
           <AlertDialogDescription className={isDark ? 'text-slate-400' : 'text-slate-500'}>
@@ -142,7 +142,7 @@ export function OrgDialog({ open, onOpenChange, onSubmit, editingOrg, clients, i
   }, [open, editingOrg]);
 
   const inputClass = isDark
-    ? 'bg-slate-800/60 border-slate-700 text-white placeholder:text-slate-500 focus-visible:ring-violet-500/40 focus-visible:border-violet-500'
+    ? 'bg-slate-800/60 border-slate-700 text-slate-100 placeholder:text-slate-400 focus-visible:ring-violet-500/40 focus-visible:border-violet-500'
     : 'bg-white border-slate-200 text-slate-900 focus-visible:ring-violet-500/30 focus-visible:border-violet-500';
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -167,7 +167,7 @@ export function OrgDialog({ open, onOpenChange, onSubmit, editingOrg, clients, i
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className={`max-w-md ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white'}`}>
         <DialogHeader>
-          <DialogTitle className={`text-base font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+          <DialogTitle className={`text-base font-semibold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
             {isEdit ? t('flytbase.c2Config.organizations.edit') : t('flytbase.c2Config.organizations.add')}
           </DialogTitle>
         </DialogHeader>
@@ -329,7 +329,7 @@ export function EditUserDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className={`max-w-md ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white'}`}>
         <DialogHeader>
-          <DialogTitle className={`text-base font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+          <DialogTitle className={`text-base font-semibold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
             {t('flytbase.c2Config.permissions.modal.title')}
           </DialogTitle>
           <p className={`text-xs mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
@@ -358,7 +358,7 @@ export function EditUserDialog({
                 </div>
               ))}
               {availableOrgs.length === 0 && (
-                <p className={`text-xs italic py-2 px-1 ${isDark ? 'text-slate-600' : 'text-slate-400'}`}>
+                <p className={`text-xs italic py-2 px-1 ${isDark ? 'text-slate-400' : 'text-slate-400'}`}>
                   {t('flytbase.c2Config.organizations.noOrgs')}
                 </p>
               )}
@@ -390,7 +390,7 @@ export function EditUserDialog({
                 </div>
               ))}
               {selectedUser?.organizations.length === 0 && (
-                <p className={`text-xs italic py-2 px-1 ${isDark ? 'text-slate-600' : 'text-slate-400'}`}>
+                <p className={`text-xs italic py-2 px-1 ${isDark ? 'text-slate-400' : 'text-slate-400'}`}>
                   {t('flytbase.c2Config.permissions.noAssignedOrgs')}
                 </p>
               )}
@@ -454,7 +454,7 @@ export  function DataTable({ table, loading, colSpan, emptyIcon, emptyText, isDa
           ) : table.getRowModel().rows.length === 0 ? (
             <TableRow>
               <TableCell colSpan={colSpan}>
-                <div className={`flex flex-col items-center justify-center py-16 gap-3 ${isDark ? 'text-slate-600' : 'text-slate-300'}`}>
+                <div className={`flex flex-col items-center justify-center py-16 gap-3 ${isDark ? 'text-slate-400' : 'text-slate-300'}`}>
                   {emptyIcon}
                   <p className={`text-sm font-medium ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>{emptyText}</p>
                 </div>
@@ -482,7 +482,7 @@ export  function DataTable({ table, loading, colSpan, emptyIcon, emptyText, isDa
 
 export function SearchBar({ value, onChange, placeholder, isDark }: SearchBarProps) {
   const inputClass = isDark
-    ? 'bg-slate-800/60 border-slate-700 text-white placeholder:text-slate-500 focus-visible:ring-violet-500/40 focus-visible:border-violet-500'
+    ? 'bg-slate-800/60 border-slate-700 text-slate-100 placeholder:text-slate-400 focus-visible:ring-violet-500/40 focus-visible:border-violet-500'
     : 'bg-white border-slate-200 text-slate-900 focus-visible:ring-violet-500/30 focus-visible:border-violet-500';
 
   return (

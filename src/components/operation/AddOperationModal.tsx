@@ -172,7 +172,7 @@ export function AddOperationModal({ open, onClose, onSuccess, isDark }: AddOpera
         onClose()
     }
 
-    const inputClass = `${isDark ? 'bg-slate-700 border-slate-600 text-white placeholder:text-slate-400' : 'bg-white border-slate-300 text-slate-900'} focus:ring-2 focus:ring-sky-500`
+    const inputClass = `${isDark ? 'bg-slate-700 border-slate-600 text-slate-100 placeholder:text-slate-400' : 'bg-white border-slate-300 text-slate-900'} focus:ring-2 focus:ring-sky-500`
     const labelClass = `text-sm font-medium ${isDark ? 'text-slate-300' : 'text-slate-700'}`
     const errorClass = 'text-red-400 text-xs mt-1'
 
@@ -207,7 +207,7 @@ export function AddOperationModal({ open, onClose, onSuccess, isDark }: AddOpera
                                     key={o.id}
                                     value={String(o.id)}
                                     disabled={!!o.is_non_operational || !!o.in_maintenance || o.has_drone_component === false}
-                                    className={isDark ? 'text-white focus:bg-slate-600' : ''}
+                                    className={isDark ? 'text-slate-100 focus:bg-slate-600' : ''}
                                 >
                                     <span className="flex items-center gap-2">
                                         <span className={o.has_drone_component === false ? 'opacity-40' : ''}>{o.label}</span>
@@ -237,10 +237,10 @@ export function AddOperationModal({ open, onClose, onSuccess, isDark }: AddOpera
     return (
         <Dialog open={open} onOpenChange={handleClose}>
             <DialogContent
-                className={`max-w-2xl max-h-[90vh] overflow-y-auto ${isDark ? 'bg-slate-800 border-slate-700 text-white' : 'bg-white border-slate-200 text-slate-900'}`}
+                className={`max-w-2xl max-h-[90vh] overflow-y-auto ${isDark ? 'bg-slate-800 border-slate-700 text-slate-100' : 'bg-white border-slate-200 text-slate-900'}`}
             >
                 <DialogHeader>
-                    <DialogTitle className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                    <DialogTitle className={`text-lg font-semibold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
                         {t('operations.table.newOperation')}
                     </DialogTitle>
                 </DialogHeader>

@@ -48,13 +48,13 @@ export default function PlanningDataTable<T extends { [key: string]: any }>({
   onGlobalFilterChange,
   selectedRowId,
   onRowClick,
-  pageSize = 15,
+  pageSize = 8,
   emptyMessage = "No records found",
 }: DataTableProps<T>) {
   const [sorting, setSorting] = useState<SortingState>([]);
    const [pagination, setPagination] = useState({
         pageIndex: 0,
-        pageSize: 25
+        pageSize
     });
 
   const table = useReactTable({
@@ -70,9 +70,9 @@ export default function PlanningDataTable<T extends { [key: string]: any }>({
      onPaginationChange: setPagination,
   });
 
-  const borderColor = isDark ? "border-slate-700" : "border-slate-200";
-  const theadBg = isDark ? "bg-slate-800/80" : "bg-slate-50/80";
-  const hoverBg = isDark ? "hover:bg-slate-700/40" : "hover:bg-slate-50";
+  const borderColor = isDark ? "border-slate-800" : "border-slate-200";
+  const theadBg = isDark ? "bg-[#0c0f1a]" : "bg-slate-50/80";
+  const hoverBg = isDark ? "hover:bg-slate-800" : "hover:bg-slate-50";
   const textMuted = isDark ? "text-slate-400" : "text-slate-500";
  
 
@@ -141,12 +141,12 @@ export default function PlanningDataTable<T extends { [key: string]: any }>({
                       className={cn(
                         "cursor-pointer transition-colors duration-150",
                         borderColor,
-                        isDark ? "hover:bg-slate-700/40" : "hover:bg-slate-50",
+                        isDark ? "hover:bg-slate-800" : "hover:bg-slate-50",
                         isSelected && "bg-violet-500/10 border-l-2 border-l-violet-500"
                       )}
                     >
                       {row.getVisibleCells().map((cell) => (
-                        <TableCell key={cell.id} className="px-3 py-2.5 text-xs">
+                        <TableCell key={cell.id} className={cn("px-3 py-2.5 text-xs", isDark ? "text-slate-200" : "text-slate-700")}>
                           {flexRender(cell.column.columnDef.cell, cell.getContext())}
                         </TableCell>
                       ))}

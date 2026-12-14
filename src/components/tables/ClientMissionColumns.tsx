@@ -62,7 +62,7 @@ export const getClientMissionColumns = (
   isDark: boolean,
   onRowClick: (mission: ClientMission) => void,
 ): ColumnDef<ClientMission>[] => {
-  const textMain = isDark ? 'text-white' : 'text-slate-900';
+  const textMain = isDark ? 'text-slate-100' : 'text-slate-900';
   const textSub  = isDark ? 'text-slate-400' : 'text-slate-500';
 
   return [

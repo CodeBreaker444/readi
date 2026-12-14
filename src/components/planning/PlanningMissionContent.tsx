@@ -267,10 +267,10 @@ export const PlanningMissionContent: FC<PlanningMissionProps> = ({ user }) => {
   ];
 
   return (
-    <div className="w-full px-3 sm:px-6 space-y-4">
+    <div className={`w-full min-h-screen px-3 sm:px-6 space-y-4 ${isDark ? "bg-slate-950" : ""}`}>
       <div
         className={`top-0 py-2 z-10 backdrop-blur-md transition-all -mx-3 sm:-mx-6 mt-0 mb-6 px-3 sm:px-6 py-4 ${isDark
-          ? "bg-slate-900/80 border-b border-slate-800"
+          ? "bg-[#0c0f1a] border-b border-slate-800"
           : "bg-white/80 border-b border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.06)]"
           }`}
       >
@@ -279,7 +279,7 @@ export const PlanningMissionContent: FC<PlanningMissionProps> = ({ user }) => {
             <div className="w-1 h-8 rounded-full bg-violet-600 shrink-0" />
             <div className="min-w-0">
               <h1
-                className={`font-semibold text-base tracking-tight flex flex-wrap items-center gap-x-2 gap-y-0.5 ${isDark ? "text-white" : "text-slate-900"
+                className={`font-semibold text-base tracking-tight flex flex-wrap items-center gap-x-2 gap-y-0.5 ${isDark ? "text-slate-100" : "text-slate-900"
                   }`}
               >
                 {t("planning.missionPlanning.planningMission")}
@@ -307,7 +307,7 @@ export const PlanningMissionContent: FC<PlanningMissionProps> = ({ user }) => {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {userCanEditPlanning && (
-          <Card className={isDark ? "bg-slate-900 border-slate-800" : "bg-white"}>
+          <Card className={isDark ? "bg-slate-950 border-slate-800" : "bg-white"}>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className={`text-base ${isDark ? "text-slate-100" : "text-slate-900"}`}>
                 {t("planning.editPlanning.editTitle")}
@@ -337,7 +337,7 @@ export const PlanningMissionContent: FC<PlanningMissionProps> = ({ user }) => {
         )}
 
         {userCanAddMission && (
-          <Card className={isDark ? "bg-slate-900 border-slate-800" : "bg-white"}>
+          <Card className={isDark ? "bg-slate-950 border-slate-800" : "bg-white"}>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className={`text-base ${isDark ? "text-slate-100" : "text-slate-900"}`}>
                 {t("planning.missionPlanning.addNew")}
@@ -368,7 +368,7 @@ export const PlanningMissionContent: FC<PlanningMissionProps> = ({ user }) => {
         )}
       </div>
 
-      <Card className={isDark ? "bg-slate-900 border-slate-800" : "bg-white"}>
+      <Card className={isDark ? "bg-slate-950 border-slate-800" : "bg-white"}>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className={`text-base ${isDark ? "text-slate-100" : "text-slate-900"}`}>
             {t("planning.missionPlanning.logbook")}
@@ -410,7 +410,7 @@ export const PlanningMissionContent: FC<PlanningMissionProps> = ({ user }) => {
 
       <PlanningCommunicationTable planningId={p_id} refreshKey={commRefreshKey} />
 
-      <Card className={isDark ? "bg-slate-900 border-slate-800" : ""}>
+      <Card className={isDark ? "bg-slate-950 border-slate-800" : ""}>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className={`text-base ${isDark ? "text-slate-100" : ""}`}>
             {t("planning.missionPlanning.repositoryFiles")}
@@ -437,18 +437,20 @@ export const PlanningMissionContent: FC<PlanningMissionProps> = ({ user }) => {
       </Card>
 
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <AlertDialogContent className={isDark ? "bg-slate-900 border-slate-800" : ""}>
+        <AlertDialogContent className={isDark ? "bg-[#0c0f1a] border-slate-800 text-slate-100" : ""}>
           <AlertDialogHeader>
-            <AlertDialogTitle>
+            <AlertDialogTitle className={isDark ? "text-slate-100" : ""}>
               {t("planning.missionPlanning.deleteTitle")}
             </AlertDialogTitle>
-            <AlertDialogDescription>
+            <AlertDialogDescription className={isDark ? "text-slate-400" : ""}>
               {t("planning.missionPlanning.deleteDesc")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>{t("planning.form.no")}</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeleteLogbook} className="bg-red-600">
+            <AlertDialogCancel className={isDark ? "bg-slate-800 border-slate-700 text-slate-100 hover:bg-slate-700 hover:text-white" : ""}>
+              {t("planning.form.no")}
+            </AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeleteLogbook} className="bg-red-600 hover:bg-red-700 text-white">
               {t("planning.actions.delete")}
             </AlertDialogAction>
           </AlertDialogFooter>

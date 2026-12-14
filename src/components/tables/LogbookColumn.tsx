@@ -64,7 +64,7 @@ export const getColumns = (isDark: boolean, t: (key: string) => string): ColumnD
         header: t('logbooks.missionPlanning.code'),
         cell: ({ getValue }) => (
             <code className={`rounded px-1.5 py-0.5 text-xs font-semibold ${
-                isDark ? "bg-slate-800 text-slate-300" : "bg-slate-100 text-slate-700"
+                isDark ? "bg-[#0c0f1a] text-slate-300" : "bg-slate-100 text-slate-700"
             }`}>
                 {String(getValue() || "—")}
             </code>
@@ -91,7 +91,7 @@ export const getColumns = (isDark: boolean, t: (key: string) => string): ColumnD
                     <FlaskConical className={`h-3.5 w-3.5 ${isDark ? "text-indigo-300" : "text-indigo-400"}`} />
                     <span className={`font-semibold tabular-nums ${
                         count > 0 
-                            ? (isDark ? " text-white" : "text-indigo-600") 
+                            ? (isDark ? " text-slate-100" : "text-indigo-600") 
                             : ""
                     }`}>
                         {count}

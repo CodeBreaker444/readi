@@ -26,7 +26,7 @@ interface BreadcrumbsProps {
 export default function Breadcrumbs({ items, isDark }: BreadcrumbsProps) {
   const linkStyles = cn(
     "transition-colors text-xs font-medium",
-    isDark ? "text-slate-400 hover:text-white" : "text-slate-500 hover:text-slate-900"
+    isDark ? "text-slate-400 hover:text-slate-100" : "text-slate-500 hover:text-slate-900"
   );
 
   const activeStyles = cn(
@@ -49,7 +49,7 @@ export default function Breadcrumbs({ items, isDark }: BreadcrumbsProps) {
           const isLast = index === items.length - 1;
           return (
             <Fragment key={index}>
-              <BreadcrumbSeparator className={isDark ? "text-slate-700" : "text-slate-300"} />
+              <BreadcrumbSeparator className={isDark ? "text-slate-400" : "text-slate-300"} />
               <BreadcrumbItem>
                 {isLast || !item.href ? (
                   <BreadcrumbPage className={activeStyles}>

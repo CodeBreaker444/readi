@@ -164,7 +164,7 @@ export function AuthorizationModal({ open, context, onSuccess, onCancel, isDark 
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
-              <DialogTitle className={cn('text-base font-bold', isDark ? 'text-white' : 'text-slate-900')}>
+              <DialogTitle className={cn('text-base font-bold', isDark ? 'text-slate-100' : 'text-slate-900')}>
                 {context.title ?? t('authModal.title', 'Authorization Required')}
               </DialogTitle>
               <p className={cn('text-xs mt-0.5', isDark ? 'text-slate-400' : 'text-slate-500')}>

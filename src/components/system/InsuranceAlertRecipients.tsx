@@ -172,7 +172,7 @@ export function InsuranceAlertRecipients({
           <button
             type="button"
             onClick={addManualEmail}
-            className="h-9 px-3 rounded-md text-xs font-medium bg-slate-100 border border-slate-300 text-slate-600 hover:bg-slate-200 transition-colors shrink-0 cursor-pointer"
+            className="h-9 px-3 rounded-md text-xs font-medium bg-slate-100 border border-slate-300 text-slate-600 hover:bg-slate-200 transition-colors shrink-0 cursor-pointer dark:bg-slate-800 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700"
           >
             {t('systems.components.common.insurance.addEmail')}
           </button>

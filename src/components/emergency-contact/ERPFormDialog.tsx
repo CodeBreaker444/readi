@@ -90,8 +90,8 @@ export function ERPFormDialog({ open, onClose, onSubmit, loading, isDark, editRe
     await onSubmit(form)
   }
 
-  const bgClass = isDark ? 'bg-slate-900 border-slate-700 text-white' : 'bg-white border-slate-200 text-gray-900'
-  const inputClass = isDark ? 'bg-slate-800 border-slate-700 text-white placeholder:text-slate-500' : 'bg-slate-50 border-slate-200 text-gray-900'
+  const bgClass = isDark ? 'bg-[#0c0f1a] border-slate-800 text-slate-100' : 'bg-white border-slate-200 text-gray-900'
+  const inputClass = isDark ? 'bg-[#0c0f1a] border-slate-800 text-slate-100 placeholder:text-slate-400' : 'bg-slate-50 border-slate-200 text-gray-900'
   const labelClass = isDark ? 'text-slate-400' : 'text-slate-500'
 
   const typeLabels: Record<ErpType, string> = {
@@ -122,7 +122,7 @@ export function ERPFormDialog({ open, onClose, onSubmit, loading, isDark, editRe
                 <SelectTrigger className={`h-10 ${inputClass}`}>
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className={isDark ? 'bg-slate-800 border-slate-700 text-white' : 'bg-white'}>
+                <SelectContent className={isDark ? 'bg-[#0c0f1a] border-slate-800 text-slate-100' : 'bg-white'}>
                   {ERP_TYPES.map((t) => (
                     <SelectItem key={t} value={t}>
                       {typeLabels[t]}
@@ -161,12 +161,12 @@ export function ERPFormDialog({ open, onClose, onSubmit, loading, isDark, editRe
 
           </div>
 
-          <DialogFooter className="shrink-0 px-6 py-4 border-t">
+          <DialogFooter className={`shrink-0 px-6 py-4 border-t ${isDark ? 'border-slate-800' : 'border-slate-200'}`}>
             <Button
               type="button"
               variant="ghost"
               onClick={onClose}
-              className={`${isDark ? 'text-slate-400 hover:text-white hover:bg-slate-800' : 'text-slate-500 hover:bg-slate-100'}`}
+              className={`${isDark ? 'text-slate-400 hover:text-slate-100 hover:bg-slate-800' : 'text-slate-500 hover:bg-slate-100'}`}
             >
               {t('erp.form.cancel')}
             </Button>

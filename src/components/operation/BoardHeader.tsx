@@ -26,14 +26,14 @@ export function BoardHeader({ onRefresh, isRefreshing, isDark }: Props) {
 
     return (
         <div className={`top-0 z-10 backdrop-blur-md transition-colors ${
-            isDark ? "bg-slate-900/80 border-b border-slate-800 text-white"
+            isDark ? "bg-slate-900/80 border-b border-slate-800 text-slate-100"
                    : "bg-white/80 border-b border-slate-200 text-slate-900 shadow-[0_1px_3px_rgba(0,0,0,0.06)]"
         } px-6 py-4`}>
             <div className="mx-auto max-w-[1800px] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                     <div className="w-1 h-6 rounded-full bg-violet-600" />
                     <div>
-                        <h1 className={`font-semibold text-base tracking-tight ${isDark ? "text-white" : "text-slate-900"}`}>
+                        <h1 className={`font-semibold text-base tracking-tight ${isDark ? "text-slate-100" : "text-slate-900"}`}>
                             {t("operations.board.title")}
                         </h1>
                         <div className="flex items-center gap-2 mt-0.5">
@@ -46,7 +46,7 @@ export function BoardHeader({ onRefresh, isRefreshing, isDark }: Props) {
                                     {t("planning.status.active")}
                                 </p>
                             </div>
-                            <span className={`text-[10px] ${isDark ? "text-slate-700" : "text-slate-300"}`}>|</span>
+                            <span className={`text-[10px] ${isDark ? "text-slate-400" : "text-slate-300"}`}>|</span>
                             <p className={`text-xs ${isDark ? "text-slate-500" : "text-slate-400"}`}>
                                 {t("operations.board.subtitle")}
                             </p>

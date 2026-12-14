@@ -12,7 +12,7 @@ import { ROLE_QUERY_RULES, TABLE_SCHEMA } from "@mcp-server/lib/schema-details";
 import { webSearch } from "@mcp-server/lib/serp";
 import { getSupabase } from "@mcp-server/lib/supabase";
 import { NextRequest, NextResponse } from "next/server";
-import { GROQ_MODEL } from "../../../../lib/token-limits";
+import { GROQ_MODEL, GROQ_REASONING } from "../../../../lib/token-limits";
 
 export const dynamic = "force-dynamic";
 
@@ -84,17 +84,19 @@ async function handleClassifier(groq: any, question: string, acc: TokenAccumulat
 
     const res = await groq.chat.completions.create({
         model: GROQ_MODEL,
+        ...GROQ_REASONING,
         temperature: 0,
-        max_tokens: 30,
+        max_tokens: 400,
         messages: [{ role: "user", content: classifierPrompt }],
     });
 
     acc.add(res.usage);
-
-    const content = res.choices?.[0]?.message?.content || "[]";
+    const content = res.choices?.[0]?.message?.content || "";
     try {
-        const matches = content.match(/\[.*\]/);
-        return JSON.parse(matches ? matches[0] : "[]");
+        const matches = content.match(/\[.*\]/s);
+        const parsed = JSON.parse(matches ? matches[0] : "[]");
+        // Empty/invalid classification must not silently skip every handler
+        return Array.isArray(parsed) && parsed.length > 0 ? parsed : ["DATABASE"];
     } catch {
         return ["DATABASE"];
     }
@@ -127,8 +129,9 @@ async function handleDatabase(
 
     const pickerRes = await groq.chat.completions.create({
         model: GROQ_MODEL,
+        ...GROQ_REASONING,
         temperature: 0,
-        max_tokens: 60,
+        max_tokens: 300,
         messages: [{ role: "user", content: tablePickerPrompt }],
     });
 
@@ -180,8 +183,9 @@ async function handleDatabase(
 
         const planRes = await groq.chat.completions.create({
             model: GROQ_MODEL,
+            ...GROQ_REASONING,
             temperature: 0,
-            max_tokens: 300,
+            max_tokens: 800,
             messages: [{ role: "user", content: planPrompt }],
         });
 
@@ -264,7 +268,8 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: "Forbidden" }, { status: 403 });
         }
 
-        const { question } = await req.json();
+        const body = await req.json().catch(() => null);
+        const question = body?.question;
 
         if (!question?.trim()) {
             return NextResponse.json({ error: "question required" }, { status: 400 });
@@ -388,8 +393,9 @@ export async function POST(req: NextRequest) {
 
         const finalRes = await groq.chat.completions.create({
             model: GROQ_MODEL,
+            ...GROQ_REASONING,
             temperature: 0,
-            max_tokens: 700,
+            max_tokens: 1500,
             messages: [{ role: "user", content: synthesizerPrompt }],
         });
 
@@ -402,8 +408,9 @@ export async function POST(req: NextRequest) {
         try {
             const followUpRes = await groq.chat.completions.create({
                 model: GROQ_MODEL,
+                ...GROQ_REASONING,
                 temperature: 0.3,
-                max_tokens: 100,
+                max_tokens: 400,
                 messages: [{
                     role: "user",
                     content: `Suggest 3 short follow-up questions a drone operations user might ask next. Output ONLY a JSON array of strings. Max 8 words each. No quotes around questions.
@@ -447,6 +454,32 @@ Answer given: "${answer.slice(0, 300)}"`,
 
     } catch (error: any) {
         console.error("Agent Error:", error);
-      return internalError(E.SV001, error);
+
+        // AI provider failures (bad/expired key, model gone, quota, outage, network) →
+        // tell the client the assistant is down instead of a generic 500.
+        const upstreamStatus: unknown = error?.status;
+        const netCode: string = String(error?.code ?? error?.cause?.code ?? "");
+        const isRateLimited = upstreamStatus === 429;
+        const isUpstreamDown =
+            (typeof upstreamStatus === "number" && (upstreamStatus >= 500 || [401, 402, 403, 404].includes(upstreamStatus))) ||
+            ["ECONNREFUSED", "ENOTFOUND", "ETIMEDOUT", "ECONNRESET", "EAI_AGAIN"].includes(netCode) ||
+            /APIConnection/i.test(String(error?.name ?? ""));
+
+        if (isRateLimited || isUpstreamDown) {
+            return NextResponse.json(
+                {
+                    code: 0,
+                    serviceDown: true,
+                    reason: isRateLimited ? "rate_limited" : "unavailable",
+                    errorCode: "AI_UNAVAILABLE",
+                    error: isRateLimited
+                        ? "The AI assistant is busy right now. Please try again in a minute."
+                        : "The AI assistant is currently unavailable. Please try again later or contact your administrator.",
+                },
+                { status: 503 },
+            );
+        }
+
+        return internalError(E.SV001, error);
     }
 }

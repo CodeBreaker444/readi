@@ -73,7 +73,7 @@ export default function MissionDetailSheet({ mission, isDark, onClose }: Props) 
   const { t } = useTranslation();
 
   const statusKey = (mission?.status_name ?? '').toUpperCase().replace(/\s+/g, '_');
-  const statusBadgeClass = STATUS_BADGE[statusKey]?.className ?? 'bg-slate-100 text-slate-500 border-slate-200';
+  const statusBadgeClass = STATUS_BADGE[statusKey]?.className ?? 'bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700';
   const isCompleted = mission?.status_name === 'COMPLETED';
 
   return (
@@ -81,7 +81,7 @@ export default function MissionDetailSheet({ mission, isDark, onClose }: Props) 
       <SheetContent
         className={cn(
           'w-full sm:max-w-md overflow-y-auto p-6',
-          isDark ? 'bg-slate-900 border-slate-700 text-white' : 'bg-white',
+          isDark ? 'bg-slate-900 border-slate-700 text-slate-100' : 'bg-white',
         )}
         side="right"
       >

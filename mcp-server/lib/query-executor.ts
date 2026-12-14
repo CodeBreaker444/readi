@@ -117,7 +117,10 @@ export async function executeQueryPlan(plan: QueryPlan, userId: number, ownerID:
             val = parts[parts.length - 1].trim().replace(/['"]/g, "");
         }
         const col = Prisma.raw(`"${plan.extra_filter.column}"`);
-        conditions.push(Prisma.sql`${col} = ${val}`);
+        // Case-insensitive: the LLM often lowercases enum-like values (e.g. "open" vs stored "OPEN")
+        conditions.push(typeof val === "string"
+            ? Prisma.sql`LOWER(${col}::text) = LOWER(${val})`
+            : Prisma.sql`${col} = ${val}`);
     }
 
     const tableSql = Prisma.raw(`public."${plan.table}"`);

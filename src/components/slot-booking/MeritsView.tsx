@@ -59,7 +59,7 @@ export function MeritsView({ isDark }: { isDark: boolean }) {
 
   return (
     <div className="space-y-5">
-      <div className={cn('rounded-xl border p-4 flex items-start gap-3 text-xs', isDark ? 'border-white/[0.08] text-gray-300' : 'border-gray-200 bg-white text-gray-600')}>
+      <div className={cn('rounded-xl border p-4 flex items-start gap-3 text-xs', isDark ? 'border-slate-700/60 text-gray-300' : 'border-gray-200 bg-white text-gray-600')}>
         <Info size={15} className="shrink-0 mt-0.5 text-violet-500" />
         <div className="space-y-1">
           <div className={cn('font-semibold', heading(isDark))}>{t('slotBooking.merits.howTitle')}</div>
@@ -91,7 +91,7 @@ export function MeritsView({ isDark }: { isDark: boolean }) {
             </thead>
             <tbody>
               {pageRows.map((r) => (
-                <tr key={r.userId} className={cn('border-t', isDark ? 'border-white/[0.05]' : 'border-gray-100')}>
+                <tr key={r.userId} className={cn('border-t', isDark ? 'border-slate-800' : 'border-gray-100')}>
                   <td className={cn(td, 'font-semibold')}>{r.rank}</td>
                   <td className={td}>
                     <div className="flex items-center gap-2.5 min-w-0">

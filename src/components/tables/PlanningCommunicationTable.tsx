@@ -70,8 +70,8 @@ export function PlanningCommunicationTable({ planningId, refreshKey }: Props) {
         fetchCommunications();
     }, [planningId, refreshKey, t]);
 
-    const card = cn('shadow-sm', isDark ? 'bg-slate-800 border-slate-700' : 'border-slate-200');
-    const cardText = isDark ? 'text-white' : 'text-slate-900';
+    const card = cn('shadow-sm', isDark ? 'bg-[#0c0f1a] border-slate-800' : 'border-slate-200');
+    const cardText = isDark ? 'text-slate-100' : 'text-slate-900';
     const cardDesc = isDark ? 'text-slate-400' : 'text-slate-500';
 
     return (
@@ -91,24 +91,24 @@ export function PlanningCommunicationTable({ planningId, refreshKey }: Props) {
                 {isLoading ? (
                     <div className="space-y-2">
                         {[1, 2, 3].map((i) => (
-                            <Skeleton key={i} className={cn('h-12 w-full', isDark ? 'bg-slate-700' : 'bg-slate-100')} />
+                            <Skeleton key={i} className={cn('h-12 w-full', isDark ? 'bg-slate-800' : 'bg-slate-100')} />
                         ))}
                     </div>
                 ) : communications.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-8 text-center">
-                        <MessageSquare className={cn('h-8 w-8 mb-2', isDark ? 'text-slate-600' : 'text-slate-300')} />
+                        <MessageSquare className={cn('h-8 w-8 mb-2', isDark ? 'text-slate-400' : 'text-slate-300')} />
                         <p className={cn('text-sm', isDark ? 'text-slate-400' : 'text-slate-500')}>
                             {t('planning.communication.noCommunications')}
                         </p>
                     </div>
                 ) : (
-                    <div className={cn('rounded-md border overflow-hidden', isDark ? 'border-slate-700' : 'border-slate-200')}>
+                    <div className={cn('rounded-md border overflow-hidden', isDark ? 'border-slate-800' : 'border-slate-200')}>
                         <Table>
                             <TableHeader>
                                 <TableRow className={cn(
                                     'hover:bg-transparent border-b',
                                     isDark
-                                        ? 'bg-slate-800/60 border-slate-700'
+                                        ? 'bg-[#0c0f1a] border-slate-800'
                                         : 'bg-slate-50 hover:bg-slate-50 border-slate-200'
                                 )}>
                                     <TableHead className={cn('text-xs h-8 px-3', isDark ? 'text-slate-400' : 'text-slate-600')}>
@@ -141,7 +141,7 @@ export function PlanningCommunicationTable({ planningId, refreshKey }: Props) {
                                         className={cn(
                                             'border-b transition-colors',
                                             isDark
-                                                ? 'border-slate-700/60 hover:bg-slate-800/60'
+                                                ? 'border-slate-800 hover:bg-slate-800/60'
                                                 : 'border-slate-100 hover:bg-slate-50/50'
                                         )}
                                     >
@@ -182,8 +182,8 @@ export function PlanningCommunicationTable({ planningId, refreshKey }: Props) {
                                                 className={cn(
                                                     'text-[10px]',
                                                     comm.status === 'sent'
-                                                        ? 'bg-emerald-100 text-emerald-700 border-emerald-200'
-                                                        : 'bg-slate-100 text-slate-600 border-slate-200'
+                                                        ? 'bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30'
+                                                        : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-800'
                                                 )}
                                             >
                                                 {comm.status}
@@ -208,7 +208,7 @@ export function PlanningCommunicationTable({ planningId, refreshKey }: Props) {
                                                     </span>
                                                 </a>
                                             ) : (
-                                                <span className={cn('inline-flex items-center gap-1 text-xs', isDark ? 'text-slate-600' : 'text-slate-300')}>
+                                                <span className={cn('inline-flex items-center gap-1 text-xs', isDark ? 'text-slate-400' : 'text-slate-300')}>
                                                     <Paperclip className="h-3.5 w-3.5" />
                                                     {t('planning.communication.noFile')}
                                                 </span>

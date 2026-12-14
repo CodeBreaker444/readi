@@ -26,16 +26,6 @@ export function createMissionStatusColumns({
 }: GetStatusColumnsOptions): ColumnDef<Mission>[] {
   return [
     {
-      accessorKey: 'id',
-      header: () => <span>#</span>,
-      cell: ({ row }) => (
-        <span className={`text-[11px] font-mono tabular-nums ${isDark ? 'text-gray-600' : 'text-gray-300'}`}>
-          {String(row.original.id).padStart(3, '0')}
-        </span>
-      ),
-      size: 60,
-    },
-    {
       accessorKey: 'code',
       header: () => <span>{t('missionStatus.table.colCode')}</span>,
       cell: ({ row }) => (
@@ -65,7 +55,7 @@ export function createMissionStatusColumns({
           isDark ? 'text-gray-500' : 'text-gray-400'
         }`}>
           {row.original.description || (
-            <span className={`italic ${isDark ? 'text-gray-700' : 'text-gray-300'}`}>
+            <span className={`italic ${isDark ? 'text-gray-400' : 'text-gray-300'}`}>
               {t('missionStatus.table.noDescription')}
             </span>
           )}
@@ -99,7 +89,7 @@ export function createMissionStatusColumns({
                 {t('missionStatus.table.finalBadge')}
               </span>
             ) : (
-              <span className={`text-[10px] ${isDark ? 'text-gray-700' : 'text-gray-300'}`}>—</span>
+              <span className={`text-[10px] ${isDark ? 'text-gray-400' : 'text-gray-300'}`}>—</span>
             )}
           </div>
         );

@@ -94,7 +94,7 @@ export default function WeatherPanel({ lat, lon, isDark }: WeatherPanelProps) {
       <div className="flex items-center gap-2.5 mb-2.5">
         <WeatherIcon code={weather.weather_code} />
         <div>
-          <p className={`text-lg font-bold leading-none tabular-nums ${isDark ? 'text-white' : 'text-slate-800'}`}>
+          <p className={`text-lg font-bold leading-none tabular-nums ${isDark ? 'text-slate-100' : 'text-slate-800'}`}>
             {Math.round(weather.temperature_2m)}&deg;C
           </p>
           <p className={`text-[10px] mt-0.5 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>

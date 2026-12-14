@@ -17,6 +17,8 @@ interface ChatMessage {
   content: string;
   references?: Array<{ url: string; title: string; source: string }>;
   followUpQuestions?: string[];
+  /** Set when the assistant could not answer because the AI service is down/busy */
+  serviceDown?: boolean;
 }
 
 interface OpmUser {
@@ -121,7 +123,20 @@ const TopBar: React.FC<TopBarProps> = ({ isDark, toggleTheme, userData, loading 
         headers,
         body: JSON.stringify({ question }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+
+      if (res.status === 503 || data.serviceDown) {
+        setChatMessages(prev => [
+          ...prev,
+          {
+            role: 'assistant',
+            serviceDown: true,
+            content: data.error ?? 'The AI assistant is currently unavailable. Please try again later.',
+          },
+        ]);
+        return;
+      }
+
       setChatMessages(prev => [
         ...prev,
         {
@@ -134,7 +149,7 @@ const TopBar: React.FC<TopBarProps> = ({ isDark, toggleTheme, userData, loading 
     } catch {
       setChatMessages(prev => [
         ...prev,
-        { role: 'assistant', content: 'Failed to connect to the server.' },
+        { role: 'assistant', serviceDown: true, content: 'Failed to connect to the server. Please check your connection and try again.' },
       ]);
     } finally {
       setChatLoading(false);
@@ -173,7 +188,7 @@ const TopBar: React.FC<TopBarProps> = ({ isDark, toggleTheme, userData, loading 
         ) : null}
       </div>
 
-      <div className={`h-[69px] ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-200'} border-b flex items-center justify-between px-3 sm:px-6`}>
+      <div className={`h-[69px] ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200'} border-b flex items-center justify-between px-3 sm:px-6`}>
         <div />
 
         <div className="flex items-center gap-2 sm:gap-4">
@@ -265,17 +280,17 @@ const TopBar: React.FC<TopBarProps> = ({ isDark, toggleTheme, userData, loading 
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
 
           <div
-            className={`relative w-full max-w-2xl mx-4 rounded-2xl shadow-2xl border flex flex-col overflow-hidden ${isDark ? 'bg-slate-900 border-slate-700' : 'bg-white border-gray-200'}`}
+            className={`relative w-full max-w-2xl mx-4 rounded-2xl shadow-2xl border flex flex-col overflow-hidden ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200'}`}
             style={{ height: 'min(90vh, 600px)' }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className={`flex items-center justify-between px-5 py-4 border-b shrink-0 ${isDark ? 'border-slate-700/80' : 'border-gray-100'}`}>
+            <div className={`flex items-center justify-between px-5 py-4 border-b shrink-0 ${isDark ? 'border-slate-800' : 'border-gray-100'}`}>
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className={`flex items-center justify-center w-7 h-7 rounded-lg shrink-0 ${isDark ? 'bg-violet-500/15' : 'bg-violet-50'}`}>
                   <Sparkles size={14} className="text-violet-500" />
                 </div>
                 <div className="min-w-0">
-                  <p className={`text-sm font-semibold leading-none ${isDark ? 'text-white' : 'text-gray-900'}`}>{t('chat.title')}</p>
+                  <p className={`text-sm font-semibold leading-none ${isDark ? 'text-slate-100' : 'text-gray-900'}`}>{t('chat.title')}</p>
                   <p className={`text-[11px] mt-0.5 truncate ${isDark ? 'text-slate-500' : 'text-gray-400'}`}>
                     {impersonatedOpm
                       ? t('chat.actingAs', { name: impersonatedOpm.fullname })
@@ -304,7 +319,7 @@ const TopBar: React.FC<TopBarProps> = ({ isDark, toggleTheme, userData, loading 
 
                     {showOpmPicker && (
                       <div
-                        className={`absolute left-0 top-full mt-1.5 w-72 rounded-xl border shadow-2xl z-50 overflow-hidden ${isDark ? 'bg-slate-900 border-slate-700/80' : 'bg-white border-gray-200'}`}
+                        className={`absolute left-0 top-full mt-1.5 w-72 rounded-xl border shadow-2xl z-50 overflow-hidden ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200'}`}
                         onClick={(e) => e.stopPropagation()}
                       >
                         {/* Header */}
@@ -433,7 +448,7 @@ const TopBar: React.FC<TopBarProps> = ({ isDark, toggleTheme, userData, loading 
                     <Sparkles size={26} className="text-violet-500" />
                   </div>
                   <div className="space-y-1.5">
-                    <p className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>{t('chat.howCanIHelp')}</p>
+                    <p className={`text-sm font-semibold ${isDark ? 'text-slate-100' : 'text-gray-900'}`}>{t('chat.howCanIHelp')}</p>
                     <p className={`text-xs max-w-xs ${isDark ? 'text-slate-400' : 'text-gray-500'}`}>
                       {isAdmin && impersonatedOpm
                         ? t('chat.descriptionOpm', { name: impersonatedOpm.fullname })
@@ -468,8 +483,15 @@ const TopBar: React.FC<TopBarProps> = ({ isDark, toggleTheme, userData, loading 
                       <div className={`max-w-[78%] ${msg.role === 'user' ? '' : 'flex flex-col gap-1.5'}`}>
                         <div className={`text-sm leading-relaxed px-4 py-2.5 rounded-2xl ${msg.role === 'user'
                           ? 'bg-violet-600 text-white rounded-tr-sm whitespace-pre-wrap'
-                          : (isDark ? 'bg-slate-800 text-slate-200 rounded-tl-sm chat-md chat-md-dark' : 'bg-gray-100 text-gray-800 rounded-tl-sm chat-md chat-md-light')}`}>
-                          {msg.role === 'assistant' ? (
+                          : msg.serviceDown
+                            ? (isDark ? 'bg-amber-500/10 border border-amber-500/30 text-amber-200 rounded-tl-sm' : 'bg-amber-50 border border-amber-200 text-amber-800 rounded-tl-sm')
+                            : (isDark ? 'bg-slate-800 text-slate-200 rounded-tl-sm chat-md chat-md-dark' : 'bg-gray-100 text-gray-800 rounded-tl-sm chat-md chat-md-light')}`}>
+                          {msg.serviceDown ? (
+                            <div className="flex items-start gap-2">
+                              <AlertTriangle size={14} className="mt-0.5 shrink-0" />
+                              <span>{msg.content}</span>
+                            </div>
+                          ) : msg.role === 'assistant' ? (
                             <ReactMarkdown remarkPlugins={[remarkGfm]}>
                               {msg.content}
                             </ReactMarkdown>
@@ -564,7 +586,7 @@ const TopBar: React.FC<TopBarProps> = ({ isDark, toggleTheme, userData, loading 
                   }}
                   placeholder={isAdmin && impersonatedOpm ? t('chat.placeholderAs', { name: impersonatedOpm.fullname }) : t('chat.placeholder')}
                   disabled={chatLoading}
-                  className={`flex-1 bg-transparent text-sm outline-none ${isDark ? 'text-white placeholder-slate-500' : 'text-gray-900 placeholder-gray-400'}`}
+                  className={`flex-1 bg-transparent text-sm outline-none ${isDark ? 'text-slate-100 placeholder-slate-500' : 'text-gray-900 placeholder-gray-400'}`}
                 />
                 <button
                   type="button"
@@ -572,12 +594,12 @@ const TopBar: React.FC<TopBarProps> = ({ isDark, toggleTheme, userData, loading 
                   disabled={chatLoading || !chatInput.trim()}
                   className={`flex items-center justify-center w-8 h-8 rounded-lg transition-all ${chatInput.trim() && !chatLoading
                     ? 'bg-violet-600 hover:bg-violet-700 text-white cursor-pointer'
-                    : (isDark ? 'bg-slate-700 text-slate-600 cursor-not-allowed' : 'bg-gray-200 text-gray-400 cursor-not-allowed')}`}
+                    : (isDark ? 'bg-slate-700 text-slate-400 cursor-not-allowed' : 'bg-gray-200 text-gray-400 cursor-not-allowed')}`}
                 >
                   <Send size={14} />
                 </button>
               </div>
-              <p className={`text-[10px] text-center mt-2 ${isDark ? 'text-slate-600' : 'text-gray-400'}`}>
+              <p className={`text-[10px] text-center mt-2 ${isDark ? 'text-slate-400' : 'text-gray-400'}`}>
                 {t('chat.pressEnterPrefix')} <kbd className={`px-1 rounded text-[9px] border ${isDark ? 'border-slate-600 bg-slate-700' : 'border-gray-200 bg-gray-100'}`}>Enter</kbd> {t('chat.pressEnterSuffix')}
               </p>
             </div>

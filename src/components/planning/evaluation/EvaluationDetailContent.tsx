@@ -128,19 +128,19 @@ export const EvaluationDetailContent: FC<Props> = ({ ownerId }) => {
 
     if (isLoading) return <EvaluationDetailSkeleton isDark={isDark} />;
 
-    const card     = cn('shadow-sm', isDark ? 'bg-slate-800 border-slate-700' : 'border-slate-200');
-    const cardText = isDark ? 'text-white' : 'text-slate-900';
+    const card     = cn('shadow-sm', isDark ? 'bg-[#0c0f1a] border-slate-800' : 'border-slate-200');
+    const cardText = isDark ? 'text-slate-100' : 'text-slate-900';
     const cardDesc = isDark ? 'text-slate-400' : 'text-slate-500';
 
     return (
         <>
-            <div className={cn('min-h-screen', isDark ? 'bg-slate-900' : 'bg-slate-50/60')}>
-                <div className={cn('border-b py-3 top-0 z-10', isDark ? 'border-slate-700 bg-slate-800' : 'border-slate-200 bg-white')}>
+            <div className={cn('min-h-screen', isDark ? 'bg-slate-950' : 'bg-slate-50/60')}>
+                <div className={cn('border-b py-3 top-0 z-10', isDark ? 'border-slate-800 bg-[#0c0f1a]' : 'border-slate-200 bg-white')}>
                     <div className="mx-4 flex items-center justify-between">
                         <div className="flex items-center gap-3">
                             <div className="w-1 h-6 rounded-full bg-violet-600" />
                             <div>
-                                <h1 className={cn('text-base font-semibold', isDark ? 'text-white' : 'text-slate-900')}>
+                                <h1 className={cn('text-base font-semibold', isDark ? 'text-slate-100' : 'text-slate-900')}>
                                     {t('planning.evaluation.detailTitle')}
                                 </h1>
                                 <p className={cn('text-xs leading-none mt-0.5', isDark ? 'text-slate-400' : 'text-slate-500')}>
@@ -173,7 +173,7 @@ export const EvaluationDetailContent: FC<Props> = ({ ownerId }) => {
                                 <CollapsibleTrigger asChild>
                                     <CardHeader className={cn(
                                         'pb-3 cursor-pointer select-none transition-colors rounded-t-xl',
-                                        isDark ? 'hover:bg-slate-700/50' : 'hover:bg-slate-50/80'
+                                        isDark ? 'hover:bg-slate-800' : 'hover:bg-slate-50/80'
                                     )}>
                                         <div className="flex items-center justify-between">
                                             <div className="flex items-center gap-2">
@@ -194,7 +194,7 @@ export const EvaluationDetailContent: FC<Props> = ({ ownerId }) => {
                                     </CardHeader>
                                 </CollapsibleTrigger>
                                 <CollapsibleContent>
-                                    <Separator className={isDark ? 'bg-slate-700' : ''} />
+                                    <Separator className={isDark ? 'bg-slate-800' : ''} />
                                     <CardContent className="pt-5">
                                         <EditEvaluationForm
                                             evaluation={evaluation}
@@ -298,7 +298,7 @@ export const EvaluationDetailContent: FC<Props> = ({ ownerId }) => {
                                 <div className="overflow-x-auto">
                                     <table className="w-full text-xs">
                                         <thead>
-                                            <tr className={cn('border-b', isDark ? 'border-slate-700' : 'border-slate-100')}>
+                                            <tr className={cn('border-b', isDark ? 'border-slate-800' : 'border-slate-100')}>
                                                 {['Mission ID', 'Type', 'Target', 'Priority', 'Operator', 'Status', 'Received'].map((h) => (
                                                     <th key={h} className={cn(
                                                         'px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-wider',
@@ -307,23 +307,23 @@ export const EvaluationDetailContent: FC<Props> = ({ ownerId }) => {
                                                 ))}
                                             </tr>
                                         </thead>
-                                        <tbody className={cn('divide-y', isDark ? 'divide-slate-700/60' : 'divide-slate-50')}>
+                                        <tbody className={cn('divide-y', isDark ? 'divide-slate-800' : 'divide-slate-50')}>
                                             {flightRequests.map((r: any) => (
-                                                <tr key={r.request_id} className={cn(isDark ? 'hover:bg-slate-700/50' : 'hover:bg-slate-50/60')}>
-                                                    <td className="px-3 py-2.5 font-mono font-semibold text-violet-600">{r.external_mission_id}</td>
+                                                <tr key={r.request_id} className={cn(isDark ? 'hover:bg-slate-800' : 'hover:bg-slate-50/60')}>
+                                                    <td className={cn("px-3 py-2.5 font-mono font-semibold", isDark ? "text-violet-400" : "text-violet-600")}>{r.external_mission_id}</td>
                                                     <td className={cn('px-3 py-2.5', isDark ? 'text-slate-300' : 'text-slate-600')}>{r.mission_type ?? '—'}</td>
                                                     <td className={cn('px-3 py-2.5', isDark ? 'text-slate-300' : 'text-slate-600')}>{r.target ?? '—'}</td>
                                                     <td className="px-3 py-2.5">
                                                         {r.priority ? (
                                                             <span className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold
-                                                                ${r.priority === 'HIGH' ? 'bg-red-100 text-red-700' : r.priority === 'MEDIUM' ? 'bg-yellow-100 text-yellow-700' : 'bg-green-100 text-green-700'}`}>
+                                                                ${r.priority === 'HIGH' ? (isDark ? 'bg-red-500/20 text-red-300' : 'bg-red-100 text-red-700') : r.priority === 'MEDIUM' ? (isDark ? 'bg-yellow-500/20 text-yellow-300' : 'bg-yellow-100 text-yellow-700') : (isDark ? 'bg-green-500/20 text-green-300' : 'bg-green-100 text-green-700')}`}>
                                                                 {r.priority}
                                                             </span>
                                                         ) : '—'}
                                                     </td>
                                                     <td className={cn('px-3 py-2.5 font-mono', isDark ? 'text-slate-400' : 'text-slate-500')}>{r.operator ?? '—'}</td>
                                                     <td className="px-3 py-2.5">
-                                                        <span className="inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold bg-violet-100 text-violet-700">
+                                                        <span className={cn("inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold", isDark ? "bg-violet-500/20 text-violet-300" : "bg-violet-100 text-violet-700")}>
                                                             {r.dcc_status}
                                                         </span>
                                                     </td>

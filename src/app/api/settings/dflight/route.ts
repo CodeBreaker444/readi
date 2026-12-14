@@ -2,6 +2,7 @@ import { getDFlightIntegration, upsertDFlightIntegration } from '@/backend/servi
 import { internalError, zodError } from '@/lib/api-error';
 import { requireFullAccessRole } from '@/lib/auth/api-auth';
 import { E } from '@/lib/error-codes';
+import { getDFlightBaseUrlError } from '@/lib/dflight-service';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 
@@ -13,6 +14,7 @@ const SaveSchema = z.object({
   easa_operator_code: z.string().max(255).nullable().optional(),
   pfx_content: z.string().nullable().optional(),
   pfx_password: z.string().max(500).nullable().optional(),
+  remove_pfx: z.boolean().optional(),
 });
 
 const KEEP_SENTINEL = '__KEEP__';
@@ -52,6 +54,11 @@ export async function POST(req: NextRequest) {
       return zodError(E.VL001, parsed.error);
     }
 
+    const urlError = getDFlightBaseUrlError(parsed.data.base_url, parsed.data.client_id);
+    if (urlError) {
+      return NextResponse.json({ code: 0, error: urlError }, { status: 400 });
+    }
+
     let password: string | undefined = parsed.data.password;
     let pfx_password: string | null | undefined = parsed.data.pfx_password;
 
@@ -64,7 +71,9 @@ export async function POST(req: NextRequest) {
       password = existing.password || undefined;
     }
 
-    if (pfx_password === KEEP_SENTINEL) {
+    if (parsed.data.remove_pfx) {
+      pfx_password = null;
+    } else if (pfx_password === KEEP_SENTINEL) {
       const existing = await getDFlightIntegration(session!.user.ownerId);
       if (!existing) {
         return NextResponse.json({ code: 0, error: 'No existing integration found' }, { status: 400 });

@@ -41,30 +41,32 @@ export async function getLUCProceduresList(ownerId: number, sector?: string) {
 }
 
 export async function getLUCProcedureById(procedureId: number) {
+  let data;
   try {
-    const data = await prisma.luc_procedure.findUnique({
+    data = await prisma.luc_procedure.findUnique({
       where: { procedure_id: procedureId },
     });
-
-    if (!data) throw new Error('Procedure not found');
-
-    return {
-      success: true,
-      procedure: {
-        id: data.procedure_id,
-        name: data.procedure_name,
-        code: data.procedure_code,
-        description: data.procedure_description,
-        version: data.procedure_version,
-        status: data.procedure_status,
-        steps: data.procedure_steps,
-        effectiveDate: data.effective_date,
-        reviewDate: data.review_date,
-        active: data.procedure_active,
-      },
-    };
   } catch (error) {
     console.error('Error fetching Procedure:', error);
     throw new Error('Failed to fetch Procedure');
   }
+
+  // Outside the try/catch so "not found" isn't masked as a generic fetch failure.
+  if (!data) throw new Error('Procedure not found');
+
+  return {
+    success: true,
+    procedure: {
+      id: data.procedure_id,
+      name: data.procedure_name,
+      code: data.procedure_code,
+      description: data.procedure_description,
+      version: data.procedure_version,
+      status: data.procedure_status,
+      steps: data.procedure_steps,
+      effectiveDate: data.effective_date,
+      reviewDate: data.review_date,
+      active: data.procedure_active,
+    },
+  };
 }

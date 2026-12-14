@@ -193,7 +193,7 @@ const MapDrawing = forwardRef<MapDrawingHandle, MapDrawingProps>(({ onAreasChang
   };
 
   return (
-    <div className={`rounded-xl overflow-hidden border ${isDark ? 'border-gray-700/60' : 'border-gray-200'}`}>
+    <div className={`rounded-xl overflow-hidden border ${isDark ? 'border-slate-800' : 'border-gray-200'}`}>
       <div
         id="mapDrawing"
         style={{ height: '60vh', width: '100%' }}

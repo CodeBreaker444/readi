@@ -178,7 +178,7 @@ export default function LayerControlPanel({ layers, onToggle, isDark, droneCount
           type="button"
           onClick={() => setCollapsed(false)}
           className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl transition-all ${glass} ${
-            isDark ? 'text-slate-300 hover:text-white' : 'text-slate-600 hover:text-slate-900'
+            isDark ? 'text-slate-300 hover:text-slate-100' : 'text-slate-600 hover:text-slate-900'
           }`}
         >
           <Layers className="w-3.5 h-3.5" />

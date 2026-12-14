@@ -8,7 +8,7 @@ export default function MissionTemplatesPage() {
   const { isDark } = useTheme();
 
   return (
-    <div className={`${isDark ? 'bg-slate-900' : 'bg-gray-50'}`}>
+    <div className={`${isDark ? 'bg-slate-950' : 'bg-gray-50'}`}>
       <MissionTemplateDashboard isDark={isDark} />
     </div>
   );

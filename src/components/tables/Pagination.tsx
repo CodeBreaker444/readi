@@ -22,15 +22,15 @@ export const TablePagination: FC<Props> = ({ table, pageSizeOptions = [8, 16, 24
   const textLabel = isDark ? 'text-slate-400' : 'text-gray-500';
 
   const btnCls = isDark
-    ? 'border-slate-700 bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-slate-200 disabled:opacity-30'
+    ? 'border-slate-800 bg-[#0c0f1a] text-slate-400 hover:bg-slate-700 hover:text-slate-200 disabled:opacity-30'
     : 'border-gray-200 bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-700 disabled:opacity-30';
 
   const selectTriggerCls = isDark
-    ? 'bg-slate-700 border-slate-600 text-slate-200'
+    ? 'bg-[#0c0f1a] border-slate-800 text-slate-200'
     : 'bg-gray-50 border-gray-200 text-gray-700';
 
   const selectContentCls = isDark
-    ? 'bg-slate-800 border-slate-700 text-slate-200'
+    ? 'bg-[#0c0f1a] border-slate-800 text-slate-200 [&_[data-slot=select-item]]:focus:bg-slate-700 [&_[data-slot=select-item]]:focus:text-slate-50 [&_[data-slot=select-item]]:data-[highlighted]:bg-slate-700'
     : 'bg-white border-gray-200 text-gray-700';
 
   const currentPage = table.getState().pagination.pageIndex + 1;

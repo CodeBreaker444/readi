@@ -61,13 +61,13 @@ export const systemCreateColumns = ({
                 const status = row.original.tool_status;
                 const statusStyles: Record<string, string> = {
                     OPERATIONAL: isDark
-                        ? 'bg-green-950 text-green-400 border border-green-800'
+                        ? 'bg-green-500/20 text-green-300 border border-green-500/50 font-semibold'
                         : 'bg-green-100 text-green-800',
                     MAINTENANCE: isDark
-                        ? 'bg-yellow-950 text-yellow-400 border border-yellow-800'
+                        ? 'bg-yellow-500/20 text-yellow-300 border border-yellow-500/50 font-semibold'
                         : 'bg-yellow-100 text-yellow-800',
                     NOT_OPERATIONAL: isDark
-                        ? 'bg-red-950 text-red-400 border border-red-800'
+                        ? 'bg-red-500/20 text-red-300 border border-red-500/50 font-semibold'
                         : 'bg-red-100 text-red-800',
                 };
                 return (
@@ -96,8 +96,8 @@ export const systemCreateColumns = ({
                 const isActive = row.original.active === 'Y';
                 const activeClass = isDark
                     ? isActive
-                        ? 'bg-green-950 text-green-400 border border-green-800'
-                        : 'bg-red-950 text-red-400 border border-red-800'
+                        ? 'bg-green-500/20 text-green-300 border border-green-500/50 font-semibold'
+                        : 'bg-red-500/20 text-red-300 border border-red-500/50 font-semibold'
                     : isActive
                         ? 'bg-green-100 text-green-800'
                         : 'bg-red-100 text-red-800';
@@ -124,7 +124,7 @@ export const systemCreateColumns = ({
                         variant="outline"
                         onClick={() => onViewFiles(row.original)}
                         className={`h-7 px-2.5 text-xs gap-1.5 ${isDark
-                                ? 'border-slate-600 text-slate-300 hover:bg-slate-700'
+                                ? 'border-white/[0.08] text-slate-300 hover:bg-white/[0.06]'
                                 : hasFiles
                                     ? 'border-violet-200 text-violet-700 bg-violet-50 hover:bg-violet-100'
                                     : 'border-gray-200 text-gray-400'
@@ -140,7 +140,7 @@ export const systemCreateColumns = ({
                                 Files{' '}
                                 <span
                                     className={`inline-flex items-center justify-center rounded-full w-4 h-4 text-[10px] font-semibold ${isDark
-                                            ? 'bg-slate-600 text-slate-200'
+                                            ? 'bg-white/[0.10] text-slate-200'
                                             : 'bg-violet-200 text-violet-800'
                                         }`}
                                 >
@@ -193,6 +193,7 @@ export const systemCreateColumns = ({
                         <Button
                             size="sm"
                             variant="destructive"
+                            className="dark:bg-red-500/20 dark:text-red-300 dark:border dark:border-red-500/50 dark:hover:bg-red-500/30"
                             onClick={() => onDelete(row.original.tool_id)}
                         >
                             Delete
@@ -241,7 +242,7 @@ export const getModelColumns = ({ isDark, t, onEdit, onDelete }: ModelColumnProp
                 const key = `systems.components.common.maintenanceCycle.${val.toLowerCase()}`;
                 const label = t(key);
                 return (
-                    <span className={`px-2 py-0.5 rounded text-xs font-medium ${isDark ? 'bg-slate-700 text-slate-300' : 'bg-slate-100 text-slate-600'}`}>
+                    <span className={`px-2 py-0.5 rounded text-xs font-medium ${isDark ? 'bg-white/[0.06] text-slate-300' : 'bg-slate-100 text-slate-600'}`}>
                         {label === key ? val : label}
                     </span>
                 );
@@ -268,7 +269,7 @@ export const getModelColumns = ({ isDark, t, onEdit, onDelete }: ModelColumnProp
             cell: ({ getValue }) => {
                 const val = getValue() as string;
                 return val ? (
-                    <span className={`px-2 py-0.5 rounded text-xs font-medium ${isDark ? 'bg-slate-700 text-slate-300' : 'bg-slate-100 text-slate-600'}`}>{val}</span>
+                    <span className={`px-2 py-0.5 rounded text-xs font-medium ${isDark ? 'bg-white/[0.06] text-slate-300' : 'bg-slate-100 text-slate-600'}`}>{val}</span>
                 ) : <span className="text-slate-400 text-xs">—</span>;
             },
         },
@@ -279,8 +280,8 @@ export const getModelColumns = ({ isDark, t, onEdit, onDelete }: ModelColumnProp
                 const isActive = (getValue() as string) === 'Y';
                 return (
                     <span className={`px-2 py-0.5 rounded text-xs font-medium ${isActive
-                        ? isDark ? 'bg-green-950 text-green-400 border border-green-800' : 'bg-green-100 text-green-800'
-                        : isDark ? 'bg-red-950 text-red-400 border border-red-800' : 'bg-red-100 text-red-800'
+                        ? isDark ? 'bg-green-500/20 text-green-300 border border-green-500/50 font-semibold' : 'bg-green-100 text-green-800'
+                        : isDark ? 'bg-red-500/20 text-red-300 border border-red-500/50 font-semibold' : 'bg-red-100 text-red-800'
                     }`}>
                         {isActive ? t('systems.manage.columns.model.yes') : t('systems.manage.columns.model.no')}
                     </span>
@@ -301,6 +302,7 @@ export const getModelColumns = ({ isDark, t, onEdit, onDelete }: ModelColumnProp
                     </FeatureGate>
                     <FeatureGate feature="systems_manage" require="delete">
                         <Button size="sm" variant="destructive"
+                            className="dark:bg-red-500/20 dark:text-red-300 dark:border dark:border-red-500/50 dark:hover:bg-red-500/30"
                             onClick={() => onDelete(row.original.tool_model_id, `${row.original.factory_type} ${row.original.factory_model}`)}>
                             {t('systems.manage.columns.model.delete')}
                         </Button>
@@ -331,7 +333,7 @@ export const getComponentColumns = ({ isDark, t, toolCodeMap, modelMap, onView, 
             header: () => <span className={hd}>{t('systems.manage.columns.component.type')}</span>,
             accessorKey: 'component_type',
             cell: ({ getValue }) => (
-                <span className={`px-2 py-0.5 rounded text-xs font-medium ${isDark ? 'bg-slate-700 text-slate-300' : 'bg-slate-100 text-slate-600'}`}>
+                <span className={`px-2 py-0.5 rounded text-xs font-medium ${isDark ? 'bg-white/[0.06] text-slate-300' : 'bg-slate-100 text-slate-600'}`}>
                     {getValue() as string}
                 </span>
             ),
@@ -343,7 +345,7 @@ export const getComponentColumns = ({ isDark, t, toolCodeMap, modelMap, onView, 
                 const val = getValue() as string | null;
                 return val
                     ? <span className={text}>{val}</span>
-                    : <span className={isDark ? 'text-slate-600' : 'text-slate-300'}>—</span>;
+                    : <span className={isDark ? 'text-slate-400' : 'text-slate-300'}>—</span>;
             },
         },
         {
@@ -388,10 +390,10 @@ export const getComponentColumns = ({ isDark, t, toolCodeMap, modelMap, onView, 
             cell: ({ getValue }) => {
                 const s = getValue() as string;
                 const cls: Record<string, string> = {
-                    OPERATIONAL: isDark ? 'bg-green-950 text-green-400 border border-green-800' : 'bg-green-100 text-green-800',
-                    MAINTENANCE: isDark ? 'bg-yellow-950 text-yellow-400 border border-yellow-800' : 'bg-yellow-100 text-yellow-800',
-                    NOT_OPERATIONAL: isDark ? 'bg-red-950 text-red-400 border border-red-800' : 'bg-red-100 text-red-800',
-                    DECOMMISSIONED: isDark ? 'bg-gray-800 text-gray-400 border border-gray-700' : 'bg-gray-100 text-gray-600',
+                    OPERATIONAL: isDark ? 'bg-green-500/20 text-green-300 border border-green-500/50 font-semibold' : 'bg-green-100 text-green-800',
+                    MAINTENANCE: isDark ? 'bg-yellow-500/20 text-yellow-300 border border-yellow-500/50 font-semibold' : 'bg-yellow-100 text-yellow-800',
+                    NOT_OPERATIONAL: isDark ? 'bg-red-500/20 text-red-300 border border-red-500/50 font-semibold' : 'bg-red-100 text-red-800',
+                    DECOMMISSIONED: isDark ? 'bg-slate-500/20 text-slate-300 border border-slate-400/40 font-semibold' : 'bg-gray-100 text-gray-600',
                 };
                 return <span className={`px-2 py-0.5 rounded text-xs font-medium ${cls[s] || ''}`}>{s}</span>;
             },
@@ -402,7 +404,7 @@ export const getComponentColumns = ({ isDark, t, toolCodeMap, modelMap, onView, 
             cell: ({ row }) => {
                 const info = getComponentExpiryInfo(row.original);
                 if (info.parts.length === 0) {
-                    return <span className={isDark ? 'text-slate-600 text-xs' : 'text-slate-300 text-xs'}>{t('systems.manage.columns.component.noExpiration')}</span>;
+                    return <span className={isDark ? 'text-slate-400 text-xs' : 'text-slate-300 text-xs'}>{t('systems.manage.columns.component.noExpiration')}</span>;
                 }
                 return (
                     <span className={`text-xs ${info.expired ? (isDark ? 'text-red-400 font-medium' : 'text-red-600 font-medium') : text}`}>
@@ -418,8 +420,8 @@ export const getComponentColumns = ({ isDark, t, toolCodeMap, modelMap, onView, 
                 const isActive = (getValue() as string) !== 'N';
                 return (
                     <span className={`px-2 py-0.5 rounded text-xs font-medium ${isActive
-                        ? isDark ? 'bg-green-950 text-green-400 border border-green-800' : 'bg-green-100 text-green-800'
-                        : isDark ? 'bg-red-950 text-red-400 border border-red-800' : 'bg-red-100 text-red-800'
+                        ? isDark ? 'bg-green-500/20 text-green-300 border border-green-500/50 font-semibold' : 'bg-green-100 text-green-800'
+                        : isDark ? 'bg-red-500/20 text-red-300 border border-red-500/50 font-semibold' : 'bg-red-100 text-red-800'
                     }`}>
                         {isActive ? t('systems.manage.columns.component.yes') : t('systems.manage.columns.component.no')}
                     </span>
@@ -444,12 +446,13 @@ export const getComponentColumns = ({ isDark, t, toolCodeMap, modelMap, onView, 
                         </Button>
                     </FeatureGate>
                     <Button size="sm" variant="outline"
-                        className={isDark ? 'border-slate-700 text-slate-300 hover:bg-slate-700' : 'border-violet-200 text-violet-700 hover:bg-violet-50'}
+                        className={isDark ? 'border-white/[0.08] text-slate-300 hover:bg-white/[0.06]' : 'border-violet-200 text-violet-700 hover:bg-violet-50'}
                         onClick={() => onLog(row.original)}>
                         {t('systems.manage.columns.component.log')}
                     </Button>
                     <FeatureGate feature="systems_manage" require="delete">
                         <Button size="sm" variant="destructive"
+                            className="dark:bg-red-500/20 dark:text-red-300 dark:border dark:border-red-500/50 dark:hover:bg-red-500/30"
                             onClick={() => onDelete(
                                 row.original.tool_component_id,
                                 row.original.component_code || row.original.component_name || `#${row.original.tool_component_id}`

@@ -161,10 +161,10 @@ export function FlytbaseTokenConfig() {
   const cardBase = isDark
     ? 'bg-[#0c0f1a] border-slate-800'
     : 'bg-white border-slate-200 shadow-sm';
-  const textPrimary = isDark ? 'text-white' : 'text-slate-900';
+  const textPrimary = isDark ? 'text-slate-100' : 'text-slate-900';
   const textSecondary = isDark ? 'text-slate-400' : 'text-slate-500';
   const inputClass = isDark
-    ? 'bg-slate-800/60 border-slate-700 text-white placeholder:text-slate-500 focus-visible:ring-violet-500'
+    ? 'bg-slate-800/60 border-slate-700 text-slate-100 placeholder:text-slate-400 focus-visible:ring-violet-500'
     : 'bg-white border-slate-300 text-slate-900';
   const skeletonClass = isDark ? 'bg-slate-800' : 'bg-slate-200';
 
@@ -289,7 +289,7 @@ export function FlytbaseTokenConfig() {
                 <AlertDialogContent
                   className={
                     isDark
-                      ? 'bg-slate-900 border-slate-700 text-white'
+                      ? 'bg-slate-900 border-slate-700 text-slate-100'
                       : 'bg-white border-slate-200'
                   }
                 >

@@ -7,7 +7,7 @@ export default function MissionStatusSkeleton({ isDark }: MissionStatusSkeletonP
     <div className={`min-h-screen ${isDark ? 'bg-[#0a0e1a]' : 'bg-[#f4f6f9]'}`}>
       {/* Top Bar Skeleton */}
       <div className={`top-0 z-20 backdrop-blur-xl border-b ${
-        isDark ? 'bg-[#0a0e1a]/90 border-white/[0.06]' : 'bg-white/80 border-black/[0.06]'
+        isDark ? 'bg-[#0a0e1a]/90 border-slate-800' : 'bg-white/80 border-black/[0.06]'
       }`}>
         <div className="mx-auto max-w-[1600px] px-6 py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-3.5">
@@ -27,11 +27,11 @@ export default function MissionStatusSkeleton({ isDark }: MissionStatusSkeletonP
       <div className="mx-auto max-w-[1600px] px-6 py-6">
         <div className={`rounded-xl border overflow-hidden ${
           isDark
-            ? 'bg-[#0f1320] border-white/[0.06]'
+            ? 'bg-[#0f1320] border-slate-800'
             : 'bg-white border-gray-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)]'
         }`}>
           {/* Section Header Skeleton */}
-          <div className={`px-5 py-4 border-b ${isDark ? 'border-white/[0.06]' : 'border-gray-100'}`}>
+          <div className={`px-5 py-4 border-b ${isDark ? 'border-slate-800' : 'border-gray-100'}`}>
             <div className={`h-4 w-36 rounded animate-pulse ${isDark ? 'bg-white/[0.06]' : 'bg-gray-200'}`} />
             <div className={`h-2.5 w-56 rounded animate-pulse mt-2 ${isDark ? 'bg-white/[0.04]' : 'bg-gray-100'}`} />
           </div>
@@ -40,7 +40,7 @@ export default function MissionStatusSkeleton({ isDark }: MissionStatusSkeletonP
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className={`border-b ${isDark ? 'border-white/[0.06]' : 'border-gray-100'}`}>
+                <tr className={`border-b ${isDark ? 'border-slate-800' : 'border-gray-100'}`}>
                   {[40, 80, 120, 180, 60, 60, 80].map((w, i) => (
                     <th key={i} className={`h-10 px-5 ${isDark ? 'bg-white/[0.02]' : 'bg-gray-50/60'}`}>
                       <div
@@ -55,7 +55,7 @@ export default function MissionStatusSkeleton({ isDark }: MissionStatusSkeletonP
                 {Array.from({ length: 8 }).map((_, row) => (
                   <tr
                     key={row}
-                    className={`border-b ${isDark ? 'border-white/[0.04]' : 'border-gray-50'}`}
+                    className={`border-b ${isDark ? 'border-slate-800' : 'border-gray-50'}`}
                     style={{ animationDelay: `${row * 60}ms` }}
                   >
                     {[32, 72, 100, 160, 36, 48, 64].map((w, col) => (
@@ -79,7 +79,7 @@ export default function MissionStatusSkeleton({ isDark }: MissionStatusSkeletonP
 
           {/* Pagination Skeleton */}
           <div className={`px-5 py-3 border-t flex items-center justify-between ${
-            isDark ? 'border-white/[0.06]' : 'border-gray-100'
+            isDark ? 'border-slate-800' : 'border-gray-100'
           }`}>
             <div className={`h-3 w-36 rounded animate-pulse ${isDark ? 'bg-white/[0.04]' : 'bg-gray-100'}`} />
             <div className="flex items-center gap-1.5">

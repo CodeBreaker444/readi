@@ -1,44 +1,57 @@
 /**
  * Sends a module email through the company's daily email limit.
  *
- * Flow (identical for maintenance / operations / training):
+ * Flow (identical for maintenance / operations / training, configured or direct recipients):
  *   1. event enabled for the company?          (module-email-config.ts)
  *   2. resolve recipients                      (module-email-config.ts)
  *   3. daily limit reached?  -> warn admins once per day, do NOT send
  *   4. send, increment the counter
  *   5. if that send used the last slot -> warn admins once per day
+ *
+ * Notification email is a side effect: this function never throws, so a mail-provider or
+ * limit-service failure can't fail the business action (ticket, mission, training) that triggered it.
  */
 import { prisma } from "@/lib/prisma";
-import { isDailyEmailLimitReached, incrementDailyEmailCount, getDailyEmailStats } from "@/backend/services/email/email-limit-service";
-import { notifyAdminsOnEmailLimitReached, shouldNotifyEmailLimitReached, markEmailLimitNotificationSent } from "@/backend/services/email/admin-notification-service";
-import { getRecipientEmails, isModuleEventEmailEnabled } from "./module-email-config";
+import { getDailyEmailStats, incrementDailyEmailCount } from "@/backend/services/email/email-limit-service";
+import { claimEmailLimitNotification, notifyAdminsOnEmailLimitReached } from "@/backend/services/email/admin-notification-service";
+import {
+  getActiveUserEmails,
+  getEnabledModuleEmailConfig,
+  resolveConfiguredRecipientEmails,
+} from "./module-email-config";
 
 export type EmailTemplateFn = (emails: string[], ...args: any[]) => Promise<void>;
 
-type EmailStats = NonNullable<Awaited<ReturnType<typeof getDailyEmailStats>>>;
+/** Tell the company admins the daily limit is reached (at most once per day, even under concurrency). */
+async function warnAdminsLimitReached(ownerId: number, limit: number, count: number): Promise<void> {
+  try {
+    if (!(await claimEmailLimitNotification(ownerId))) return;
 
-/** Tell the company admins the daily limit is reached (at most once per day). */
-async function warnAdminsLimitReached(ownerId: number, stats: EmailStats): Promise<void> {
-  if (!(await shouldNotifyEmailLimitReached(ownerId))) return;
+    const owner = await prisma.owner.findUnique({
+      where: { owner_id: ownerId },
+      select: { owner_name: true },
+    });
+    if (!owner) return;
 
-  const owner = await prisma.owner.findUnique({
-    where: { owner_id: ownerId },
-    select: { owner_name: true },
-  });
-  if (!owner) return;
-
-  await notifyAdminsOnEmailLimitReached({
-    ownerId,
-    ownerName: owner.owner_name,
-    dailyLimit: stats.limit,
-    currentCount: stats.count,
-  });
-  await markEmailLimitNotificationSent(ownerId);
+    await notifyAdminsOnEmailLimitReached({
+      ownerId,
+      ownerName: owner.owner_name,
+      dailyLimit: limit,
+      currentCount: count,
+    });
+  } catch (error) {
+    console.error('[dispatchModuleEmail] Failed to warn admins about email limit:', error);
+  }
 }
 
 export interface DispatchOptions {
-  /** Extra recipients added after the configured ones (e.g. training course owner). */
-  extraRecipientEmails?: (configured: string[]) => Promise<string[]>;
+  /**
+   * Send to these users (active users of the company only) instead of the configured
+   * roles / users. The event must still be enabled, and the daily limit still applies.
+   */
+  directUserIds?: number[];
+  /** Extra recipients added after the resolved ones (e.g. training course owner). */
+  extraRecipientEmails?: (resolved: string[]) => Promise<string[]>;
 }
 
 export async function dispatchModuleEmail(
@@ -49,39 +62,45 @@ export async function dispatchModuleEmail(
   emailArgs: any[],
   options: DispatchOptions = {}
 ): Promise<void> {
-  const logTag = `[dispatchModuleEmail:${moduleName}]`;
+  const logTag = `[dispatchModuleEmail:${moduleName}/${eventType}]`;
 
-  const isEnabled = await isModuleEventEmailEnabled(ownerId, moduleName, eventType);
-  if (!isEnabled) {
-    console.log(logTag, 'Email is not enabled, skipping email send');
-    return;
-  }
+  try {
+    const config = await getEnabledModuleEmailConfig(ownerId, moduleName, eventType);
+    if (!config) return;
 
-  let emails = await getRecipientEmails(ownerId, moduleName, eventType);
-  if (options.extraRecipientEmails) {
-    emails = await options.extraRecipientEmails(emails);
-  }
-  if (emails.length === 0) {
-    console.log(logTag, 'No recipient emails found, skipping email send');
-    return;
-  }
+    let emails = options.directUserIds && options.directUserIds.length > 0
+      ? await getActiveUserEmails(ownerId, options.directUserIds)
+      : await resolveConfiguredRecipientEmails(ownerId, config);
+    if (options.extraRecipientEmails) {
+      emails = await options.extraRecipientEmails(emails);
+    }
+    if (emails.length === 0) return;
 
-  // Check daily email limit
-  if (await isDailyEmailLimitReached(ownerId)) {
-    console.log(logTag, 'Daily email limit reached for owner:', ownerId);
+    // Also covers "owner not found" (null) by not sending.
     const stats = await getDailyEmailStats(ownerId);
-    if (stats) await warnAdminsLimitReached(ownerId, stats);
-    return;
-  }
+    if (!stats) return;
 
-  await emailFn(emails, ...emailArgs);
+    if (stats.count >= stats.limit) {
+      console.warn(logTag, 'Daily email limit reached for owner', ownerId);
+      await warnAdminsLimitReached(ownerId, stats.limit, stats.count);
+      return;
+    }
 
-  await incrementDailyEmailCount(ownerId);
+    try {
+      await emailFn(emails, ...emailArgs);
+    } catch (error) {
+      console.error(logTag, 'Failed to send email:', error);
+      return;
+    }
 
-  // Did this send use the last slot?
-  const stats = await getDailyEmailStats(ownerId);
-  if (stats && stats.remaining === 0) {
-    console.log(logTag, 'Daily email limit just reached for owner:', ownerId);
-    await warnAdminsLimitReached(ownerId, stats);
+    const newCount = await incrementDailyEmailCount(ownerId);
+
+    // Did this send use the last slot?
+    if (newCount >= stats.limit) {
+      console.warn(logTag, 'Daily email limit just reached for owner', ownerId);
+      await warnAdminsLimitReached(ownerId, stats.limit, newCount);
+    }
+  } catch (error) {
+    console.error(logTag, 'Unexpected error while dispatching email:', error);
   }
 }

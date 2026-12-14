@@ -34,7 +34,9 @@ import {
     SheetHeader,
     SheetTitle,
 } from '@/components/ui/sheet';
+import { useTheme } from '@/components/useTheme';
 import { Evaluation } from '@/config/types/evaluation';
+import { cn } from '@/lib/utils';
 import type { Resolver } from 'react-hook-form';
 import z from 'zod';
 import { ResultBadge, StatusBadge } from './StatusBadge';
@@ -83,6 +85,11 @@ export function EvaluationEditSheet({
     onUpdated,
 }: EvaluationEditSheetProps) {
     const { t } = useTranslation();
+    const { isDark } = useTheme();
+    const fieldCls = isDark ? "bg-slate-950 border-slate-600 text-slate-100 placeholder:text-slate-400 data-[placeholder]:text-slate-400 hover:bg-slate-900 [&::-webkit-calendar-picker-indicator]:invert focus-visible:border-violet-500 focus-visible:ring-violet-500/40 [&_svg]:text-slate-400" : "";
+    const itemCls = isDark ? "text-slate-200 focus:bg-slate-800 focus:text-white" : "";
+    const contentCls = isDark ? "bg-[#0c0f1a] border-slate-500 text-slate-100" : "";
+    const labelCls = isDark ? "text-slate-200" : "";
     const { requireAuthorization } = useAuthorization();
     const [isUpdating, setIsUpdating] = useState(false);
 
@@ -186,7 +193,7 @@ const form = useForm<UpdateEvaluationFormValues>({
 
     return (
         <Sheet open={open} onOpenChange={onOpenChange}>
-            <SheetContent className="sm:max-w-xl overflow-y-auto">
+            <SheetContent className={cn("sm:max-w-xl overflow-y-auto", isDark && "bg-[#0c0f1a] border-slate-600 text-slate-100")}>
                 <SheetHeader className="pb-4">
                     <SheetTitle className="flex items-center gap-2">
                         <span className="font-mono text-sm text-slate-400">
@@ -194,18 +201,18 @@ const form = useForm<UpdateEvaluationFormValues>({
                         </span>
                         <StatusBadge status={evaluation.evaluation_status} />
                     </SheetTitle>
-                    <SheetDescription className="text-sm text-slate-500">
+                    <SheetDescription className={cn("text-sm", isDark ? "text-slate-400" : "text-slate-500")}>
                         {evaluation.client_name} · {evaluation.evaluation_year}
                     </SheetDescription>
                 </SheetHeader>
 
-                <Separator className="mb-5" />
+                <Separator className={cn("mb-5", isDark && "bg-slate-600")} />
 
                 <Form {...form}>
                     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
                         <div className="space-y-1.5">
-                            <label className="text-sm font-medium text-slate-700">{t('planning.form.client')}</label>
-                            <div className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600">
+                            <label className={cn("text-sm font-medium", isDark ? "text-slate-200" : "text-slate-700")}>{t('planning.form.client')}</label>
+                            <div className={cn("rounded-md border px-3 py-2 text-sm", isDark ? "border-slate-600 bg-slate-950 text-slate-300" : "border-slate-200 bg-slate-50 text-slate-600")}>
                                 {evaluation.client_name}
                             </div>
                         </div>
@@ -216,9 +223,9 @@ const form = useForm<UpdateEvaluationFormValues>({
                                 name="evaluation_request_date"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>{t('planning.form.requestDate')}</FormLabel>
+                                        <FormLabel className={labelCls}>{t('planning.form.requestDate')}</FormLabel>
                                         <FormControl>
-                                            <Input type="date" {...field} />
+                                            <Input type="date" className={fieldCls} {...field} />
                                         </FormControl>
                                         <FormMessage />
                                     </FormItem>
@@ -229,10 +236,11 @@ const form = useForm<UpdateEvaluationFormValues>({
                                 name="evaluation_year"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>{t('planning.form.year')}</FormLabel>
+                                        <FormLabel className={labelCls}>{t('planning.form.year')}</FormLabel>
                                         <FormControl>
                                             <Input
                                                 type="number"
+                                                className={fieldCls}
                                                 {...field}
                                                 onChange={(e) => field.onChange(Number(e.target.value))}
                                             />
@@ -248,9 +256,9 @@ const form = useForm<UpdateEvaluationFormValues>({
                             name="evaluation_desc"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>{t('planning.form.description')}</FormLabel>
+                                    <FormLabel className={labelCls}>{t('planning.form.description')}</FormLabel>
                                     <FormControl>
-                                        <Input placeholder={t('planning.form.descriptionPlaceholder')} {...field} />
+                                        <Input className={fieldCls} placeholder={t('planning.form.descriptionPlaceholder')} {...field} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -263,9 +271,9 @@ const form = useForm<UpdateEvaluationFormValues>({
                                 name="evaluation_offer"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>{t('planning.form.offerRef')}</FormLabel>
+                                        <FormLabel className={labelCls}>{t('planning.form.offerRef')}</FormLabel>
                                         <FormControl>
-                                            <Input placeholder={t('planning.form.offerRefPlaceholder')} {...field} />
+                                            <Input className={fieldCls} placeholder={t('planning.form.offerRefPlaceholder')} {...field} />
                                         </FormControl>
                                         <FormMessage />
                                     </FormItem>
@@ -276,9 +284,9 @@ const form = useForm<UpdateEvaluationFormValues>({
                                 name="evaluation_sale_manager"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>{t('planning.form.salesManager')}</FormLabel>
+                                        <FormLabel className={labelCls}>{t('planning.form.salesManager')}</FormLabel>
                                         <FormControl>
-                                            <Input placeholder={t('planning.form.namePlaceholder')} {...field} />
+                                            <Input className={fieldCls} placeholder={t('planning.form.namePlaceholder')} {...field} />
                                         </FormControl>
                                         <FormMessage />
                                     </FormItem>
@@ -286,7 +294,7 @@ const form = useForm<UpdateEvaluationFormValues>({
                             />
                         </div>
 
-                        <Separator />
+                        <Separator className={isDark ? "bg-slate-600" : ""} />
 
                         <div className="grid grid-cols-2 gap-4">
                             <FormField
@@ -294,19 +302,19 @@ const form = useForm<UpdateEvaluationFormValues>({
                                 name="evaluation_status"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>{t('planning.form.status')}</FormLabel>
+                                        <FormLabel className={labelCls}>{t('planning.form.status')}</FormLabel>
                                         <Select onValueChange={field.onChange} value={field.value}>
                                             <FormControl>
-                                                <SelectTrigger>
+                                                <SelectTrigger className={fieldCls}>
                                                     <SelectValue />
                                                 </SelectTrigger>
                                             </FormControl>
-                                            <SelectContent>
-                                                <SelectItem value="NEW">{t('planning.status.newTask')}</SelectItem>
-                                                <SelectItem value="PROGRESS">{t('planning.status.inProgress')}</SelectItem>
-                                                <SelectItem value="REVIEW">{t('planning.status.feedbackRequest')}</SelectItem>
-                                                <SelectItem value="SUSPENDED">{t('planning.status.suspended')}</SelectItem>
-                                                <SelectItem value="DONE">{t('planning.status.done')}</SelectItem>
+                                            <SelectContent className={contentCls}>
+                                                <SelectItem value="NEW" className={itemCls}>{t('planning.status.newTask')}</SelectItem>
+                                                <SelectItem value="PROGRESS" className={itemCls}>{t('planning.status.inProgress')}</SelectItem>
+                                                <SelectItem value="REVIEW" className={itemCls}>{t('planning.status.feedbackRequest')}</SelectItem>
+                                                <SelectItem value="SUSPENDED" className={itemCls}>{t('planning.status.suspended')}</SelectItem>
+                                                <SelectItem value="DONE" className={itemCls}>{t('planning.status.done')}</SelectItem>
                                             </SelectContent>
                                         </Select>
                                         <FormMessage />
@@ -319,17 +327,17 @@ const form = useForm<UpdateEvaluationFormValues>({
                                 name="evaluation_result"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>{t('planning.form.result')}</FormLabel>
+                                        <FormLabel className={labelCls}>{t('planning.form.result')}</FormLabel>
                                         <Select onValueChange={field.onChange} value={field.value}>
                                             <FormControl>
-                                                <SelectTrigger>
+                                                <SelectTrigger className={fieldCls}>
                                                     <SelectValue />
                                                 </SelectTrigger>
                                             </FormControl>
-                                            <SelectContent>
-                                                <SelectItem value="PROCESSING">{t('planning.status.processing')}</SelectItem>
-                                                <SelectItem value="RESULT_POSITIVE">{t('planning.status.completedPositive')}</SelectItem>
-                                                <SelectItem value="RESULT_NEGATIVE">{t('planning.status.completedRefused')}</SelectItem>
+                                            <SelectContent className={contentCls}>
+                                                <SelectItem value="PROCESSING" className={itemCls}>{t('planning.status.processing')}</SelectItem>
+                                                <SelectItem value="RESULT_POSITIVE" className={itemCls}>{t('planning.status.completedPositive')}</SelectItem>
+                                                <SelectItem value="RESULT_NEGATIVE" className={itemCls}>{t('planning.status.completedRefused')}</SelectItem>
                                             </SelectContent>
                                         </Select>
                                         <FormMessage />
@@ -340,10 +348,10 @@ const form = useForm<UpdateEvaluationFormValues>({
 
                         <div className="flex items-center justify-between pt-4">
                             <div className="flex flex-col gap-1">
-                                <span className="text-[10px] uppercase font-semibold text-slate-400">
+                                <span className={cn("text-[10px] uppercase font-semibold", isDark ? "text-slate-400" : "text-slate-400")}>
                                     {t('planning.form.lastUpdate')} {evaluation.last_update ?? '—'}
                                 </span>
-                                <ResultBadge result={form.watch('evaluation_result')} />
+                                <ResultBadge result={form.watch("evaluation_result")} />
                             </div>
                             <Button type="submit" disabled={isUpdating} className="gap-2 min-w-[120px]">
                                 {isUpdating ? (

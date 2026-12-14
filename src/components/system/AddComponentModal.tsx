@@ -16,6 +16,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { InsuranceAlertRecipients } from './InsuranceAlertRecipients';
 import LocationPicker from './LocationPicker';
+import { useTheme } from "@/components/useTheme";
 import { ManageComponentTypesModal } from './ManageComponentTypesModal';
 import { DroneClassRow, ManageDroneClassesModal } from './ManageDroneClassesModal';
 
@@ -113,7 +114,7 @@ function ModelOptionLabel({ model }: { model: any }) {
         <span className="w-24 shrink-0 text-[10px] font-semibold uppercase text-muted-foreground">Manufacturer</span>
         <span className="truncate text-[11px] font-medium">{manufacturer}</span>
         {isInactive && (
-          <span className="ml-auto shrink-0 px-1.5 py-0.5 rounded text-[9px] font-semibold bg-gray-100 text-gray-400 border border-gray-200">
+          <span className="ml-auto shrink-0 px-1.5 py-0.5 rounded text-[9px] font-semibold bg-gray-100 text-gray-400 border border-gray-200 dark:bg-[#0f1320] dark:border-white/[0.08]">
             Inactive
           </span>
         )}
@@ -132,6 +133,12 @@ function ModelOptionLabel({ model }: { model: any }) {
 
 export default function AddComponentModal({ open, onClose, onSuccess, tools, models, dFlightEnabled = false }: AddComponentModalProps) {
   const { t } = useTranslation();
+  const { isDark } = useTheme();
+  const inputCls = isDark ? "bg-white/[0.06] border-white/[0.08] text-slate-200 placeholder:text-slate-400" : "bg-gray-50 border-gray-200 text-gray-900";
+  const selectTriggerCls = isDark ? "bg-white/[0.06] border-white/[0.08] text-slate-200" : "";
+  const selectContentCls = isDark ? "bg-[#0f1320] border-white/[0.08] text-slate-200" : "";
+  const labelCls = `pb-2 text-xs font-medium ${isDark ? "text-slate-400" : "text-gray-600"}`;
+  const sectionLabelCls = `text-sm font-medium mb-2 ${isDark ? "text-slate-400" : "text-muted-foreground"}`;
   const [loading, setLoading] = useState<boolean>(false);
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [matchedDFlightDrone, setMatchedDFlightDrone] = useState<DFlightDroneRow | null>(null);
@@ -324,20 +331,20 @@ export default function AddComponentModal({ open, onClose, onSuccess, tools, mod
   return (
     <>
       <Dialog open={open} onOpenChange={onClose}>
-        <DialogContent className="!max-w-[900px] w-[90vw] max-h-[90vh] overflow-y-auto">
+        <DialogContent className={`!max-w-[900px] w-[90vw] max-h-[90vh] overflow-y-auto ${isDark ? "bg-[#0f1320] border-white/[0.08]" : ""}`}>
           <DialogHeader>
-            <DialogTitle>{t('systems.components.addComponent.title')}</DialogTitle>
+            <DialogTitle className={isDark ? "text-slate-100" : ""}>{t('systems.components.addComponent.title')}</DialogTitle>
           </DialogHeader>
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 overflow-visible">
               <div className="col-span-1 sm:col-span-3 min-w-0">
-                <Label className="pb-2">{t('systems.components.addComponent.fields.system')}</Label>
+                <Label className={labelCls}>{t('systems.components.addComponent.fields.system')}</Label>
                 <Select
                   value={formData.fk_tool_id}
                   onValueChange={(v) => { handleChange('fk_tool_id', v); handleChange('fk_parent_component_id', ''); }}
                 >
-                  <SelectTrigger className="w-full truncate">
+                  <SelectTrigger className={`${selectTriggerCls} w-full truncate`}>
                     <SelectValue placeholder={t('systems.components.addComponent.placeholders.selectSystem')}>
                       {formData.fk_tool_id === '_warehouse'
                         ? <span className="block w-full truncate text-left text-amber-600 font-medium">Warehouse</span>
@@ -346,7 +353,7 @@ export default function AddComponentModal({ open, onClose, onSuccess, tools, mod
                           : null}
                     </SelectValue>
                   </SelectTrigger>
-                  <SelectContent className="z-50 max-h-80 overflow-hidden p-0">
+                  <SelectContent className={`${selectContentCls} z-50 max-h-80 overflow-hidden p-0`}>
                     <div className="p-2 pb-1 border-b">
                       <div className="relative">
                         <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
@@ -377,13 +384,13 @@ export default function AddComponentModal({ open, onClose, onSuccess, tools, mod
 
               {formData.fk_tool_id && (
                 <div className="col-span-1 sm:col-span-3 min-w-0">
-                  <Label className="pb-2">{t('systems.components.addComponent.fields.parentComponent')} <span className="text-muted-foreground font-normal">{t('systems.components.common.optional')}</span></Label>
+                  <Label className={labelCls}>{t('systems.components.addComponent.fields.parentComponent')} <span className="text-muted-foreground font-normal">{t('systems.components.common.optional')}</span></Label>
                   <Select
                     value={formData.fk_parent_component_id}
                     onValueChange={(v) => handleChange('fk_parent_component_id', v === '_none' ? '' : v)}
                     disabled={parentLoading}
                   >
-                    <SelectTrigger className="w-full truncate">
+                    <SelectTrigger className={`${selectTriggerCls} w-full truncate`}>
                       {parentLoading ? (
                         <span className="flex items-center gap-2 text-muted-foreground">
                           <Loader2 className="h-3.5 w-3.5 animate-spin" /> {t('systems.components.common.loading')}
@@ -399,7 +406,7 @@ export default function AddComponentModal({ open, onClose, onSuccess, tools, mod
                         </SelectValue>
                       )}
                     </SelectTrigger>
-                    <SelectContent className="z-50 max-h-60 overflow-y-auto">
+                    <SelectContent className={`${selectContentCls} z-50 max-h-60 overflow-y-auto`}>
                       <SelectItem value="_none"><span className="text-muted-foreground italic">{t('systems.components.common.noneTopLevel')}</span></SelectItem>
                       {parentComponents.map((c: any) => (
                         <SelectItem key={c.tool_component_id} value={String(c.tool_component_id)}>
@@ -422,7 +429,7 @@ export default function AddComponentModal({ open, onClose, onSuccess, tools, mod
                   </button>
                 </div>
                 <Select value={formData.component_type} onValueChange={(v) => handleChange('component_type', v)} disabled={typesLoading}>
-                  <SelectTrigger>
+                  <SelectTrigger className={selectTriggerCls}>
                     {typesLoading ? (
                       <span className="flex items-center gap-2 text-muted-foreground">
                         <Loader2 className="h-3.5 w-3.5 animate-spin" /> {t('systems.components.common.loading')}
@@ -431,7 +438,7 @@ export default function AddComponentModal({ open, onClose, onSuccess, tools, mod
                       <SelectValue placeholder={t('systems.components.addComponent.placeholders.selectType')} />
                     )}
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className={selectContentCls}>
                     {types.map((tp) => (
                       <SelectItem key={tp.type_id} value={tp.type_value}>{tp.type_label}</SelectItem>
                     ))}
@@ -440,29 +447,29 @@ export default function AddComponentModal({ open, onClose, onSuccess, tools, mod
               </div>
 
               <div className="col-span-1 sm:col-span-3">
-                <Label className="pb-2">{t('systems.components.addComponent.fields.code')}</Label>
-                <Input value={formData.component_code} onChange={(e) => handleChange('component_code', e.target.value)} placeholder={t('systems.components.addComponent.placeholders.code')} />
+                <Label className={labelCls}>{t('systems.components.addComponent.fields.code')}</Label>
+                <Input className={inputCls} value={formData.component_code} onChange={(e) => handleChange('component_code', e.target.value)} placeholder={t('systems.components.addComponent.placeholders.code')} />
               </div>
               <div className="col-span-1 sm:col-span-3">
-                <Label className="pb-2">{t('systems.components.addComponent.fields.serialNumber')}</Label>
+                <Label className={labelCls}>{t('systems.components.addComponent.fields.serialNumber')}</Label>
                 <Input
                   value={formData.component_sn}
                   onChange={(e) => handleChange('component_sn', e.target.value)}
                   disabled={!!matchedDFlightDrone}
-                  className={matchedDFlightDrone ? 'opacity-70' : ''}
+                  className={`${inputCls} ${matchedDFlightDrone ? "opacity-70" : ""}`}
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 overflow-visible">
               <div className="col-span-1 sm:col-span-4">
-                <Label className="pb-2">{t('systems.components.addComponent.fields.name')}</Label>
-                <Input value={formData.component_name} onChange={(e) => handleChange('component_name', e.target.value)} placeholder={t('systems.components.addComponent.placeholders.componentName')} />
+                <Label className={labelCls}>{t('systems.components.addComponent.fields.name')}</Label>
+                <Input className={inputCls} value={formData.component_name} onChange={(e) => handleChange('component_name', e.target.value)} placeholder={t('systems.components.addComponent.placeholders.componentName')} />
               </div>
               <div className="col-span-1 sm:col-span-4 min-w-0">
-                <Label className="pb-2">{t('systems.components.addComponent.fields.brandModel')}</Label>
+                <Label className={labelCls}>{t('systems.components.addComponent.fields.brandModel')}</Label>
                 <Select value={formData.fk_tool_model_id} onValueChange={handleModelSelect} onOpenChange={(o) => o && modelPaging.syncToSelected()}>
-                  <SelectTrigger className="w-full min-w-0">
+                  <SelectTrigger className={`${selectTriggerCls} w-full min-w-0`}>
                     <SelectValue placeholder={t('systems.components.common.select')}>
                       {selectedModelLabel ? <span className="block w-full truncate text-left">{selectedModelLabel}</span> : null}
                     </SelectValue>
@@ -486,18 +493,18 @@ export default function AddComponentModal({ open, onClose, onSuccess, tools, mod
                 </Select>
               </div>
               <div className="col-span-1 sm:col-span-4">
-                <Label className="pb-2">{t('systems.components.addComponent.fields.description')}</Label>
-                <Input value={formData.component_desc} onChange={(e) => handleChange('component_desc', e.target.value)} placeholder={t('systems.components.addComponent.placeholders.componentDesc')} />
+                <Label className={labelCls}>{t('systems.components.addComponent.fields.description')}</Label>
+                <Input className={inputCls} value={formData.component_desc} onChange={(e) => handleChange('component_desc', e.target.value)} placeholder={t('systems.components.addComponent.placeholders.componentDesc')} />
               </div>
             </div>
 
             {formData.component_type === 'DRONE' && (
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 overflow-visible">
                 <div className="col-span-1 sm:col-span-3">
-                  <Label className="pb-2">{t('systems.components.addComponent.fields.c2Platform')}</Label>
+                  <Label className={labelCls}>{t('systems.components.addComponent.fields.c2Platform')}</Label>
                   <Select value={formData.cc_platform} onValueChange={(v) => handleChange('cc_platform', v)}>
-                    <SelectTrigger><SelectValue placeholder={t('systems.components.common.select')} /></SelectTrigger>
-                    <SelectContent>
+                    <SelectTrigger className={selectTriggerCls}><SelectValue placeholder={t('systems.components.common.select')} /></SelectTrigger>
+                    <SelectContent className={selectContentCls}>
                       <SelectItem value="_FLYTBASE">{t('systems.components.addComponent.c2Options.flytbase')}</SelectItem>
                       <SelectItem value="_VOTIX">{t('systems.components.addComponent.c2Options.votix')}</SelectItem>
                       <SelectItem value="_FLIGHTHUB">{t('systems.components.addComponent.c2Options.flighthub')}</SelectItem>
@@ -506,10 +513,10 @@ export default function AddComponentModal({ open, onClose, onSuccess, tools, mod
                   </Select>
                 </div>
                 <div className="col-span-1 sm:col-span-3">
-                  <Label className="pb-2">{t('systems.components.addComponent.fields.gcs')}</Label>
+                  <Label className={labelCls}>{t('systems.components.addComponent.fields.gcs')}</Label>
                   <Select value={formData.gcs_type} onValueChange={(v) => handleChange('gcs_type', v)}>
-                    <SelectTrigger><SelectValue placeholder={t('systems.components.common.select')} /></SelectTrigger>
-                    <SelectContent>
+                    <SelectTrigger className={selectTriggerCls}><SelectValue placeholder={t('systems.components.common.select')} /></SelectTrigger>
+                    <SelectContent className={selectContentCls}>
                       <SelectItem value="_DOCK">{t('systems.components.addComponent.gcsOptions.dock')}</SelectItem>
                       <SelectItem value="_RC">{t('systems.components.addComponent.gcsOptions.rc')}</SelectItem>
                       <SelectItem value="_GCS">{t('systems.components.addComponent.gcsOptions.gcs')}</SelectItem>
@@ -517,28 +524,28 @@ export default function AddComponentModal({ open, onClose, onSuccess, tools, mod
                   </Select>
                 </div>
                 <div className="col-span-1 sm:col-span-3">
-                  <Label className="pb-2">{t('systems.components.addComponent.fields.dccDroneId')}</Label>
-                  <Input
+                  <Label className={labelCls}>{t('systems.components.addComponent.fields.dccDroneId')}</Label>
+                  <Input className={inputCls}
                     value={formData.dcc_drone_id}
                     onChange={(e) => handleChange('dcc_drone_id', e.target.value)}
                     placeholder={t('systems.components.addComponent.placeholders.dccId')}
                   />
                 </div>
                 <div className="col-span-1 sm:col-span-3">
-                  <Label className="pb-2">{t('systems.components.addComponent.fields.droneRegCode')} <span className="text-muted-foreground font-normal">{t('systems.components.common.optional')}</span></Label>
-                  <Input
+                  <Label className={labelCls}>{t('systems.components.addComponent.fields.droneRegCode')} <span className="text-muted-foreground font-normal">{t('systems.components.common.optional')}</span></Label>
+                  <Input className={inputCls}
                     value={formData.drone_registration_code}
                     onChange={(e) => handleChange('drone_registration_code', e.target.value)}
                     placeholder={t('systems.components.addComponent.placeholders.regCode')}
                   />
                 </div>
                 <div className="col-span-1 sm:col-span-3">
-                  <Label className="pb-2">{t('dflight.import.fields.uasSerialNumber')} <span className="text-muted-foreground font-normal">{t('systems.components.common.optional')}</span></Label>
-                  <Input value={formData.uas_serial_number} onChange={(e) => handleChange('uas_serial_number', e.target.value)} />
+                  <Label className={labelCls}>{t('dflight.import.fields.uasSerialNumber')} <span className="text-muted-foreground font-normal">{t('systems.components.common.optional')}</span></Label>
+                  <Input className={inputCls} value={formData.uas_serial_number} onChange={(e) => handleChange('uas_serial_number', e.target.value)} />
                 </div>
                 <div className="col-span-1 sm:col-span-3">
-                  <Label className="pb-2">{t('dflight.import.fields.gcsSerialNumber')} <span className="text-muted-foreground font-normal">{t('systems.components.common.optional')}</span></Label>
-                  <Input value={formData.gcs_serial_number} onChange={(e) => handleChange('gcs_serial_number', e.target.value)} />
+                  <Label className={labelCls}>{t('dflight.import.fields.gcsSerialNumber')} <span className="text-muted-foreground font-normal">{t('systems.components.common.optional')}</span></Label>
+                  <Input className={inputCls} value={formData.gcs_serial_number} onChange={(e) => handleChange('gcs_serial_number', e.target.value)} />
                 </div>
               </div>
             )}
@@ -581,7 +588,7 @@ export default function AddComponentModal({ open, onClose, onSuccess, tools, mod
                           key={dc.class_id}
                           type="button"
                           onClick={() => setFormData(prev => ({ ...prev, drone_classes: [...prev.drone_classes, dc.class_value] }))}
-                          className="px-2.5 py-1 rounded-full text-xs font-medium border border-dashed border-slate-300 text-slate-500 hover:border-violet-400 hover:text-violet-600 transition-colors"
+                          className="px-2.5 py-1 rounded-full text-xs font-medium border border-dashed border-slate-300 text-slate-500 hover:border-violet-400 hover:text-violet-600 transition-colors dark:border-white/[0.08] dark:text-slate-400"
                         >
                           + {dc.class_value}
                         </button>
@@ -611,7 +618,7 @@ export default function AddComponentModal({ open, onClose, onSuccess, tools, mod
                       }
                     }}
                     placeholder="Custom class (e.g. C2)…"
-                    className="h-7 rounded-md border border-slate-300 px-2.5 text-xs outline-none focus:ring-1 focus:ring-violet-500/30 bg-background w-44"
+                    className="h-7 rounded-md border border-slate-300 px-2.5 text-xs outline-none focus:ring-1 focus:ring-violet-500/30 bg-background w-44 dark:border-white/[0.08]"
                   />
                   <button
                     type="button"
@@ -623,7 +630,7 @@ export default function AddComponentModal({ open, onClose, onSuccess, tools, mod
                       setCustomClassInput('');
                     }}
                     disabled={!customClassInput.trim()}
-                    className="h-7 px-3 rounded-md text-xs font-medium bg-slate-100 border border-slate-300 text-slate-600 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                    className="h-7 px-3 rounded-md text-xs font-medium bg-slate-100 border border-slate-300 text-slate-600 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors dark:bg-[#0f1320] dark:border-white/[0.08] dark:text-slate-300 dark:hover:bg-white/[0.06]"
                   >
                     Add
                   </button>
@@ -638,8 +645,8 @@ export default function AddComponentModal({ open, onClose, onSuccess, tools, mod
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
                 <div className="col-span-1 sm:col-span-3">
-                  <Label className="pb-2">{t('systems.components.common.defaultCounters.usageHours')}</Label>
-                  <Input
+                  <Label className={labelCls}>{t('systems.components.common.defaultCounters.usageHours')}</Label>
+                  <Input className={inputCls}
                     type="number"
                     min={0}
                     step={0.01}
@@ -650,8 +657,8 @@ export default function AddComponentModal({ open, onClose, onSuccess, tools, mod
                 </div>
                 {showHours && (
                   <div className="col-span-1 sm:col-span-3">
-                    <Label className="pb-2">{t('systems.components.common.defaultCounters.maintenanceHours')}</Label>
-                    <Input
+                    <Label className={labelCls}>{t('systems.components.common.defaultCounters.maintenanceHours')}</Label>
+                    <Input className={inputCls}
                       type="number"
                       min={0}
                       step={0.01}
@@ -663,8 +670,8 @@ export default function AddComponentModal({ open, onClose, onSuccess, tools, mod
                 )}
                 {showFlights && (
                   <div className="col-span-1 sm:col-span-3">
-                    <Label className="pb-2">{t('systems.components.common.defaultCounters.maintenanceFlights')}</Label>
-                    <Input
+                    <Label className={labelCls}>{t('systems.components.common.defaultCounters.maintenanceFlights')}</Label>
+                    <Input className={inputCls}
                       type="number"
                       min={0}
                       step={1}
@@ -678,8 +685,9 @@ export default function AddComponentModal({ open, onClose, onSuccess, tools, mod
             </div>
 
             <div className="space-y-1">
-              <p className="text-sm font-medium mb-2 text-muted-foreground">{t('systems.components.common.locationOptional')}</p>
+              <p className={sectionLabelCls}>{t('systems.components.common.locationOptional')}</p>
               <LocationPicker
+                isDark={isDark}
                 lat={formData.latitude}
                 lng={formData.longitude}
                 onChange={(lat, lng) => {
@@ -688,8 +696,8 @@ export default function AddComponentModal({ open, onClose, onSuccess, tools, mod
                 }}
               />
               <div className="mt-3">
-                <Label className="pb-2">{t('systems.components.common.pseudoName')}</Label>
-                <Input
+                <Label className={labelCls}>{t('systems.components.common.pseudoName')}</Label>
+                <Input className={inputCls}
                   value={formData.locationPseudoName}
                   onChange={(e) => handleChange('locationPseudoName', e.target.value)}
                   placeholder={t('systems.components.common.pseudoNamePlaceholder')}
@@ -699,18 +707,18 @@ export default function AddComponentModal({ open, onClose, onSuccess, tools, mod
 
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 overflow-visible mt-2">
               <div className="col-span-1 sm:col-span-3">
-                <Label className="pb-2">{t('systems.components.addComponent.fields.activationDate')}</Label>
-                <Input type="date" min="1900-01-01" max="2200-12-31" value={formData.component_activation_date} onChange={(e) => handleChange('component_activation_date', e.target.value)} />
+                <Label className={labelCls}>{t('systems.components.addComponent.fields.activationDate')}</Label>
+                <Input className={inputCls} type="date" min="1900-01-01" max="2200-12-31" value={formData.component_activation_date} onChange={(e) => handleChange('component_activation_date', e.target.value)} />
               </div>
               <div className="col-span-1 sm:col-span-3">
-                <Label className="pb-2">{t('systems.components.addComponent.fields.purchaseDate')}</Label>
-                <Input type="date" min="1900-01-01" max="2200-12-31" value={formData.component_purchase_date} onChange={(e) => handleChange('component_purchase_date', e.target.value)} />
+                <Label className={labelCls}>{t('systems.components.addComponent.fields.purchaseDate')}</Label>
+                <Input className={inputCls} type="date" min="1900-01-01" max="2200-12-31" value={formData.component_purchase_date} onChange={(e) => handleChange('component_purchase_date', e.target.value)} />
               </div>
               <div className="col-span-1 sm:col-span-3">
-                <Label className="pb-2">{t('systems.components.common.expiryType.label')} <span className="text-muted-foreground font-normal">{t('systems.components.common.optional')}</span></Label>
+                <Label className={labelCls}>{t('systems.components.common.expiryType.label')} <span className="text-muted-foreground font-normal">{t('systems.components.common.optional')}</span></Label>
                 <Select value={formData.expiry_type} onValueChange={(v) => handleChange('expiry_type', v)}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
+                  <SelectTrigger className={selectTriggerCls}><SelectValue /></SelectTrigger>
+                  <SelectContent className={selectContentCls}>
                     <SelectItem value="EXPIRATION_DATE">{t('systems.components.common.expiryType.expirationDate')}</SelectItem>
                     <SelectItem value="FLIGHTS">{t('systems.components.common.expiryType.flights')}</SelectItem>
                     <SelectItem value="FLIGHT_HOURS">{t('systems.components.common.expiryType.flightHours')}</SelectItem>
@@ -720,8 +728,8 @@ export default function AddComponentModal({ open, onClose, onSuccess, tools, mod
               </div>
               {(formData.expiry_type === 'EXPIRATION_DATE' || formData.expiry_type === 'MIXED') && (
                 <div className="col-span-1 sm:col-span-3">
-                  <Label className="pb-2">{t('systems.components.addComponent.fields.expirationDate')}</Label>
-                  <Input type="date" min="1900-01-01" max="2200-12-31" value={formData.expiration_date} onChange={(e) => handleChange('expiration_date', e.target.value)} />
+                  <Label className={labelCls}>{t('systems.components.addComponent.fields.expirationDate')}</Label>
+                  <Input className={inputCls} type="date" min="1900-01-01" max="2200-12-31" value={formData.expiration_date} onChange={(e) => handleChange('expiration_date', e.target.value)} />
                   {formData.expiry_type === 'EXPIRATION_DATE' && formData.expiry_permanent && (
                     <p className="text-[10px] text-muted-foreground mt-1">{t('systems.components.common.autoDecommissionHint')}</p>
                   )}
@@ -729,8 +737,8 @@ export default function AddComponentModal({ open, onClose, onSuccess, tools, mod
               )}
               {(formData.expiry_type === 'FLIGHTS' || formData.expiry_type === 'MIXED') && (
                 <div className="col-span-1 sm:col-span-3">
-                  <Label className="pb-2">{t('systems.components.common.expiryType.expirationFlights')}</Label>
-                  <Input
+                  <Label className={labelCls}>{t('systems.components.common.expiryType.expirationFlights')}</Label>
+                  <Input className={inputCls}
                     type="number"
                     min={1}
                     step={1}
@@ -745,8 +753,8 @@ export default function AddComponentModal({ open, onClose, onSuccess, tools, mod
               )}
               {(formData.expiry_type === 'FLIGHT_HOURS' || formData.expiry_type === 'MIXED') && (
                 <div className="col-span-1 sm:col-span-3">
-                  <Label className="pb-2">{t('systems.components.common.expiryType.expirationFlightHours')}</Label>
-                  <Input
+                  <Label className={labelCls}>{t('systems.components.common.expiryType.expirationFlightHours')}</Label>
+                  <Input className={inputCls}
                     type="number"
                     min={0.1}
                     max={9999}
@@ -783,25 +791,25 @@ export default function AddComponentModal({ open, onClose, onSuccess, tools, mod
                 </label>
               </div>
               <div className="col-span-1 sm:col-span-3">
-                <Label className="pb-2">{t('systems.components.addComponent.fields.vendor')}</Label>
-                <Input value={formData.component_vendor} onChange={(e) => handleChange('component_vendor', e.target.value)} />
+                <Label className={labelCls}>{t('systems.components.addComponent.fields.vendor')}</Label>
+                <Input className={inputCls} value={formData.component_vendor} onChange={(e) => handleChange('component_vendor', e.target.value)} />
               </div>
               <div className="col-span-1 sm:col-span-3">
-                <Label className="pb-2">{t('systems.components.addComponent.fields.guarantee')}</Label>
-                <Input type="number" value={formData.component_guarantee_day} onChange={(e) => handleChange('component_guarantee_day', e.target.value)} />
+                <Label className={labelCls}>{t('systems.components.addComponent.fields.guarantee')}</Label>
+                <Input className={inputCls} type="number" value={formData.component_guarantee_day} onChange={(e) => handleChange('component_guarantee_day', e.target.value)} />
               </div>
               <div className="col-span-1 sm:col-span-3">
-                <Label className="pb-2">{t('systems.components.addComponent.fields.batteryRatio')}</Label>
-                <Input type="number" step="0.01" min={0} max={1} placeholder="0.00 – 1.00" value={formData.battery_cycle_ratio} onChange={(e) => handleChange('battery_cycle_ratio', e.target.value)} />
+                <Label className={labelCls}>{t('systems.components.addComponent.fields.batteryRatio')}</Label>
+                <Input className={inputCls} type="number" step="0.01" min={0} max={1} placeholder="0.00 – 1.00" value={formData.battery_cycle_ratio} onChange={(e) => handleChange('battery_cycle_ratio', e.target.value)} />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 overflow-visible">
               <div className="col-span-1 sm:col-span-3">
-                <Label className="pb-2">{t('systems.components.addComponent.fields.status')}</Label>
+                <Label className={labelCls}>{t('systems.components.addComponent.fields.status')}</Label>
                 <Select value={formData.component_status} onValueChange={(v) => handleChange('component_status', v)}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
+                  <SelectTrigger className={selectTriggerCls}><SelectValue /></SelectTrigger>
+                  <SelectContent className={selectContentCls}>
                     <SelectItem value="OPERATIONAL">{t('systems.components.common.statusOptions.operational')}</SelectItem>
                     <SelectItem value="NOT_OPERATIONAL">{t('systems.components.common.statusOptions.notOperational')}</SelectItem>
                     <SelectItem value="MAINTENANCE">{t('systems.components.common.statusOptions.maintenance')}</SelectItem>
@@ -812,7 +820,7 @@ export default function AddComponentModal({ open, onClose, onSuccess, tools, mod
               </div>
             </div>
 
-            <div className="rounded-lg border border-slate-200 bg-slate-50">
+            <div className="rounded-lg border border-slate-200 bg-slate-50 dark:border-white/[0.08] dark:bg-[#0f1320]/50">
               <button
                 type="button"
                 onClick={() => setInsuranceExpanded((v) => !v)}
@@ -827,26 +835,26 @@ export default function AddComponentModal({ open, onClose, onSuccess, tools, mod
               </button>
 
               {insuranceExpanded && (
-                <div className="px-4 pb-4 grid grid-cols-1 sm:grid-cols-12 gap-3 border-t border-slate-200 pt-3">
+                <div className="px-4 pb-4 grid grid-cols-1 sm:grid-cols-12 gap-3 border-t border-slate-200 pt-3 dark:border-white/[0.08]">
                   <div className="col-span-1 sm:col-span-4">
-                    <Label className="pb-2">{t('systems.components.common.insurance.name')}</Label>
-                    <Input
+                    <Label className={labelCls}>{t('systems.components.common.insurance.name')}</Label>
+                    <Input className={inputCls}
                       value={formData.insurance_name}
                       onChange={(e) => handleChange('insurance_name', e.target.value)}
                       placeholder={t('systems.components.common.insurance.namePlaceholder')}
                     />
                   </div>
                   <div className="col-span-1 sm:col-span-4">
-                    <Label className="pb-2">{t('systems.components.common.insurance.company')}</Label>
-                    <Input
+                    <Label className={labelCls}>{t('systems.components.common.insurance.company')}</Label>
+                    <Input className={inputCls}
                       value={formData.insurance_company}
                       onChange={(e) => handleChange('insurance_company', e.target.value)}
                       placeholder={t('systems.components.common.insurance.companyPlaceholder')}
                     />
                   </div>
                   <div className="col-span-1 sm:col-span-4">
-                    <Label className="pb-2">{t('systems.components.common.insurance.expiryDate')}</Label>
-                    <Input
+                    <Label className={labelCls}>{t('systems.components.common.insurance.expiryDate')}</Label>
+                    <Input className={inputCls}
                       type="date"
                       value={formData.insurance_expiry_date}
                       onChange={(e) => handleChange('insurance_expiry_date', e.target.value)}
@@ -863,7 +871,7 @@ export default function AddComponentModal({ open, onClose, onSuccess, tools, mod
             </div>
 
             {formData.component_type === 'DRONE' && (
-              <div className="rounded-lg border border-slate-200 bg-slate-50">
+              <div className="rounded-lg border border-slate-200 bg-slate-50 dark:border-white/[0.08] dark:bg-[#0f1320]/50">
                 <button
                   type="button"
                   onClick={() => setCertificationsExpanded((v) => !v)}
@@ -878,18 +886,18 @@ export default function AddComponentModal({ open, onClose, onSuccess, tools, mod
                 </button>
 
                 {certificationsExpanded && (
-                  <div className="px-4 pb-4 grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-slate-200 pt-3">
+                  <div className="px-4 pb-4 grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-slate-200 pt-3 dark:border-white/[0.08]">
                     {/* <p className="col-span-1 sm:col-span-2 text-[11px] text-muted-foreground -mt-1">
                       {t('dflight.import.certificationsHint')}
                     </p> */}
                     <div className="col-span-1 sm:col-span-2">
-                      <Label className="pb-2">{t('dflight.import.fields.stsDeclarations')}</Label>
+                      <Label className={labelCls}>{t('dflight.import.fields.stsDeclarations')}</Label>
                       <textarea
                         value={formData.sts_declarations}
                         onChange={(e) => handleChange('sts_declarations', e.target.value)}
                         placeholder={t('dflight.import.fields.stsDeclarationsPlaceholder')}
                         rows={3}
-                        className="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-xs outline-none focus:ring-1 focus:ring-violet-500/30 bg-background resize-y"
+                        className="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-xs outline-none focus:ring-1 focus:ring-violet-500/30 bg-background resize-y dark:border-white/[0.08]"
                       />
                     </div>
                   </div>
@@ -898,7 +906,7 @@ export default function AddComponentModal({ open, onClose, onSuccess, tools, mod
             )}
 
             <div className="flex justify-end gap-2 pt-2">
-              <Button type="button" variant="outline" onClick={onClose}>{t('systems.components.addComponent.buttons.cancel')}</Button>
+              <Button type="button" variant="outline" onClick={onClose} className={isDark ? "border-white/[0.08] text-slate-300 hover:bg-white/[0.06]" : ""}>{t('systems.components.addComponent.buttons.cancel')}</Button>
               <Button type="submit" className="bg-violet-600 hover:bg-violet-700" disabled={loading}>
                 {loading ? t('systems.components.addComponent.buttons.adding') : t('systems.components.addComponent.buttons.addComponent')}
               </Button>
@@ -912,14 +920,14 @@ export default function AddComponentModal({ open, onClose, onSuccess, tools, mod
         onClose={() => setShowManageTypes(false)}
         types={types}
         onReload={reload}
-        isDark={false}
+        isDark={isDark}
       />
       <ManageDroneClassesModal
         open={showManageClasses}
         onClose={() => setShowManageClasses(false)}
         classes={droneClasses}
         onReload={reloadDroneClasses}
-        isDark={false}
+        isDark={isDark}
       />
     </>
   );

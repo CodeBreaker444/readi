@@ -70,6 +70,25 @@ interface OrgUser {
 }
 
 
+function ChecklistSkeleton({ isDark }: { isDark: boolean }) {
+  const strong = isDark ? 'bg-slate-800' : 'bg-gray-200';
+  const soft = isDark ? 'bg-[#0c0f1a]' : 'bg-gray-100';
+  return (
+    <div className="w-full p-2 sm:p-6 space-y-6 animate-pulse" aria-busy="true">
+      <div className="space-y-3">
+        <div className={`h-8 rounded-md w-3/4 ${strong}`} />
+        <div className={`h-4 rounded-md w-1/2 ${soft}`} />
+      </div>
+      {[1, 2, 3].map((i) => (
+        <div key={i} className={`p-4 sm:p-6 border rounded-lg space-y-4 ${isDark ? 'border-slate-800' : 'border-gray-100'}`}>
+          <div className={`h-5 rounded w-1/3 ${strong}`} />
+          <div className={`h-10 rounded w-full ${soft}`} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function MissionChecklistModal({
   open,
   missionId,
@@ -149,14 +168,18 @@ function MissionChecklistModal({
   return (
     <>
       <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-        <DialogContent className="w-full sm:max-w-4xl md:max-w-6xl lg:max-w-7xl xl:max-w-8xl max-h-[90vh] overflow-y-auto overflow-x-hidden p-0 md:rounded-lg">
-          <DialogHeader className="px-6 pt-5 pb-3 border-b border-slate-100 dark:border-slate-700">
+        <DialogContent
+          className={`flex flex-col h-[90vh] w-full sm:max-w-4xl md:max-w-6xl lg:max-w-7xl xl:max-w-8xl overflow-hidden p-0 md:rounded-lg ${
+            isDark ? 'bg-[#0c0f1a] border-slate-800 text-slate-100' : 'bg-white border-gray-200'
+          }`}
+        >
+          <DialogHeader className={`shrink-0 px-6 pt-5 pb-3 border-b ${isDark ? 'border-slate-800' : 'border-slate-100'}`}>
             <div className="flex items-start gap-3">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 border border-emerald-100">
-                <FileCheck className="h-4 w-4 text-emerald-600" />
+              <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${isDark ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-emerald-50 border-emerald-100'}`}>
+                <FileCheck className={`h-4 w-4 ${isDark ? 'text-emerald-400' : 'text-emerald-600'}`} />
               </div>
               <div className="flex-1 min-w-0">
-                <DialogTitle className="text-sm font-semibold text-slate-800 dark:text-slate-100 leading-snug">
+                <DialogTitle className={`text-sm font-semibold leading-snug ${isDark ? 'text-slate-100' : 'text-slate-800'}`}>
                   {checklistName}
                 </DialogTitle>
                 <p className="mt-0.5 font-mono text-xs text-slate-400">{checklistCode}</p>
@@ -164,11 +187,9 @@ function MissionChecklistModal({
             </div>
           </DialogHeader>
 
-          <div className="px-4 py-4 sm:px-6 w-full overflow-x-hidden">
+          <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-4 py-4 sm:px-6 w-full">
             {loading ? (
-              <div className="flex items-center justify-center py-16">
-                <Loader2 className="h-6 w-6 animate-spin text-violet-500" />
-              </div>
+              <ChecklistSkeleton isDark={isDark} />
             ) : !checklistJson ? (
               <div className="flex flex-col items-center justify-center gap-3 py-16 text-slate-400">
                 <AlertCircle className="h-8 w-8" />
@@ -186,12 +207,13 @@ function MissionChecklistModal({
               <ChecklistRenderer
                 checklistJson={checklistJson}
                 onComplete={handleSurveyComplete}
+                isDark={isDark}
               />
             )}
           </div>
 
           {saving && (
-            <div className="px-6 pb-4 flex items-center gap-2 text-xs text-slate-400">
+            <div className={`absolute bottom-0 inset-x-0 px-6 py-2 flex items-center gap-2 text-xs text-slate-400 border-t ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-100'}`}>
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
               {t('planning.evaluation.saving')}…
             </div>
@@ -281,7 +303,7 @@ function MissionAssignmentModal({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="w-full sm:max-w-2xl md:max-w-3xl lg:max-w-4xl xl:max-w-5xl max-h-[90vh] overflow-y-auto overflow-x-hidden">
+      <DialogContent className="w-full sm:max-w-2xl md:max-w-3xl lg:max-w-4xl xl:max-w-5xl max-h-[90vh] overflow-y-auto overflow-x-hidden dark:bg-[#0c0f1a] dark:border-slate-800">
         <DialogHeader>
           <div className="flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 border border-emerald-100">
@@ -297,7 +319,7 @@ function MissionAssignmentModal({
         </DialogHeader>
 
         <div className="space-y-4 py-1">
-          <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 dark:bg-slate-800 dark:border-slate-700 px-3.5 py-2">
+          <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 dark:bg-slate-800 dark:border-slate-800 px-3.5 py-2">
             <p className="text-xs font-semibold text-slate-500 whitespace-nowrap">Title :</p>
             <p className="text-sm font-medium text-slate-800 dark:text-slate-100 truncate">{assignmentName}</p>
           </div>
@@ -430,7 +452,7 @@ function MissionCommunicationModal({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="w-full sm:max-w-2xl md:max-w-3xl lg:max-w-4xl xl:max-w-5xl max-h-[90vh] overflow-y-auto overflow-x-hidden">
+      <DialogContent className="w-full sm:max-w-2xl md:max-w-3xl lg:max-w-4xl xl:max-w-5xl max-h-[90vh] overflow-y-auto overflow-x-hidden dark:bg-[#0c0f1a] dark:border-slate-800">
         <DialogHeader>
           <div className="flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-50 border border-violet-100">
@@ -550,7 +572,7 @@ function TaskRow({
   return (
     <div className={`flex items-center gap-3 px-4 py-3 rounded-lg border transition-colors ${done
         ? isDark ? 'border-emerald-500/30 bg-emerald-500/5' : 'border-emerald-200 bg-emerald-50'
-        : isDark ? 'border-slate-700 bg-slate-800/40' : 'border-gray-200 bg-white'
+        : isDark ? 'border-slate-800 bg-slate-950' : 'border-gray-200 bg-white'
       }`}>
       <div className={`shrink-0 w-5 h-5 rounded-full border-2 flex items-center justify-center ${done
           ? 'border-emerald-500 bg-emerald-500'
@@ -655,8 +677,8 @@ export function MissionLucProcedureModal({ mission, isDark, onClose }: Props) {
     return acc + Object.values(group).filter((v) => v === 'Y').length;
   }, 0);
 
-  const bg = isDark ? 'bg-slate-900 border-slate-700' : 'bg-white border-gray-200';
-  const divider = isDark ? 'border-slate-700/60' : 'border-gray-100';
+  const bg = isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200';
+  const divider = isDark ? 'border-slate-800' : 'border-gray-100';
 
   return (
     <>
@@ -674,25 +696,34 @@ export function MissionLucProcedureModal({ mission, isDark, onClose }: Props) {
               <p className={`text-[10px] font-semibold uppercase tracking-wider ${isDark ? 'text-slate-500' : 'text-gray-400'}`}>
                 {t('planning.form.lucProcedure')}
               </p>
-              <h2 className={`text-sm font-semibold mt-0.5 truncate ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                {procedure?.procedure_name ?? '—'}
-              </h2>
-              <p className={`text-[11px] font-mono mt-0.5 ${isDark ? 'text-slate-500' : 'text-gray-400'}`}>
-                {procedure?.procedure_code} · {t('operations.table.detail.missionId')} #{mission.mission_id}
-              </p>
+              {loading ? (
+                <div className="mt-1 space-y-1.5">
+                  <div className={`h-4 w-48 rounded animate-pulse ${isDark ? 'bg-slate-800' : 'bg-gray-200/80'}`} />
+                  <div className={`h-3 w-36 rounded animate-pulse ${isDark ? 'bg-slate-800' : 'bg-gray-200/80'}`} />
+                </div>
+              ) : (
+                <>
+                  <h2 className={`text-sm font-semibold mt-0.5 truncate ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
+                    {procedure?.procedure_name ?? '—'}
+                  </h2>
+                  <p className={`text-[11px] font-mono mt-0.5 ${isDark ? 'text-slate-500' : 'text-gray-400'}`}>
+                    {procedure?.procedure_code} · {t('operations.table.detail.missionId')} #{mission.mission_id}
+                  </p>
+                </>
+              )}
             </div>
             <div className="flex items-center gap-3 ml-4 shrink-0">
               {totalCount > 0 && (
                 <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${allDone
                     ? 'bg-emerald-500/15 text-emerald-500'
-                    : isDark ? 'bg-slate-700 text-slate-300' : 'bg-gray-100 text-gray-600'
+                    : isDark ? 'bg-slate-800 text-slate-300' : 'bg-gray-100 text-gray-600'
                   }`}>
                   {completedCount}/{totalCount}
                 </span>
               )}
               <button
                 onClick={onClose}
-                className={`p-1.5 cursor-pointer rounded-lg ${isDark ? 'text-slate-400 hover:bg-slate-700' : 'text-gray-400 hover:bg-gray-100'}`}
+                className={`p-1.5 cursor-pointer rounded-lg ${isDark ? 'text-slate-400 hover:bg-slate-800' : 'text-gray-400 hover:bg-gray-100'}`}
               >
                 <X className="h-4 w-4" />
               </button>
@@ -711,10 +742,26 @@ export function MissionLucProcedureModal({ mission, isDark, onClose }: Props) {
           )}
 
           {/* Content */}
-          <div className="flex-1 overflow-y-auto px-6 py-4">
+          <div className="flex-1 overflow-y-auto px-6 py-4 min-h-[340px]">
             {loading ? (
-              <div className="flex items-center justify-center py-16">
-                <Loader2 className="h-6 w-6 animate-spin text-violet-500" />
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" aria-busy="true">
+                {[0, 1, 2].map((i) => {
+                  const sk = isDark ? 'bg-slate-800' : 'bg-gray-200/80';
+                  return (
+                    <div key={i} className={`flex flex-col rounded-xl border p-4 ${isDark ? 'border-slate-800 bg-slate-950' : 'border-gray-100 bg-gray-50/60'}`}>
+                      <div className="flex items-center gap-2 mb-3">
+                        <div className={`h-4 w-4 rounded animate-pulse ${sk}`} />
+                        <div className={`h-3 w-24 rounded animate-pulse ${sk}`} />
+                        <div className={`h-4 w-8 rounded-full animate-pulse ${sk}`} />
+                      </div>
+                      <div className="space-y-2">
+                        {[0, 1, 2].map((j) => (
+                          <div key={j} className={`h-10 w-full rounded-lg animate-pulse ${sk}`} />
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             ) : !procedure ? (
               <div className={`flex flex-col items-center justify-center py-16 gap-2 ${isDark ? 'text-slate-500' : 'text-gray-400'}`}>
@@ -728,13 +775,13 @@ export function MissionLucProcedureModal({ mission, isDark, onClose }: Props) {
                   if (items.length === 0) return null;
 
                   return (
-                    <div key={key} className={`flex flex-col rounded-xl border p-4 ${isDark ? 'border-slate-700 bg-slate-800/30' : 'border-gray-100 bg-gray-50/60'}`}>
+                    <div key={key} className={`flex flex-col rounded-xl border p-4 ${isDark ? 'border-slate-800 bg-slate-950' : 'border-gray-100 bg-gray-50/60'}`}>
                       <div className="flex items-center gap-2 mb-3">
                         <Icon className={`h-4 w-4 ${color}`} />
                         <h3 className={`text-xs font-semibold uppercase tracking-wide ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
                           {label}
                         </h3>
-                        <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${isDark ? 'bg-slate-700 text-slate-400' : 'bg-gray-100 text-gray-500'}`}>
+                        <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${isDark ? 'bg-slate-800 text-slate-400' : 'bg-gray-100 text-gray-500'}`}>
                           {Object.values(progress[key] ?? {}).filter((v) => v === 'Y').length}/{items.length}
                         </span>
                       </div>
@@ -791,7 +838,7 @@ export function MissionLucProcedureModal({ mission, isDark, onClose }: Props) {
               size="sm"
               variant="outline"
               onClick={onClose}
-              className={`h-8 text-xs ${isDark ? 'border-slate-600 text-slate-300 hover:bg-slate-700' : ''}`}
+              className={`h-8 text-xs ${isDark ? 'border-slate-700 text-slate-300 hover:bg-slate-800' : ''}`}
             >
               {t('common.close')}
             </Button>

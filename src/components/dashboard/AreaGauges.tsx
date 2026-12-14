@@ -66,13 +66,13 @@ const AreaGauges: React.FC<AreaGaugesProps> = ({ dataByArea, isDark = false }) =
   }, [dataByArea]);
 
   return (
-    <div className={cn('rounded-xl border', isDark ? 'bg-slate-800/80 border-slate-700/60' : 'bg-white border-gray-200')}>
+    <div className={cn('rounded-xl border', isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200')}>
 
       {/* Header */}
-      <div className={cn('px-5 py-4 border-b flex items-center justify-between', isDark ? 'border-slate-700/60' : 'border-gray-100')}>
+      <div className={cn('px-5 py-4 border-b flex items-center justify-between', isDark ? 'border-slate-800' : 'border-gray-100')}>
         <div>
           <p className={cn('text-xs font-semibold uppercase tracking-widest mb-0.5', isDark ? 'text-slate-500' : 'text-gray-400')}>{t('shi.areaGauges.breakdown')}</p>
-          <h2 className={cn('text-sm font-semibold', isDark ? 'text-white' : 'text-gray-800')}>{t('shi.areaGauges.title')}</h2>
+          <h2 className={cn('text-sm font-semibold', isDark ? 'text-slate-100' : 'text-gray-800')}>{t('shi.areaGauges.title')}</h2>
         </div>
         {/* Zone legend */}
         <div className="hidden sm:flex items-center gap-4">
@@ -98,7 +98,7 @@ const AreaGauges: React.FC<AreaGaugesProps> = ({ dataByArea, isDark = false }) =
           const barBg = idx >= 85 ? 'bg-emerald-500' : idx >= 70 ? 'bg-yellow-500' : 'bg-red-500';
 
           return (
-            <div key={area} className={cn('rounded-xl border p-4 flex flex-col items-center gap-2', isDark ? 'bg-slate-700/40 border-slate-700/60' : 'bg-gray-50 border-gray-100')}>
+            <div key={area} className={cn('rounded-xl border p-4 flex flex-col items-center gap-2', isDark ? 'bg-slate-700/40 border-slate-800' : 'bg-gray-50 border-gray-100')}>
               {/* Area label */}
               <div className="flex items-center gap-1.5 self-stretch">
                 <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', dot)} />

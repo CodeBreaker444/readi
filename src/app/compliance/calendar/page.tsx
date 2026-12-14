@@ -39,8 +39,8 @@ interface EventDetailProps {
 function EventDetail({ event, isDark, onClose }: EventDetailProps) {
 
   const { t } = useTranslation();
-  const bg = isDark ? 'bg-[#0f1320] border-white/10' : 'bg-white border-gray-200';
-  const textPrimary = isDark ? 'text-white' : 'text-gray-900';
+  const bg = isDark ? 'bg-[#0f1320] border-slate-700' : 'bg-white border-gray-200';
+  const textPrimary = isDark ? 'text-slate-100' : 'text-gray-900';
   const textMuted = isDark ? 'text-gray-500' : 'text-gray-400';
 
   const STATUS_LABEL: Record<string, string> = {
@@ -155,13 +155,13 @@ export default function ComplianceCalendarPage() {
   ];
 
   return (
-    <div className={`min-h-screen ${isDark ? 'bg-slate-900' : 'bg-gray-50'}`}>
-      <div className={`top-0 z-10 backdrop-blur-md transition-colors ${isDark ? 'bg-slate-900/80 border-b border-slate-800' : 'bg-white/80 border-b border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.06)]'} px-6 py-4`}>
+    <div className={`min-h-screen ${isDark ? 'bg-[#0a0e1a]' : 'bg-[#f4f6f9]'}`}>
+      <div className={`top-0 z-10 backdrop-blur-md transition-colors ${isDark ? 'bg-[#0a0e1a]/90 border-b border-slate-800' : 'bg-white/80 border-b border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.06)]'} px-6 py-4`}>
         <div className="mx-auto max-w-[1800px] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-1 h-6 rounded-full bg-violet-600" />
             <div>
-              <h1 className={`font-semibold text-base tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
+              <h1 className={`font-semibold text-base tracking-tight ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
                 {t('compliance.calendar.title')}
               </h1>
               <p className={`text-xs ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
@@ -185,7 +185,7 @@ export default function ComplianceCalendarPage() {
                 size="sm"
                 onClick={fetchEvents}
                 disabled={loading}
-                className={`h-8 gap-1.5 text-xs font-semibold shadow-sm ${isDark ? 'bg-slate-700 hover:bg-slate-600 text-slate-200' : 'bg-white hover:bg-gray-50 text-slate-700 border border-slate-200'}`}
+                className={`h-8 gap-1.5 text-xs font-semibold shadow-sm ${isDark ? 'bg-white/6 hover:bg-white/10 text-slate-200' : 'bg-white hover:bg-gray-50 text-slate-700 border border-slate-200'}`}
               >
                 <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
                 {t('compliance.requirementsEvidences.actions.refresh')}
@@ -196,9 +196,9 @@ export default function ComplianceCalendarPage() {
       </div>
 
       <div className="p-4">
-        <div className={`rounded-2xl border overflow-hidden shadow-sm ${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-200'}`}>
+        <div className={`rounded-2xl border overflow-hidden shadow-sm ${isDark ? 'bg-[#0f1320] border-slate-800' : 'bg-white border-gray-200'}`}>
 
-          <div className={`flex items-center gap-2 px-5 py-3.5 border-b ${isDark ? 'bg-slate-700/50 border-slate-700' : 'bg-gradient-to-r from-violet-50 to-purple-50 border-gray-100'}`}>
+          <div className={`flex items-center gap-2 px-5 py-3.5 border-b ${isDark ? 'bg-white/2 border-slate-800' : 'bg-gradient-to-r from-violet-50 to-purple-50 border-gray-100'}`}>
             <CalendarDays size={15} className={isDark ? 'text-slate-400' : 'text-violet-400'} />
             <span className={`text-xs font-semibold uppercase tracking-widest ${isDark ? 'text-slate-400' : 'text-gray-400'}`}>
               {t('compliance.generalAuditPlan.auditSchedule.sectionTitle')}
@@ -216,23 +216,23 @@ export default function ComplianceCalendarPage() {
           </div>
 
           {loading ? (
-            <div className={`p-4 md:p-6 animate-pulse ${isDark ? 'bg-slate-800' : 'bg-white'}`}>
+            <div className={`p-4 md:p-6 animate-pulse ${isDark ? 'bg-[#0f1320]' : 'bg-white'}`}>
               <div className="flex items-center justify-between mb-5 flex-wrap gap-3">
                 <div className="flex items-center gap-2">
                   {Array.from({ length: 3 }).map((_, i) => (
-                    <div key={i} className={`h-8 w-8 rounded-lg ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
+                    <div key={i} className={`h-8 w-8 rounded-lg ${isDark ? 'bg-white/6' : 'bg-gray-200'}`} />
                   ))}
                 </div>
-                <div className={`h-6 w-52 rounded-lg ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
+                <div className={`h-6 w-52 rounded-lg ${isDark ? 'bg-white/6' : 'bg-gray-200'}`} />
                 <div className="flex items-center gap-2">
                   {Array.from({ length: 3 }).map((_, i) => (
-                    <div key={i} className={`h-8 w-16 rounded-lg ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
+                    <div key={i} className={`h-8 w-16 rounded-lg ${isDark ? 'bg-white/6' : 'bg-gray-200'}`} />
                   ))}
                 </div>
               </div>
               <div className={`rounded-xl overflow-hidden border ${isDark ? 'border-slate-700' : 'border-gray-200'}`}>
                 {Array.from({ length: 7 }).map((_, i) => (
-                  <div key={i} className={`h-20 border-b last:border-0 ${isDark ? 'border-slate-700 bg-slate-800' : 'border-gray-100 bg-white'}`} />
+                  <div key={i} className={`h-20 border-b last:border-0 ${isDark ? 'border-slate-800 bg-[#0f1320]' : 'border-gray-100 bg-white'}`} />
                 ))}
               </div>
             </div>

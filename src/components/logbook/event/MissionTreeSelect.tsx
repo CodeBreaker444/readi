@@ -24,7 +24,7 @@ function Badge({ children, tone }: { children: React.ReactNode; tone: 'violet' |
     violet: 'bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300',
     emerald: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
     amber: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
-    slate: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300',
+    slate: 'bg-slate-100 text-slate-600 dark:bg-slate-950 dark:text-slate-300',
   };
   return <span className={cn('rounded px-1.5 py-0.5 text-[10px] font-medium leading-none', tones[tone])}>{children}</span>;
 }
@@ -90,7 +90,7 @@ export function MissionTreeSelect({ missions, value, onChange, isDark, disabled,
           disabled={disabled}
           className={cn(
             'flex min-h-9 w-full items-center justify-between gap-2 rounded-md border px-3 py-1.5 text-left text-sm disabled:cursor-not-allowed disabled:opacity-50',
-            isDark ? 'border-slate-700 bg-slate-800/60 text-slate-200 hover:bg-slate-800' : 'border-slate-200 bg-white text-slate-800 hover:bg-slate-50',
+            isDark ? 'border-slate-800 bg-slate-950 text-slate-200 hover:bg-slate-800' : 'border-slate-200 bg-white text-slate-800 hover:bg-slate-50',
           )}
         >
           <span className="flex min-w-0 flex-col gap-1">
@@ -107,7 +107,7 @@ export function MissionTreeSelect({ missions, value, onChange, isDark, disabled,
         avoidCollisions={false}
         className={cn(
           'w-[var(--radix-popover-trigger-width)] min-w-72 max-h-[min(26rem,var(--radix-popover-content-available-height))] overflow-y-auto p-2',
-          isDark ? 'border-slate-700 bg-slate-900 text-slate-200' : 'border-slate-200 bg-white text-slate-800',
+          isDark ? 'border-slate-800 bg-[#0c0f1a] text-slate-200' : 'border-slate-200 bg-white text-slate-800',
         )}
       >
         <div className="relative mb-2">
@@ -117,7 +117,7 @@ export function MissionTreeSelect({ missions, value, onChange, isDark, disabled,
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('logbooks.eventLogbook.searchOptions')}
-            className={cn('h-8 pl-8 text-xs', isDark ? 'border-slate-700 bg-slate-800/60 text-slate-200' : 'border-slate-200 bg-white text-slate-800')}
+            className={cn('h-8 pl-8 text-xs', isDark ? 'border-slate-800 bg-slate-950 text-slate-200' : 'border-slate-200 bg-white text-slate-800')}
           />
         </div>
         <p className={cn('mb-1 px-2 text-[11px]', muted)}>{t('logbooks.eventLogbook.wizard.activeOnly')}</p>

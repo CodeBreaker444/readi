@@ -287,7 +287,7 @@ export default function DFlightCircleMap({ value, onChange, maxRadiusM, isDark =
   };
 
   const inputCls = isDark
-    ? 'bg-slate-700 border-slate-600 text-slate-200 placeholder:text-slate-500'
+    ? 'bg-slate-700 border-slate-600 text-slate-200 placeholder:text-slate-400'
     : 'bg-gray-50 border-gray-200 text-gray-900';
   const dropdownCls = isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-200';
   const resultItemCls = isDark

@@ -27,7 +27,7 @@ export default function MissionTable({ rows, isDark, emptyLabel = 'No missions f
         <div className="overflow-x-auto">
             <table className="min-w-full">
                 <thead>
-                    <tr className={cn('border-b', isDark ? 'border-slate-700/60' : 'border-gray-100')}>
+                    <tr className={cn('border-b', isDark ? 'border-slate-800' : 'border-gray-100')}>
                         <th className={cn(thCls, 'w-16')}>ID</th>
                         <th className={thCls}>Pilot</th>
                         <th className={cn(thCls, 'hidden sm:table-cell')}>Date</th>
@@ -46,7 +46,7 @@ export default function MissionTable({ rows, isDark, emptyLabel = 'No missions f
                         <tr key={i} className={cn(
                             'border-b transition-colors',
                             isDark
-                                ? 'border-slate-700/40 hover:bg-slate-700/30'
+                                ? 'border-slate-800 hover:bg-slate-700/30'
                                 : 'border-gray-50 hover:bg-gray-50/80'
                         )}>
                             <td className={cn(tdCls, 'font-mono text-blue-500 font-medium')}>{m.id}</td>

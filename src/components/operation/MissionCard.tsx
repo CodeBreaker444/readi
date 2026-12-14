@@ -180,7 +180,7 @@ export function MissionCard({ mission, draggable, onDragStart, onViewDetails, on
       className={cn(
         "group relative w-full shrink-0 overflow-hidden border transition-all duration-200",
         isDark
-          ? "border-white/[0.06] bg-slate-900/60 backdrop-blur-sm hover:border-white/[0.12] hover:bg-slate-800/70 hover:shadow-lg hover:shadow-black/40"
+          ? "border-slate-800 bg-slate-950 backdrop-blur-sm hover:border-white/[0.12] hover:bg-slate-800/70 hover:shadow-lg hover:shadow-black/40"
           : "border-slate-200 bg-white shadow-sm hover:border-slate-300 hover:shadow-md",
         draggable && "cursor-grab active:cursor-grabbing",
         mission.mission_status_code === "05" &&
@@ -207,7 +207,7 @@ export function MissionCard({ mission, draggable, onDragStart, onViewDetails, on
               <Badge
                 variant="outline"
                 className={isDark
-                  ? "border-slate-600 bg-slate-800/80 px-1.5 py-0 font-mono text-[10px] text-slate-300"
+                  ? "border-slate-700 bg-[#0c0f1a] px-1.5 py-0 font-mono text-[10px] text-slate-300"
                   : "border-slate-300 bg-slate-50 px-1.5 py-0 font-mono text-[10px] text-slate-600"
                 }
               >
@@ -373,7 +373,7 @@ export function MissionCard({ mission, draggable, onDragStart, onViewDetails, on
         </div>
 
         {mission.mission_status_code === "00" && mission.last_closed_ticket && (
-          <div className={cn("mt-2 flex items-start gap-1.5 rounded-md border px-2 py-1.5", isDark ? "border-slate-700 bg-slate-800/60" : "border-slate-200 bg-slate-50")}>
+          <div className={cn("mt-2 flex items-start gap-1.5 rounded-md border px-2 py-1.5", isDark ? "border-slate-800 bg-[#0c0f1a]" : "border-slate-200 bg-slate-50")}>
             <TicketCheck className={cn("mt-0.5 h-3 w-3 shrink-0", isDark ? "text-emerald-400" : "text-emerald-600")} />
             <div className="min-w-0">
               <p className={cn("text-[9px] font-semibold uppercase tracking-wide", isDark ? "text-slate-500" : "text-slate-400")}>
@@ -395,7 +395,7 @@ export function MissionCard({ mission, draggable, onDragStart, onViewDetails, on
         <MissionLimitsPanel limitJson={mission.mission_planning_limit_json} isDark={isDark} />
 
         {onOpenLuc != null && mission.fk_luc_procedure_id != null && (
-          <div className={cn("mt-3 border-t pt-2", isDark ? "border-white/[0.08]" : "border-slate-100")}>
+          <div className={cn("mt-3 border-t pt-2", isDark ? "border-slate-800" : "border-slate-100")}>
             <div className="flex flex-wrap items-end justify-between gap-2">
               <div className="min-w-0 flex-1 space-y-1">
                 <p className={cn("text-[10px] font-semibold uppercase tracking-wide", isDark ? "text-slate-500" : "text-slate-500")}>
@@ -421,7 +421,7 @@ export function MissionCard({ mission, draggable, onDragStart, onViewDetails, on
                           key={key}
                           className={cn(
                             "rounded-md border px-1.5 py-0.5 font-mono text-[9px]",
-                            isDark ? "border-slate-600 bg-slate-800/80 text-slate-300" : "border-slate-200 bg-slate-50 text-slate-700"
+                            isDark ? "border-slate-700 bg-[#0c0f1a] text-slate-300" : "border-slate-200 bg-slate-50 text-slate-700"
                           )}
                         >
                           {label} {done}/{total}

@@ -70,11 +70,15 @@ export function OperationsFilters({
   onReset,
 }: OperationsFiltersProps) {
   const { t } = useTranslation();
+  const ctl = isDark
+    ? 'bg-[#0c0f1a] border-slate-800 text-slate-100 placeholder:text-slate-500 hover:bg-slate-800 hover:border-slate-700 focus-visible:border-violet-500 focus-visible:ring-violet-500/30 [color-scheme:dark]'
+    : '';
+  const menu = isDark ? 'bg-[#0c0f1a] border-slate-800 text-slate-100' : '';
 
   return (
     <div
       className={`border-b px-6 py-4 ${
-        isDark ? 'border-slate-800 bg-slate-900/60' : 'border-slate-200 bg-white'
+        isDark ? 'border-slate-800 bg-slate-950' : 'border-slate-200 bg-slate-50'
       }`}
     >
       <div className="mx-auto space-y-3">
@@ -85,7 +89,7 @@ export function OperationsFilters({
               placeholder={t('operations.table.filters.searchPlaceholder')}
               value={filters.search}
               onChange={(e) => onFilterChange({ ...filters, search: e.target.value })}
-              className="pl-8"
+              className={`pl-8 ${ctl}`}
             />
           </div>
 
@@ -93,10 +97,10 @@ export function OperationsFilters({
             value={filters.statusFilter}
             onValueChange={(v) => onFilterChange({ ...filters, statusFilter: v })}
           >
-            <SelectTrigger className="w-36 cursor-pointer">
+            <SelectTrigger className={`w-36 cursor-pointer ${ctl}`}>
               <SelectValue placeholder={t('operations.table.filters.allStatuses')} />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className={menu}>
               <SelectItem value="ALL">{t('operations.table.filters.allStatuses')}</SelectItem>
               <SelectItem value="PLANNED">{t('operations.table.status.planned')}</SelectItem>
               <SelectItem value="IN_PROGRESS">{t('operations.table.status.inProgress')}</SelectItem>
@@ -110,10 +114,10 @@ export function OperationsFilters({
             value={filters.pilotFilter}
             onValueChange={(v) => onFilterChange({ ...filters, pilotFilter: v })}
           >
-            <SelectTrigger className="w-44 cursor-pointer">
+            <SelectTrigger className={`w-44 cursor-pointer ${ctl}`}>
               <SelectValue placeholder={t('operations.table.filters.allPilots')} />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className={menu}>
               <SelectItem value="ALL">{t('operations.table.filters.allPilots')}</SelectItem>
               {pilots.map((p) => (
                 <SelectItem key={p.user_id} value={p.user_id.toString()}>
@@ -127,10 +131,10 @@ export function OperationsFilters({
             value={filters.droneFilter}
             onValueChange={(v) => onFilterChange({ ...filters, droneFilter: v })}
           >
-            <SelectTrigger className="w-44 cursor-pointer">
+            <SelectTrigger className={`w-44 cursor-pointer ${ctl}`}>
               <SelectValue placeholder={t('operations.table.filters.allDrones')} />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className={menu}>
               <SelectItem value="ALL">{t('operations.table.filters.allDrones')}</SelectItem>
               {tools.map((tool) => (
                 <SelectItem key={tool.tool_id} value={tool.tool_id.toString()}>
@@ -144,10 +148,10 @@ export function OperationsFilters({
             value={filters.clientFilter}
             onValueChange={(v) => onFilterChange({ ...filters, clientFilter: v })}
           >
-            <SelectTrigger className="w-44 cursor-pointer">
+            <SelectTrigger className={`w-44 cursor-pointer ${ctl}`}>
               <SelectValue placeholder={t('operations.table.filters.allClients')} />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className={menu}>
               <SelectItem value="ALL">{t('operations.table.filters.allClients')}</SelectItem>
               {clients.map((c) => (
                 <SelectItem key={c.client_id} value={c.client_id.toString()} disabled={isClientInactive(c.client_active)}>
@@ -161,10 +165,10 @@ export function OperationsFilters({
             value={filters.groupLabelFilter}
             onValueChange={(v) => onFilterChange({ ...filters, groupLabelFilter: v })}
           >
-            <SelectTrigger className="w-44 cursor-pointer">
+            <SelectTrigger className={`w-44 cursor-pointer ${ctl}`}>
               <SelectValue placeholder={t('operations.table.filters.allGroups')} />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className={menu}>
               <SelectItem value="ALL">{t('operations.table.filters.allGroups')}</SelectItem>
               {groupLabels.map((label) => (
                 <SelectItem key={label} value={label}>
@@ -178,7 +182,7 @@ export function OperationsFilters({
             type="date"
             value={filters.dateStart}
             onChange={(e) => onFilterChange({ ...filters, dateStart: e.target.value })}
-            className="w-36 text-sm cursor-pointer"
+            className={`w-36 text-sm cursor-pointer ${ctl}`}
           />
           <Input
             type="date"
@@ -187,12 +191,12 @@ export function OperationsFilters({
             className="w-36 text-sm cursor-pointer"
           />
 
-          <Button variant="outline" size="sm" onClick={onReset} className="cursor-pointer gap-1.5">
+          <Button variant="outline" size="sm" onClick={onReset} className={`cursor-pointer gap-1.5 ${isDark ? 'bg-[#0c0f1a] border-slate-800 text-slate-200 hover:bg-slate-800 hover:text-white' : ''}`}>
             <RotateCcw className="h-3.5 w-3.5" />
             {t('operations.table.filters.reset')}
           </Button>
 
-          <span className="ml-auto text-sm text-muted-foreground">
+          <span className={`ml-auto text-sm ${isDark ? 'text-slate-400' : 'text-muted-foreground'}`}>
             {loading ? (
               <Skeleton className="h-4 w-24" />
             ) : (

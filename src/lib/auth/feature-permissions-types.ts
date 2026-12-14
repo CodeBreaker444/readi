@@ -13,6 +13,7 @@ export type FeatureKey =
   | 'operation_daily_board'
   | 'operation_flight_requests'
   | 'operation_calendar'
+  | 'operation_slot_booking'
   | 'logbook_planned_mission'
   | 'logbook_flight'
   | 'logbook_battery'
@@ -50,7 +51,10 @@ export type FeatureKey =
   | 'settings_integrations';
 
 /** Roles that appear as editable columns in the permission matrix UIs. */
-export const MATRIX_ROLES: Role[] = ['AM', 'SM', 'OM', 'MM', 'TM', 'CMM', 'DC', 'VM', 'PIC'];
+export const MATRIX_ROLES: Role[] = ['AM', 'SM', 'OM', 'MM', 'TM', 'CMM', 'DC', 'VM', 'PIC', 'RM', 'SLA'];
+
+/** Roles whose access is fixed to their own portal: shown in the role matrix but never editable (no per-page grants). */
+export const PORTAL_ONLY_ROLES: Role[] = ['CLIENT'];
 
 /** Always full access everywhere, never read from the DB, not editable in either matrix UI. */
 export const FULL_ACCESS_ROLES: Role[] = ['SUPERADMIN', 'ADMIN', 'OPM'];
@@ -76,6 +80,7 @@ export const FEATURE_SECTIONS: FeatureSection[] = [
     { key: 'operation_daily_board', label: 'Daily board' },
     { key: 'operation_flight_requests', label: 'Flight Requests' },
     { key: 'operation_calendar', label: 'Calendar' },
+    { key: 'operation_slot_booking', label: 'Slot booking' },
   ]},
   { section: 'Logbooks', features: [
     { key: 'logbook_planned_mission', label: 'Planned mission logbook' },
@@ -154,7 +159,7 @@ export const DEFAULT_ROLE_FEATURE_ACCESS: Record<string, RoleFeatureMap> = {
   SM: {
     dashboard_analytics: 'R', dashboard_shi_kpi: 'R',
     planning_new_evaluation: 'A', planning_evaluation: 'A', planning_dashboard: 'A', planning_mission_templates: 'A',
-    operation_mission_table: 'A', operation_daily_board: 'A', operation_flight_requests: 'A', operation_calendar: 'A',
+    operation_mission_table: 'A', operation_daily_board: 'A', operation_flight_requests: 'A', operation_calendar: 'A', operation_slot_booking: 'R',
     logbook_planned_mission: 'A', logbook_flight: 'A', logbook_battery: 'A', logbook_event: 'A',
     safety_spi_kpi_definitions: 'A',
     emergency_contact_list: 'A',
@@ -174,7 +179,7 @@ export const DEFAULT_ROLE_FEATURE_ACCESS: Record<string, RoleFeatureMap> = {
   OM: {
     dashboard_analytics: 'R', dashboard_shi_kpi: 'R',
     planning_new_evaluation: 'A', planning_evaluation: 'A', planning_dashboard: 'A', planning_mission_templates: 'A',
-    operation_mission_table: 'A', operation_daily_board: 'R', operation_flight_requests: 'A', operation_calendar: 'A',
+    operation_mission_table: 'A', operation_daily_board: 'R', operation_flight_requests: 'A', operation_calendar: 'A', operation_slot_booking: 'R',
     logbook_planned_mission: 'A', logbook_flight: 'A', logbook_battery: 'A', logbook_event: 'A',
     emergency_contact_list: 'A',
     control_center_settings: 'A', control_center_recent_flights: 'A',
@@ -190,7 +195,7 @@ export const DEFAULT_ROLE_FEATURE_ACCESS: Record<string, RoleFeatureMap> = {
   },
   MM: {
     dashboard_analytics: 'R', dashboard_shi_kpi: 'R',
-    operation_mission_table: 'R', operation_calendar: 'R',
+    operation_mission_table: 'R', operation_calendar: 'R', operation_slot_booking: 'R',
     logbook_planned_mission: 'R', logbook_flight: 'R', logbook_battery: 'R', logbook_event: 'R',
     drone_atc: 'R',
     notifications: 'A',
@@ -201,7 +206,7 @@ export const DEFAULT_ROLE_FEATURE_ACCESS: Record<string, RoleFeatureMap> = {
   },
   TM: {
     dashboard_analytics: 'R', dashboard_shi_kpi: 'R',
-    operation_mission_table: 'R',
+    operation_mission_table: 'R', operation_slot_booking: 'R',
     logbook_planned_mission: 'R', logbook_flight: 'R', logbook_battery: 'R', logbook_event: 'R',
     drone_atc: 'R',
     training_courses: 'A', training_calendar: 'A',
@@ -213,7 +218,7 @@ export const DEFAULT_ROLE_FEATURE_ACCESS: Record<string, RoleFeatureMap> = {
   CMM: {
     dashboard_analytics: 'R', dashboard_shi_kpi: 'R',
     planning_new_evaluation: 'R', planning_evaluation: 'R', planning_dashboard: 'R', planning_mission_templates: 'R',
-    operation_mission_table: 'R', operation_calendar: 'R',
+    operation_mission_table: 'R', operation_calendar: 'R', operation_slot_booking: 'R',
     logbook_planned_mission: 'R', logbook_flight: 'R', logbook_battery: 'R', logbook_event: 'R',
     compliance_general_audit_plan: 'A', compliance_safety_target_review: 'A', compliance_requirements_evidence: 'A', compliance_calendar: 'A',
     drone_atc: 'R',
@@ -226,7 +231,7 @@ export const DEFAULT_ROLE_FEATURE_ACCESS: Record<string, RoleFeatureMap> = {
   },
   DC: {
     dashboard_analytics: 'R', dashboard_shi_kpi: 'R',
-    operation_mission_table: 'R',
+    operation_mission_table: 'R', operation_slot_booking: 'R',
     logbook_planned_mission: 'R', logbook_flight: 'R', logbook_battery: 'R', logbook_event: 'R',
     drone_atc: 'R',
     notifications: 'A',
@@ -244,12 +249,37 @@ export const DEFAULT_ROLE_FEATURE_ACCESS: Record<string, RoleFeatureMap> = {
   PIC: {
     dashboard_analytics: 'R',
     planning_evaluation: 'A', planning_dashboard: 'A', planning_mission_templates: 'A',
-    operation_mission_table: 'A', operation_daily_board: 'A', operation_flight_requests: 'A', operation_calendar: 'R',
+    operation_mission_table: 'A', operation_daily_board: 'A', operation_flight_requests: 'A', operation_calendar: 'R', operation_slot_booking: 'A',
     logbook_planned_mission: 'A', logbook_flight: 'R', logbook_battery: 'R', logbook_event: 'A',
     control_center_recent_flights: 'A',
     drone_atc: 'R',
     notifications: 'A',
     systems_maintenance_dashboard: 'R', systems_maintenance_tickets: 'A',
+    settings_security_api_keys: 'A',
+  },
+  // RM and SLA mirror the access they had through the legacy view_* grants before joining the matrix.
+  RM: {
+    operation_mission_table: 'A', operation_daily_board: 'A', operation_flight_requests: 'A', operation_calendar: 'A',
+    operation_slot_booking: 'R',
+    logbook_planned_mission: 'A', logbook_flight: 'A', logbook_battery: 'A', logbook_event: 'A',
+    emergency_contact_list: 'R',
+    drone_atc: 'R',
+    notifications: 'A',
+    audit_logs: 'R',
+    org_chart: 'R', org_procedures: 'R', org_checklist: 'R', org_assignments: 'R', org_communication: 'R',
+    mission_type: 'R', mission_category: 'R', mission_status: 'R', mission_result: 'R',
+    systems_manage: 'R', systems_map: 'R', systems_maintenance_dashboard: 'A', systems_maintenance_tickets: 'A',
+    settings_security_api_keys: 'A',
+  },
+  SLA: {
+    dashboard_analytics: 'R', dashboard_shi_kpi: 'R',
+    emergency_contact_list: 'R',
+    control_center_settings: 'R', control_center_recent_flights: 'R',
+    notifications: 'A',
+    audit_logs: 'R',
+    org_chart: 'R', org_procedures: 'R', org_checklist: 'R', org_assignments: 'R', org_communication: 'R',
+    mission_type: 'R', mission_category: 'R', mission_status: 'R', mission_result: 'R',
+    systems_manage: 'R', systems_map: 'R', systems_maintenance_dashboard: 'R', systems_maintenance_tickets: 'R',
     settings_security_api_keys: 'A',
   },
 };

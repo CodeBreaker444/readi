@@ -192,7 +192,7 @@ export function ImportLogFileStep({
                                     </div>
                                 ) : !flightsFetched ? (
                                     <div className="border border-dashed border-slate-300 dark:border-slate-700 rounded-lg h-96 flex flex-col items-center justify-center gap-2 text-center px-6">
-                                        <FileUp className="h-6 w-6 text-slate-400 dark:text-slate-600" />
+                                        <FileUp className="h-6 w-6 text-slate-400 dark:text-slate-400" />
                                         <p className="text-sm text-slate-500 dark:text-slate-400">
                                             {t(ns + '.info.clickToFetchFlights')}
                                         </p>
@@ -306,7 +306,7 @@ export function ImportLogFileStep({
                                 htmlFor="log-file-input"
                                 className="cursor-pointer flex flex-col items-center gap-2"
                             >
-                                <FileUp className="h-8 w-8 text-slate-400 dark:text-slate-600" />
+                                <FileUp className="h-8 w-8 text-slate-400 dark:text-slate-400" />
                                 <span className="text-sm text-slate-600 dark:text-slate-400">
                                     {logFile ? logFile.name : t(ns + '.placeholders.selectFlightLog')}
                                 </span>

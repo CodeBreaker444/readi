@@ -39,7 +39,7 @@ interface FormState {
   clientId: string;
 }
 
-const inputCls = 'border-slate-200 bg-white text-slate-800 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200';
+const inputCls = 'border-slate-200 bg-white text-slate-800 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200';
 const hintCls = 'text-xs text-slate-500 dark:text-slate-400';
 
 export function EventTypeSettings({ open, onOpenChange, isDark = false }: Props) {
@@ -109,7 +109,7 @@ export function EventTypeSettings({ open, onOpenChange, isDark = false }: Props)
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-xlborder-slate-200 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+      <DialogContent className="sm:max-w-xlborder-slate-200 bg-white text-slate-900 dark:border-slate-800 dark:bg-[#0c0f1a] dark:text-slate-100">
         <DialogHeader>
           <DialogTitle>{n('title')}</DialogTitle>
           <DialogDescription>{n('description')}</DialogDescription>
@@ -142,7 +142,7 @@ export function EventTypeSettings({ open, onOpenChange, isDark = false }: Props)
               />
               <p className={hintCls}>{n('clientHint')}</p>
             </div>
-            <div className="flex justify-end gap-2 border-t border-slate-200 pt-3 dark:border-slate-700">
+            <div className="flex justify-end gap-2 border-t border-slate-200 pt-3 dark:border-slate-800">
               <Button variant="outline" disabled={saving} onClick={() => setForm(null)}>
                 {n('cancel')}
               </Button>
@@ -170,7 +170,7 @@ export function EventTypeSettings({ open, onOpenChange, isDark = false }: Props)
               {loading && types.length === 0 ? (
                 <ul className="space-y-1.5">
                   {[0, 1, 2, 3].map((i) => (
-                    <li key={i} className="rounded-lg border border-slate-200 p-2 dark:border-slate-700">
+                    <li key={i} className="rounded-lg border border-slate-200 p-2 dark:border-slate-800">
                       <Skeleton className="h-4 w-1/2" />
                     </li>
                   ))}
@@ -180,7 +180,7 @@ export function EventTypeSettings({ open, onOpenChange, isDark = false }: Props)
               ) : (
                 <ul className="space-y-1.5">
                   {paged.map((x) => (
-                    <li key={x.event_type_id} className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 p-2 dark:border-slate-700">
+                    <li key={x.event_type_id} className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 p-2 dark:border-slate-800">
                       <div className="min-w-0 flex-1 text-left">
                         <p className="truncate text-sm font-medium">{x.type_name}</p>
                         <p className={hintCls}>
@@ -205,7 +205,7 @@ export function EventTypeSettings({ open, onOpenChange, isDark = false }: Props)
         )}
 
         <AlertDialog open={!!deleteTarget} onOpenChange={(v) => !v && !deleting && setDeleteTarget(null)}>
-          <AlertDialogContent className="border-slate-200 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+          <AlertDialogContent className="border-slate-200 bg-white text-slate-900 dark:border-slate-800 dark:bg-[#0c0f1a] dark:text-slate-100">
             <AlertDialogHeader>
               <AlertDialogTitle>{n('deleteTitle')}</AlertDialogTitle>
               <AlertDialogDescription className="text-slate-500 dark:text-slate-400">
@@ -214,7 +214,7 @@ export function EventTypeSettings({ open, onOpenChange, isDark = false }: Props)
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel disabled={deleting} className="border-slate-200 bg-white text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+              <AlertDialogCancel disabled={deleting} className="border-slate-200 bg-white text-slate-800 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200">
                 {n('cancel')}
               </AlertDialogCancel>
               <AlertDialogAction

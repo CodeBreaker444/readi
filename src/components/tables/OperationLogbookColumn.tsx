@@ -100,10 +100,10 @@ export const operationLogbookColumns: ColumnDef<OperationLogbookItem>[] = [
     ),
     cell: ({ row }) => (
       <div className="flex flex-col gap-0.5">
-        <span className="text-xs font-medium text-slate-800 dark:text-white">
+        <span className="text-xs font-medium text-slate-800 dark:text-slate-100">
           {row.original.date_start}
         </span>
-        <span className="text-[11px] text-slate-400 dark:text-white">
+        <span className="text-[11px] text-slate-400 dark:text-slate-100">
           {row.original.time_start}
         </span>
       </div>
@@ -119,10 +119,10 @@ export const operationLogbookColumns: ColumnDef<OperationLogbookItem>[] = [
     header: "End",
     cell: ({ row }) => (
       <div className="flex flex-col gap-0.5">
-        <span className="text-xs font-medium text-slate-800 dark:text-white">
+        <span className="text-xs font-medium text-slate-800 dark:text-slate-100">
           {row.original.date_end}
         </span>
-        <span className="text-[11px] text-slate-400 dark:text-white">
+        <span className="text-[11px] text-slate-400 dark:text-slate-100">
           {row.original.time_end}
         </span>
       </div>
@@ -169,7 +169,7 @@ export const operationLogbookColumns: ColumnDef<OperationLogbookItem>[] = [
           {val}
         </Badge>
       ) : (
-        <span className="text-slate-300 dark:text-slate-600">—</span>
+        <span className="text-slate-300 dark:text-slate-400">—</span>
       );
     },
     size: 120,
@@ -187,7 +187,7 @@ export const operationLogbookColumns: ColumnDef<OperationLogbookItem>[] = [
           {val}
         </Badge>
       ) : (
-        <span className="text-slate-300 dark:text-slate-600">—</span>
+        <span className="text-slate-300 dark:text-slate-400">—</span>
       );
     },
     size: 120,
@@ -207,7 +207,7 @@ export const operationLogbookColumns: ColumnDef<OperationLogbookItem>[] = [
       const val = (row.getValue("mission_status_desc") as string) || "";
       const color =
         statusColors[val.toUpperCase()] ??
-        "bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-700/50 dark:text-white dark:border-slate-600";
+        "bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-700/50 dark:text-slate-100 dark:border-slate-600";
       return (
         <Badge variant="outline" className={`text-[10px] border ${color}`}>
           {val || "—"}
@@ -223,13 +223,13 @@ export const operationLogbookColumns: ColumnDef<OperationLogbookItem>[] = [
   //     const val = (row.getValue("mission_result_desc") as string) || "";
   //     const color =
   //       resultColors[val.toUpperCase()] ??
-  //       "bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-700/50 dark:text-white dark:border-slate-600";
+  //       "bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-700/50 dark:text-slate-100 dark:border-slate-600";
   //     return val ? (
   //       <Badge variant="outline" className={`text-[10px] border ${color}`}>
   //         {val}
   //       </Badge>
   //     ) : (
-  //       <span className="text-slate-300 dark:text-slate-600">—</span>
+  //       <span className="text-slate-300 dark:text-slate-400">—</span>
   //     );
   //   },
   //   size: 100,
@@ -246,13 +246,13 @@ export const operationLogbookColumns: ColumnDef<OperationLogbookItem>[] = [
             {code}
           </span>
           {desc && (
-            <span className="text-[10px] text-slate-400 dark:text-white truncate max-w-[130px]">
+            <span className="text-[10px] text-slate-400 dark:text-slate-100 truncate max-w-[130px]">
               {desc}
             </span>
           )}
         </div>
       ) : (
-        <span className="text-slate-300 dark:text-slate-600">-</span>
+        <span className="text-slate-300 dark:text-slate-400">-</span>
       );
     },
     size: 150,
@@ -288,7 +288,7 @@ export const operationLogbookColumns: ColumnDef<OperationLogbookItem>[] = [
           {sn}
         </span>
       ) : (
-        <span className="text-slate-300 dark:text-slate-600">—</span>
+        <span className="text-slate-300 dark:text-slate-400">—</span>
       );
     },
     size: 140,
@@ -303,7 +303,7 @@ export const operationLogbookColumns: ColumnDef<OperationLogbookItem>[] = [
           {notes}
         </span>
       ) : (
-        <span className="text-slate-300 dark:text-slate-600">—</span>
+        <span className="text-slate-300 dark:text-slate-400">—</span>
       );
     },
     size: 180,

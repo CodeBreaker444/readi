@@ -23,12 +23,12 @@ export default function MapFilters({ filters, clients, onChange }: MapFiltersPro
 
   const labelCls = `text-xs font-medium ${isDark ? "text-slate-400" : "text-gray-500"}`;
   const inputCls = `h-8 text-sm ${isDark
-    ? "bg-slate-700 border-slate-600 text-slate-200 placeholder:text-slate-500"
+    ? "bg-white/[0.06] border-white/[0.08] text-slate-200 placeholder:text-slate-400"
     : "bg-gray-50 border-gray-200 text-gray-900 placeholder:text-gray-400"}`;
   const selectTriggerCls = `h-8 text-sm ${isDark
-    ? "bg-slate-700 border-slate-600 text-slate-200"
+    ? "bg-white/[0.06] border-white/[0.08] text-slate-200"
     : "bg-gray-50 border-gray-200 text-gray-700"}`;
-  const selectContentCls = isDark ? "bg-slate-800 border-slate-700 text-slate-200" : "";
+  const selectContentCls = isDark ? "bg-[#0f1320] border-white/[0.08] text-slate-200" : "";
   const checkLabelCls = `text-sm font-normal cursor-pointer ${isDark ? "text-slate-400" : "text-gray-600"}`;
 
   return (

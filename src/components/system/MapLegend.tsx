@@ -14,7 +14,7 @@ const { t } = useTranslation();
     { color: "#616161", label: t('systems.map.legend.decommissioned') },
   ];
   const textCls = isDark ? "text-slate-400" : "text-gray-600";
-  const dividerCls = isDark ? "text-slate-700" : "text-gray-300";
+  const dividerCls = isDark ? "text-slate-400" : "text-gray-300";
 
   return (
     <div className={`flex flex-wrap gap-x-6 gap-y-2 text-xs items-center ${textCls}`}>

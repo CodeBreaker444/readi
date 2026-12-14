@@ -13,6 +13,7 @@ import type {
   SlotGroup,
   SlotMe,
   PilotFlight,
+  RangeMode,
   SlotSystem,
   SlotWeather,
 } from '@/config/types/slot-booking';
@@ -30,6 +31,7 @@ import {
   slotLabel,
   timeBlocks,
   groupDates,
+  isGroupCompleted,
   weekdayOf,
   approvalDaysLabel,
   normalizeTimeZone,
@@ -1273,7 +1275,7 @@ export async function sendApprovalDayReminders(now = new Date()): Promise<number
   if (!pending.length) return 0;
   const groups = await prisma.slot_group.findMany({
     where: { slot_group_id: { in: pending.map((p) => p.fk_slot_group_id) }, approval_days: { isEmpty: false } },
-    select: { slot_group_id: true, fk_owner_id: true, name: true, approval_days: true, timezone: true },
+    select: { slot_group_id: true, fk_owner_id: true, name: true, approval_days: true, timezone: true, start_date: true, range_mode: true },
   });
 
   const byOwner = new Map<number, Array<{ name: string; count: number }>>();
@@ -1281,6 +1283,8 @@ export async function sendApprovalDayReminders(now = new Date()): Promise<number
     const zone = groupZone(g);
     const wall = new Date(wallClockNow(zone, now));
     const localDate = wall.toISOString().slice(0, 10);
+    // Completed groups (last date already passed) are no longer active: no approval reminder for them.
+    if (isGroupCompleted({ startDate: dateStr(g.start_date), rangeMode: g.range_mode as RangeMode, timezone: zone }, now)) continue;
     if (!g.approval_days.includes(weekdayOf(localDate)) || wall.getUTCHours() < APPROVAL_REMINDER_HOUR) continue;
 
     const claimed = await prisma.slot_group.updateMany({

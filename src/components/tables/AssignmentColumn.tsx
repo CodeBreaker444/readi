@@ -1,6 +1,5 @@
 import { FeatureGate } from '@/components/permissions/FeatureGate';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { formatDateInTz } from '@/lib/utils';
 import { ColumnDef } from '@tanstack/react-table';
 import { TFunction } from 'i18next';
@@ -15,27 +14,16 @@ export const getAssignmentColumns = (
   timezone?: string,
 ): ColumnDef<any>[] => [
   {
-    id: 'index',
-    header: '#',
-    cell: ({ row }) => (
-      <span className="font-mono text-xs text-slate-400 dark:text-slate-500">
-        {String(row.index + 1).padStart(3, '0')}
-      </span>
-    ),
-    size: 50,
-  },
-  {
     accessorKey: 'assignment_code',
     header: ({ column }) => (
-      <Button
-        variant="ghost"
-        size="sm"
-        className="-ml-3 h-8 text-black hover:text-slate-800 dark:text-slate-200"
+      <button
+        type="button"
+        className="cursor-pointer inline-flex items-center uppercase tracking-wider font-semibold hover:opacity-80"
         onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
       >
         {t('organization.common.code')}
-        <ArrowUpDown className="ml-1.5 h-3 w-3" />
-      </Button>
+        <ArrowUpDown className="ml-1 h-3 w-3" />
+      </button>
     ),
     cell: ({ row }) => (
       <span className="font-mono text-[11px] font-semibold text-violet-600 dark:text-violet-400">
@@ -88,21 +76,20 @@ export const getAssignmentColumns = (
   {
     accessorKey: 'updated_at',
     header: ({ column }) => (
-      <Button
-        variant="ghost"
-        size="sm"
-        className="-ml-3 h-8 text-black hover:text-slate-800 dark:text-slate-200"
+      <button
+        type="button"
+        className="cursor-pointer inline-flex items-center uppercase tracking-wider font-semibold hover:opacity-80"
         onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
       >
         {t('organization.common.status') === 'Status' ? 'Last Updated' : 'Ultimo aggiornamento'}
-        <ArrowUpDown className="ml-1.5 h-3 w-3" />
-      </Button>
+        <ArrowUpDown className="ml-1 h-3 w-3" />
+      </button>
     ),
     cell: ({ row }) => (
       <span className="text-xs text-slate-600 dark:text-slate-300">
         {row.original.updated_at
           ? formatDateInTz(row.original.updated_at, timezone)
-          : <span className="text-slate-300 dark:text-slate-600">—</span>
+          : <span className="text-slate-300 dark:text-slate-400">—</span>
         }
       </span>
     ),

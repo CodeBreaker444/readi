@@ -33,7 +33,7 @@ export default function NotificationFilters({
         onChange={(e) => handleChange('status', e.target.value)}
         className={`w-full px-3 py-2 rounded-lg border focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
           isDark
-            ? 'bg-slate-900 border-slate-600 text-white'
+            ? 'bg-slate-900 border-slate-600 text-slate-100'
             : 'bg-white border-gray-300 text-gray-900'
         }`}
       >
@@ -51,7 +51,7 @@ export default function NotificationFilters({
         onChange={(e) => handleChange('procedure', e.target.value)}
         className={`w-full px-3 py-2 rounded-lg border focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
           isDark
-            ? 'bg-slate-900 border-slate-600 text-white placeholder-gray-400'
+            ? 'bg-slate-900 border-slate-600 text-slate-100 placeholder-gray-400'
             : 'bg-white border-gray-300 text-gray-900'
         }`}
       />
@@ -64,7 +64,7 @@ export default function NotificationFilters({
         onChange={(e) => handleChange('dateFrom', e.target.value)}
         className={`w-full px-3 py-2 rounded-lg border focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
           isDark
-            ? 'bg-slate-900 border-slate-600 text-white'
+            ? 'bg-slate-900 border-slate-600 text-slate-100'
             : 'bg-white border-gray-300 text-gray-900'
         }`}
       />
@@ -77,7 +77,7 @@ export default function NotificationFilters({
         onChange={(e) => handleChange('dateTo', e.target.value)}
         className={`w-full px-3 py-2 rounded-lg border focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
           isDark
-            ? 'bg-slate-900 border-slate-600 text-white'
+            ? 'bg-slate-900 border-slate-600 text-slate-100'
             : 'bg-white border-gray-300 text-gray-900'
         }`}
       />
@@ -91,7 +91,7 @@ export default function NotificationFilters({
         onChange={(e) => handleChange('search', e.target.value)}
         className={`w-full px-3 py-2 rounded-lg border focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
           isDark
-            ? 'bg-slate-900 border-slate-600 text-white placeholder-gray-400'
+            ? 'bg-slate-900 border-slate-600 text-slate-100 placeholder-gray-400'
             : 'bg-white border-gray-300 text-gray-900'
         }`}
       />

@@ -77,14 +77,14 @@ export default function EditNodeModal({
 
   const inputCls = `w-full text-sm ${
     isDark
-      ? "bg-slate-800 border-slate-700 text-slate-100 placeholder:text-slate-500"
+      ? "bg-slate-950 border-slate-700 text-slate-100 placeholder:text-slate-400"
       : "bg-white border-slate-200 text-slate-900 placeholder:text-slate-400"
   }`;
 
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
       <DialogContent
-        className={`sm:max-w-md ${isDark ? "bg-slate-900 border-slate-700 text-slate-100" : "bg-white text-slate-900"}`}
+        className={`sm:max-w-md ${isDark ? "bg-[#0c0f1a] border-slate-800 text-slate-100" : "bg-white text-slate-900"}`}
       >
         <DialogHeader>
           <DialogTitle className={isDark ? "text-slate-100" : "text-slate-900"}>
@@ -118,7 +118,7 @@ export default function EditNodeModal({
               <SelectTrigger className={inputCls}>
                 <SelectValue placeholder={t('organization.chart.edit.selectParent')} />
               </SelectTrigger>
-              <SelectContent className={isDark ? "bg-slate-800 border-slate-700 text-slate-100" : ""}>
+              <SelectContent className={isDark ? "bg-[#0c0f1a] border-slate-800 text-slate-100" : ""}>
                 <SelectItem value={COMPANY_ROOT_VALUE}>
                   {t('organization.chart.edit.companyRoot')}
                 </SelectItem>
@@ -137,7 +137,7 @@ export default function EditNodeModal({
             variant="outline"
             onClick={onClose}
             disabled={saving}
-            className={isDark ? "border-slate-700 text-slate-300 hover:bg-slate-800" : ""}
+            className={isDark ? "border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700" : ""}
           >
             {t('organization.common.cancel')}
           </Button>

@@ -163,20 +163,20 @@ export function FilesDownloadModal({
             <DialogContent
                 className={cn(
                     'max-w-lg w-full h-[600px] flex flex-col',
-                    isDark ? 'bg-slate-800 border-slate-700' : '',
+                    isDark ? 'bg-[#0f1320] border-white/[0.08]' : '',
                 )}
             >
                 <DialogHeader
                     className={cn(
                         'border-b pb-3',
-                        isDark ? 'border-slate-700/60' : 'border-gray-100',
+                        isDark ? 'border-white/[0.08]' : 'border-gray-100',
                     )}
                 >
                     <div className="flex items-center gap-2">
                         <div
                             className={cn(
                                 'flex items-center justify-center w-7 h-7 rounded-md',
-                                isDark ? 'bg-slate-700' : 'bg-slate-100',
+                                isDark ? 'bg-white/[0.06]' : 'bg-slate-100',
                             )}
                         >
                             <Download
@@ -190,7 +190,7 @@ export function FilesDownloadModal({
                             <DialogTitle
                                 className={cn(
                                     'text-sm font-semibold',
-                                    isDark ? 'text-white' : '',
+                                    isDark ? 'text-slate-100' : '',
                                 )}
                             >
                                 {t('systems.maintenanceLogbook.actions.downloadFiles')} — {toolCode}
@@ -220,14 +220,14 @@ export function FilesDownloadModal({
                                     className={cn(
                                         'flex items-center gap-3 rounded-lg px-3 py-2.5 group transition-colors',
                                         isDark
-                                            ? 'bg-slate-700/50 hover:bg-slate-700'
+                                            ? 'bg-white/[0.06] hover:bg-white/[0.06]'
                                             : 'bg-slate-50 hover:bg-slate-100 border border-slate-200',
                                     )}
                                 >
                                     <div
                                         className={cn(
                                             'flex items-center justify-center w-8 h-8 rounded-md flex-shrink-0',
-                                            isDark ? 'bg-slate-600' : 'bg-white border border-slate-200',
+                                            isDark ? 'bg-white/[0.10]' : 'bg-white border border-slate-200',
                                         )}
                                     >
                                         {getFileIcon(file.filename)}
@@ -251,7 +251,7 @@ export function FilesDownloadModal({
                                             <span className={cn('text-[10px]', isDark ? 'text-slate-500' : 'text-slate-400')}>
                                                 {formatBytes(file.filesize)}
                                             </span>
-                                            <span className={cn('text-[10px]', isDark ? 'text-slate-600' : 'text-slate-300')}>•</span>
+                                            <span className={cn('text-[10px]', isDark ? 'text-slate-400' : 'text-slate-300')}>•</span>
                                             <span className={cn('text-[10px]', isDark ? 'text-slate-500' : 'text-slate-400')}>
                                                 {formatDate(file.uploaded_at)}
                                             </span>
@@ -265,7 +265,7 @@ export function FilesDownloadModal({
                                         variant="outline"
                                         className={cn(
                                             'h-7 px-2.5 text-xs gap-1.5 flex-shrink-0',
-                                            isDark ? 'border-slate-600 text-slate-300 hover:bg-slate-600 hover:text-white' : 'border-slate-200 text-slate-600 hover:bg-violet-50 hover:border-violet-300 hover:text-violet-700',
+                                            isDark ? 'border-white/[0.08] text-slate-300 hover:bg-white/[0.10] hover:text-slate-100' : 'border-slate-200 text-slate-600 hover:bg-violet-50 hover:border-violet-300 hover:text-violet-700',
                                             (!file.download_url || file.download_url === '#') && 'opacity-40 pointer-events-none',
                                         )}
                                         onClick={() => handleDownload(file)}
@@ -290,7 +290,7 @@ export function FilesDownloadModal({
                                     {t('systems.files.loadingDocs')}
                                 </div>
                             ) : componentDocs.length === 0 ? (
-                                <div className={cn('text-xs text-center py-4', isDark ? 'text-slate-600' : 'text-slate-400')}>
+                                <div className={cn('text-xs text-center py-4', isDark ? 'text-slate-400' : 'text-slate-400')}>
                                     {t('systems.files.noComponentDocs')}
                                 </div>
                             ) : (
@@ -299,10 +299,10 @@ export function FilesDownloadModal({
                                         key={doc.document_id}
                                         className={cn(
                                             'flex items-center gap-3 rounded-lg px-3 py-2.5 group transition-colors',
-                                            isDark ? 'bg-slate-700/50 hover:bg-slate-700' : 'bg-slate-50 hover:bg-slate-100 border border-slate-200',
+                                            isDark ? 'bg-white/[0.06] hover:bg-white/[0.06]' : 'bg-slate-50 hover:bg-slate-100 border border-slate-200',
                                         )}
                                     >
-                                        <div className={cn('flex items-center justify-center w-8 h-8 rounded-md flex-shrink-0', isDark ? 'bg-slate-600' : 'bg-white border border-slate-200')}>
+                                        <div className={cn('flex items-center justify-center w-8 h-8 rounded-md flex-shrink-0', isDark ? 'bg-white/[0.10]' : 'bg-white border border-slate-200')}>
                                             {getFileIcon(doc.file_name ?? '')}
                                         </div>
                                         <div className="flex-1 min-w-0">
@@ -322,7 +322,7 @@ export function FilesDownloadModal({
                                                         key={c.component_id}
                                                         className={cn(
                                                             'inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-medium border',
-                                                            isDark ? 'bg-slate-800 border-slate-600 text-slate-300' : 'bg-violet-50 border-violet-200 text-violet-700',
+                                                            isDark ? 'bg-[#0f1320] border-white/[0.08] text-slate-300' : 'bg-violet-50 border-violet-200 text-violet-700',
                                                         )}
                                                     >
                                                         {c.component_code || c.component_name || `#${c.component_id}`}
@@ -338,7 +338,7 @@ export function FilesDownloadModal({
                                             variant="outline"
                                             className={cn(
                                                 'h-7 w-7 p-0 flex-shrink-0',
-                                                isDark ? 'border-slate-600 text-slate-300 hover:bg-slate-600 hover:text-white' : 'border-slate-200 text-slate-600 hover:bg-violet-50 hover:border-violet-300 hover:text-violet-700',
+                                                isDark ? 'border-white/[0.08] text-slate-300 hover:bg-white/[0.10] hover:text-slate-100' : 'border-slate-200 text-slate-600 hover:bg-violet-50 hover:border-violet-300 hover:text-violet-700',
                                                 !doc.rev_id && 'opacity-40 pointer-events-none',
                                             )}
                                             title={t('repository.actions.view')}
@@ -352,7 +352,7 @@ export function FilesDownloadModal({
                                             variant="outline"
                                             className={cn(
                                                 'h-7 w-7 p-0 flex-shrink-0',
-                                                isDark ? 'border-slate-600 text-slate-300 hover:bg-slate-600 hover:text-white' : 'border-slate-200 text-slate-600 hover:bg-violet-50 hover:border-violet-300 hover:text-violet-700',
+                                                isDark ? 'border-white/[0.08] text-slate-300 hover:bg-white/[0.10] hover:text-slate-100' : 'border-slate-200 text-slate-600 hover:bg-violet-50 hover:border-violet-300 hover:text-violet-700',
                                                 !doc.rev_id && 'opacity-40 pointer-events-none',
                                             )}
                                             title={t('repository.actions.download')}
@@ -375,12 +375,12 @@ export function FilesDownloadModal({
                     )}
                 </div>
 
-                <div className={cn('flex justify-end pt-3 border-t', isDark ? 'border-slate-700/60' : 'border-gray-100')}>
+                <div className={cn('flex justify-end pt-3 border-t', isDark ? 'border-white/[0.08]' : 'border-gray-100')}>
                     <Button
                         variant="outline"
                         size="sm"
                         onClick={onClose}
-                        className={isDark ? 'border-slate-600 text-slate-300 hover:bg-slate-700' : ''}
+                        className={isDark ? 'border-white/[0.08] text-slate-300 hover:bg-white/[0.06]' : ''}
                     >
                         {t('systems.maintenanceLogbook.modals.eventHistory.close')}
                     </Button>

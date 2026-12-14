@@ -207,7 +207,7 @@ export function ImportMissionDataStep({
                             onClick={refreshMissionId}
                             disabled={generatingId}
                             title={t('operations.newOperation.scheduler.regenerateId')}
-                            className="shrink-0 p-2 cursor-pointer rounded-md border transition-colors bg-white border-slate-300 text-slate-500 hover:bg-slate-50"
+                            className="shrink-0 p-2 cursor-pointer rounded-md border transition-colors bg-white border-slate-300 text-slate-500 hover:bg-slate-50 dark:bg-slate-900 dark:border-slate-600 dark:text-slate-400 dark:hover:bg-slate-800"
                         >
                             <RefreshCw className={cn('h-4 w-4', generatingId && 'animate-spin')} />
                         </button>

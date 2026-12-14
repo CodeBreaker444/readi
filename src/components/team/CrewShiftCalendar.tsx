@@ -58,7 +58,7 @@ export function CrewShiftCalendar() {
           <div className="flex items-center gap-3">
             <div className="w-1 h-6 rounded-full bg-violet-600" />
             <div>
-              <h1 className={`font-semibold text-base tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
+              <h1 className={`font-semibold text-base tracking-tight ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
                 Crew Shift Calendar
               </h1>
               <p className={`text-xs ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
@@ -76,7 +76,7 @@ export function CrewShiftCalendar() {
                 size="sm"
                 onClick={() => setAddModalOpen(true)}
                 className={`h-8 gap-1.5 text-xs font-semibold shadow-sm ${isDark
-                  ? 'bg-white hover:bg-white/90 text-black'
+                  ? 'bg-violet-600 hover:bg-violet-500 text-white'
                   : 'bg-violet-600 hover:bg-violet-700 text-white'
                 }`}
               >

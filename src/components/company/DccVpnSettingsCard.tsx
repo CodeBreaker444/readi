@@ -99,7 +99,7 @@ export default function DccVpnSettingsCard({ ownerId, isDark, cardClass }: Props
     };
 
     const muted = isDark ? 'text-slate-500' : 'text-slate-400';
-    const strong = isDark ? 'text-white' : 'text-slate-900';
+    const strong = isDark ? 'text-slate-100' : 'text-slate-900';
 
     return (
         <div className={`${cardClass} p-6 space-y-5`}>
@@ -155,13 +155,13 @@ export default function DccVpnSettingsCard({ ownerId, isDark, cardClass }: Props
                                     spellCheck={false}
                                     onChange={(e) => { setProxyKey(e.target.value); setError(''); }}
                                     placeholder={settings.has_key ? `••••${settings.key_last4 ?? ''} (leave blank to keep the current key)` : 'Paste the X-Proxy-Key value'}
-                                    className="h-9 text-sm pr-9 font-mono"
+                                    className="h-9 text-sm pr-9 font-mono dark:bg-white/[0.06] dark:border-white/[0.08] dark:text-slate-200"
                                 />
                                 <button
                                     type="button"
                                     onClick={() => setShowKey((v) => !v)}
                                     aria-label={showKey ? 'Hide key' : 'Show key'}
-                                    className={`absolute right-2.5 top-1/2 -translate-y-1/2 ${isDark ? 'text-slate-400 hover:text-white' : 'text-slate-400 hover:text-slate-700'}`}
+                                    className={`absolute right-2.5 top-1/2 -translate-y-1/2 ${isDark ? 'text-slate-400 hover:text-slate-100' : 'text-slate-400 hover:text-slate-700'}`}
                                 >
                                     {showKey ? <EyeOff size={14} /> : <Eye size={14} />}
                                 </button>

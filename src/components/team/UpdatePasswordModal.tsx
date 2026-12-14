@@ -59,13 +59,13 @@ export function UpdatePasswordModal({ isOpen, onClose, onSubmit, targetLabel, is
   };
 
   const labelClass = `text-xs font-medium pb-1.5 block ${isDark ? 'text-slate-400' : 'text-slate-600'}`;
-  const inputClass = `h-9 text-sm pr-9 ${isDark ? 'bg-slate-900 border-slate-700 text-slate-200 placeholder:text-slate-600' : ''}`;
+  const inputClass = `h-9 text-sm pr-9 ${isDark ? 'bg-[#0a0e1a] border-white/[0.08] text-slate-200 placeholder:text-slate-400' : ''}`;
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => { if (!open) handleClose(); }}>
-      <DialogContent className={`max-w-md ${isDark ? 'bg-slate-800 border-slate-700 text-white' : ''}`}>
+      <DialogContent className={`max-w-md ${isDark ? 'bg-[#0f1320] border-white/[0.08] text-slate-100' : ''}`}>
         <DialogHeader>
-          <DialogTitle className={`text-base font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+          <DialogTitle className={`text-base font-bold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
             {t('team.updatePasswordModal.title')}
           </DialogTitle>
           <p className={`text-xs ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
@@ -87,7 +87,7 @@ export function UpdatePasswordModal({ isOpen, onClose, onSubmit, targetLabel, is
                 className={inputClass}
               />
               <button type="button" onClick={() => setShowNewPw((v) => !v)}
-                className={`absolute right-2.5 top-1/2 -translate-y-1/2 ${isDark ? 'text-slate-400 hover:text-white' : 'text-slate-400 hover:text-slate-700'}`}>
+                className={`absolute right-2.5 top-1/2 -translate-y-1/2 ${isDark ? 'text-slate-400 hover:text-slate-100' : 'text-slate-400 hover:text-slate-700'}`}>
                 {showNewPw ? <EyeOff size={14} /> : <Eye size={14} />}
               </button>
             </div>
@@ -106,7 +106,7 @@ export function UpdatePasswordModal({ isOpen, onClose, onSubmit, targetLabel, is
                 className={inputClass}
               />
               <button type="button" onClick={() => setShowConfirmPw((v) => !v)}
-                className={`absolute right-2.5 top-1/2 -translate-y-1/2 ${isDark ? 'text-slate-400 hover:text-white' : 'text-slate-400 hover:text-slate-700'}`}>
+                className={`absolute right-2.5 top-1/2 -translate-y-1/2 ${isDark ? 'text-slate-400 hover:text-slate-100' : 'text-slate-400 hover:text-slate-700'}`}>
                 {showConfirmPw ? <EyeOff size={14} /> : <Eye size={14} />}
               </button>
             </div>
@@ -116,7 +116,7 @@ export function UpdatePasswordModal({ isOpen, onClose, onSubmit, targetLabel, is
 
           <div className="flex justify-end gap-2 pt-2">
             <Button type="button" variant="outline" size="sm" onClick={handleClose}
-              className={isDark ? 'border-slate-600 text-slate-300 hover:bg-slate-700' : ''}>
+              className={isDark ? 'border-white/[0.08] text-slate-300 hover:bg-white/[0.06]' : ''}>
               {t('common.cancel')}
             </Button>
             <Button

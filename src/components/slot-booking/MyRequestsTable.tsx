@@ -195,7 +195,7 @@ export function MyRequestsTable({
     initialState: { pagination: { pageIndex: 0, pageSize: PAGE_SIZE } },
   });
 
-  const fieldCls = 'h-8 text-xs bg-transparent border-white/[0.08]';
+  const fieldCls = 'h-8 text-xs bg-transparent';
 
   return (
     <div className="space-y-3">
@@ -203,7 +203,7 @@ export function MyRequestsTable({
       <div
         className={`rounded-xl border p-4 ${
           isDark
-            ? 'bg-[#0f1320] border-white/[0.06] shadow-[0_0_0_1px_rgba(255,255,255,0.02)]'
+            ? 'bg-[#0f1320] border-slate-800 shadow-[0_0_0_1px_rgba(255,255,255,0.02)]'
             : 'bg-white border-gray-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)]'
         }`}
       >
@@ -274,12 +274,12 @@ export function MyRequestsTable({
       <div
         className={`rounded-xl border overflow-hidden min-h-[calc(100vh-380px)] ${
           isDark
-            ? 'bg-[#0f1320] border-white/[0.06] shadow-[0_0_0_1px_rgba(255,255,255,0.02)]'
+            ? 'bg-[#0f1320] border-slate-800 shadow-[0_0_0_1px_rgba(255,255,255,0.02)]'
             : 'bg-white border-gray-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)]'
         }`}
       >
-        <div className={`px-5 py-4 border-b ${isDark ? 'border-white/[0.06]' : 'border-gray-100'}`}>
-          <h2 className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>{t('slotBooking.requestsTable.title')}</h2>
+        <div className={`px-5 py-4 border-b ${isDark ? 'border-slate-800' : 'border-gray-100'}`}>
+          <h2 className={`text-sm font-semibold ${isDark ? 'text-slate-100' : 'text-gray-900'}`}>{t('slotBooking.requestsTable.title')}</h2>
           <p className={`text-[11px] mt-0.5 ${muted(isDark)}`}>{t('slotBooking.requestsTable.subtitle')}</p>
         </div>
 
@@ -289,7 +289,7 @@ export function MyRequestsTable({
               {table.getHeaderGroups().map((headerGroup) => (
                 <TableRow
                   key={headerGroup.id}
-                  className={isDark ? 'border-white/[0.06] bg-white/[0.02]' : 'border-gray-100 bg-gray-50/50'}
+                  className={isDark ? 'border-slate-800 bg-white/[0.02]' : 'border-gray-100 bg-gray-50/50'}
                 >
                   {headerGroup.headers.map((header) => (
                     <TableHead key={header.id} className="text-[11px] font-bold uppercase tracking-wider">
@@ -310,7 +310,7 @@ export function MyRequestsTable({
                 table.getRowModel().rows.map((row) => (
                   <TableRow
                     key={row.id}
-                    className={`group ${isDark ? 'border-white/[0.06] hover:bg-white/[0.02]' : 'border-gray-50 hover:bg-gray-50/50'}`}
+                    className={`group ${isDark ? 'border-slate-800 hover:bg-white/[0.02]' : 'border-gray-50 hover:bg-gray-50/50'}`}
                   >
                     {row.getVisibleCells().map((cell) => (
                       <TableCell key={cell.id} className="py-5 text-xs whitespace-nowrap">

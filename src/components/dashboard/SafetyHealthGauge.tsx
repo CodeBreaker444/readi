@@ -57,13 +57,13 @@ const SafetyHealthGauge: React.FC<SafetyHealthGaugeProps> = ({ value, isDark = f
   }, [value]);
 
   return (
-    <div className={cn('rounded-xl border h-full flex flex-col', isDark ? 'bg-slate-800/80 border-slate-700/60' : 'bg-white border-gray-200')}>
+    <div className={cn('rounded-xl border h-full flex flex-col', isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200')}>
 
       {/* Header */}
-      <div className={cn('px-5 py-4 border-b flex items-start justify-between', isDark ? 'border-slate-700/60' : 'border-gray-100')}>
+      <div className={cn('px-5 py-4 border-b flex items-start justify-between', isDark ? 'border-slate-800' : 'border-gray-100')}>
         <div>
           <p className={cn('text-xs font-semibold uppercase tracking-widest mb-0.5', isDark ? 'text-slate-500' : 'text-gray-400')}>{t('shi.gauge.overallScore')}</p>
-          <h2 className={cn('text-sm font-semibold', isDark ? 'text-white' : 'text-gray-800')}>{t('shi.gauge.title')}</h2>
+          <h2 className={cn('text-sm font-semibold', isDark ? 'text-slate-100' : 'text-gray-800')}>{t('shi.gauge.title')}</h2>
         </div>
         <span className={cn('inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold', badgeCls)}>
           {label}
@@ -71,7 +71,7 @@ const SafetyHealthGauge: React.FC<SafetyHealthGaugeProps> = ({ value, isDark = f
       </div>
 
       {/* Score display */}
-      <div className={cn('grid grid-cols-2 divide-x border-b', isDark ? 'divide-slate-700/60 border-slate-700/60' : 'divide-gray-100 border-gray-100')}>
+      <div className={cn('grid grid-cols-2 divide-x border-b', isDark ? 'divide-slate-800 border-slate-800' : 'divide-gray-100 border-gray-100')}>
         <div className="px-5 py-4 flex flex-col gap-0.5">
           <span className={cn('text-[10px] font-semibold uppercase tracking-widest', isDark ? 'text-slate-500' : 'text-gray-400')}>{t('shi.gauge.scoreLabel')}</span>
           <span className={cn('text-3xl font-bold tabular-nums tracking-tight', ringCls)}>
@@ -90,7 +90,7 @@ const SafetyHealthGauge: React.FC<SafetyHealthGaugeProps> = ({ value, isDark = f
       </div>
 
       {/* Legend */}
-      <div className={cn('px-5 py-4 border-t space-y-2', isDark ? 'border-slate-700/60' : 'border-gray-100')}>
+      <div className={cn('px-5 py-4 border-t space-y-2', isDark ? 'border-slate-800' : 'border-gray-100')}>
         {[
           { color: 'bg-emerald-500', label: t('shi.gauge.legend.excellentLabel'),      range: t('shi.gauge.legend.excellentRange') },
           { color: 'bg-yellow-500',  label: t('shi.gauge.legend.marginalLabel'),       range: t('shi.gauge.legend.marginalRange') },

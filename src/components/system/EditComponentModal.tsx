@@ -481,49 +481,49 @@ export default function EditComponentModal({
     }
   };
 
-  const inputCls = isDark ? 'bg-slate-700 border-slate-600 text-slate-200' : '';
-  const selectTriggerCls = isDark ? 'bg-slate-700 border-slate-600 text-slate-200' : '';
-  const selectContentCls = isDark ? 'bg-slate-800 border-slate-700 text-slate-200' : '';
+  const inputCls = isDark ? 'bg-white/[0.06] border-white/[0.08] text-slate-200' : '';
+  const selectTriggerCls = isDark ? 'bg-white/[0.06] border-white/[0.08] text-slate-200' : '';
+  const selectContentCls = isDark ? 'bg-[#0f1320] border-white/[0.08] text-slate-200' : '';
   const labelCls = `pb-2 text-xs font-medium ${isDark ? 'text-slate-400' : 'text-gray-600'}`;
   const sectionLabelCls = `text-sm font-medium mb-2 ${isDark ? 'text-slate-400' : 'text-muted-foreground'}`;
 
   return (
     <>
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className={`max-w-225! w-[90vw] h-[90vh] overflow-y-auto ${isDark ? 'bg-slate-800 border-slate-700' : ''}`}>
-        <DialogHeader className={`border-b pb-3 ${isDark ? 'border-slate-700/60' : 'border-gray-100'}`}>
-          <DialogTitle className={isDark ? 'text-white' : ''}>{t('systems.components.editComponent.title')}</DialogTitle>
+      <DialogContent className={`max-w-225! w-[90vw] h-[90vh] overflow-y-auto ${isDark ? 'bg-[#0f1320] border-white/[0.08]' : ''}`}>
+        <DialogHeader className={`border-b pb-3 ${isDark ? 'border-white/[0.08]' : 'border-gray-100'}`}>
+          <DialogTitle className={isDark ? 'text-slate-100' : ''}>{t('systems.components.editComponent.title')}</DialogTitle>
         </DialogHeader>
 
         {fetching ? (
           <div className="space-y-6 py-4">
             <div className="space-y-2">
-              <Skeleton className={`h-4 w-40 ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
-              <Skeleton className={`h-10 w-full ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
+              <Skeleton className={`h-4 w-40 ${isDark ? 'bg-white/[0.06]' : 'bg-gray-200'}`} />
+              <Skeleton className={`h-10 w-full ${isDark ? 'bg-white/[0.06]' : 'bg-gray-200'}`} />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
               {[...Array(4)].map((_, i) => (
                 <div key={i} className="col-span-1 sm:col-span-3 space-y-2">
-                  <Skeleton className={`h-4 w-20 ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
-                  <Skeleton className={`h-10 w-full ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
+                  <Skeleton className={`h-4 w-20 ${isDark ? 'bg-white/[0.06]' : 'bg-gray-200'}`} />
+                  <Skeleton className={`h-10 w-full ${isDark ? 'bg-white/[0.06]' : 'bg-gray-200'}`} />
                 </div>
               ))}
             </div>
             <div className="space-y-2">
-              <Skeleton className={`h-4 w-24 ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
-              <Skeleton className={`h-10 w-3/4 ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
+              <Skeleton className={`h-4 w-24 ${isDark ? 'bg-white/[0.06]' : 'bg-gray-200'}`} />
+              <Skeleton className={`h-10 w-3/4 ${isDark ? 'bg-white/[0.06]' : 'bg-gray-200'}`} />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
               {[...Array(4)].map((_, i) => (
                 <div key={i} className="col-span-1 sm:col-span-3 space-y-2">
-                  <Skeleton className={`h-4 w-20 ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
-                  <Skeleton className={`h-10 w-full ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
+                  <Skeleton className={`h-4 w-20 ${isDark ? 'bg-white/[0.06]' : 'bg-gray-200'}`} />
+                  <Skeleton className={`h-10 w-full ${isDark ? 'bg-white/[0.06]' : 'bg-gray-200'}`} />
                 </div>
               ))}
             </div>
             <div className="flex justify-end gap-2 pt-4 border-t border-transparent">
-              <Skeleton className={`h-10 w-24 ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
-              <Skeleton className={`h-10 w-32 ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
+              <Skeleton className={`h-10 w-24 ${isDark ? 'bg-white/[0.06]' : 'bg-gray-200'}`} />
+              <Skeleton className={`h-10 w-32 ${isDark ? 'bg-white/[0.06]' : 'bg-gray-200'}`} />
             </div>
           </div>
         ) : components.length === 0 && !selectedComponentId ? (
@@ -551,11 +551,11 @@ export default function EditComponentModal({
                         </SelectValue>
                       </SelectTrigger>
                       <SelectContent className={`z-50 max-h-80 overflow-hidden p-0 ${selectContentCls}`}>
-                        <div className={`p-2 pb-1 border-b ${isDark ? 'border-slate-700' : ''}`}>
+                        <div className={`p-2 pb-1 border-b ${isDark ? 'border-white/[0.08]' : ''}`}>
                           <div className="relative">
                             <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                             <input
-                              className={`w-full h-7 rounded-sm border pl-7 pr-2 text-xs outline-none focus:ring-1 focus:ring-violet-500/30 ${isDark ? 'bg-slate-700 border-slate-600 text-slate-200 placeholder:text-slate-500' : 'bg-background'}`}
+                              className={`w-full h-7 rounded-sm border pl-7 pr-2 text-xs outline-none focus:ring-1 focus:ring-violet-500/30 ${isDark ? 'bg-white/[0.06] border-white/[0.08] text-slate-200 placeholder:text-slate-400' : 'bg-background'}`}
                               placeholder="Search system..."
                               value={systemSearch}
                               onChange={e => setSystemSearch(e.target.value)}
@@ -685,7 +685,7 @@ export default function EditComponentModal({
                               <span className="flex items-center gap-2">
                                 <span>{m.factory_model} — {m.factory_type}</span>
                                 {inactive && (
-                                  <span className={`px-1.5 py-0.5 rounded text-[9px] font-semibold border ${isDark ? 'bg-slate-700 text-slate-500 border-slate-600' : 'bg-gray-100 text-gray-400 border-gray-200'}`}>
+                                  <span className={`px-1.5 py-0.5 rounded text-[9px] font-semibold border ${isDark ? 'bg-white/[0.06] text-slate-500 border-white/[0.08]' : 'bg-gray-100 text-gray-400 border-gray-200'}`}>
                                     Inactive
                                   </span>
                                 )}
@@ -741,7 +741,7 @@ export default function EditComponentModal({
                               key={dc.class_id}
                               type="button"
                               onClick={() => setFormData(prev => ({ ...prev, drone_classes: [...prev.drone_classes, dc.class_value] }))}
-                              className="px-2.5 py-1 rounded-full text-xs font-medium border border-dashed border-slate-300 text-slate-500 hover:border-violet-400 hover:text-violet-600 transition-colors"
+                              className="px-2.5 py-1 rounded-full text-xs font-medium border border-dashed border-slate-300 text-slate-500 hover:border-violet-400 hover:text-violet-600 transition-colors dark:border-white/[0.08] dark:text-slate-400"
                             >
                               + {dc.class_value}
                             </button>
@@ -771,7 +771,7 @@ export default function EditComponentModal({
                           }
                         }}
                         placeholder="Custom class (e.g. C2)…"
-                        className="h-7 rounded-md border border-slate-300 px-2.5 text-xs outline-none focus:ring-1 focus:ring-violet-500/30 bg-background w-44"
+                        className="h-7 rounded-md border border-slate-300 px-2.5 text-xs outline-none focus:ring-1 focus:ring-violet-500/30 bg-background w-44 dark:border-white/[0.08]"
                       />
                       <button
                         type="button"
@@ -783,7 +783,7 @@ export default function EditComponentModal({
                           setCustomClassInput('');
                         }}
                         disabled={!customClassInput.trim()}
-                        className="h-7 px-3 rounded-md text-xs font-medium bg-slate-100 border border-slate-300 text-slate-600 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                        className="h-7 px-3 rounded-md text-xs font-medium bg-slate-100 border border-slate-300 text-slate-600 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors dark:bg-[#0f1320] dark:border-white/[0.08] dark:text-slate-300 dark:hover:bg-white/[0.06]"
                       >
                         Add
                       </button>
@@ -1038,7 +1038,7 @@ export default function EditComponentModal({
                   </div>
                 </div>
 
-                <div className={`rounded-lg border ${isDark ? 'border-slate-600 bg-slate-900/40' : 'border-slate-200 bg-slate-50'}`}>
+                <div className={`rounded-lg border ${isDark ? 'border-white/[0.08] bg-[#0a0e1a]/40' : 'border-slate-200 bg-slate-50'}`}>
                   <button
                     type="button"
                     onClick={() => setInsuranceExpanded((v) => !v)}
@@ -1053,7 +1053,7 @@ export default function EditComponentModal({
                   </button>
 
                   {insuranceExpanded && (
-                    <div className={`px-4 pb-4 grid grid-cols-1 sm:grid-cols-12 gap-3 pt-3 border-t ${isDark ? 'border-slate-700' : 'border-slate-200'}`}>
+                    <div className={`px-4 pb-4 grid grid-cols-1 sm:grid-cols-12 gap-3 pt-3 border-t ${isDark ? 'border-white/[0.08]' : 'border-slate-200'}`}>
                       <div className="col-span-1 sm:col-span-4">
                         <Label className={labelCls}>{t('systems.components.common.insurance.name')}</Label>
                         <Input
@@ -1093,7 +1093,7 @@ export default function EditComponentModal({
                 </div>
 
                 {formData.component_type === 'DRONE' && (
-                  <div className={`rounded-lg border ${isDark ? 'border-slate-600 bg-slate-900/40' : 'border-slate-200 bg-slate-50'}`}>
+                  <div className={`rounded-lg border ${isDark ? 'border-white/[0.08] bg-[#0a0e1a]/40' : 'border-slate-200 bg-slate-50'}`}>
                     <button
                       type="button"
                       onClick={() => setCertificationsExpanded((v) => !v)}
@@ -1108,7 +1108,7 @@ export default function EditComponentModal({
                     </button>
 
                     {certificationsExpanded && (
-                      <div className={`px-4 pb-4 grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t ${isDark ? 'border-slate-700' : 'border-slate-200'}`}>
+                      <div className={`px-4 pb-4 grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t ${isDark ? 'border-white/[0.08]' : 'border-slate-200'}`}>
                         {/* <p className={`col-span-1 sm:col-span-2 text-[11px] -mt-1 ${isDark ? 'text-slate-500' : 'text-muted-foreground'}`}>
                           {t('dflight.import.certificationsHint')}
                         </p> */}
@@ -1143,7 +1143,7 @@ export default function EditComponentModal({
                             onChange={(e) => handleChange('sts_declarations', e.target.value)}
                             placeholder={t('dflight.import.fields.stsDeclarationsPlaceholder')}
                             rows={3}
-                            className={`w-full rounded-md border px-2.5 py-1.5 text-xs outline-none focus:ring-1 focus:ring-violet-500/30 resize-y ${isDark ? 'bg-slate-900 border-slate-600 text-slate-200 placeholder:text-slate-500' : 'bg-background border-slate-300'}`}
+                            className={`w-full rounded-md border px-2.5 py-1.5 text-xs outline-none focus:ring-1 focus:ring-violet-500/30 resize-y ${isDark ? 'bg-[#0a0e1a] border-white/[0.08] text-slate-200 placeholder:text-slate-400' : 'bg-background border-slate-300'}`}
                           />
                         </div>
                       </div>
@@ -1152,17 +1152,17 @@ export default function EditComponentModal({
                 )}
 
                 {dFlightEnabled && qrCodeImage && (
-                  <div className={`rounded-lg border ${isDark ? 'border-slate-600 bg-slate-900/40' : 'border-slate-200 bg-slate-50'}`}>
+                  <div className={`rounded-lg border ${isDark ? 'border-white/[0.08] bg-[#0a0e1a]/40' : 'border-slate-200 bg-slate-50'}`}>
                     <div className={`px-4 py-3 text-sm font-medium ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>
                       {t('systems.components.common.additionalInformation.label')}
                     </div>
-                    <div className={`px-4 pb-4 pt-3 border-t ${isDark ? 'border-slate-700' : 'border-slate-200'}`}>
+                    <div className={`px-4 pb-4 pt-3 border-t ${isDark ? 'border-white/[0.08]' : 'border-slate-200'}`}>
                       <Label className={labelCls}>{t('systems.components.common.additionalInformation.qrCode')}</Label>
                       {/* d-flight returns a pre-rendered QR PNG as raw base64 (no data: prefix) — render it directly */}
                       <img
                         src={qrCodeImage.startsWith('http') || qrCodeImage.startsWith('data:') ? qrCodeImage : `data:image/png;base64,${qrCodeImage}`}
                         alt={t('systems.components.common.additionalInformation.qrCode')}
-                        className="w-32 h-32 object-contain rounded border border-slate-200 bg-white"
+                        className="w-32 h-32 object-contain rounded border border-slate-200 bg-white dark:border-white/[0.08]"
                       />
                       <p className={`mt-1 text-[11px] ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
                         {t('systems.components.common.additionalInformation.qrCodeHint')}
@@ -1173,9 +1173,9 @@ export default function EditComponentModal({
               </>
             )}
 
-            <div className={`flex justify-end gap-2 pt-2 border-t ${isDark ? 'border-slate-700/60' : 'border-gray-100'}`}>
+            <div className={`flex justify-end gap-2 pt-2 border-t ${isDark ? 'border-white/[0.08]' : 'border-gray-100'}`}>
               <Button type="button" variant="outline" onClick={onClose}
-                className={isDark ? 'border-slate-600 text-slate-300 hover:bg-slate-700' : ''}>
+                className={isDark ? 'border-white/[0.08] text-slate-300 hover:bg-white/[0.06]' : ''}>
                 {t('systems.components.editComponent.buttons.cancel')}
               </Button>
               {selectedComponentId && (

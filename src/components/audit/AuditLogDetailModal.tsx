@@ -40,13 +40,13 @@ export function AuditLogDetailModal({ log, onClose }: AuditLogDetailModalProps) 
 
   return (
     <Dialog open={!!log} onOpenChange={onClose}>
-      <DialogContent className={`max-w-250! w-[95vw] max-h-[88vh] overflow-y-auto ${isDark ? 'bg-[#0f1320] border-white/8' : 'bg-white'}`}>
+      <DialogContent className={`max-w-250! w-[95vw] max-h-[88vh] overflow-y-auto ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white'}`}>
         <DialogHeader>
           <div className="flex items-center gap-2.5 flex-wrap">
             <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10px] font-bold tracking-tight ${EVENT_TYPE_COLORS[log.event_type] ?? 'bg-slate-100 text-slate-600 border-slate-200'}`}>
               {log.event_type}
             </span>
-            <DialogTitle className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+            <DialogTitle className={`text-sm font-semibold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
               {log.entity_type.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())} Event
             </DialogTitle>
           </div>

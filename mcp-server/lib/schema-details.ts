@@ -250,15 +250,18 @@ export const TABLE_SCHEMA: Record<string, string> = {
     maintenance_ticket: `
   ticket_id: unique ticket ID
   fk_tool_id: which tool
+  fk_component_id: which component
   ticket_number: ticket number
   ticket_title: title
-  ticket_description: description
   ticket_type: type of issue
-  ticket_priority: high | medium | low
-  ticket_status: open | in_progress | resolved | closed
+  ticket_priority: HIGH | MEDIUM | LOW (uppercase)
+  ticket_status: OPEN | IN_PROGRESS | CLOSED (uppercase; "open ticket" = OPEN, "active/unresolved" = anything but CLOSED)
+  reported_by_user_id: user who reported
+  assigned_to_user_id: user assigned
   reported_at: when reported
-  completed_at: when completed
-  actual_hours: hours spent
+  closed_at: when closed
+  intervention_started_at: when work started
+  intervention_ended_at: when work ended
   resolution_notes: how it was resolved
   fk_owner_id: organisation ID`,
 

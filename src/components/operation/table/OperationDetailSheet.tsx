@@ -41,11 +41,11 @@ import { useTranslation } from 'react-i18next';
 import { FaArrowsRotate } from 'react-icons/fa6';
 
 const STATUS_BADGE: Record<string, { className: string }> = {
-  PLANNED: { className: 'bg-blue-50 text-blue-700 border-blue-200' },
-  IN_PROGRESS: { className: 'bg-violet-50 text-violet-700 border-violet-200' },
-  COMPLETED: { className: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-  CANCELLED: { className: 'bg-slate-100 text-slate-500 border-slate-200' },
-  ABORTED: { className: 'bg-red-50 text-red-700 border-red-200' },
+  PLANNED: { className: 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-500/15 dark:text-blue-300 dark:border-blue-500/30' },
+  IN_PROGRESS: { className: 'bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-500/15 dark:text-violet-300 dark:border-violet-500/30' },
+  COMPLETED: { className: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30' },
+  CANCELLED: { className: 'bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-800' },
+  ABORTED: { className: 'bg-red-50 text-red-700 border-red-200 dark:bg-red-500/15 dark:text-red-300 dark:border-red-500/30' },
 };
 
 const DFLIGHT_BADGE: Record<string, { className: string; label: string }> = {
@@ -162,7 +162,7 @@ export function OperationDetailSheet({
       <Sheet open={!!operation} onOpenChange={(open) => { if (!open) onClose(); }}>
         <SheetContent
           className={`w-full sm:max-w-md overflow-y-auto p-6 ${
-            isDark ? 'bg-slate-900 border-slate-700 text-white' : 'bg-white'
+            isDark ? 'bg-[#0c0f1a] border-slate-800 text-slate-100' : 'bg-white'
           }`}
           side="right"
         >
@@ -265,7 +265,7 @@ export function OperationDetailSheet({
                         ? isDark ? 'bg-emerald-950/20 border-emerald-700' : 'bg-emerald-50 border-emerald-200'
                         : !procAllDone
                           ? isDark ? 'bg-amber-950/20 border-amber-700' : 'bg-amber-50 border-amber-200'
-                          : isDark ? 'bg-slate-800 border-slate-700' : 'bg-muted/30'
+                          : isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-muted/30'
                     )}>
                       <div className="flex items-center gap-2">
                         {lucCompleted
@@ -334,21 +334,21 @@ export function OperationDetailSheet({
                     {t('operations.table.detail.timeline')}
                   </h3>
                   <div className="grid grid-cols-1 gap-2">
-                    <div className={`rounded-lg border p-3 space-y-1 ${isDark ? 'bg-slate-800 border-slate-700' : 'bg-muted/30'}`}>
+                    <div className={`rounded-lg border p-3 space-y-1 ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-muted/30'}`}>
                       <p className="text-xs text-muted-foreground flex items-center gap-1">
                         <Clock className="h-3 w-3" />
                         {t('operations.table.detail.plannedDate')}
                       </p>
                       <p className="text-sm font-medium">{formatDateTimeInTz(operation.scheduled_start, timezone)}</p>
                     </div>
-                    <div className={`rounded-lg border p-3 space-y-1 ${isDark ? 'bg-slate-800 border-slate-700' : 'bg-muted/30'}`}>
+                    <div className={`rounded-lg border p-3 space-y-1 ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-muted/30'}`}>
                       <p className="text-xs text-muted-foreground flex items-center gap-1">
                         <Clock className="h-3 w-3 text-amber-500" />
                         {t('operations.table.detail.officialStart')}
                       </p>
                       <p className="text-sm font-medium">{formatDateTimeInTz(operation.actual_start, timezone)}</p>
                     </div>
-                    <div className={`rounded-lg border p-3 space-y-1 ${isDark ? 'bg-slate-800 border-slate-700' : 'bg-muted/30'}`}>
+                    <div className={`rounded-lg border p-3 space-y-1 ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-muted/30'}`}>
                       <p className="text-xs text-muted-foreground flex items-center gap-1">
                         <Clock className="h-3 w-3 text-emerald-500" />
                         {t('operations.table.detail.officialEnd')}
@@ -455,7 +455,7 @@ export function OperationDetailSheet({
                       <div className={cn('rounded-lg border p-3 space-y-1',
                         isCompleted
                           ? 'bg-emerald-50 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800'
-                          : isDark ? 'bg-slate-800 border-slate-700' : 'bg-muted/30')}>
+                          : isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-muted/30')}>
                         <p className="text-xs text-muted-foreground flex items-center gap-1">
                           <Navigation className="h-3 w-3" />
                           {t('operations.table.detail.distance')}
@@ -493,7 +493,7 @@ export function OperationDetailSheet({
                       </h3>
                       <div
                         className={`rounded-lg border p-3 ${
-                          isDark ? 'bg-slate-800 border-slate-700' : 'bg-muted/30'
+                          isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-muted/30'
                         }`}
                       >
                         <p className="text-sm text-foreground whitespace-pre-wrap">
@@ -538,7 +538,7 @@ export function OperationDetailSheet({
                     </FeatureGate>
                     <Button
                       variant="outline"
-                      className="w-full gap-2 border-red-200 text-red-600 hover:bg-red-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950/20"
+                      className="w-full gap-2 border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700 dark:bg-red-500/10 dark:border-red-500/40 dark:text-red-300 dark:hover:bg-red-500/20 dark:hover:border-red-400/60 dark:hover:text-red-200"
                       onClick={() => setReportIssueOpen(true)}
                     >
                       <AlertTriangle className="h-4 w-4" />

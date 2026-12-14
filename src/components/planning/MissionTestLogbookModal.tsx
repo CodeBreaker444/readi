@@ -255,9 +255,9 @@ export default function MissionTestLogbookModal({
     return (
         <>
             <Dialog open={open} onOpenChange={handleClose}>
-                <DialogContent className={`w-[95vw] sm:max-w-[95vw] lg:max-w-screen-xl h-[95vh] sm:h-[90vh] flex flex-col p-0 overflow-hidden ${isDark ? "bg-slate-900 border-slate-800" : ""}`}>
+                <DialogContent className={`w-[95vw] sm:max-w-[95vw] lg:max-w-screen-xl h-[95vh] sm:h-[90vh] flex flex-col p-0 overflow-hidden ${isDark ? "bg-slate-950 border-slate-800 [&>[data-slot=dialog-close]]:text-slate-200 [&>[data-slot=dialog-close]]:opacity-100 [&>[data-slot=dialog-close]]:hover:bg-slate-800 [&>[data-slot=dialog-close]]:p-1.5 [&>[data-slot=dialog-close]]:rounded-md" : ""}`}>
 
-                    <DialogHeader className={`p-4 sm:p-6 border-b shrink-0 ${isDark ? "bg-slate-950/50 border-slate-800" : "bg-muted/20"}`}>
+                    <DialogHeader className={`p-4 sm:p-6 border-b shrink-0 ${isDark ? "bg-[#0c0f1a] border-slate-800" : "bg-muted/20"}`}>
                         <div className="flex flex-wrap justify-between items-center gap-3">
                             <div>
                                 <DialogTitle className={`text-lg sm:text-xl font-bold tracking-tight ${isDark ? "text-slate-100" : ""}`}>
@@ -284,19 +284,19 @@ export default function MissionTestLogbookModal({
                         ) : (
                             <div className="max-w-7xl mx-auto space-y-8">
                                 <FeatureGate feature="logbook_planned_mission" require="edit">
-                                <section className={`rounded-xl border shadow-sm p-6 ${isDark ? "bg-slate-900/50 border-slate-800" : "bg-card"}`}>
+                                <section className={`rounded-xl border shadow-sm p-6 ${isDark ? "bg-slate-950 border-slate-800" : "bg-card"}`}>
                                     <div className={`flex items-center gap-2 mb-6 border-b pb-4 ${isDark ? "border-slate-800" : ""}`}>
-                                        <h4 className="text-md font-semibold uppercase tracking-tight text-muted-foreground">{t("planning.testLogbook.addNewTest")}</h4>
+                                        <h4 className={`text-md font-semibold uppercase tracking-tight ${isDark ? "text-slate-300" : "text-muted-foreground"}`}>{t("planning.testLogbook.addNewTest")}</h4>
                                     </div>
 
                                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                                         <div className="space-y-2">
-                                            <Label className={isDark ? "text-white" : ""}>{t("planning.testLogbook.pilotInCommand")} <span className="text-red-500">*</span></Label>
+                                            <Label className={isDark ? "text-slate-300" : ""}>{t("planning.testLogbook.pilotInCommand")} <span className="text-red-500">*</span></Label>
                                             <Select value={form.fk_pic_id} onValueChange={(val) => handleFieldChange("fk_pic_id", val)}>
-                                                <SelectTrigger className={`h-11 ${errors.fk_pic_id ? "border-red-500" : ""} ${isDark ? "bg-slate-950 border-slate-800" : ""}`}>
+                                                <SelectTrigger className={`h-11 ${errors.fk_pic_id ? "border-red-500" : ""} ${isDark ? "bg-slate-950 border-slate-800 text-slate-100" : ""}`}>
                                                     <SelectValue placeholder={t("planning.testLogbook.selectPic")} />
                                                 </SelectTrigger>
-                                                <SelectContent className={isDark ? "bg-slate-900 border-slate-800 text-white" : ""}>
+                                                <SelectContent className={isDark ? "bg-slate-950 border-slate-800 text-slate-100 [&_[data-slot=select-item]]:focus:bg-slate-800 [&_[data-slot=select-item]]:focus:text-slate-50" : ""}>
                                                     {availablePilots.map((p: PilotUser) => (
                                                         <SelectItem key={p.user_id} value={String(p.user_id)}>
                                                             {p.fullname}
@@ -308,12 +308,12 @@ export default function MissionTestLogbookModal({
                                         </div>
 
                                         <div className="space-y-2">
-                                            <Label className={isDark ? "text-white" : ""}>{t("planning.testLogbook.observer")} <span className="text-red-500">*</span></Label>
+                                            <Label className={isDark ? "text-slate-300" : ""}>{t("planning.testLogbook.observer")} <span className="text-red-500">*</span></Label>
                                             <Select value={form.fk_observer_id} onValueChange={(val) => handleFieldChange("fk_observer_id", val)}>
-                                                <SelectTrigger className={`h-11 ${errors.fk_observer_id ? "border-red-500" : ""} ${isDark ? "bg-slate-950 border-slate-800" : ""}`}>
+                                                <SelectTrigger className={`h-11 ${errors.fk_observer_id ? "border-red-500" : ""} ${isDark ? "bg-slate-950 border-slate-800 text-slate-100" : ""}`}>
                                                     <SelectValue placeholder={t("planning.testLogbook.selectObserver")} />
                                                 </SelectTrigger>
-                                                <SelectContent className={isDark ? "bg-slate-900 border-slate-800 text-white" : ""}>
+                                                <SelectContent className={isDark ? "bg-slate-950 border-slate-800 text-slate-100 [&_[data-slot=select-item]]:focus:bg-slate-800 [&_[data-slot=select-item]]:focus:text-slate-50" : ""}>
                                                     {availableObservers.map((p: PilotUser) => (
                                                         <SelectItem key={p.user_id} value={String(p.user_id)}>
                                                             {p.fullname}
@@ -327,7 +327,7 @@ export default function MissionTestLogbookModal({
                                         <div className="space-y-2">
                                             <Label className={isDark ? "text-slate-300" : ""}>{t("planning.testLogbook.testCode")} <span className="text-red-500">*</span></Label>
                                             <Input
-                                                className={`h-11 font-mono ${errors.mission_test_code ? "border-red-500" : ""} ${isDark ? "bg-slate-950 border-slate-800 text-white" : ""}`}
+                                                className={`h-11 font-mono ${errors.mission_test_code ? "border-red-500" : ""} ${isDark ? "bg-slate-950 border-slate-800 text-slate-100 scheme-dark" : ""}`}
                                                 value={form.mission_test_code}
                                                 onChange={(e) => handleFieldChange("mission_test_code", e.target.value)}
                                                 placeholder={t("planning.testLogbook.testCodePlaceholder")}
@@ -338,8 +338,8 @@ export default function MissionTestLogbookModal({
                                         <div className="space-y-2">
                                             <Label className={isDark ? "text-slate-300" : ""}>{t("planning.testLogbook.testResult")}</Label>
                                             <Select value={form.mission_test_result} onValueChange={(val) => handleFieldChange("mission_test_result", val)}>
-                                                <SelectTrigger className={`h-11 ${isDark ? "bg-slate-950 border-slate-800 text-white" : ""}`}><SelectValue /></SelectTrigger>
-                                                <SelectContent className={isDark ? "bg-slate-900 border-slate-800 text-white" : ""}>
+                                                <SelectTrigger className={`h-11 ${isDark ? "bg-slate-950 border-slate-800 text-slate-100 scheme-dark" : ""}`}><SelectValue /></SelectTrigger>
+                                                <SelectContent className={isDark ? "bg-slate-950 border-slate-800 text-slate-100 [&_[data-slot=select-item]]:focus:bg-slate-800 [&_[data-slot=select-item]]:focus:text-slate-50" : ""}>
                                                     <SelectItem value="success">{t("planning.testLogbook.positive")}</SelectItem>
                                                     <SelectItem value="error">{t("planning.testLogbook.negative")}</SelectItem>
                                                 </SelectContent>
@@ -348,19 +348,19 @@ export default function MissionTestLogbookModal({
 
                                         <div className="space-y-2">
                                             <Label className={isDark ? "text-slate-300" : ""}>{t("planning.testLogbook.startDate")} <span className="text-red-500">*</span></Label>
-                                            <Input type="date" className={`h-11 ${errors.mission_test_date_start ? "border-red-500" : ""} ${isDark ? "bg-slate-950 border-slate-800 text-white" : ""}`} value={form.mission_test_date_start} onChange={(e) => handleFieldChange("mission_test_date_start", e.target.value)} />
+                                            <Input type="date" className={`h-11 ${errors.mission_test_date_start ? "border-red-500" : ""} ${isDark ? "bg-slate-950 border-slate-800 text-slate-100 scheme-dark" : ""}`} value={form.mission_test_date_start} onChange={(e) => handleFieldChange("mission_test_date_start", e.target.value)} />
                                             {errors.mission_test_date_start && <p className="text-xs text-red-500">{errors.mission_test_date_start}</p>}
                                         </div>
 
                                         <div className="space-y-2">
                                             <Label className={isDark ? "text-slate-300" : ""}>{t("planning.testLogbook.endDate")} <span className="text-red-500">*</span></Label>
-                                            <Input type="date" min={form.mission_test_date_start || undefined} className={`h-11 ${errors.mission_test_date_end ? "border-red-500" : ""} ${isDark ? "bg-slate-950 border-slate-800 text-white" : ""}`} value={form.mission_test_date_end} onChange={(e) => handleFieldChange("mission_test_date_end", e.target.value)} />
+                                            <Input type="date" min={form.mission_test_date_start || undefined} className={`h-11 ${errors.mission_test_date_end ? "border-red-500" : ""} ${isDark ? "bg-slate-950 border-slate-800 text-slate-100 scheme-dark" : ""}`} value={form.mission_test_date_end} onChange={(e) => handleFieldChange("mission_test_date_end", e.target.value)} />
                                             {errors.mission_test_date_end && <p className="text-xs text-red-500">{errors.mission_test_date_end}</p>}
                                         </div>
 
                                         <div className="space-y-2 lg:col-span-2">
                                             <Label className={isDark ? "text-slate-300" : ""}>{t("planning.testLogbook.artifact")}</Label>
-                                            <Input type="file" className={`h-11 cursor-pointer pt-2 ${isDark ? "bg-slate-950 border-slate-800 file:text-white" : ""}`} ref={fileInputRef} />
+                                            <Input type="file" className={`h-11 cursor-pointer pt-2 ${isDark ? "bg-slate-950 border-slate-800 text-slate-300 file:text-slate-200" : ""}`} ref={fileInputRef} />
                                         </div>
                                     </div>
 
@@ -372,18 +372,18 @@ export default function MissionTestLogbookModal({
                                 </section>
                                 </FeatureGate>
 
-                                <div className={`rounded-xl border shadow-sm overflow-hidden ${isDark ? "bg-slate-900/50 border-slate-800" : "bg-card"}`}>
-                                    <div className={`bg-muted/30 px-6 py-4 border-b ${isDark ? "bg-slate-950/50 border-slate-800" : ""}`}>
-                                        <h4 className="font-semibold text-muted-foreground">{t("planning.testLogbook.historicalLogs")}</h4>
+                                <div className={`rounded-xl border shadow-sm overflow-hidden ${isDark ? "bg-slate-950 border-slate-800" : "bg-card"}`}>
+                                    <div className={`bg-muted/30 px-6 py-4 border-b ${isDark ? "bg-[#0c0f1a] border-slate-800" : ""}`}>
+                                        <h4 className={`font-semibold ${isDark ? "text-slate-300" : "text-muted-foreground"}`}>{t("planning.testLogbook.historicalLogs")}</h4>
                                     </div>
                                     <Table>
-                                        <TableHeader className={isDark ? "bg-slate-950/30 text-white" : "bg-muted/10"}>
-                                            <TableRow className={isDark ? "border-slate-800" : ""}>
-                                                <TableHead className={`w-[15%] ${isDark ? "border-slate-800 text-white" : ""}`}>{t("planning.testLogbook.testCode")}</TableHead>
-                                                <TableHead className={`w-[25%] ${isDark ? "border-slate-800 text-white" : ""}`}>{t("planning.testLogbook.staffCol")}</TableHead>
-                                                <TableHead className={`w-[30%] text-center ${isDark ? "border-slate-800 text-white" : ""}`}>{t("planning.testLogbook.duration")}</TableHead>
-                                                <TableHead className={`w-[15%] ${isDark ? "border-slate-800 text-white" : ""}`}>{t("planning.testLogbook.result")}</TableHead>
-                                                <TableHead className={`w-[15%] text-right ${isDark ? "border-slate-800 text-white" : ""}`}>{t("planning.table.actions")}</TableHead>
+                                        <TableHeader className={isDark ? "bg-[#0c0f1a] text-slate-300" : "bg-muted/10"}>
+                                            <TableRow className={isDark ? "border-slate-800 hover:bg-transparent" : ""}>
+                                                <TableHead className={`w-[15%] ${isDark ? "border-slate-800 text-slate-300" : ""}`}>{t("planning.testLogbook.testCode")}</TableHead>
+                                                <TableHead className={`w-[25%] ${isDark ? "border-slate-800 text-slate-300" : ""}`}>{t("planning.testLogbook.staffCol")}</TableHead>
+                                                <TableHead className={`w-[30%] text-center ${isDark ? "border-slate-800 text-slate-300" : ""}`}>{t("planning.testLogbook.duration")}</TableHead>
+                                                <TableHead className={`w-[15%] ${isDark ? "border-slate-800 text-slate-300" : ""}`}>{t("planning.testLogbook.result")}</TableHead>
+                                                <TableHead className={`w-[15%] text-right ${isDark ? "border-slate-800 text-slate-300" : ""}`}>{t("planning.table.actions")}</TableHead>
                                             </TableRow>
                                         </TableHeader>
                                         <TableBody>
@@ -395,15 +395,15 @@ export default function MissionTestLogbookModal({
                                                 </TableRow>
                                             ) : (
                                                 tests.map((test: MissionTestRow) => (
-                                                    <TableRow key={test.test_id} className={`transition-colors ${isDark ? "border-slate-800 hover:bg-slate-800/40" : "hover:bg-muted/50"}`}>
+                                                    <TableRow key={test.test_id} className={`transition-colors ${isDark ? "border-slate-800 text-slate-200 hover:bg-slate-800/40" : "hover:bg-muted/50"}`}>
                                                         <TableCell className="font-mono font-medium text-violet-500">{test.test_code}</TableCell>
                                                         <TableCell>
                                                             <div className="flex flex-col">
                                                                 <span className={`text-sm font-medium ${isDark ? "text-slate-200" : ""}`}>{test.pic_name}</span>
-                                                                <span className="text-xs text-muted-foreground italic">{t("planning.testLogbook.obsLabel")} {test.observer_name}</span>
+                                                                <span className={`text-xs italic ${isDark ? "text-slate-400" : "text-muted-foreground"}`}>{t("planning.testLogbook.obsLabel")} {test.observer_name}</span>
                                                             </div>
                                                         </TableCell>
-                                                        <TableCell className="text-center text-xs text-slate-500">
+                                                        <TableCell className={`text-center text-xs ${isDark ? "text-slate-400" : "text-slate-500"}`}>
                                                             {test.mission_test_date_start} <span className="mx-1">→</span> {test.mission_test_date_end}
                                                         </TableCell>
                                                         <TableCell>
@@ -455,7 +455,7 @@ export default function MissionTestLogbookModal({
             </Dialog>
 
             <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-                <AlertDialogContent className={isDark ? "bg-slate-900 border-slate-800" : ""}>
+                <AlertDialogContent className={isDark ? "bg-slate-950 border-slate-800" : ""}>
                     <AlertDialogHeader>
                         <AlertDialogTitle className={isDark ? "text-slate-100" : ""}>{t("planning.testLogbook.confirmTitle")}</AlertDialogTitle>
                         <AlertDialogDescription className={isDark ? "text-slate-400" : ""}>
@@ -463,7 +463,7 @@ export default function MissionTestLogbookModal({
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                        <AlertDialogCancel className={isDark ? "bg-slate-800 border-slate-700 text-slate-300" : ""}>{t("planning.form.no")}</AlertDialogCancel>
+                        <AlertDialogCancel className={isDark ? "bg-[#0c0f1a] border-slate-800 text-slate-300" : ""}>{t("planning.form.no")}</AlertDialogCancel>
                         <AlertDialogAction onClick={handleDeleteTest} className="bg-red-600 hover:bg-red-700 text-white">
                             {t("planning.actions.delete")}
                         </AlertDialogAction>

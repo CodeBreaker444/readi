@@ -190,7 +190,7 @@ export function EventLogbookTable({
                     ui.rowBorder,
                     ui.rowHover,
                     ui.text,
-                    i % 2 !== 0 && (isDark ? 'bg-slate-900/30' : 'bg-slate-50/60'),
+                    i % 2 !== 0 && (isDark ? 'bg-slate-950' : 'bg-slate-50/60'),
                     e.event_id === highlightId && (isDark ? 'bg-emerald-500/15' : 'bg-emerald-50'),
                   )}
                 >
@@ -298,7 +298,7 @@ export function EventLogbookTable({
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={a.url} alt={a.file_name} className="h-28 w-full object-cover" />
                     ) : (
-                      <div className={cn('flex h-28 items-center justify-center', isDark ? 'bg-slate-800' : 'bg-slate-100')}>
+                      <div className={cn('flex h-28 items-center justify-center', isDark ? 'bg-[#0c0f1a]' : 'bg-slate-100')}>
                         {isVideoMedia(a) ? <Film className={cn('h-7 w-7', ui.faint)} /> : <FileText className={cn('h-7 w-7', ui.faint)} />}
                       </div>
                     )}

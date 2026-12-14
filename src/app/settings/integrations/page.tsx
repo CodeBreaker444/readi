@@ -9,12 +9,12 @@ export default function IntegrationsSettingsPage() {
   const { t } = useTranslation();
   const { isDark } = useTheme();
   return (
-    <div className={`min-h-screen ${isDark ? 'bg-slate-950' : 'bg-gray-50'}`}>
-      <div className={`border-b px-6 py-4 ${isDark ? 'bg-slate-900/80 border-slate-700/60' : 'bg-white/80 border-gray-200'}`}>
+    <div className={`min-h-screen ${isDark ? 'bg-[#0a0e1a]' : 'bg-[#f4f6f9]'}`}>
+      <div className={`border-b px-6 py-4 ${isDark ? 'bg-[#0a0e1a]/80 border-white/[0.08]' : 'bg-white/80 border-gray-200'}`}>
         <div className="mx-auto flex items-center gap-3">
           <div className="w-1 h-6 rounded-full bg-violet-600" />
           <div>
-            <h1 className={`font-semibold text-base ${isDark ? 'text-white' : 'text-slate-900'}`}>
+            <h1 className={`font-semibold text-base ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
               {t('settings.integrations.title')}
             </h1>
             <p className={`text-xs ${isDark ? 'text-slate-500' : 'text-gray-400'}`}>

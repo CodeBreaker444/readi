@@ -134,20 +134,20 @@ export function IndicatorFormDialog({ open, onClose, onSubmit, initial, loading,
         })
     }
 
-    const inputClass = isDark ? 'bg-gray-800 border-gray-700 text-gray-100 placeholder:text-gray-500' : ''
+    const inputClass = isDark ? 'bg-gray-800 border-gray-700 text-gray-100 placeholder:text-slate-400' : ''
     const labelClass = isDark ? 'text-gray-300' : 'text-gray-700'
     const hintClass = `text-[11px] ${isDark ? 'text-gray-500' : 'text-gray-400'}`
     const errorClass = 'text-red-500 text-xs'
     const contentClass = isDark
-        ? 'bg-[#0f1320] border-white/[0.08] text-white shadow-[0_25px_60px_rgba(0,0,0,0.5)]'
+        ? 'bg-[#0f1320] border-white/[0.08] text-slate-100 shadow-[0_25px_60px_rgba(0,0,0,0.5)]'
         : 'bg-white border-gray-200 shadow-2xl'
-    const selectContentClass = isDark ? 'bg-[#0f1320] border-white/[0.08] text-white' : ''
+    const selectContentClass = isDark ? 'bg-[#0f1320] border-white/[0.08] text-slate-100' : ''
 
     return (
         <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
             <DialogContent className={`w-[95vw] sm:w-full sm:max-w-3xl max-h-[92vh] flex flex-col overflow-hidden rounded-xl p-0 gap-0 ${contentClass}`}>
                 <DialogHeader className={`px-6 pt-5 pb-4 shrink-0 border-b ${isDark ? 'border-white/[0.06]' : 'border-gray-100'}`}>
-                    <DialogTitle className={`text-base font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                    <DialogTitle className={`text-base font-semibold ${isDark ? 'text-slate-100' : 'text-gray-900'}`}>
                         {isEdit ? t('safety.spiKpi.form.editTitle') : t('safety.spiKpi.form.newTitle')}
                     </DialogTitle>
                 </DialogHeader>

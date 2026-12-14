@@ -37,7 +37,7 @@ export function ManageDepartmentsModal({ open, onClose, departments, onReload, i
 
   const bg = isDark ? 'bg-[#0f1419] border-white/[0.08]' : 'bg-white';
   const rowBg = isDark ? 'bg-slate-900/40 border-white/[0.06]' : 'bg-white border-slate-200';
-  const inputCls = isDark ? 'bg-slate-800 border-slate-600 text-white placeholder:text-slate-500' : '';
+  const inputCls = isDark ? 'bg-slate-800 border-slate-600 text-slate-100 placeholder:text-slate-400' : '';
   const text = isDark ? 'text-slate-200' : 'text-slate-800';
   const muted = isDark ? 'text-slate-500' : 'text-slate-400';
 
@@ -182,7 +182,7 @@ export function ManageDepartmentsModal({ open, onClose, departments, onReload, i
                     <button
                       onClick={() => handleDelete(dept.department_id)}
                       disabled={deletingId === dept.department_id}
-                      className={`h-6 w-6 cursor-pointer flex items-center justify-center rounded transition-colors ${isDark ? 'text-slate-600 hover:text-rose-400 hover:bg-rose-500/10' : 'text-slate-300 hover:text-rose-500 hover:bg-rose-50'}`}
+                      className={`h-6 w-6 cursor-pointer flex items-center justify-center rounded transition-colors ${isDark ? 'text-slate-400 hover:text-rose-400 hover:bg-rose-500/10' : 'text-slate-300 hover:text-rose-500 hover:bg-rose-50'}`}
                     >
                       {deletingId === dept.department_id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Trash2 className="h-3 w-3" />}
                     </button>

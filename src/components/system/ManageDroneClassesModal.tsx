@@ -32,7 +32,7 @@ export function ManageDroneClassesModal({ open, onClose, classes, onReload, isDa
 
   const bg = isDark ? 'bg-[#0f1419] border-white/[0.08]' : 'bg-white';
   const rowBg = isDark ? 'bg-slate-900/40 border-white/[0.06]' : 'bg-white border-slate-200';
-  const inputCls = isDark ? 'bg-slate-800 border-slate-600 text-white placeholder:text-slate-500' : '';
+  const inputCls = isDark ? 'bg-slate-800 border-slate-600 text-slate-100 placeholder:text-slate-400' : '';
   const text = isDark ? 'text-slate-200' : 'text-slate-800';
   const muted = isDark ? 'text-slate-500' : 'text-slate-400';
 

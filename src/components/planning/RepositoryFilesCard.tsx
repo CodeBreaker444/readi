@@ -121,14 +121,14 @@ function FileTable({
     <>
       <div className={`rounded-md border ${isDark ? "border-slate-800" : ""}`}>
         <Table>
-          <TableHeader className={isDark ? "bg-slate-900/50" : "bg-slate-50/50"}>
+          <TableHeader className={isDark ? "bg-[#0c0f1a]" : "bg-slate-50/50"}>
             <TableRow className={isDark ? "border-slate-800 hover:bg-transparent" : ""}>
-              <TableHead className={isDark ? "text-slate-400" : ""}>{t("planning.files.type")}</TableHead>
-              <TableHead className={isDark ? "text-slate-400" : ""}>{t("planning.form.description")}</TableHead>
-              <TableHead className={isDark ? "text-slate-400" : ""}>{t("planning.files.filename")}</TableHead>
-              <TableHead className={`text-center ${isDark ? "text-slate-400" : ""}`}>{t("planning.files.fileSize")}</TableHead>
-              <TableHead className={isDark ? "text-slate-400" : ""}>{t("planning.files.lastAction")}</TableHead>
-              <TableHead className={`text-center ${isDark ? "text-slate-400" : ""}`}>{t("planning.table.actions")}</TableHead>
+              <TableHead className={isDark ? "text-slate-300" : ""}>{t("planning.files.type")}</TableHead>
+              <TableHead className={isDark ? "text-slate-300" : ""}>{t("planning.form.description")}</TableHead>
+              <TableHead className={isDark ? "text-slate-300" : ""}>{t("planning.files.filename")}</TableHead>
+              <TableHead className={`text-center ${isDark ? "text-slate-300" : ""}`}>{t("planning.files.fileSize")}</TableHead>
+              <TableHead className={isDark ? "text-slate-300" : ""}>{t("planning.files.lastAction")}</TableHead>
+              <TableHead className={`text-center ${isDark ? "text-slate-300" : ""}`}>{t("planning.table.actions")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -136,14 +136,14 @@ function FileTable({
               <TableRow className={isDark ? "border-slate-800 hover:bg-transparent" : ""}>
                 <TableCell
                   colSpan={6}
-                  className={`h-16 text-center ${isDark ? "text-slate-500" : "text-muted-foreground"}`}
+                  className={`h-16 text-center ${isDark ? "text-slate-400" : "text-muted-foreground"}`}
                 >
                   {t("planning.files.noFiles")}
                 </TableCell>
               </TableRow>
             ) : (
               files.map((file) => (
-                <TableRow key={file.file_id} className={isDark ? "border-slate-800 hover:bg-slate-800/40" : ""}>
+                <TableRow key={file.file_id} className={isDark ? "border-slate-800 text-slate-200 hover:bg-slate-800/40" : ""}>
                   <TableCell className={isDark ? "text-slate-300" : ""}>{label}</TableCell>
                   <TableCell className={isDark ? "text-slate-300" : ""}>
                     {file.repository_filename_description || ""}
@@ -162,7 +162,7 @@ function FileTable({
                       <Button
                         variant="outline"
                         size="sm"
-                        className={isDark ? "border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200" : ""}
+                        className={isDark ? "border-slate-800 bg-[#0c0f1a] hover:bg-slate-800 text-slate-200" : ""}
                         disabled={downloading === file.file_id}
                         onClick={() => handleDownload(file)}
                         title={t("planning.files.download")}
@@ -199,7 +199,7 @@ function FileTable({
       </div>
 
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <AlertDialogContent className={isDark ? "bg-slate-900 border-slate-800" : ""}>
+        <AlertDialogContent className={isDark ? "bg-slate-950 border-slate-800" : ""}>
           <AlertDialogHeader>
             <AlertDialogTitle className={isDark ? "text-slate-100" : ""}>{t("planning.files.deleteFileTitle")}</AlertDialogTitle>
             <AlertDialogDescription className={isDark ? "text-slate-400" : ""}>
@@ -209,7 +209,7 @@ function FileTable({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className={isDark ? "bg-slate-800 border-slate-700 text-slate-300" : ""}>
+            <AlertDialogCancel className={isDark ? "bg-[#0c0f1a] border-slate-800 text-slate-300" : ""}>
               {t("planning.form.no")}
             </AlertDialogCancel>
             <AlertDialogAction
@@ -237,29 +237,29 @@ export default function RepositoryFilesCard({
     <div className="p-4">
       <Tabs defaultValue="logbook" className="w-full">
         <div className="overflow-x-auto">
-        <TabsList className={isDark ? "bg-slate-950 border border-slate-800" : ""}>
+        <TabsList className={isDark ? "bg-slate-950 border border-slate-800 p-1 h-10 gap-1" : ""}>
           <TabsTrigger
             value="logbook"
-            className={`gap-1.5 ${isDark ? "data-[state=active]:bg-slate-800 data-[state=active]:text-slate-100 text-slate-400" : ""}`}
+            className={`gap-1.5 ${isDark ? "text-slate-200 dark:text-slate-200 dark:hover:text-slate-200 border border-transparent data-[state=active]:bg-violet-600/20 data-[state=active]:text-violet-200 dark:data-[state=active]:text-violet-200 dark:data-[state=active]:bg-violet-600/20 data-[state=active]:border-violet-500/40 dark:data-[state=active]:border-violet-500/40 data-[state=active]:shadow-none" : ""}`}
           >
             <FolderOpen className="h-3.5 w-3.5" />
             {t("planning.files.missionFiles")}
             <Badge
               variant={isDark ? "outline" : "secondary"}
-              className={`ml-1 text-[10px] px-1 ${isDark ? "border-slate-700 text-slate-400" : ""}`}
+              className={`ml-1 text-[10px] px-1 ${isDark ? "border-slate-800 text-slate-400" : ""}`}
             >
               {logbookFiles.length}
             </Badge>
           </TabsTrigger>
           <TabsTrigger
             value="test"
-            className={`gap-1.5 ${isDark ? "data-[state=active]:bg-slate-800 data-[state=active]:text-slate-100 text-slate-400" : ""}`}
+            className={`gap-1.5 ${isDark ? "text-slate-200 dark:text-slate-200 dark:hover:text-slate-200 border border-transparent data-[state=active]:bg-violet-600/20 data-[state=active]:text-violet-200 dark:data-[state=active]:text-violet-200 dark:data-[state=active]:bg-violet-600/20 data-[state=active]:border-violet-500/40 dark:data-[state=active]:border-violet-500/40 data-[state=active]:shadow-none" : ""}`}
           >
             <FolderOpen className="h-3.5 w-3.5" />
             {t("planning.files.missionTestFiles")}
             <Badge
               variant={isDark ? "outline" : "secondary"}
-              className={`ml-1 text-[10px] px-1 ${isDark ? "border-slate-700 text-slate-400" : ""}`}
+              className={`ml-1 text-[10px] px-1 ${isDark ? "border-slate-800 text-slate-400" : ""}`}
             >
               {testFiles.length}
             </Badge>

@@ -177,7 +177,10 @@ export async function deleteEvaluation(
     select: { evaluation_status: true },
   });
 
-  if (existing?.evaluation_status !== 'NEW') {
+  if (!existing) {
+    return { success: false, message: 'Evaluation not found' };
+  }
+  if (existing.evaluation_status !== 'NEW') {
     return { success: false, message: 'Only NEW evaluations can be deleted' };
   }
 
@@ -579,13 +582,15 @@ export async function updateEvaluationTask(
     select: { action_title: true },
   });
 
+  if (!actionRow) return { success: false, message: 'Task not found' };
+
   await prisma.evaluation_action.updateMany({
     where: { action_id: actionId, fk_evaluation_id: evaluationId },
     data: { action_status: newStatus },
   });
 
   const evalIdentifier = `EVAL_${evaluationId}`;
-  const taskName = actionRow?.action_title ?? `Task #${actionId}`;
+  const taskName = actionRow.action_title ?? `Task #${actionId}`;
 
   logEvent({
     eventType: 'UPDATE',
@@ -597,7 +602,7 @@ export async function updateEvaluationTask(
     userEmail: userEmail,
     userRole: userRole,
     ownerId: ownerId,
-    metadata: { newStatus, evaluationId, taskName: actionRow?.action_title },
+    metadata: { newStatus, evaluationId, taskName: actionRow.action_title },
   });
 
   return { success: true };
@@ -858,10 +863,7 @@ export async function getCommunicationsByEvaluation(
       where: {
         fk_owner_id: ownerId,
         communication_type: 'evaluation',
-        OR: [
-          { fk_evaluation_id: evaluationId },
-          { communication_id: evaluationId },
-        ],
+        fk_evaluation_id: evaluationId,
       },
       orderBy: { sent_at: 'desc' },
       select: {

@@ -3,6 +3,7 @@ import { localizeText } from '@/lib/api-error-message';
 import { Operation } from "@/app/operations/table/page";
 import { useAuthorization } from "@/components/authorization/AuthorizationProvider";
 import { useTimezone } from "@/components/TimezoneProvider";
+import { useTheme } from "@/components/useTheme";
 import { cn, formatDateInTz } from "@/lib/utils";
 import axios from "axios";
 import { Download, FileText, Loader2, Paperclip, Trash2, Upload } from "lucide-react";
@@ -41,6 +42,7 @@ export function AttachmentsDialog({ open, onClose, operationId, operationName }:
     operationName: string;
 }) {
     const { t } = useTranslation();
+    const { isDark } = useTheme();
     const { timezone } = useTimezone();
     const { requireAuthorization } = useAuthorization();
     const [attachments, setAttachments] = useState<Attachment[]>([]);
@@ -127,7 +129,7 @@ export function AttachmentsDialog({ open, onClose, operationId, operationName }:
 
     return (
         <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-            <DialogContent className="sm:max-w-150">
+            <DialogContent className={cn("sm:max-w-150", isDark && 'bg-[#0c0f1a] border-slate-800 text-slate-100')}>
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2">
                         <Paperclip className="h-4 w-4" />
@@ -214,6 +216,7 @@ export function DeleteDialog({ open, onClose, operation, onDeleted }: {
     onDeleted: (id: number) => void;
 }) {
     const { t } = useTranslation();
+    const { isDark } = useTheme();
     const { requireAuthorization } = useAuthorization();
     const [isPending, startTransition] = useTransition();
     const [hasMaintenanceLog, setHasMaintenanceLog] = useState(false);
@@ -254,16 +257,16 @@ export function DeleteDialog({ open, onClose, operation, onDeleted }: {
 
     return (
         <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-            <DialogContent className="sm:max-w-105">
+            <DialogContent className={cn("sm:max-w-105", isDark && 'bg-[#0c0f1a] border-slate-800 text-slate-100')}>
                 <DialogHeader>
                     <DialogTitle>{t('operations.dialog.delete.title')}</DialogTitle>
-                    <DialogDescription>
+                    <DialogDescription className={isDark ? 'text-slate-400' : ''}>
                         {t('operations.dialog.delete.description')}{' '}
-                        <span className="font-medium text-foreground">{operation?.mission_name}</span>. {t('operations.dialog.delete.undone')}
+                        <span className={cn("font-medium", isDark ? "text-slate-100" : "text-foreground")}>{operation?.mission_name}</span>. {t('operations.dialog.delete.undone')}
                     </DialogDescription>
                 </DialogHeader>
                 {hasMaintenanceLog && (
-                    <label className="flex items-start gap-2 cursor-pointer rounded-md border px-3 py-2 text-sm">
+                    <label className={cn("flex items-start gap-2 cursor-pointer rounded-md border px-3 py-2 text-sm", isDark && "border-slate-700 bg-slate-800")}>
                         <Checkbox
                             checked={revertMaintenance}
                             onCheckedChange={(checked) => setRevertMaintenance(checked === true)}
@@ -272,8 +275,8 @@ export function DeleteDialog({ open, onClose, operation, onDeleted }: {
                     </label>
                 )}
                 <DialogFooter>
-                    <Button variant="outline" onClick={onClose} disabled={isPending}>{t('operations.dialog.delete.cancel')}</Button>
-                    <Button variant="destructive" onClick={handleDelete} disabled={isPending}>
+                    <Button variant="outline" className={cn(isDark ? 'bg-slate-800 border-slate-700 text-slate-100 hover:bg-slate-600 hover:text-white' : '')} onClick={onClose} disabled={isPending}>{t('operations.dialog.delete.cancel')}</Button>
+                    <Button variant="destructive" onClick={handleDelete} disabled={isPending} className={cn(isDark ? "bg-red-600 dark:bg-red-600 hover:bg-red-700 dark:hover:bg-red-700 text-white" : "")}>
                         {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                         {t('operations.dialog.delete.delete')}
                     </Button>

@@ -59,18 +59,18 @@ export function FlightRequestsLogModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-      <div className={`w-full max-w-lg rounded-2xl border shadow-xl p-6 space-y-5 ${isDark ? 'bg-slate-900 border-slate-700' : 'bg-white border-gray-200'}`}>
+      <div className={`w-full max-w-lg rounded-2xl border shadow-xl p-6 space-y-5 ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200'}`}>
         <div className="flex items-center justify-between">
           <div>
-            <h2 className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>{t('planning.flightRequests.pushLogDcc')}</h2>
+            <h2 className={`text-sm font-semibold ${isDark ? 'text-slate-100' : 'text-gray-900'}`}>{t('planning.flightRequests.pushLogDcc')}</h2>
             <p className={`text-xs mt-0.5 font-mono ${isDark ? 'text-slate-400' : 'text-gray-500'}`}>{logModal.mission_id}</p>
           </div>
-          <button onClick={onClose} className={`cursor-pointer p-1 rounded-lg transition-colors ${isDark ? 'text-slate-400 hover:text-white hover:bg-slate-700' : 'text-gray-400 hover:text-gray-600 hover:bg-gray-100'}`}>
+          <button onClick={onClose} className={`cursor-pointer p-1 rounded-lg transition-colors ${isDark ? 'text-slate-400 hover:text-slate-100 hover:bg-slate-800' : 'text-gray-400 hover:text-gray-600 hover:bg-gray-100'}`}>
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className={`rounded-xl border p-4 space-y-1 ${isDark ? 'border-slate-700 bg-slate-800/40' : 'border-gray-200 bg-gray-50'}`}>
+        <div className={`rounded-xl border p-4 space-y-1 ${isDark ? 'border-slate-800 bg-slate-950' : 'border-gray-200 bg-gray-50'}`}>
           <p className={`text-[10px] uppercase tracking-wider font-semibold mb-2 ${isDark ? 'text-slate-500' : 'text-gray-400'}`}>{t('planning.flightRequests.step1')}</p>
           {logStatusLoading ? (
             <div className="flex items-center gap-2 text-xs text-slate-400">
@@ -90,7 +90,7 @@ export function FlightRequestsLogModal({
                     className={`flex items-center gap-2 rounded-lg px-3 py-2 border ${
                       isFlytbase
                         ? isDark ? 'bg-emerald-950/30 border-emerald-800/40' : 'bg-emerald-50 border-emerald-200'
-                        : isDark ? 'bg-slate-800/60 border-slate-700' : 'bg-gray-100 border-gray-200'
+                        : isDark ? 'bg-slate-950 border-slate-800' : 'bg-gray-100 border-gray-200'
                     }`}
                   >
                     <CheckCircle2 className={`h-3.5 w-3.5 shrink-0 ${isFlytbase ? isDark ? 'text-emerald-400' : 'text-emerald-600' : isDark ? 'text-slate-500' : 'text-gray-400'}`} />
@@ -100,7 +100,7 @@ export function FlightRequestsLogModal({
                     <span className={`text-[10px] shrink-0 px-1.5 py-0.5 rounded-full ${
                       isFlytbase
                         ? isDark ? 'bg-emerald-900/40 text-emerald-400' : 'bg-emerald-100 text-emerald-700'
-                        : isDark ? 'bg-slate-700 text-slate-400' : 'bg-gray-200 text-gray-500'
+                        : isDark ? 'bg-slate-800 text-slate-400' : 'bg-gray-200 text-gray-500'
                     }`}>
                       {isFlytbase ? t('planning.flightRequests.flightSource') : t('planning.flightRequests.manual')}
                     </span>
@@ -126,7 +126,7 @@ export function FlightRequestsLogModal({
             ) : availableFlights.length === 0 ? (
               <p className={`text-xs py-2 ${isDark ? 'text-slate-500' : 'text-gray-400'}`}>{t('planning.flightRequests.noFlights')}</p>
             ) : (
-              <div className={`rounded-xl border overflow-hidden divide-y max-h-48 overflow-y-auto ${isDark ? 'border-slate-700 divide-slate-700/60' : 'border-gray-200 divide-gray-100'}`}>
+              <div className={`rounded-xl border overflow-hidden divide-y max-h-48 overflow-y-auto ${isDark ? 'border-slate-800 divide-slate-800' : 'border-gray-200 divide-gray-100'}`}>
                 {availableFlights.map((flight) => {
                   const isSelected = selectedFlightId === flight.flight_id;
                   return (
@@ -139,7 +139,7 @@ export function FlightRequestsLogModal({
                           : isDark ? 'hover:bg-slate-800 text-slate-300' : 'hover:bg-gray-50 text-gray-700'
                       }`}
                     >
-                      <span className={`w-2 h-2 rounded-full shrink-0 ${isSelected ? 'bg-violet-500' : isDark ? 'bg-slate-600' : 'bg-gray-300'}`} />
+                      <span className={`w-2 h-2 rounded-full shrink-0 ${isSelected ? 'bg-violet-500' : isDark ? 'bg-slate-700' : 'bg-gray-300'}`} />
                       <span className="flex-1 min-w-0">
                         <span className="font-mono font-medium">{flight.flight_name ?? flight.flight_id}</span>
                         {flight.drone_name && <span className={`ml-2 ${isDark ? 'text-slate-500' : 'text-gray-400'}`}>{flight.drone_name}</span>}
@@ -159,7 +159,7 @@ export function FlightRequestsLogModal({
               size="sm"
               onClick={onArchive}
               disabled={!selectedFlightId || archiving}
-              className="w-full h-8 text-xs bg-slate-700 hover:bg-slate-600 text-white"
+              className="w-full h-8 text-xs bg-slate-800 hover:bg-slate-600 text-white"
             >
               {archiving ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" /> : <Archive className="h-3.5 w-3.5 mr-1.5" />}
               {archiving ? t('planning.flightRequests.archiving') : t('planning.flightRequests.archiveSelected')}
@@ -167,7 +167,7 @@ export function FlightRequestsLogModal({
           </div>
         )}
 
-        <div className={`rounded-xl border p-4 ${isDark ? 'border-slate-700 bg-slate-800/40' : 'border-gray-200 bg-gray-50'}`}>
+        <div className={`rounded-xl border p-4 ${isDark ? 'border-slate-800 bg-slate-950' : 'border-gray-200 bg-gray-50'}`}>
           <p className={`text-[10px] uppercase tracking-wider font-semibold mb-3 ${isDark ? 'text-slate-500' : 'text-gray-400'}`}>{t('planning.flightRequests.step2')}</p>
           {!logStatus?.has_log ? (
             <p className={`text-xs ${isDark ? 'text-slate-500' : 'text-gray-400'}`}>{t('planning.flightRequests.archiveFirst')}</p>
@@ -184,7 +184,7 @@ export function FlightRequestsLogModal({
               {pushingLog ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" /> : <FileUp className="h-3.5 w-3.5 mr-1.5" />}
               {pushingLog ? t('planning.flightRequests.pushing') : t('planning.flightRequests.pushDcc')}
             </Button>
-            <Button size="sm" variant="outline" onClick={onClose} className={`h-8 text-xs ${isDark ? 'border-slate-600 text-slate-300 hover:bg-slate-700' : ''}`}>
+            <Button size="sm" variant="outline" onClick={onClose} className={`h-8 text-xs ${isDark ? 'border-slate-700 text-slate-300 hover:bg-slate-800' : ''}`}>
               {t('common.cancel')}
             </Button>
           </div>

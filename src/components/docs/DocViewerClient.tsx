@@ -50,19 +50,19 @@ export default function DocViewerClient({ doc }: DocViewerClientProps) {
                     <Link
                         href="/knowledge-config"
                         className={`flex items-center gap-1.5 font-semibold text-base tracking-tight px-2.5 py-1.5 rounded-lg transition-colors ${isDark
-                            ? 'text-slate-400 hover:text-white hover:bg-white/[0.06]'
+                            ? 'text-slate-400 hover:text-slate-100 hover:bg-white/[0.06]'
                             : 'text-gray-500 hover:text-gray-900 hover:bg-gray-100'
                         }`}
                     >
                         <ArrowLeft size={13} />
                         Knowledge Base
                     </Link>
-                    <span className={`text-xs ${isDark ? 'text-slate-700' : 'text-gray-300'}`}>/</span>
+                    <span className={`text-xs ${isDark ? 'text-slate-400' : 'text-gray-300'}`}>/</span>
                     <span className={`text-xs font-medium truncate max-w-xs ${isDark ? 'text-slate-500' : 'text-gray-500'}`}>
                         {doc.source_file}
                     </span>
-                    <span className={`text-xs ${isDark ? 'text-slate-700' : 'text-gray-300'}`}>/</span>
-                    <span className={`text-xs truncate max-w-xs ${isDark ? 'text-slate-600' : 'text-gray-400'}`}>
+                    <span className={`text-xs ${isDark ? 'text-slate-400' : 'text-gray-300'}`}>/</span>
+                    <span className={`text-xs truncate max-w-xs ${isDark ? 'text-slate-400' : 'text-gray-400'}`}>
                         {doc.section_title}
                     </span>
                 </div>
@@ -102,7 +102,7 @@ export default function DocViewerClient({ doc }: DocViewerClientProps) {
                             </span>
                         </div>
 
-                        <h1 className={`text-[22px] font-bold leading-snug tracking-tight ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                        <h1 className={`text-[22px] font-bold leading-snug tracking-tight ${isDark ? 'text-slate-100' : 'text-gray-900'}`}>
                             {doc.section_title}
                         </h1>
                     </div>
@@ -111,12 +111,12 @@ export default function DocViewerClient({ doc }: DocViewerClientProps) {
                         ? 'border-white/[0.04] bg-white/[0.015]'
                         : 'border-gray-100 bg-gray-50/60'
                     }`}>
-                        <BookOpen size={11} className={isDark ? 'text-slate-600' : 'text-gray-400'} />
-                        <span className={`text-[11px] ${isDark ? 'text-slate-600' : 'text-gray-400'}`}>
+                        <BookOpen size={11} className={isDark ? 'text-slate-400' : 'text-gray-400'} />
+                        <span className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-gray-400'}`}>
                             From knowledge base document
                         </span>
                         <code className={`ml-auto text-[10px] font-mono px-2 py-0.5 rounded border ${isDark
-                            ? 'bg-white/[0.04] border-white/[0.06] text-slate-600'
+                            ? 'bg-white/[0.04] border-white/[0.06] text-slate-400'
                             : 'bg-white border-gray-200 text-gray-400'
                         }`}>
                             {doc.doc_key}
@@ -132,7 +132,7 @@ export default function DocViewerClient({ doc }: DocViewerClientProps) {
                 />
 
                 <div className={`flex items-center justify-between py-4 pb-12 text-[11px] border-t ${isDark
-                    ? 'text-slate-700 border-white/[0.04]'
+                    ? 'text-slate-400 border-white/[0.04]'
                     : 'text-gray-400 border-gray-200'
                 }`}>
                     <span>
@@ -141,7 +141,7 @@ export default function DocViewerClient({ doc }: DocViewerClientProps) {
                     <Link
                         href="/knowledge-config"
                         className={`flex items-center gap-1.5 font-medium transition-colors ${isDark
-                            ? 'text-slate-600 hover:text-slate-400'
+                            ? 'text-slate-400 hover:text-slate-400'
                             : 'text-gray-400 hover:text-gray-600'
                         }`}
                     >
