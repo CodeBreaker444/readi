@@ -1,4 +1,4 @@
-import { localDayBoundaryToUtc } from '@/lib/utils';
+import { localDayBoundaryToUtc, resolveIanaTimezone } from '@/lib/utils';
 import { prisma } from '@/lib/prisma';
 import { getOwnerLogoDataUrl } from '../company/owner-service';
 
@@ -219,13 +219,31 @@ export async function generateQtbReportData(
   let runningMinutes = pastFlightMinutes;
   let runningCount = pastFlightCount;
 
-  for (let i = 0; i < missions.length; i += PAGE_SIZE) {
-    const chunk = missions.slice(i, i + PAGE_SIZE);
+  const dayFormatter = new Intl.DateTimeFormat('en-CA', {
+    timeZone: resolveIanaTimezone(timezone),
+    year: 'numeric', month: '2-digit', day: '2-digit',
+  });
+  const missionsByDay = new Map<string, typeof missions>();
+  for (const m of missions) {
+    const key = m.actual_start ? dayFormatter.format(m.actual_start) : '';
+    const list = missionsByDay.get(key);
+    if (list) list.push(m);
+    else missionsByDay.set(key, [m]);
+  }
+
+  const chunks: (typeof missions)[] = [];
+  for (const dayMissions of missionsByDay.values()) {
+    for (let i = 0; i < dayMissions.length; i += PAGE_SIZE) {
+      chunks.push(dayMissions.slice(i, i + PAGE_SIZE));
+    }
+  }
+
+  for (const chunk of chunks) {
     const todayFlightMinutes = chunk.reduce((acc, m) => acc + resolveDuration(m.pilot_mission_id, m.flight_duration), 0);
     const todayFlightCount = chunk.length;
 
     pages.push({
-      pageNumber: Math.floor(i / PAGE_SIZE) + 1,
+      pageNumber: pages.length + 1,
       pastFlightMinutes: runningMinutes,
       pastFlightCount: runningCount,
       todayFlightMinutes,
