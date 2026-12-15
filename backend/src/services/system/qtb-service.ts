@@ -4,6 +4,7 @@ import { getOwnerLogoDataUrl } from '../company/owner-service';
 
 const MAX_MISSIONS = 5000;
 const PAGE_SIZE = 10;
+const MAX_PAGES = 50;
 
 function hhmmToMinutes(hhmm: number): number {
   const h = Math.floor(hhmm);
@@ -201,7 +202,10 @@ export async function generateQtbReportData(
 
   const droneMinutesByMission = new Map<number, number>();
   droneHourLogs.forEach((log) => {
-    droneMinutesByMission.set(log.fk_mission_id, hhmmToMinutes(Number(log.add_hours)));
+    droneMinutesByMission.set(
+      log.fk_mission_id,
+      (droneMinutesByMission.get(log.fk_mission_id) ?? 0) + hhmmToMinutes(Number(log.add_hours)),
+    );
   });
 
   const resolveDuration = (missionId: number, fallbackMinutes: number | null): number =>
@@ -236,6 +240,14 @@ export async function generateQtbReportData(
     for (let i = 0; i < dayMissions.length; i += PAGE_SIZE) {
       chunks.push(dayMissions.slice(i, i + PAGE_SIZE));
     }
+  }
+
+  if (chunks.length > MAX_PAGES) {
+    return {
+      code: 2,
+      message: `This date range needs ${chunks.length} pages (one per flight day, plus extra pages for days with more than ${PAGE_SIZE} flights), which exceeds the ${MAX_PAGES}-page logbook limit. Please narrow the date range and try again.`,
+      count: totalCount,
+    };
   }
 
   for (const chunk of chunks) {
