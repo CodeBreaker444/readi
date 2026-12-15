@@ -14,7 +14,7 @@ interface Props {
 export default function StatsRow({ data, theme, t }: Props) {
   const serviceStates = SERVICES.map((s) => aggregateStatus(data.checks.filter((c) => c.service === s)));
   const servicesUp = serviceStates.filter((s) => s === 'UP').length;
-  const activeServices = serviceStates.filter((s) => s !== 'PAUSED').length;
+  const activeServices = serviceStates.filter((s) => s !== 'PAUSED' && s !== 'NOT_CONFIGURED').length;
 
   const measured = data.checks.filter((c) => c.status === 'UP' || c.status === 'DOWN');
   const checksUp = measured.filter((c) => c.status === 'UP').length;

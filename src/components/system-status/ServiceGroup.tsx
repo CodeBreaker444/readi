@@ -110,9 +110,10 @@ function CredentialInfo({ service, config, theme, t }: { service: ServiceKey; co
   if (service === 'flytbase') {
     detail = config.flytbase.org_id ? `${config.flytbase.org_id} · ${config.flytbase.token_masked ?? ''}` : null;
     source = config.flytbase.source;
-  } else if (service === 'dflight') {
-    detail = config.dflight.username ? `${config.dflight.username} @ ${config.dflight.base_url}` : null;
-    source = config.dflight.source;
+  } else if (service === 'dflight' || service === 'dflight_pw') {
+    const df = config[service];
+    detail = df.username ? `${df.username} @ ${df.base_url}` : null;
+    source = df.source;
   } else {
     detail = config.flytrelay.base_url;
     source = 'env';

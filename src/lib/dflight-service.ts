@@ -149,7 +149,7 @@ function getAgent(pfxContent: string, pfxPassword: string, baseUrl: string): Age
  
 // Pre-production hosts: pre.d-flight.it, pre-ussp.d-flight.it, ...
 function isDFlightPreHost(hostname: string): boolean {
-  return /^pre[.-][a-z0-9.-]*d-flight\.it$/i.test(hostname);
+  return /^pre(-[a-z0-9-]+)?\.d-flight\.it$/i.test(hostname);
 }
 
  
@@ -612,7 +612,12 @@ export async function getDFlightUspaceList(
   if (!res.ok) {
     const text = await res.text();
     console.error('D-Flight uspace list request failed:', text);
-    throw new Error(`D-Flight uspace list request failed: ${describeDFlightError(res.status, text)}`);
+    // Empty-body 403s carry the real reason in WWW-Authenticate (e.g. insufficient_scope).
+    const challenge = res.headers['www-authenticate'];
+    throw new Error(
+      `D-Flight uspace list request failed: ${describeDFlightError(res.status, text)}` +
+      (challenge ? ` — ${challenge}` : ''),
+    );
   }
 
   const json = (await res.json()) as unknown;
