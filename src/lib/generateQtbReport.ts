@@ -13,6 +13,7 @@ export interface QtbMissionRow {
   location: string | null;
   notes: string | null;
   pilot_name: string | null;
+  vo_names?: string[];
   weather_temperature: number | null;
   battery_serial_number: string | null;
 }
@@ -71,6 +72,17 @@ function resolveQtbTitle(language: string | null | undefined): string {
   return QTB_TITLE[lang] ?? QTB_TITLE.it;
 }
 
+const QTB_PAGE_LABEL: Record<string, (n: string, total: number) => string> = {
+  en: (n, total) => `Page ${n} of ${total}`,
+  de: (n, total) => `Seite ${n} von ${total}`,
+  it: (n, total) => `pag. ${n} di ${total}`,
+};
+
+function formatQtbPageLabel(language: string | null | undefined, pageNumber: number, total = 50): string {
+  const lang = (language ?? 'it').split('-')[0].toLowerCase();
+  return (QTB_PAGE_LABEL[lang] ?? QTB_PAGE_LABEL.it)(String(pageNumber).padStart(2, '0'), total);
+}
+
 function pad2(n: number): string {
   return String(n).padStart(2, '0');
 }
@@ -93,6 +105,7 @@ interface PageMeta {
   earliestStart: string | null;
   latestEnd: string | null;
   rpName: string | null;
+  voName: string | null;
   avgTemp: number | null;
 }
 
@@ -118,10 +131,13 @@ function computePageMeta(missions: QtbMissionRow[], timezone: string): PageMeta 
   const pilotNames = Array.from(new Set(missions.map((m) => m.pilot_name).filter((v): v is string => !!v)));
   const rpName = pilotNames.length === 1 ? pilotNames[0] : null;
 
+  const voNames = Array.from(new Set(missions.flatMap((m) => m.vo_names ?? [])));
+  const voName = voNames.length ? voNames.join(', ') : null;
+
   const temps = missions.map((m) => m.weather_temperature).filter((v): v is number => v != null);
   const avgTemp = temps.length ? Math.round((temps.reduce((a, b) => a + b, 0) / temps.length) * 10) / 10 : null;
 
-  return { site, dateLabel, earliestStart, latestEnd, rpName, avgTemp };
+  return { site, dateLabel, earliestStart, latestEnd, rpName, voName, avgTemp };
 }
 
 function buildNoteText(m: QtbMissionRow, timezone: string): string {
@@ -191,7 +207,7 @@ export async function generateQtbReportPdf(report: QtbReportData, timezone: stri
       ],
       // Row 1: (logo/title continue) | page number
       [
-        { content: `pag. ${String(page.pageNumber).padStart(2, '0')} di 50`, colSpan: 2, styles: { halign: 'center', fontSize: 6.5 } },
+        { content: formatQtbPageLabel(language, page.pageNumber), colSpan: 2, styles: { halign: 'center', fontSize: 6.5 } },
       ],
       // Row 2: spacer
       [{ content: '', colSpan: 13, styles: { minCellHeight: 1 } }],
@@ -220,7 +236,7 @@ export async function generateQtbReportPdf(report: QtbReportData, timezone: stri
       ],
       // Row 7: VO / Mission Start Time
       [
-        { content: 'VO:\nSignature:  ________________________', colSpan: 5, rowSpan: 2, styles: { valign: 'middle' } },
+        { content: `VO: ${meta.voName ?? ''}\nSignature:  ________________________`, colSpan: 5, rowSpan: 2, styles: { valign: 'middle' } },
         { content: 'Mission Start Time:', colSpan: 4 },
         { content: formatTimeSpaced(meta.earliestStart, timezone), colSpan: 4 },
       ],

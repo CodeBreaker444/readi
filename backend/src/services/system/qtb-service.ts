@@ -22,6 +22,7 @@ export interface QtbMissionRow {
   location: string | null;
   notes: string | null;
   pilot_name: string | null;
+  vo_names: string[];
   weather_temperature: number | null;
   battery_serial_number: string | null;
 }
@@ -157,6 +158,7 @@ export async function generateQtbReportData(
         location: true,
         notes: true,
         weather_temperature: true,
+        mission_metadata: true,
         users: { select: { first_name: true, last_name: true } },
       },
       orderBy: { actual_start: 'asc' },
@@ -272,6 +274,9 @@ export async function generateQtbReportData(
         location: m.location,
         notes: m.notes,
         pilot_name: m.users ? [m.users.first_name, m.users.last_name].filter(Boolean).join(' ') || null : null,
+        vo_names: (((m.mission_metadata as any)?.visual_observers ?? []) as { name?: string }[])
+          .map((o) => o?.name)
+          .filter((n): n is string => !!n),
         weather_temperature: m.weather_temperature != null ? Number(m.weather_temperature) : null,
         battery_serial_number: (batterySerialsByMission.get(m.pilot_mission_id) ?? []).join(', ') || batteryComponent?.serial_number || null,
       })),
