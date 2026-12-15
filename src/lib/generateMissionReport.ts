@@ -540,7 +540,7 @@ function twoColRow(
       const checklistRows = tasks.checklist.map((item) => [
         item.checklist_name,
         item.checklist_code,
-        progress.checklist?.[item.checklist_code] === 'Y' ? '✓ Done' : '✗ Pending',
+        progress.checklist?.[item.checklist_code] === 'Y' ? 'Done' : 'Pending',
       ]);
 
       if (y > pageH - 40) { doc.addPage(); y = 16; }
@@ -566,7 +566,7 @@ function twoColRow(
         didParseCell: (data) => {
           if (data.section === 'body' && data.column.index === 2) {
             const val = data.cell.raw as string;
-            data.cell.styles.textColor = val.startsWith('✓') ? emerald600 : amber600;
+            data.cell.styles.textColor = val === 'Done' ? emerald600 : amber600;
             data.cell.styles.fontStyle = 'bold';
           }
         },
@@ -622,7 +622,7 @@ function twoColRow(
           doc.setFont('helvetica', 'italic');
           doc.setFontSize(7);
           doc.setTextColor(...slate500);
-          doc.text('Answers were not recorded for this checklist.', marginL, y);
+          doc.text('No answers on file for this checklist (it was completed before answers were saved, or marked complete without filling it in).', marginL, y);
           y += 4;
         }
 
@@ -636,39 +636,29 @@ function twoColRow(
             lastSection = r.section;
           }
           const question = `${r.title}${r.required ? ' *' : ''}`;
-          if (answers) {
-            const typeInfo = r.options ? `${r.type}: ${r.options}` : r.type;
-            body.push([
-              r.elType === 'html' ? '' : String(++n),
-              question,
-              { content: formatChecklistAnswer(r, answers[r.name]), styles: { fontStyle: 'bold' } },
-              typeInfo,
-            ]);
-          } else {
-            n += 1;
-            body.push([String(n), question, r.type, r.options]);
-          }
+          const isNote = r.elType === 'html';
+          const answerText = isNote ? '' : answers ? formatChecklistAnswer(r, answers[r.name]) : '—';
+          const optionsText = isNote ? '' : r.options ? `${r.type} — ${r.options}` : r.type;
+          body.push([
+            isNote ? '' : String(++n),
+            question,
+            { content: answerText, styles: answers && answerText !== '—' ? { fontStyle: 'bold' } : { textColor: slate500 } },
+            { content: optionsText, styles: { textColor: slate500, fontSize: 6.5 } },
+          ]);
         }
 
         autoTable(doc, {
           startY: y,
-          head: [answers ? ['#', 'Question', 'Answer', 'Type / Options'] : ['#', 'Question', 'Type', 'Options']],
+          head: [['#', 'Question', 'Answer', 'Answer type / available options']],
           body,
           styles: { fontSize: 7, cellPadding: { top: 2, right: 3, bottom: 2, left: 3 }, overflow: 'linebreak' },
           headStyles: { fillColor: purple, textColor: 255, fontStyle: 'bold', fontSize: 7 },
-          columnStyles: answers
-            ? {
-                0: { cellWidth: 8 },
-                1: { cellWidth: contentW * 0.38 },
-                2: { cellWidth: contentW * 0.27 },
-                3: { cellWidth: 'auto' },
-              }
-            : {
-                0: { cellWidth: 8 },
-                1: { cellWidth: contentW * 0.5 },
-                2: { cellWidth: contentW * 0.16 },
-                3: { cellWidth: 'auto' },
-              },
+          columnStyles: {
+            0: { cellWidth: 8 },
+            1: { cellWidth: contentW * 0.38 },
+            2: { cellWidth: contentW * 0.27 },
+            3: { cellWidth: 'auto' },
+          },
           bodyStyles: { textColor: slate800 },
           margin: { left: marginL, right: marginR, bottom: 16 },
           tableLineColor: slate300,
@@ -683,7 +673,7 @@ function twoColRow(
       const assignRows = tasks.assignment.map((item) => [
         item.assignment_name,
         item.assignment_code,
-        progress.assignment?.[item.assignment_code] === 'Y' ? '✓ Done' : '✗ Pending',
+        progress.assignment?.[item.assignment_code] === 'Y' ? 'Done' : 'Pending',
       ]);
 
       if (y > pageH - 40) { doc.addPage(); y = 16; }
@@ -708,7 +698,7 @@ function twoColRow(
         didParseCell: (data) => {
           if (data.section === 'body' && data.column.index === 2) {
             const val = data.cell.raw as string;
-            data.cell.styles.textColor = val.startsWith('✓') ? emerald600 : amber600;
+            data.cell.styles.textColor = val === 'Done' ? emerald600 : amber600;
             data.cell.styles.fontStyle = 'bold';
           }
         },
@@ -725,7 +715,7 @@ function twoColRow(
       const commRows = tasks.communication.map((item) => [
         item.communication_name,
         item.communication_code,
-        progress.communication?.[item.communication_code] === 'Y' ? '✓ Done' : '✗ Pending',
+        progress.communication?.[item.communication_code] === 'Y' ? 'Done' : 'Pending',
       ]);
 
       if (y > pageH - 40) { doc.addPage(); y = 16; }
@@ -750,7 +740,7 @@ function twoColRow(
         didParseCell: (data) => {
           if (data.section === 'body' && data.column.index === 2) {
             const val = data.cell.raw as string;
-            data.cell.styles.textColor = val.startsWith('✓') ? emerald600 : amber600;
+            data.cell.styles.textColor = val === 'Done' ? emerald600 : amber600;
             data.cell.styles.fontStyle = 'bold';
           }
         },
