@@ -60,7 +60,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
     const missionId = Number((await params).id);
     if (!missionId) return NextResponse.json({ code: 0, error: 'Invalid ID' }, { status: 400 });
 
-    const { task_type, task_code, completed } = await req.json();
+    const { task_type, task_code, completed, responses } = await req.json();
     if (!task_type || !task_code) {
       return NextResponse.json({ code: 0, error: 'task_type and task_code are required' }, { status: 400 });
     }
@@ -83,6 +83,20 @@ export async function PATCH(req: NextRequest, { params }: Params) {
 
     if (!progress[task_type]) progress[task_type] = {};
     progress[task_type][task_code] = completed ? 'Y' : 'N';
+
+    if (task_type === 'checklist') {
+      const store: Record<string, unknown> = ((progress as any).checklist_responses ??= {});
+      if (completed && responses && typeof responses === 'object' && !Array.isArray(responses)
+        && JSON.stringify(responses).length <= 500_000) {
+        store[task_code] = {
+          data: responses,
+          completed_at: new Date().toISOString(),
+          completed_by: session!.user.userId ?? null,
+        };
+      } else if (!completed) {
+        delete store[task_code];
+      }
+    }
 
     // Check if all tasks are done by verifying every expected task code is marked 'Y'.
     // We must compare against the procedure definition — not just the progress keys —

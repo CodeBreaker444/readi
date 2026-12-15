@@ -959,6 +959,7 @@ export async function batchAutofill(
           assignment: {},
         };
         const progress: Record<string, Record<string, string>> = {
+          ...existing,  
           checklist: { ...existing.checklist },
           communication: { ...existing.communication },
           assignment: { ...existing.assignment },
