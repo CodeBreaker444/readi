@@ -52,6 +52,7 @@ const updateOperationSchema = z.object({
   mission_group_label: z.string().nullable().optional(),
   uspace_id: z.string().nullable().optional(),
   dflight_skip_authorization: z.boolean().optional(),
+  visual_observer_ids: z.array(z.number().int().positive()).optional(),
   dflight_trajectory_data: z.object({
     type: z.literal('circle'),
     center: z.object({ lat: z.number(), lng: z.number() }),

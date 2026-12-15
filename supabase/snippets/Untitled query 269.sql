@@ -1,3 +1,5 @@
 ALTER TABLE public.integration_status_config
-  ADD COLUMN IF NOT EXISTS monitoring_enabled BOOLEAN NOT NULL DEFAULT true,
-  ADD COLUMN IF NOT EXISTS paused_services TEXT[] NOT NULL DEFAULT '{}';
+  ADD COLUMN IF NOT EXISTS dflight_pw_base_url  VARCHAR(255),
+  ADD COLUMN IF NOT EXISTS dflight_pw_username  VARCHAR(255),
+  ADD COLUMN IF NOT EXISTS dflight_pw_password  TEXT,
+  ADD COLUMN IF NOT EXISTS dflight_pw_client_id VARCHAR(255);

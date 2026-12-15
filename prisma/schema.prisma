@@ -3733,6 +3733,10 @@ model integration_status_config {
   dflight_client_id    String?   @db.VarChar(255)
   dflight_pfx_content  String?
   dflight_pfx_password String?
+  dflight_pw_base_url  String?   @db.VarChar(255)
+  dflight_pw_username  String?   @db.VarChar(255)
+  dflight_pw_password  String?
+  dflight_pw_client_id String?   @db.VarChar(255)
   notify_emails        String[]  @default([])
   monitoring_enabled   Boolean   @default(true)
   paused_services      String[]  @default([])

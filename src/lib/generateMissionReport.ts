@@ -82,11 +82,189 @@ async function fetchLucData(missionId: number): Promise<LucData | null> {
   try {
     const res = await fetch(`/api/operation/missions/${missionId}/luc`);
     if (!res.ok) return null;
-    return await res.json();
+    const data = await res.json();
+
+    const steps = data?.procedure?.procedure_steps;
+    if (steps) {
+      const raw = steps.tasks;
+      const groups: any[] = Array.isArray(raw) ? raw : raw && typeof raw === 'object' ? [raw] : [];
+      steps.tasks = {
+        checklist: groups.flatMap((t: any) => t.checklist ?? []),
+        assignment: groups.flatMap((t: any) => t.assignment ?? []),
+        communication: groups.flatMap((t: any) => t.communication ?? []),
+      };
+    }
+    return data;
   } catch {
     return null;
   }
 }
+async function fetchChecklistJson(missionId: number, code: string): Promise<Record<string, any> | null> {
+  try {
+    const res = await fetch(`/api/operation/missions/${missionId}/checklist?code=${encodeURIComponent(code)}`);
+    if (!res.ok) return null;
+    const body = await res.json();
+    const json = body.checklist_json;
+    if (!json) return null;
+    return typeof json === 'string' ? JSON.parse(json) : json;
+  } catch {
+    return null;
+  }
+}
+
+function surveyText(v: unknown): string {
+  if (typeof v === 'string') return v;
+  if (v && typeof v === 'object') {
+    const o = v as Record<string, unknown>;
+    const pick = o.default ?? o.en ?? Object.values(o).find((x) => typeof x === 'string');
+    return typeof pick === 'string' ? pick : '';
+  }
+  return '';
+}
+
+function stripHtml(s: string): string {
+  return s.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+const QUESTION_TYPE_LABEL: Record<string, string> = {
+  text: 'Text',
+  comment: 'Long text',
+  boolean: 'Yes / No',
+  radiogroup: 'Single choice',
+  dropdown: 'Single choice',
+  checkbox: 'Multiple choice',
+  tagbox: 'Multiple choice',
+  rating: 'Rating',
+  ranking: 'Ranking',
+  matrix: 'Matrix',
+  matrixdropdown: 'Matrix',
+  multipletext: 'Multiple text',
+  file: 'File upload',
+  signaturepad: 'Signature',
+  html: 'Note',
+  image: 'Image',
+  imagepicker: 'Image choice',
+};
+
+interface ChecklistDetailRow {
+  section: string;
+  title: string;
+  type: string;
+  required: boolean;
+  options: string;
+  name: string;
+  elType: string;
+  choices: { value: string; text: string }[];
+  boolLabels: { yes: string; no: string };
+}
+
+function choiceList(list: unknown): { value: string; text: string }[] {
+  if (!Array.isArray(list)) return [];
+  return list.map((c) => {
+    if (c && typeof c === 'object') {
+      const value = String((c as any).value ?? '');
+      return { value, text: surveyText((c as any).text) || value };
+    }
+    return { value: String(c), text: String(c) };
+  });
+}
+
+// Turns a stored SurveyJS answer into readable text for the PDF.
+function formatChecklistAnswer(row: ChecklistDetailRow, value: unknown): string {
+  if (value === undefined || value === null || value === '') return '—';
+  const labelFor = (v: unknown) => row.choices.find((c) => c.value === String(v))?.text ?? String(v);
+
+  switch (row.elType) {
+    case 'boolean':
+      return value === true || value === 'true' ? row.boolLabels.yes : row.boolLabels.no;
+    case 'signaturepad':
+      return '[signature captured]';
+    case 'file':
+      return Array.isArray(value)
+        ? value.map((f: any) => f?.name ?? 'file').join(', ') || '—'
+        : '[file]';
+    case 'html':
+    case 'image':
+      return '';
+  }
+  if (Array.isArray(value)) {
+    return value.map((v) => (v && typeof v === 'object' ? JSON.stringify(v) : labelFor(v))).join(', ') || '—';
+  }
+  if (typeof value === 'object') {
+    return Object.entries(value as Record<string, unknown>)
+      .map(([k, v]) => `${k}: ${typeof v === 'object' ? JSON.stringify(v) : labelFor(v)}`)
+      .join('; ');
+  }
+  const text = labelFor(value);
+  // Guard against huge base64 payloads from unexpected question types.
+  return text.length > 400 ? `${text.slice(0, 400)}…` : text;
+}
+
+function describeChoices(list: unknown): string {
+  if (!Array.isArray(list)) return '';
+  return list
+    .map((c) => (c && typeof c === 'object' ? surveyText((c as any).text) || String((c as any).value ?? '') : String(c)))
+    .filter(Boolean)
+    .join(', ');
+}
+
+function flattenChecklistDefinition(json: Record<string, any>): { title: string; description: string; rows: ChecklistDetailRow[] } {
+  const rows: ChecklistDetailRow[] = [];
+
+  const walk = (elements: any[] | undefined, section: string) => {
+    for (const el of elements ?? []) {
+      if (!el || typeof el !== 'object') continue;
+      if (Array.isArray(el.elements)) {
+        walk(el.elements, surveyText(el.title) || surveyText(el.name) || section);
+        continue;
+      }
+      if (el.type === 'expression') continue;
+
+      let options = describeChoices(el.choices);
+      if (el.type === 'boolean') {
+        options = `${surveyText(el.labelTrue) || 'Yes'} / ${surveyText(el.labelFalse) || 'No'}`;
+      } else if (el.type === 'rating') {
+        options = Array.isArray(el.rateValues) && el.rateValues.length
+          ? describeChoices(el.rateValues)
+          : `${el.rateMin ?? 1} – ${el.rateMax ?? 5}`;
+      } else if (el.type === 'matrix' || el.type === 'matrixdropdown') {
+        const r = describeChoices(el.rows);
+        const c = describeChoices(el.columns);
+        options = [r && `Rows: ${r}`, c && `Columns: ${c}`].filter(Boolean).join(' | ');
+      }
+
+      const isHtml = el.type === 'html';
+      const title = isHtml
+        ? stripHtml(surveyText(el.html))
+        : surveyText(el.title) || String(el.name ?? '');
+      if (!title) continue;
+
+      rows.push({
+        section,
+        title,
+        type: QUESTION_TYPE_LABEL[el.type] ?? String(el.type ?? ''),
+        required: !!el.isRequired,
+        options,
+        name: String(el.name ?? ''),
+        elType: String(el.type ?? ''),
+        choices: choiceList(el.choices),
+        boolLabels: { yes: surveyText(el.labelTrue) || 'Yes', no: surveyText(el.labelFalse) || 'No' },
+      });
+    }
+  };
+
+  for (const page of json.pages ?? []) {
+    walk(page?.elements, surveyText(page?.title) || '');
+  }
+  walk(json.elements, '');
+
+  return {
+    title: surveyText(json.title),
+    description: stripHtml(surveyText(json.description)),
+    rows,
+  };
+}
+
 // this component is used to generate report with luc proecedure details and things linked to mission
 export async function generateMissionReport(op: Operation, timezone: string): Promise<void> {
   const [{ default: jsPDF }, { default: autoTable }, logoBase64, lucData, postFlightRes] = await Promise.all([
@@ -398,6 +576,106 @@ function twoColRow(
         tableLineWidth: 0.1,
       });
       y = (doc as any).lastAutoTable.finalY + 6;
+
+      const checklistDefs = await Promise.all(
+        tasks.checklist.map((item) => fetchChecklistJson(op.pilot_mission_id, item.checklist_code)),
+      );
+
+      tasks.checklist.forEach((item, idx) => {
+        const def = checklistDefs[idx] ? flattenChecklistDefinition(checklistDefs[idx]!) : null;
+        if (!def || !def.rows.length) return;
+
+        const done = progress.checklist?.[item.checklist_code] === 'Y';
+
+        if (y > pageH - 50) { doc.addPage(); y = 16; }
+
+        doc.setFontSize(8);
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(...slate800);
+        doc.text(`Checklist Details — ${item.checklist_name} (${item.checklist_code})`, marginL, y);
+        doc.setFontSize(7);
+        doc.setTextColor(done ? emerald600[0] : amber600[0], done ? emerald600[1] : amber600[1], done ? emerald600[2] : amber600[2]);
+        doc.text(done ? 'Done' : 'Pending', pageW - marginR, y, { align: 'right' });
+        y += 4;
+
+        if (def.description) {
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(7);
+          doc.setTextColor(...slate500);
+          const descLines = doc.splitTextToSize(def.description, contentW);
+          doc.text(descLines, marginL, y);
+          y += descLines.length * 3.5 + 2;
+        }
+
+        const saved = (progress as any).checklist_responses?.[item.checklist_code] as
+          | { data?: Record<string, unknown>; completed_at?: string }
+          | undefined;
+        const answers = saved?.data ?? null;
+
+        if (answers && saved?.completed_at) {
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(7);
+          doc.setTextColor(...slate500);
+          doc.text(`Completed at: ${formatDateTimeInTz(saved.completed_at, timezone)}`, marginL, y);
+          y += 4;
+        } else if (done) {
+          doc.setFont('helvetica', 'italic');
+          doc.setFontSize(7);
+          doc.setTextColor(...slate500);
+          doc.text('Answers were not recorded for this checklist.', marginL, y);
+          y += 4;
+        }
+
+        const cols = 4;
+        const body: any[][] = [];
+        let lastSection = '';
+        let n = 0;
+        for (const r of def.rows) {
+          if (r.section && r.section !== lastSection) {
+            body.push([{ content: r.section, colSpan: cols, styles: { fontStyle: 'bold', fillColor: bgLight, textColor: slate800 } }]);
+            lastSection = r.section;
+          }
+          const question = `${r.title}${r.required ? ' *' : ''}`;
+          if (answers) {
+            const typeInfo = r.options ? `${r.type}: ${r.options}` : r.type;
+            body.push([
+              r.elType === 'html' ? '' : String(++n),
+              question,
+              { content: formatChecklistAnswer(r, answers[r.name]), styles: { fontStyle: 'bold' } },
+              typeInfo,
+            ]);
+          } else {
+            n += 1;
+            body.push([String(n), question, r.type, r.options]);
+          }
+        }
+
+        autoTable(doc, {
+          startY: y,
+          head: [answers ? ['#', 'Question', 'Answer', 'Type / Options'] : ['#', 'Question', 'Type', 'Options']],
+          body,
+          styles: { fontSize: 7, cellPadding: { top: 2, right: 3, bottom: 2, left: 3 }, overflow: 'linebreak' },
+          headStyles: { fillColor: purple, textColor: 255, fontStyle: 'bold', fontSize: 7 },
+          columnStyles: answers
+            ? {
+                0: { cellWidth: 8 },
+                1: { cellWidth: contentW * 0.38 },
+                2: { cellWidth: contentW * 0.27 },
+                3: { cellWidth: 'auto' },
+              }
+            : {
+                0: { cellWidth: 8 },
+                1: { cellWidth: contentW * 0.5 },
+                2: { cellWidth: contentW * 0.16 },
+                3: { cellWidth: 'auto' },
+              },
+          bodyStyles: { textColor: slate800 },
+          margin: { left: marginL, right: marginR, bottom: 16 },
+          tableLineColor: slate300,
+          tableLineWidth: 0.1,
+        });
+        y = (doc as any).lastAutoTable.finalY + 6;
+      });
     }
 
     // Assignment items table
