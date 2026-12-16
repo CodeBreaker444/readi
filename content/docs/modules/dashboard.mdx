@@ -57,6 +57,34 @@ The page shows:
 An indicator only counts once measurement values have been logged for it. See [Safety Management](/docs/modules/safety-management).
 </Warning>
 
+### How the score is calculated
+
+The score is based on the **most recent measurement period** — the latest date on which any measurement was logged. Only indicators measured in that period count.
+
+Each indicator gets points from its status:
+
+| Indicator status | Points |
+|---|---|
+| Green (on track or better than target) | 1 |
+| Yellow (partially met target) | 0.5 |
+| Red (target not met) | 0 |
+
+**Overall score** = (total points ÷ number of indicators) × 100. **Area scores** are calculated the same way, using only the indicators in that area.
+
+**Example:** suppose the latest period has 10 indicators — 8 green, 1 yellow and 1 red.
+
+- Total points = (8 × 1) + (1 × 0.5) + (1 × 0) = **8.5**
+- Overall score = 8.5 ÷ 10 × 100 = **85%** → **Excellent**
+
+If one of the green indicators slips to red, the score drops to 75% (**Marginal**); if the yellow one also goes red, it falls to 70% — still marginal, but one more red pushes it below 70% into **Unsatisfactory**.
+
+### Improving the score
+
+- **Log measurements regularly.** An indicator only counts once it has a measurement in the latest period, so gaps in logging hide problems rather than fix them.
+- **Fix red indicators first.** Each red indicator costs a full point; each yellow costs half a point.
+- **Watch area scores.** A weak area (for example Maintenance) drags down the overall score and is easy to miss in the total.
+- **Set realistic targets.** Targets that are never met keep indicators permanently red.
+
 ---
 
 ## Permissions
