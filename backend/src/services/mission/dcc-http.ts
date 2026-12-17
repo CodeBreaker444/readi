@@ -8,6 +8,7 @@ const BODY_PREVIEW = 800;
 const PROXY_ERROR_PREVIEW = 500;
 
 export const PROXY_KEY_HEADER = 'X-Proxy-Key';
+export const DESTINATION_URL_HEADER = 'X-Destination-Url';
 export const PROXY_ERROR_HEADER = 'x-proxy-error';
 
 function truncateBody(text: string): string {
@@ -82,7 +83,7 @@ export function buildDccAuthHeaders(apiKey: string | null | undefined, bodyText:
 /**
  * POSTs to a client's server. Never throws.
  *
- * `proxyKey` is set when the company has the VPN enabled: the call then carries `X-Proxy-Key`,
+ * `proxyKey` is set when the company has the VPN enabled: the call then carries `X-Proxy-Key` and `X-Destination-Url` (the full DCC URL of the call),
  * and an `x-proxy-error` response header is reported as a VPN-side failure.
  */
 export async function sendDccRequest(
@@ -109,7 +110,8 @@ export async function sendDccRequest(
       headers: {
         'Content-Type': 'application/json',
         ...buildDccAuthHeaders(apiKey, bodyText),
-        ...(proxyKey ? { [PROXY_KEY_HEADER]: proxyKey } : {}),
+        // With the VPN on, the proxy is told the full DCC URL (callback URL + path, or the status URL) of this call.
+        ...(proxyKey ? { [PROXY_KEY_HEADER]: proxyKey, [DESTINATION_URL_HEADER]: url } : {}),
       },
       body: body !== undefined ? bodyText : undefined,
       redirect: 'manual',

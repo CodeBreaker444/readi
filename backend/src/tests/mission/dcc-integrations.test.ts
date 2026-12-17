@@ -608,7 +608,10 @@ describe('VPN proxy (outbound)', () => {
     await notifyDccExecutionForRequest(1, 'M-1', 5);
     db.dcc_vpn_config.findUnique.mockResolvedValue({ enabled: false, proxy_key_encrypted: 'enc(pk_test_123)' });
     await notifyDccExecutionForRequest(1, 'M-1', 5);
-    for (const [, init] of fetchMock.mock.calls) expect(init.headers['X-Proxy-Key']).toBeUndefined();
+    for (const [, init] of fetchMock.mock.calls) {
+      expect(init.headers['X-Proxy-Key']).toBeUndefined();
+      expect(init.headers['X-Destination-Url']).toBeUndefined();
+    }
   });
 
   it('adds X-Proxy-Key next to the normal API-key auth when the VPN is on', async () => {
@@ -617,6 +620,7 @@ describe('VPN proxy (outbound)', () => {
     const r = await notifyDccExecutionForRequest(1, 'M-1', 5);
     const [, init] = fetchMock.mock.calls[0];
     expect(init.headers['X-Proxy-Key']).toBe('pk_test_123');
+    expect(init.headers['X-Destination-Url']).toBe(fetchMock.mock.calls[0][0]);
     expect(init.headers['X-API-Key']).toBe('dcckey_secret1');
     expect(r).toMatchObject({ outcome: 'success', viaVpn: true });
     expect(db.dcc_vpn_config.findUnique.mock.calls[0][0].where).toEqual({ fk_owner_id: 1 });
@@ -631,6 +635,7 @@ describe('VPN proxy (outbound)', () => {
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe('https://dcc.client-a.test/status');
     expect(init.headers['X-Proxy-Key']).toBe('pk_test_123');
+    expect(init.headers['X-Destination-Url']).toBe('https://dcc.client-a.test/status');
     expect(init.headers['X-API-Key']).toBe('dcckey_secret1');
   });
 
