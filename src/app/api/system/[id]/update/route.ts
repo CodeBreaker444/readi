@@ -1,7 +1,7 @@
 import { logEvent } from '@/backend/services/auditLog/audit-log';
 import { updateTool } from '@/backend/services/system/system-service';
 import { requireFeatureAccess, requirePermission } from '@/lib/auth/api-auth';
-import { internalError, zodError } from '@/lib/api-error';
+import { internalError, notFound, zodError } from '@/lib/api-error';
 import { zDateString } from '@/lib/zod-date';
 import { E } from '@/lib/error-codes';
 import { NextRequest, NextResponse } from 'next/server';
@@ -40,7 +40,11 @@ export async function POST(
       return zodError(E.VL001, parsed.error);
     }
 
-    const result = await updateTool(Number(id), parsed.data);
+    const toolId = Number(id);
+    if (!Number.isInteger(toolId)) return notFound(E.NF008);
+
+    const result = await updateTool(session!.user.ownerId, toolId, parsed.data);
+    if (!result) return notFound(E.NF008);
 
     if (result.code === 1) {
       const lat = parsed.data.tool_latitude;

@@ -39,9 +39,10 @@ export const EVENT_TYPE_COLORS: Record<string, string> = {
   DELETE: 'bg-red-500/10 text-red-500 border-red-500/20',
   LOGIN: 'bg-violet-500/10 text-violet-500 border-violet-500/20',
   LOGOUT: 'bg-slate-500/10 text-slate-500 border-slate-500/20',
+  REJECTED: 'bg-amber-500/10 text-amber-500 border-amber-500/20',
 };
 
-export const EVENT_TYPES = ['CREATE', 'UPDATE', 'DELETE', 'LOGIN', 'LOGOUT'];
+export const EVENT_TYPES = ['CREATE', 'UPDATE', 'DELETE', 'LOGIN', 'LOGOUT', 'REJECTED'];
 
 export const ENTITY_TYPES = [
   'user', 'mission_type', 'mission_category', 'mission_status', 'mission_result',

@@ -1,6 +1,6 @@
 import { logEvent } from '@/backend/services/auditLog/audit-log';
 import { addComponent, getOrCreateWarehouseTool, getToolCode } from '@/backend/services/system/system-service';
-import { internalError, zodError } from '@/lib/api-error';
+import { internalError, notFound, zodError } from '@/lib/api-error';
 import { zDateString } from '@/lib/zod-date';
 import { requireFeatureAccess, requirePermission } from '@/lib/auth/api-auth';
 import { E } from '@/lib/error-codes';
@@ -125,6 +125,8 @@ export async function POST(req: NextRequest) {
       alert_recipients: d.alert_recipients ?? null,
       alert_days_before: d.alert_days_before ?? null,
     }, session!.user.ownerId);
+
+    if (result.notFound) return notFound(E.NF008);
 
     if (result.code === 1) {
       const systemCode = d.warehouse ? null : await getToolCode(toolId, session!.user.ownerId);
