@@ -64,45 +64,56 @@ export interface MissionComponent {
   serial_number: string | null;
   uas_serial_number: string | null;
   gcs_serial_number: string | null;
+  /** Default report selection: logged by a maintenance update, or the primary drone fallback. */
+  selected: boolean;
 }
 
 /**
- * Components involved in a mission: those logged against it in
- * mission_maintenance_log; if nothing was logged, the system's active components.
+ * All components of the mission's system, each flagged with whether it is
+ * included in the report by default:
+ *  - every component with a maintenance update logged for this mission
+ *    (auto maintenance updates included);
+ *  - plus the primary drone when no drone maintenance update was logged.
+ * The user can change the selection when downloading the report.
  */
 export async function getMissionComponents(missionId: number): Promise<MissionComponent[]> {
-  const select = {
-    component_id: true,
-    component_type: true,
-    component_code: true,
-    component_name: true,
-    serial_number: true,
-    uas_serial_number: true,
-    gcs_serial_number: true,
-  } as const;
-
-  const logs = await prisma.mission_maintenance_log.findMany({
-    where: { fk_mission_id: missionId },
-    select: { tool_component: { select } },
+  const mission = await prisma.pilot_mission.findUnique({
+    where: { pilot_mission_id: missionId },
+    select: { fk_tool_id: true },
   });
+  if (!mission?.fk_tool_id) return [];
 
-  let comps = logs.map((l) => l.tool_component);
+  const [logs, comps] = await Promise.all([
+    prisma.mission_maintenance_log.findMany({
+      where: { fk_mission_id: missionId },
+      select: { fk_component_id: true },
+    }),
+    prisma.tool_component.findMany({
+      where: { fk_tool_id: mission.fk_tool_id, component_active: 'Y' },
+      select: {
+        component_id: true,
+        component_type: true,
+        component_code: true,
+        component_name: true,
+        serial_number: true,
+        uas_serial_number: true,
+        gcs_serial_number: true,
+        component_metadata: true,
+      },
+      orderBy: { component_id: 'asc' },
+    }),
+  ]);
 
-  if (comps.length === 0) {
-    const mission = await prisma.pilot_mission.findUnique({
-      where: { pilot_mission_id: missionId },
-      select: { fk_tool_id: true },
-    });
-    if (mission?.fk_tool_id) {
-      comps = await prisma.tool_component.findMany({
-        where: { fk_tool_id: mission.fk_tool_id, component_active: 'Y' },
-        select,
-      });
-    }
-  }
+  const loggedIds = new Set(logs.map((l) => l.fk_component_id));
+  const droneLogged = comps.some((c) => c.component_type === 'DRONE' && loggedIds.has(c.component_id));
+  const drones = comps.filter((c) => c.component_type === 'DRONE');
+  const primaryDrone =
+    drones.find((c) => (c.component_metadata as { is_primary?: boolean } | null)?.is_primary === true) ?? drones[0];
 
-  const seen = new Set<number>();
-  return comps.filter((c) => (seen.has(c.component_id) ? false : (seen.add(c.component_id), true)));
+  return comps.map(({ component_metadata: _meta, ...c }) => ({
+    ...c,
+    selected: loggedIds.has(c.component_id) || (!droneLogged && c.component_id === primaryDrone?.component_id),
+  }));
 }
 
 export async function updatePostFlightData(

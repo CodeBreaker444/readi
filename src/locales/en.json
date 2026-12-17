@@ -1882,6 +1882,12 @@
         "abortedCannotUpdate": "Aborted missions cannot be updated.",
         "abortPrompt": "Reason for aborting (optional — sent to the client with the status update):"
       },
+      "reportComponents": {
+        "title": "Download mission report",
+        "description": "Components with a maintenance update (and the primary drone, if no drone was updated) are pre-selected. Tick or untick any system component to include it in the report.",
+        "empty": "No components found for this mission's system.",
+        "download": "Download report"
+      },
       "procedureBadge": {
         "noLuc": "No LUC",
         "noLucTooltip": "No procedure assigned",

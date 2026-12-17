@@ -75,6 +75,7 @@ interface MissionComponent {
   serial_number: string | null;
   uas_serial_number: string | null;
   gcs_serial_number: string | null;
+  selected: boolean;
 }
 
 async function fetchPostFlightData(missionId: number): Promise<{ flight: PostFlightData; result_options: MissionResultOption[]; components?: MissionComponent[] } | null> {
@@ -276,7 +277,11 @@ function flattenChecklistDefinition(json: Record<string, any>): { title: string;
 }
 
 // this component is used to generate report with luc proecedure details and things linked to mission
-export async function generateMissionReport(op: Operation, timezone: string): Promise<void> {
+export async function generateMissionReport(
+  op: Operation,
+  timezone: string,
+  selectedComponentIds?: number[],
+): Promise<void> {
   const [{ default: jsPDF }, { default: autoTable }, logoBase64, lucData, postFlightRes] = await Promise.all([
     import('jspdf'),
     import('jspdf-autotable'),
@@ -286,7 +291,10 @@ export async function generateMissionReport(op: Operation, timezone: string): Pr
   ]);
   const pf = postFlightRes?.flight ?? null;
   const resultOptions = postFlightRes?.result_options ?? [];
-  const components = postFlightRes?.components ?? [];
+  const allComponents = postFlightRes?.components ?? [];
+  const components = selectedComponentIds
+    ? allComponents.filter((c) => selectedComponentIds.includes(c.component_id))
+    : allComponents.filter((c) => c.selected);
   const drone = components.find((c) => c.component_type === 'DRONE') ?? null;
   const droneSerial = drone?.serial_number || drone?.uas_serial_number || null;
   const voNames = (op.visual_observer_ids ?? []).map((o) => o.name).filter(Boolean).join(', ');

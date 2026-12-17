@@ -1878,6 +1878,12 @@
         "abortedCannotUpdate": "Abgebrochene Missionen können nicht aktualisiert werden.",
         "abortPrompt": "Grund für den Abbruch (optional — wird mit dem Statusupdate an den Kunden gesendet):"
       },
+      "reportComponents": {
+        "title": "Missionsbericht herunterladen",
+        "description": "Komponenten mit einem Wartungsupdate (und die primäre Drohne, falls keine Drohne aktualisiert wurde) sind vorausgewählt. Wählen Sie beliebige Systemkomponenten an oder ab, um sie in den Bericht aufzunehmen.",
+        "empty": "Für das System dieser Mission wurden keine Komponenten gefunden.",
+        "download": "Bericht herunterladen"
+      },
       "procedureBadge": {
         "noLuc": "Kein LUC",
         "noLucTooltip": "Kein Verfahren zugewiesen",
