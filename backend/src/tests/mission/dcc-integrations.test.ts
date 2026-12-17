@@ -626,6 +626,29 @@ describe('VPN proxy (outbound)', () => {
     expect(db.dcc_vpn_config.findUnique.mock.calls[0][0].where).toEqual({ fk_owner_id: 1 });
   });
 
+  it('X-Destination-Url follows the action path for callbacks and the saved URL for retries (callback + status)', async () => {
+    vpnOn();
+    const statusRow = (over: Record<string, unknown> = {}) => ({
+      id: 9, fk_owner_id: 1, fk_client_id: 5, strict: false, target: 'STATUS', path: '[status URL] IN_PROGRESS · OP-1',
+      body: { missionId: 'OP-1', status: 'IN_PROGRESS' }, status: 'PENDING', attempts: 1, next_attempt_at: new Date(Date.now() - 1000), ...over,
+    });
+    // Callback retry: the callback URL as currently saved + the row's action path.
+    db.dcc_callback_outbox.findMany.mockResolvedValue([statusRow({ target: 'CALLBACK', path: '/dcc/missions/M-1/termination', body: null })]);
+    db.dcc_callback_outbox.updateMany.mockResolvedValue({ count: 1 });
+    db.dcc_client_endpoints.findUnique.mockResolvedValue(endpoint({ callback_url: 'https://new.client-a.test/v2/' }));
+    await processDccOutbox();
+    expect(fetchMock.mock.calls[0][0]).toBe('https://new.client-a.test/v2/dcc/missions/M-1/termination');
+    expect(fetchMock.mock.calls[0][1].headers['X-Destination-Url']).toBe('https://new.client-a.test/v2/dcc/missions/M-1/termination');
+
+    // Status retry: the status URL as currently saved, no path added.
+    fetchMock.mockClear();
+    db.dcc_callback_outbox.findMany.mockResolvedValue([statusRow()]);
+    db.dcc_client_endpoints.findUnique.mockResolvedValue(endpoint({ status_url: 'https://new.client-a.test/state' }));
+    await processDccOutbox();
+    expect(fetchMock.mock.calls[0][0]).toBe('https://new.client-a.test/state');
+    expect(fetchMock.mock.calls[0][1].headers['X-Destination-Url']).toBe('https://new.client-a.test/state');
+  });
+
   it('the status URL update (in progress / completed) carries X-Proxy-Key too', async () => {
     db.pilot_mission.findUnique.mockResolvedValue({ fk_owner_id: 1, fk_client_id: 5, fk_planning_id: null, mission_code: 'OP-1', mission_name: 'N', scheduled_start: null, actual_start: null, actual_end: null, abort_reason: null });
     db.dcc_client_endpoints.findUnique.mockResolvedValue(endpoint({ callback_url: null }));
