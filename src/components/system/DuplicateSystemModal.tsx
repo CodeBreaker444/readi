@@ -73,11 +73,34 @@ const appendCopySuffix = (value?: string | null): string => {
   return `${cleaned}-copy`;
 };
 
-const withCopyAttempt = (value: string, attempt: number): string => {
+// Server limit for component_code is 50 chars; keep the "-copy" suffix by trimming the original part instead.
+const MAX_CODE_LENGTH = 50;
+const fitLength = (base: string, suffix: string, max: number): string =>
+  base.length + suffix.length <= max ? base + suffix : base.slice(0, Math.max(0, max - suffix.length)) + suffix;
+
+const withCopyAttempt = (value: string, attempt: number, max = 1000): string => {
   if (!value) return value;
-  if (attempt <= 0) return value;
-  const base = value.replace(/-copy(?:-\d+)?$/i, '-copy');
-  return `${base}-${attempt + 1}`;
+  if (attempt <= 0) return value.length > max ? fitLength(value.replace(/-copy$/i, ''), '-copy', max) : value;
+  const base = value.replace(/-copy(?:-\d+)?$/i, '');
+  return fitLength(base, `-copy-${attempt + 1}`, max);
+};
+
+const toNumberOrNull = (v: unknown): number | null => {
+  if (v === null || v === undefined || v === '') return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+};
+
+// API errors come as { message } (service) or { error, errors } (validation) — surface whichever is there.
+const extractApiError = (json: any, fallback: string): string => {
+  const base = json?.message || json?.error || fallback;
+  const fields = json?.errors && typeof json.errors === 'object'
+    ? Object.entries(json.errors as Record<string, string[] | undefined>)
+        .filter(([, msgs]) => msgs && msgs.length)
+        .map(([k, msgs]) => `${k}: ${msgs!.join(', ')}`)
+        .join('; ')
+    : '';
+  return fields ? `${base} (${fields})` : base;
 };
 
 export default function DuplicateSystemModal({
@@ -95,6 +118,15 @@ export default function DuplicateSystemModal({
   const [systemDraft, setSystemDraft] = useState<SystemDraft | null>(null);
   const [componentsDraft, setComponentsDraft] = useState<ComponentDraft[]>([]);
   const [openRows, setOpenRows] = useState<Record<string, boolean>>({});
+  const [componentTypes, setComponentTypes] = useState<{ type_id: number; type_value: string; type_label: string }[]>([]);
+
+  useEffect(() => {
+    if (!open) return;
+    fetch('/api/system/component-types')
+      .then((r) => r.json())
+      .then((json) => { if (json.code === 1) setComponentTypes(json.data ?? []); })
+      .catch(() => setComponentTypes([]));
+  }, [open]);
 
   useEffect(() => {
     if (!open || !sourceSystemId) {
@@ -284,7 +316,7 @@ export default function DuplicateSystemModal({
 
       const message = String(result.message || '').toLowerCase();
       if (!message.includes('already exists')) {
-        throw new Error(result.message || 'Failed to create system copy');
+        throw new Error(extractApiError(result, 'Failed to create system copy'));
       }
     }
 
@@ -299,6 +331,12 @@ export default function DuplicateSystemModal({
     }
     if (!systemDraft.fk_client_id) {
       toast.error(t('systems.components.duplicateSystem.toasts.clientRequired'));
+      return;
+    }
+
+    const invalidType = componentsDraft.find((c) => !componentTypes.some((tp) => tp.type_value === c.component_type));
+    if (invalidType) {
+      toast.error(`Select a valid component type for ${invalidType.component_code || invalidType.component_name || invalidType.component_type || 'a component'}`);
       return;
     }
 
@@ -331,7 +369,7 @@ export default function DuplicateSystemModal({
             fk_tool_id: newSystemId,
             component_type: component.component_type,
             component_name: component.component_name || null,
-            component_code: component.component_code ? withCopyAttempt(component.component_code, attempt) : null,
+            component_code: component.component_code ? withCopyAttempt(component.component_code, attempt, MAX_CODE_LENGTH) : null,
             component_desc: component.component_desc || null,
             fk_tool_model_id: component.fk_tool_model_id ? Number(component.fk_tool_model_id) : null,
             component_sn: component.component_sn ? withCopyAttempt(component.component_sn, attempt) : null,
@@ -349,6 +387,11 @@ export default function DuplicateSystemModal({
             maintenance_cycle_flight: component.maintenance_cycle_flight ? Number(component.maintenance_cycle_flight) : null,
             battery_cycle_ratio: component.battery_cycle_ratio ? Number(component.battery_cycle_ratio) : null,
             fk_parent_component_id: mappedParentId,
+            latitude: toNumberOrNull(component.extra.latitude),
+            longitude: toNumberOrNull(component.extra.longitude),
+            expiration_flights: toNumberOrNull(component.extra.expiration_flights),
+            expiration_flight_hours: toNumberOrNull(component.extra.expiration_flight_hours),
+            alert_days_before: toNumberOrNull(component.extra.alert_days_before),
           };
 
           const res = await fetch('/api/system/component/add', {
@@ -365,7 +408,7 @@ export default function DuplicateSystemModal({
 
           const message = String(json.message || '').toLowerCase();
           if (!message.includes('already exists')) {
-            throw new Error(json.message || `Failed to create component copy (${component.component_type})`);
+            throw new Error(`${component.component_code || component.component_type}: ${extractApiError(json, `Failed to create component copy (${component.component_type})`)}`);
           }
         }
 
@@ -495,7 +538,17 @@ export default function DuplicateSystemModal({
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         <div>
                           <Label className="pb-2">{t('systems.components.duplicateSystem.componentFields.type')}</Label>
-                          <Input className={inputCls} value={component.component_type} onChange={(e) => handleComponentChange(component.tempId, 'component_type', e.target.value)} />
+                          <Select
+                            value={componentTypes.some((tp) => tp.type_value === component.component_type) ? component.component_type : ''}
+                            onValueChange={(v) => handleComponentChange(component.tempId, 'component_type', v)}
+                          >
+                            <SelectTrigger className={inputCls}><SelectValue placeholder={t('systems.components.addComponent.placeholders.selectType')} /></SelectTrigger>
+                            <SelectContent className={isDark ? "bg-[#0f1320] border-white/[0.08] text-slate-200" : ""}>
+                              {componentTypes.map((tp) => (
+                                <SelectItem key={tp.type_id} value={tp.type_value}>{tp.type_label}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
                         </div>
                         <div>
                           <Label className="pb-2">{t('systems.components.duplicateSystem.componentFields.code')}</Label>
