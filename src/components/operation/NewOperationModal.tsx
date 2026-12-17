@@ -187,13 +187,20 @@ export function NewOperationModal({ open, onClose, onSuccess, isDark, editOperat
 
     const validateRecurrentDates = () => {
         if (!isRecurrent) return true
-        if (!schedulerForm.scheduledStart || !recurrentEndDate || recurrentDays.length === 0) {
-            setRecurrentDateError(t('operations.importOperation.errors.datesRequired'))
-            return false
-        }
+        if (!schedulerForm.scheduledStart || !recurrentEndDate || recurrentDays.length === 0) return false
         if (recurrentDateError) return false
         return true
     }
+
+    useEffect(() => {
+        if (!isRecurrent) return
+        const requiredMsg = t('operations.importOperation.errors.datesRequired')
+        if (!schedulerForm.scheduledStart || !recurrentEndDate || recurrentDays.length === 0) {
+            setRecurrentDateError(requiredMsg)
+        } else {
+            setRecurrentDateError(prev => (prev === requiredMsg ? '' : prev))
+        }
+    }, [isRecurrent, schedulerForm.scheduledStart, recurrentEndDate, recurrentDays, t])
 
     const handleRecurrentToggle = (checked: boolean) => {
         setIsRecurrent(checked)

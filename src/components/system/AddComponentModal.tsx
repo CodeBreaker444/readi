@@ -134,11 +134,13 @@ function ModelOptionLabel({ model }: { model: any }) {
 export default function AddComponentModal({ open, onClose, onSuccess, tools, models, dFlightEnabled = false }: AddComponentModalProps) {
   const { t } = useTranslation();
   const { isDark } = useTheme();
+
   const inputCls = isDark ? "bg-white/[0.06] border-white/[0.08] text-slate-200 placeholder:text-slate-400" : "bg-gray-50 border-gray-200 text-gray-900";
   const selectTriggerCls = isDark ? "bg-white/[0.06] border-white/[0.08] text-slate-200" : "";
   const selectContentCls = isDark ? "bg-[#0f1320] border-white/[0.08] text-slate-200" : "";
   const labelCls = `pb-2 text-xs font-medium ${isDark ? "text-slate-400" : "text-gray-600"}`;
   const sectionLabelCls = `text-sm font-medium mb-2 ${isDark ? "text-slate-400" : "text-muted-foreground"}`;
+  
   const [loading, setLoading] = useState<boolean>(false);
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [matchedDFlightDrone, setMatchedDFlightDrone] = useState<DFlightDroneRow | null>(null);

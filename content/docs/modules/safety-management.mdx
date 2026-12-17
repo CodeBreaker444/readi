@@ -43,15 +43,25 @@ An indicator does not appear on the dashboard until you log a value.
 
 1. Click **Log measurement value** on its row.
 2. Enter the **Measurement Date** and the **Actual Value**.
-3. The status is worked out for you:
+3. The status is worked out for you from how close the value is to the target:
 
-| Status | Meaning |
-|---|---|
-| Green | On track, or better than target |
-| Yellow | At risk, or exactly on target |
-| Red | Breached, or worse than target |
+| Status | Meaning | Higher is Better | Lower is Better |
+|---|---|---|---|
+| Green | 90% or more of target achieved | Actual ≥ 90% of target | Actual ≤ ~111% of target |
+| Yellow | 60% to 89% of target achieved | Actual 60–89% of target | Actual ~111–167% of target |
+| Red | Less than 60% of target achieved | Actual < 60% of target | Actual > ~167% of target |
 
 Which side of the target is good depends on the Target Direction.
+
+**Examples** (target = 100, Higher is Better): actual 95 → Green, actual 75 → Yellow, actual 40 → Red.
+
+**Examples** (target = 5 incidents, Lower is Better): actual 4 → Green, actual 6 → Yellow, actual 9 → Red.
+
+### How measurements affect the Safety Health Index
+
+Each measurement's status feeds the [Safety Health Index](/docs/modules/dashboard) on the Dashboard: Green counts 1 point, Yellow 0.5 and Red 0, averaged across all indicators measured in the latest period.
+
+**Example:** an "On-time maintenance" KPI (target 95%, Higher is Better) is logged at 92% → Green → 1 point. An "Incident rate" SPI (target 5, Lower is Better) is logged at 8 → Red → 0 points. If these are the only two indicators, the SHI is (1 + 0) ÷ 2 × 100 = **50%** — Unsatisfactory, even though the maintenance KPI is fine.
 
 ---
 

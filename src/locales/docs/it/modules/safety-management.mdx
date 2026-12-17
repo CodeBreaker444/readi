@@ -43,15 +43,25 @@ Un indicatore non compare nella dashboard finché non registri un valore.
 
 1. Fai clic su **Registra valore di misurazione** sulla sua riga.
 2. Inserisci la **Data misurazione** e il **Valore effettivo**.
-3. Lo stato viene calcolato automaticamente:
+3. Lo stato viene calcolato automaticamente in base a quanto il valore è vicino all'obiettivo:
 
-| Stato | Significato |
-|---|---|
-| Verde | In linea, oppure meglio dell'obiettivo |
-| Giallo | A rischio, oppure esattamente sull'obiettivo |
-| Rosso | Violato, oppure peggiore dell'obiettivo |
+| Stato | Significato | Più alto è meglio | Più basso è meglio |
+|---|---|---|---|
+| Verde | Obiettivo raggiunto al 90% o più | Effettivo ≥ 90% dell'obiettivo | Effettivo ≤ ~111% dell'obiettivo |
+| Giallo | Obiettivo raggiunto dal 60% al 90% | Effettivo 60–90% dell'obiettivo | Effettivo ~111–167% dell'obiettivo |
+| Rosso | Obiettivo raggiunto per meno del 60% | Effettivo < 60% dell'obiettivo | Effettivo > ~167% dell'obiettivo |
 
 Quale lato dell'obiettivo sia quello buono dipende dalla Direzione obiettivo.
+
+**Esempi** (obiettivo = 100, Più alto è meglio): effettivo 95 → Verde, effettivo 75 → Giallo, effettivo 40 → Rosso.
+
+**Esempi** (obiettivo = 5 incidenti, Più basso è meglio): effettivo 4 → Verde, effettivo 6 → Giallo, effettivo 9 → Rosso.
+
+### Come le misurazioni influenzano il Safety Health Index
+
+Lo stato di ogni misurazione alimenta il [Safety Health Index](/docs/modules/dashboard) nella Dashboard: Verde vale 1 punto, Giallo 0,5 e Rosso 0, mediato su tutti gli indicatori misurati nell'ultimo periodo.
+
+**Esempio:** un KPI "Manutenzione puntuale" (obiettivo 95%, Più alto è meglio) viene registrato a 92% → Verde → 1 punto. Uno SPI "Tasso di incidenti" (obiettivo 5, Più basso è meglio) viene registrato a 8 → Rosso → 0 punti. Se questi sono i soli due indicatori, l'SHI è (1 + 0) ÷ 2 × 100 = **50%** — Insoddisfacente, anche se il KPI di manutenzione va bene.
 
 ---
 
