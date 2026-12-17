@@ -159,6 +159,8 @@ opm_approval_status: true,
     is_recurrent: !!row.recurring_group_id
       || !!(row.mission_metadata as any)?.is_recurrent
       || !!(row.mission_metadata as any)?.recurring_group_id,
+    recurrent_days_of_week: (row.mission_metadata as any)?.recurrent_days_of_week ?? null,
+    recurrent_end_date: (row.mission_metadata as any)?.recurrent_end_date ?? null,
     is_imported: !!(row.mission_metadata as any)?.is_imported,
   })) as unknown as Operation[];
 
@@ -224,6 +226,8 @@ export async function getOperation(id: number): Promise<Operation | null> {
     location_latitude: (data.mission_metadata as any)?.location_latitude ?? null,
     location_longitude: (data.mission_metadata as any)?.location_longitude ?? null,
     location_pseudo_name: (data.mission_metadata as any)?.location_pseudo_name ?? null,
+    recurrent_days_of_week: (data.mission_metadata as any)?.recurrent_days_of_week ?? null,
+    recurrent_end_date: (data.mission_metadata as any)?.recurrent_end_date ?? null,
     is_imported: !!(data.mission_metadata as any)?.is_imported,
   } as unknown as Operation;
 }

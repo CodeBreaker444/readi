@@ -79,6 +79,8 @@ export interface Operation {
   op_type?: string | null;
   mission_group_label?: string | null;
   is_recurrent?: boolean | null;
+  recurrent_days_of_week?: number[] | null;
+  recurrent_end_date?: string | null;
   uspace_id?: string | null;
   dflight_mission_id?: string | null;
   dflight_flight_authorisation_status?: string | null;

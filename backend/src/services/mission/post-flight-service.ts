@@ -56,6 +56,55 @@ export async function getPostFlightData(missionId: number): Promise<PostFlightDa
   };
 }
 
+export interface MissionComponent {
+  component_id: number;
+  component_type: string | null;
+  component_code: string | null;
+  component_name: string | null;
+  serial_number: string | null;
+  uas_serial_number: string | null;
+  gcs_serial_number: string | null;
+}
+
+/**
+ * Components involved in a mission: those logged against it in
+ * mission_maintenance_log; if nothing was logged, the system's active components.
+ */
+export async function getMissionComponents(missionId: number): Promise<MissionComponent[]> {
+  const select = {
+    component_id: true,
+    component_type: true,
+    component_code: true,
+    component_name: true,
+    serial_number: true,
+    uas_serial_number: true,
+    gcs_serial_number: true,
+  } as const;
+
+  const logs = await prisma.mission_maintenance_log.findMany({
+    where: { fk_mission_id: missionId },
+    select: { tool_component: { select } },
+  });
+
+  let comps = logs.map((l) => l.tool_component);
+
+  if (comps.length === 0) {
+    const mission = await prisma.pilot_mission.findUnique({
+      where: { pilot_mission_id: missionId },
+      select: { fk_tool_id: true },
+    });
+    if (mission?.fk_tool_id) {
+      comps = await prisma.tool_component.findMany({
+        where: { fk_tool_id: mission.fk_tool_id, component_active: 'Y' },
+        select,
+      });
+    }
+  }
+
+  const seen = new Set<number>();
+  return comps.filter((c) => (seen.has(c.component_id) ? false : (seen.add(c.component_id), true)));
+}
+
 export async function updatePostFlightData(
   missionId: number,
   payload: PostFlightUpdatePayload

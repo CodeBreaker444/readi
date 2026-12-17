@@ -67,7 +67,17 @@ async function fetchLogoBase64(): Promise<string | null> {
   }
 }
 
-async function fetchPostFlightData(missionId: number): Promise<{ flight: PostFlightData; result_options: MissionResultOption[] } | null> {
+interface MissionComponent {
+  component_id: number;
+  component_type: string | null;
+  component_code: string | null;
+  component_name: string | null;
+  serial_number: string | null;
+  uas_serial_number: string | null;
+  gcs_serial_number: string | null;
+}
+
+async function fetchPostFlightData(missionId: number): Promise<{ flight: PostFlightData; result_options: MissionResultOption[]; components?: MissionComponent[] } | null> {
   try {
     const res = await fetch(`/api/operation/board/post-flight?mission_id=${missionId}`);
     if (!res.ok) return null;
@@ -276,6 +286,10 @@ export async function generateMissionReport(op: Operation, timezone: string): Pr
   ]);
   const pf = postFlightRes?.flight ?? null;
   const resultOptions = postFlightRes?.result_options ?? [];
+  const components = postFlightRes?.components ?? [];
+  const drone = components.find((c) => c.component_type === 'DRONE') ?? null;
+  const droneSerial = drone?.serial_number || drone?.uas_serial_number || null;
+  const voNames = (op.visual_observer_ids ?? []).map((o) => o.name).filter(Boolean).join(', ');
 
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', compress: true });
   const pageW = doc.internal.pageSize.width;
@@ -333,7 +347,7 @@ export async function generateMissionReport(op: Operation, timezone: string): Pr
   doc.setFontSize(8);
   doc.setFont('helvetica', 'normal');
   doc.setTextColor(...slate500);
-  doc.text(`Code: ${op.mission_code}  ·  ID: #${op.pilot_mission_id}  ·  Status: ${op.status_name ?? '—'}`, marginL + 4, y + 13);
+  doc.text(`Code: ${op.mission_code}  ·  Status: ${op.status_name ?? '—'}`, marginL + 4, y + 13);
 
   if (op.mission_description) {
     doc.setFontSize(7.5);
@@ -418,9 +432,38 @@ function twoColRow(
     'Drone System', op.tool_code || '—',
   );
   twoColRow(
-    'Location', op.location || '—',
-    '', '',
+    'Visual Observer(s)', voNames || '—',
+    'Drone Serial Number', droneSerial || '—',
   );
+  const hasCoords = op.location_latitude != null && op.location_longitude != null;
+  twoColRow(
+    'Location', op.location
+      ? (op.location_pseudo_name ? `${op.location} (${op.location_pseudo_name})` : op.location)
+      : (op.location_pseudo_name || '—'),
+    'Coordinates (Lat, Long)', hasCoords
+      ? `${Number(op.location_latitude).toFixed(6)}, ${Number(op.location_longitude).toFixed(6)}`
+      : '—',
+  );
+
+  // All components used in the mission
+  if (components.length > 0) {
+    if (y > pageH - 30) { doc.addPage(); y = 16; }
+    autoTable(doc, {
+      startY: y,
+      margin: { left: marginL, right: marginR },
+      head: [['Type', 'Code', 'Name', 'Serial Number']],
+      body: components.map((c) => [
+        c.component_type || '—',
+        c.component_code || '—',
+        c.component_name || '—',
+        c.serial_number || c.uas_serial_number || c.gcs_serial_number || '—',
+      ]),
+      styles: { fontSize: 8, cellPadding: 1.5, textColor: slate800 },
+      headStyles: { fillColor: purple, textColor: white, fontSize: 8 },
+      theme: 'grid',
+    });
+    y = ((doc as any).lastAutoTable?.finalY ?? y) + 2;
+  }
   y += 4;
 
   // ── Mission Details ───────────────────────────────────────────────────────
@@ -434,6 +477,16 @@ function twoColRow(
     'Type', op.type_name || '—',
   );
   y += 4;
+
+  if (op.is_recurrent) {
+    const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const days = (op.recurrent_days_of_week ?? []).slice().sort((a, b) => a - b).map((d) => dayNames[d]).filter(Boolean).join(', ');
+    twoColRow(
+      'Recurrence', days ? `Recurrent mission (${days})` : 'Recurrent mission',
+      'Recurrence End Date', op.recurrent_end_date || '—',
+    );
+    y += 4;
+  }
 
   // ── Flight Results ────────────────────────────────────────────────────────
   sectionHeader('Flight Results');
