@@ -239,14 +239,39 @@ const sanitizeFilename = (original: string): string => {
     || 'file';
 }
 
+const SYSTEM_STATUS_LABELS: Record<string, string> = {
+  NOT_OPERATIONAL: 'Not operational',
+  MAINTENANCE: 'In maintenance',
+  DISMISSED: 'Dismissed',
+};
+
+/** Describes the state of the system that holds a code. Keep "already exists": the duplicate-system flow matches on it to retry. */
+function describeSystemCodeConflict(
+  toolCode: string,
+  conflict: { tool_active: string | null; tool_metadata: unknown },
+): string {
+  const status = (conflict.tool_metadata as any)?.status as string | undefined;
+  const details = [
+    status ? SYSTEM_STATUS_LABELS[status] : undefined,
+    conflict.tool_active === 'N' ? 'Inactive' : undefined,
+  ].filter(Boolean).join(', ');
+  return `System code "${toolCode}" already exists${details ? ` (${details})` : ''}.`;
+}
+
 export async function addSystem(toolData: AddSystemInput) {
   const existingTools = await prisma.tool.findMany({
     where: { fk_owner_id: toolData.fk_owner_id, tool_code: toolData.tool_code },
-    select: { tool_id: true, tool_metadata: true },
+    select: { tool_id: true, tool_active: true, tool_metadata: true },
   });
 
   const existing = existingTools.find((t) => (t.tool_metadata as any)?.deleted !== true);
-  if (existing) return { code: 0, message: 'System code already exists' };
+  if (existing) {
+    return {
+      code: 0,
+      message: describeSystemCodeConflict(toolData.tool_code, existing),
+      conflictToolId: existing.tool_id,
+    };
+  }
 
   const filesToUpload: File[] = Array.isArray(toolData.files)
     ? toolData.files.filter((f) => f instanceof File && f.size > 0)
@@ -357,11 +382,13 @@ async function findOperationalBlocker(toolId: number): Promise<string | null> {
   return null;
 }
 
-export async function updateTool(toolId: number, toolData: any) {
-  const current = await prisma.tool.findUnique({
-    where: { tool_id: toolId },
+/** Returns null when the system does not exist or belongs to another company. */
+export async function updateTool(ownerId: number, toolId: number, toolData: any) {
+  const current = await prisma.tool.findFirst({
+    where: { tool_id: toolId, fk_owner_id: ownerId },
     select: { tool_metadata: true },
   });
+  if (!current) return null;
 
   // The fleet list overrides a stored OPERATIONAL with the computed state, so refuse the change instead of silently ignoring it.
   // The stored status can still read OPERATIONAL while the computed one is NOT_OPERATIONAL (e.g. a component expired), so check regardless of it.
@@ -370,7 +397,7 @@ export async function updateTool(toolId: number, toolData: any) {
     if (blocker) return { code: 0, message: `Cannot set the system to Operational. ${blocker}` };
   }
 
-  const oldMetadata = current?.tool_metadata as Record<string, unknown> | null;
+  const oldMetadata = current.tool_metadata as Record<string, unknown> | null;
   const oldPosition = {
     latitude: oldMetadata?.latitude as number | null,
     longitude: oldMetadata?.longitude as number | null,
@@ -390,14 +417,14 @@ export async function updateTool(toolId: number, toolData: any) {
   const definedPatch = Object.fromEntries(Object.entries(metadataPatch).filter(([, v]) => v !== undefined));
 
   const data = await prisma.tool.update({
-    where: { tool_id: toolId },
+    where: { tool_id: toolId, fk_owner_id: ownerId },
     data: {
       tool_code: toolData.tool_code,
       tool_description: toolData.tool_desc,
       location: toolData.location || null,
       tool_active: toolData.tool_active,
       tool_metadata: {
-        ...(current?.tool_metadata as Record<string, unknown> ?? {}),
+        ...(current.tool_metadata as Record<string, unknown> ?? {}),
         ...definedPatch,
       } as Prisma.InputJsonValue,
     },
@@ -1100,7 +1127,14 @@ export async function getOwnerUsersForAlerts(ownerId: number) {
 }
 
 
+/** `notFound` is set when the system does not exist or belongs to another company. */
 export async function addComponent(componentData: any, ownerId: number) {
+  const targetTool = await prisma.tool.findFirst({
+    where: { tool_id: componentData.fk_tool_id, fk_owner_id: ownerId },
+    select: { tool_id: true },
+  });
+  if (!targetTool) return { code: 0, message: 'System not found', notFound: 'system' as const };
+
   const normalizedSerial = typeof componentData.component_sn === 'string'
     ? componentData.component_sn.trim()
     : '';
@@ -1220,6 +1254,7 @@ export async function addComponent(componentData: any, ownerId: number) {
 }
 
 
+/** `notFound` is set when the component, or the system it is moved to, does not exist or belongs to another company. */
 export async function updateComponent(componentId: number, componentData: any, ownerId: number) {
   const existing = await prisma.tool_component.findUnique({
     where: { component_id: componentId },
@@ -1236,8 +1271,20 @@ export async function updateComponent(componentId: number, componentData: any, o
       expiry_type: true,
       expiration_flights: true,
       expiration_flight_hours: true,
+      tool: { select: { fk_owner_id: true } },
     },
   });
+  if (existing?.tool?.fk_owner_id !== ownerId) {
+    return { code: 0, message: 'Component not found', notFound: 'component' as const };
+  }
+
+  if (componentData.fk_tool_id && componentData.fk_tool_id !== existing.fk_tool_id) {
+    const targetTool = await prisma.tool.findFirst({
+      where: { tool_id: componentData.fk_tool_id, fk_owner_id: ownerId },
+      select: { tool_id: true },
+    });
+    if (!targetTool) return { code: 0, message: 'System not found', notFound: 'system' as const };
+  }
 
   // Expiry check against the stored limits (before this edit) and the submitted ones (after it).
   // Date, flight, flight-hour and mixed expiry are all handled by computeEffectiveComponentStatus, using the expiry type in force.
@@ -1355,8 +1402,8 @@ export async function updateComponent(componentId: number, componentData: any, o
   // the client bypasses the disabled UI field.
   const lockedToDFlight = !!existing?.drone_registration_code;
 
-  const normalizedSerial = lockedToDFlight
-    ? (existing!.serial_number ?? '')
+  const normalizedSerial = lockedToDFlight || componentData.component_sn === undefined
+    ? (existing.serial_number ?? '')
     : typeof componentData.component_sn === 'string'
       ? componentData.component_sn.trim()
       : '';
@@ -1439,28 +1486,34 @@ export async function updateComponent(componentId: number, componentData: any, o
   const cycleField = <T,>(explicit: T | undefined, inherited: T | undefined) =>
     explicit !== undefined ? explicit : inherited;
 
+  // A field missing from the request keeps its stored value; an explicit null (or empty value) clears it. The relations
+  // screen only sends the parent, so defaulting missing fields to null would wipe the rest of the component.
+  const column = <T,>(field: string, value: T): T | undefined => (componentData[field] === undefined ? undefined : value);
+  const meta = (field: string, value: unknown, metaKey: string = field) =>
+    componentData[field] === undefined ? (baseMeta[metaKey] ?? null) : value;
+
   const data = await prisma.tool_component.update({
     where: { component_id: componentId },
     data: {
       fk_tool_id: componentData.fk_tool_id,
       component_type: componentData.component_type,
-      component_name: componentData.component_name || componentData.component_code || componentData.component_type,
-      component_code: componentData.component_code || null,
-      component_description: componentData.component_desc || null,
+      component_name: column('component_name', componentData.component_name || componentData.component_code || componentData.component_type),
+      component_code: column('component_code', componentData.component_code || null),
+      component_description: column('component_desc', componentData.component_desc || null),
       serial_number: normalizedSerial || null,
-      installation_date: componentData.component_activation_date ? new Date(componentData.component_activation_date) : null,
-      dcc_drone_id: componentData.dcc_drone_id ?? null,
-      drone_registration_code: componentData.drone_registration_code || null,
-      uas_serial_number: componentData.uas_serial_number || null,
-      gcs_serial_number: componentData.gcs_serial_number || null,
+      installation_date: column('component_activation_date', componentData.component_activation_date ? new Date(componentData.component_activation_date) : null),
+      dcc_drone_id: column('dcc_drone_id', componentData.dcc_drone_id ?? null),
+      drone_registration_code: column('drone_registration_code', componentData.drone_registration_code || null),
+      uas_serial_number: column('uas_serial_number', componentData.uas_serial_number || null),
+      gcs_serial_number: column('gcs_serial_number', componentData.gcs_serial_number || null),
       // ENAC Authorizations / STS Declarations — manual entry until d-flight exposes an endpoint.
-      certifications: componentData.certifications?.enac_authorizations || componentData.certifications?.sts_declarations
+      certifications: column('certifications', componentData.certifications?.enac_authorizations || componentData.certifications?.sts_declarations
         ? (componentData.certifications as Prisma.InputJsonValue)
-        : Prisma.JsonNull,
-      expiration_date: componentData.expiration_date ? new Date(componentData.expiration_date) : null,
+        : Prisma.JsonNull),
+      expiration_date: column('expiration_date', componentData.expiration_date ? new Date(componentData.expiration_date) : null),
       expiry_type: finalExpiryType,
-      expiration_flights: componentData.expiration_flights ?? null,
-      expiration_flight_hours: componentData.expiration_flight_hours ?? null,
+      expiration_flights: column('expiration_flights', componentData.expiration_flights ?? null),
+      expiration_flight_hours: column('expiration_flight_hours', componentData.expiration_flight_hours ?? null),
       ...(cycleField(componentData.maintenance_cycle, inheritedCycle?.cycle) !== undefined && { maintenance_cycle: cycleField(componentData.maintenance_cycle, inheritedCycle?.cycle) || null }),
       ...(cycleField(componentData.maintenance_cycle_hour, inheritedCycle?.hour) !== undefined && { maintenance_cycle_hour: cycleField(componentData.maintenance_cycle_hour, inheritedCycle?.hour) ?? null }),
       ...(cycleField(componentData.maintenance_cycle_day, inheritedCycle?.day) !== undefined && { maintenance_cycle_day: cycleField(componentData.maintenance_cycle_day, inheritedCycle?.day) ?? null }),
@@ -1470,20 +1523,20 @@ export async function updateComponent(componentId: number, componentData: any, o
       ...(shouldResetMaintenanceFlights && { current_maintenance_flights: componentData.initial_maintenance_flights }),
       component_metadata: {
         ...baseMeta,
-        cc_platform: componentData.cc_platform || null,
-        gcs_type: componentData.gcs_type || null,
+        cc_platform: meta('cc_platform', componentData.cc_platform || null),
+        gcs_type: meta('gcs_type', componentData.gcs_type || null),
         component_status: finalStatus,
         expiry_permanent: finalPermanent,
-        component_category: componentData.component_category || 'STANDARD',
-        fk_tool_model_id: componentData.fk_tool_model_id || null,
-        fk_parent_component_id: componentData.fk_parent_component_id ?? null,
-        component_purchase_date: componentData.component_purchase_date || null,
-        component_guarantee_day: componentData.component_guarantee_day || null,
-        component_vendor: componentData.component_vendor || null,
-        battery_cycle_ratio: componentData.battery_cycle_ratio != null ? Number(componentData.battery_cycle_ratio) : null,
-        latitude: newLat,
-        longitude: newLon,
-        pseudo_name: newPseudoName,
+        component_category: componentData.component_category || baseMeta.component_category || 'STANDARD',
+        fk_tool_model_id: meta('fk_tool_model_id', componentData.fk_tool_model_id || null),
+        fk_parent_component_id: meta('fk_parent_component_id', componentData.fk_parent_component_id ?? null),
+        component_purchase_date: meta('component_purchase_date', componentData.component_purchase_date || null),
+        component_guarantee_day: meta('component_guarantee_day', componentData.component_guarantee_day || null),
+        component_vendor: meta('component_vendor', componentData.component_vendor || null),
+        battery_cycle_ratio: meta('battery_cycle_ratio', componentData.battery_cycle_ratio != null ? Number(componentData.battery_cycle_ratio) : null),
+        latitude: meta('latitude', newLat),
+        longitude: meta('longitude', newLon),
+        pseudo_name: meta('locationPseudoName', newPseudoName, 'pseudo_name'),
         drone_classes: componentData.drone_classes ?? baseMeta.drone_classes ?? null,
         location_history: updatedHistory,
         ...(componentData.system_detached ? { system_detached: true } : {}),

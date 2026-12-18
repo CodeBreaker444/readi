@@ -1,9 +1,10 @@
-import { localDayBoundaryToUtc } from '@/lib/utils';
+import { localDayBoundaryToUtc, resolveIanaTimezone } from '@/lib/utils';
 import { prisma } from '@/lib/prisma';
 import { getOwnerLogoDataUrl } from '../company/owner-service';
 
 const MAX_MISSIONS = 5000;
 const PAGE_SIZE = 10;
+const MAX_PAGES = 50;
 
 function hhmmToMinutes(hhmm: number): number {
   const h = Math.floor(hhmm);
@@ -21,6 +22,7 @@ export interface QtbMissionRow {
   location: string | null;
   notes: string | null;
   pilot_name: string | null;
+  vo_names: string[];
   weather_temperature: number | null;
   battery_serial_number: string | null;
 }
@@ -156,6 +158,7 @@ export async function generateQtbReportData(
         location: true,
         notes: true,
         weather_temperature: true,
+        mission_metadata: true,
         users: { select: { first_name: true, last_name: true } },
       },
       orderBy: { actual_start: 'asc' },
@@ -201,7 +204,10 @@ export async function generateQtbReportData(
 
   const droneMinutesByMission = new Map<number, number>();
   droneHourLogs.forEach((log) => {
-    droneMinutesByMission.set(log.fk_mission_id, hhmmToMinutes(Number(log.add_hours)));
+    droneMinutesByMission.set(
+      log.fk_mission_id,
+      (droneMinutesByMission.get(log.fk_mission_id) ?? 0) + hhmmToMinutes(Number(log.add_hours)),
+    );
   });
 
   const resolveDuration = (missionId: number, fallbackMinutes: number | null): number =>
@@ -219,13 +225,39 @@ export async function generateQtbReportData(
   let runningMinutes = pastFlightMinutes;
   let runningCount = pastFlightCount;
 
-  for (let i = 0; i < missions.length; i += PAGE_SIZE) {
-    const chunk = missions.slice(i, i + PAGE_SIZE);
+  const dayFormatter = new Intl.DateTimeFormat('en-CA', {
+    timeZone: resolveIanaTimezone(timezone),
+    year: 'numeric', month: '2-digit', day: '2-digit',
+  });
+  const missionsByDay = new Map<string, typeof missions>();
+  for (const m of missions) {
+    const key = m.actual_start ? dayFormatter.format(m.actual_start) : '';
+    const list = missionsByDay.get(key);
+    if (list) list.push(m);
+    else missionsByDay.set(key, [m]);
+  }
+
+  const chunks: (typeof missions)[] = [];
+  for (const dayMissions of missionsByDay.values()) {
+    for (let i = 0; i < dayMissions.length; i += PAGE_SIZE) {
+      chunks.push(dayMissions.slice(i, i + PAGE_SIZE));
+    }
+  }
+
+  if (chunks.length > MAX_PAGES) {
+    return {
+      code: 2,
+      message: `This date range needs ${chunks.length} pages (one per flight day, plus extra pages for days with more than ${PAGE_SIZE} flights), which exceeds the ${MAX_PAGES}-page logbook limit. Please narrow the date range and try again.`,
+      count: totalCount,
+    };
+  }
+
+  for (const chunk of chunks) {
     const todayFlightMinutes = chunk.reduce((acc, m) => acc + resolveDuration(m.pilot_mission_id, m.flight_duration), 0);
     const todayFlightCount = chunk.length;
 
     pages.push({
-      pageNumber: Math.floor(i / PAGE_SIZE) + 1,
+      pageNumber: pages.length + 1,
       pastFlightMinutes: runningMinutes,
       pastFlightCount: runningCount,
       todayFlightMinutes,
@@ -242,6 +274,9 @@ export async function generateQtbReportData(
         location: m.location,
         notes: m.notes,
         pilot_name: m.users ? [m.users.first_name, m.users.last_name].filter(Boolean).join(' ') || null : null,
+        vo_names: (((m.mission_metadata as any)?.visual_observers ?? []) as { name?: string }[])
+          .map((o) => o?.name)
+          .filter((n): n is string => !!n),
         weather_temperature: m.weather_temperature != null ? Number(m.weather_temperature) : null,
         battery_serial_number: (batterySerialsByMission.get(m.pilot_mission_id) ?? []).join(', ') || batteryComponent?.serial_number || null,
       })),

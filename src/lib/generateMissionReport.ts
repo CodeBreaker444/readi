@@ -67,7 +67,18 @@ async function fetchLogoBase64(): Promise<string | null> {
   }
 }
 
-async function fetchPostFlightData(missionId: number): Promise<{ flight: PostFlightData; result_options: MissionResultOption[] } | null> {
+interface MissionComponent {
+  component_id: number;
+  component_type: string | null;
+  component_code: string | null;
+  component_name: string | null;
+  serial_number: string | null;
+  uas_serial_number: string | null;
+  gcs_serial_number: string | null;
+  selected: boolean;
+}
+
+async function fetchPostFlightData(missionId: number): Promise<{ flight: PostFlightData; result_options: MissionResultOption[]; components?: MissionComponent[] } | null> {
   try {
     const res = await fetch(`/api/operation/board/post-flight?mission_id=${missionId}`);
     if (!res.ok) return null;
@@ -82,13 +93,195 @@ async function fetchLucData(missionId: number): Promise<LucData | null> {
   try {
     const res = await fetch(`/api/operation/missions/${missionId}/luc`);
     if (!res.ok) return null;
-    return await res.json();
+    const data = await res.json();
+
+    const steps = data?.procedure?.procedure_steps;
+    if (steps) {
+      const raw = steps.tasks;
+      const groups: any[] = Array.isArray(raw) ? raw : raw && typeof raw === 'object' ? [raw] : [];
+      steps.tasks = {
+        checklist: groups.flatMap((t: any) => t.checklist ?? []),
+        assignment: groups.flatMap((t: any) => t.assignment ?? []),
+        communication: groups.flatMap((t: any) => t.communication ?? []),
+      };
+    }
+    return data;
   } catch {
     return null;
   }
 }
+async function fetchChecklistJson(missionId: number, code: string): Promise<Record<string, any> | null> {
+  try {
+    const res = await fetch(`/api/operation/missions/${missionId}/checklist?code=${encodeURIComponent(code)}`);
+    if (!res.ok) return null;
+    const body = await res.json();
+    const json = body.checklist_json;
+    if (!json) return null;
+    return typeof json === 'string' ? JSON.parse(json) : json;
+  } catch {
+    return null;
+  }
+}
+
+function surveyText(v: unknown): string {
+  if (typeof v === 'string') return v;
+  if (v && typeof v === 'object') {
+    const o = v as Record<string, unknown>;
+    const pick = o.default ?? o.en ?? Object.values(o).find((x) => typeof x === 'string');
+    return typeof pick === 'string' ? pick : '';
+  }
+  return '';
+}
+
+function stripHtml(s: string): string {
+  return s.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+const QUESTION_TYPE_LABEL: Record<string, string> = {
+  text: 'Text',
+  comment: 'Long text',
+  boolean: 'Yes / No',
+  radiogroup: 'Single choice',
+  dropdown: 'Single choice',
+  checkbox: 'Multiple choice',
+  tagbox: 'Multiple choice',
+  rating: 'Rating',
+  ranking: 'Ranking',
+  matrix: 'Matrix',
+  matrixdropdown: 'Matrix',
+  multipletext: 'Multiple text',
+  file: 'File upload',
+  signaturepad: 'Signature',
+  html: 'Note',
+  image: 'Image',
+  imagepicker: 'Image choice',
+};
+
+interface ChecklistDetailRow {
+  section: string;
+  title: string;
+  type: string;
+  required: boolean;
+  options: string;
+  name: string;
+  elType: string;
+  choices: { value: string; text: string }[];
+  boolLabels: { yes: string; no: string };
+}
+
+function choiceList(list: unknown): { value: string; text: string }[] {
+  if (!Array.isArray(list)) return [];
+  return list.map((c) => {
+    if (c && typeof c === 'object') {
+      const value = String((c as any).value ?? '');
+      return { value, text: surveyText((c as any).text) || value };
+    }
+    return { value: String(c), text: String(c) };
+  });
+}
+
+// Turns a stored SurveyJS answer into readable text for the PDF.
+function formatChecklistAnswer(row: ChecklistDetailRow, value: unknown): string {
+  if (value === undefined || value === null || value === '') return '—';
+  const labelFor = (v: unknown) => row.choices.find((c) => c.value === String(v))?.text ?? String(v);
+
+  switch (row.elType) {
+    case 'boolean':
+      return value === true || value === 'true' ? row.boolLabels.yes : row.boolLabels.no;
+    case 'signaturepad':
+      return '[signature captured]';
+    case 'file':
+      return Array.isArray(value)
+        ? value.map((f: any) => f?.name ?? 'file').join(', ') || '—'
+        : '[file]';
+    case 'html':
+    case 'image':
+      return '';
+  }
+  if (Array.isArray(value)) {
+    return value.map((v) => (v && typeof v === 'object' ? JSON.stringify(v) : labelFor(v))).join(', ') || '—';
+  }
+  if (typeof value === 'object') {
+    return Object.entries(value as Record<string, unknown>)
+      .map(([k, v]) => `${k}: ${typeof v === 'object' ? JSON.stringify(v) : labelFor(v)}`)
+      .join('; ');
+  }
+  const text = labelFor(value);
+  // Guard against huge base64 payloads from unexpected question types.
+  return text.length > 400 ? `${text.slice(0, 400)}…` : text;
+}
+
+function describeChoices(list: unknown): string {
+  if (!Array.isArray(list)) return '';
+  return list
+    .map((c) => (c && typeof c === 'object' ? surveyText((c as any).text) || String((c as any).value ?? '') : String(c)))
+    .filter(Boolean)
+    .join(', ');
+}
+
+function flattenChecklistDefinition(json: Record<string, any>): { title: string; description: string; rows: ChecklistDetailRow[] } {
+  const rows: ChecklistDetailRow[] = [];
+
+  const walk = (elements: any[] | undefined, section: string) => {
+    for (const el of elements ?? []) {
+      if (!el || typeof el !== 'object') continue;
+      if (Array.isArray(el.elements)) {
+        walk(el.elements, surveyText(el.title) || surveyText(el.name) || section);
+        continue;
+      }
+      if (el.type === 'expression') continue;
+
+      let options = describeChoices(el.choices);
+      if (el.type === 'boolean') {
+        options = `${surveyText(el.labelTrue) || 'Yes'} / ${surveyText(el.labelFalse) || 'No'}`;
+      } else if (el.type === 'rating') {
+        options = Array.isArray(el.rateValues) && el.rateValues.length
+          ? describeChoices(el.rateValues)
+          : `${el.rateMin ?? 1} – ${el.rateMax ?? 5}`;
+      } else if (el.type === 'matrix' || el.type === 'matrixdropdown') {
+        const r = describeChoices(el.rows);
+        const c = describeChoices(el.columns);
+        options = [r && `Rows: ${r}`, c && `Columns: ${c}`].filter(Boolean).join(' | ');
+      }
+
+      const isHtml = el.type === 'html';
+      const title = isHtml
+        ? stripHtml(surveyText(el.html))
+        : surveyText(el.title) || String(el.name ?? '');
+      if (!title) continue;
+
+      rows.push({
+        section,
+        title,
+        type: QUESTION_TYPE_LABEL[el.type] ?? String(el.type ?? ''),
+        required: !!el.isRequired,
+        options,
+        name: String(el.name ?? ''),
+        elType: String(el.type ?? ''),
+        choices: choiceList(el.choices),
+        boolLabels: { yes: surveyText(el.labelTrue) || 'Yes', no: surveyText(el.labelFalse) || 'No' },
+      });
+    }
+  };
+
+  for (const page of json.pages ?? []) {
+    walk(page?.elements, surveyText(page?.title) || '');
+  }
+  walk(json.elements, '');
+
+  return {
+    title: surveyText(json.title),
+    description: stripHtml(surveyText(json.description)),
+    rows,
+  };
+}
+
 // this component is used to generate report with luc proecedure details and things linked to mission
-export async function generateMissionReport(op: Operation, timezone: string): Promise<void> {
+export async function generateMissionReport(
+  op: Operation,
+  timezone: string,
+  selectedComponentIds?: number[],
+): Promise<void> {
   const [{ default: jsPDF }, { default: autoTable }, logoBase64, lucData, postFlightRes] = await Promise.all([
     import('jspdf'),
     import('jspdf-autotable'),
@@ -98,6 +291,13 @@ export async function generateMissionReport(op: Operation, timezone: string): Pr
   ]);
   const pf = postFlightRes?.flight ?? null;
   const resultOptions = postFlightRes?.result_options ?? [];
+  const allComponents = postFlightRes?.components ?? [];
+  const components = selectedComponentIds
+    ? allComponents.filter((c) => selectedComponentIds.includes(c.component_id))
+    : allComponents.filter((c) => c.selected);
+  const drone = components.find((c) => c.component_type === 'DRONE') ?? null;
+  const droneSerial = drone?.serial_number || drone?.uas_serial_number || null;
+  const voNames = (op.visual_observer_ids ?? []).map((o) => o.name).filter(Boolean).join(', ');
 
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', compress: true });
   const pageW = doc.internal.pageSize.width;
@@ -155,7 +355,7 @@ export async function generateMissionReport(op: Operation, timezone: string): Pr
   doc.setFontSize(8);
   doc.setFont('helvetica', 'normal');
   doc.setTextColor(...slate500);
-  doc.text(`Code: ${op.mission_code}  ·  ID: #${op.pilot_mission_id}  ·  Status: ${op.status_name ?? '—'}`, marginL + 4, y + 13);
+  doc.text(`Code: ${op.mission_code}  ·  Status: ${op.status_name ?? '—'}`, marginL + 4, y + 13);
 
   if (op.mission_description) {
     doc.setFontSize(7.5);
@@ -240,9 +440,38 @@ function twoColRow(
     'Drone System', op.tool_code || '—',
   );
   twoColRow(
-    'Location', op.location || '—',
-    '', '',
+    'Visual Observer(s)', voNames || '—',
+    'Drone Serial Number', droneSerial || '—',
   );
+  const hasCoords = op.location_latitude != null && op.location_longitude != null;
+  twoColRow(
+    'Location', op.location
+      ? (op.location_pseudo_name ? `${op.location} (${op.location_pseudo_name})` : op.location)
+      : (op.location_pseudo_name || '—'),
+    'Coordinates (Lat, Long)', hasCoords
+      ? `${Number(op.location_latitude).toFixed(6)}, ${Number(op.location_longitude).toFixed(6)}`
+      : '—',
+  );
+
+  // All components used in the mission
+  if (components.length > 0) {
+    if (y > pageH - 30) { doc.addPage(); y = 16; }
+    autoTable(doc, {
+      startY: y,
+      margin: { left: marginL, right: marginR },
+      head: [['Type', 'Code', 'Name', 'Serial Number']],
+      body: components.map((c) => [
+        c.component_type || '—',
+        c.component_code || '—',
+        c.component_name || '—',
+        c.serial_number || c.uas_serial_number || c.gcs_serial_number || '—',
+      ]),
+      styles: { fontSize: 8, cellPadding: 1.5, textColor: slate800 },
+      headStyles: { fillColor: purple, textColor: white, fontSize: 8 },
+      theme: 'grid',
+    });
+    y = ((doc as any).lastAutoTable?.finalY ?? y) + 2;
+  }
   y += 4;
 
   // ── Mission Details ───────────────────────────────────────────────────────
@@ -256,6 +485,16 @@ function twoColRow(
     'Type', op.type_name || '—',
   );
   y += 4;
+
+  if (op.is_recurrent) {
+    const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const days = (op.recurrent_days_of_week ?? []).slice().sort((a, b) => a - b).map((d) => dayNames[d]).filter(Boolean).join(', ');
+    twoColRow(
+      'Recurrence', days ? `Recurrent mission (${days})` : 'Recurrent mission',
+      'Recurrence End Date', op.recurrent_end_date || '—',
+    );
+    y += 4;
+  }
 
   // ── Flight Results ────────────────────────────────────────────────────────
   sectionHeader('Flight Results');
@@ -362,7 +601,7 @@ function twoColRow(
       const checklistRows = tasks.checklist.map((item) => [
         item.checklist_name,
         item.checklist_code,
-        progress.checklist?.[item.checklist_code] === 'Y' ? '✓ Done' : '✗ Pending',
+        progress.checklist?.[item.checklist_code] === 'Y' ? 'Done' : 'Pending',
       ]);
 
       if (y > pageH - 40) { doc.addPage(); y = 16; }
@@ -388,7 +627,7 @@ function twoColRow(
         didParseCell: (data) => {
           if (data.section === 'body' && data.column.index === 2) {
             const val = data.cell.raw as string;
-            data.cell.styles.textColor = val.startsWith('✓') ? emerald600 : amber600;
+            data.cell.styles.textColor = val === 'Done' ? emerald600 : amber600;
             data.cell.styles.fontStyle = 'bold';
           }
         },
@@ -398,6 +637,96 @@ function twoColRow(
         tableLineWidth: 0.1,
       });
       y = (doc as any).lastAutoTable.finalY + 6;
+
+      const checklistDefs = await Promise.all(
+        tasks.checklist.map((item) => fetchChecklistJson(op.pilot_mission_id, item.checklist_code)),
+      );
+
+      tasks.checklist.forEach((item, idx) => {
+        const def = checklistDefs[idx] ? flattenChecklistDefinition(checklistDefs[idx]!) : null;
+        if (!def || !def.rows.length) return;
+
+        const done = progress.checklist?.[item.checklist_code] === 'Y';
+
+        if (y > pageH - 50) { doc.addPage(); y = 16; }
+
+        doc.setFontSize(8);
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(...slate800);
+        doc.text(`Checklist Details — ${item.checklist_name} (${item.checklist_code})`, marginL, y);
+        doc.setFontSize(7);
+        doc.setTextColor(done ? emerald600[0] : amber600[0], done ? emerald600[1] : amber600[1], done ? emerald600[2] : amber600[2]);
+        doc.text(done ? 'Done' : 'Pending', pageW - marginR, y, { align: 'right' });
+        y += 4;
+
+        if (def.description) {
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(7);
+          doc.setTextColor(...slate500);
+          const descLines = doc.splitTextToSize(def.description, contentW);
+          doc.text(descLines, marginL, y);
+          y += descLines.length * 3.5 + 2;
+        }
+
+        const saved = (progress as any).checklist_responses?.[item.checklist_code] as
+          | { data?: Record<string, unknown>; completed_at?: string }
+          | undefined;
+        const answers = saved?.data ?? null;
+
+        if (answers && saved?.completed_at) {
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(7);
+          doc.setTextColor(...slate500);
+          doc.text(`Completed at: ${formatDateTimeInTz(saved.completed_at, timezone)}`, marginL, y);
+          y += 4;
+        } else if (done) {
+          doc.setFont('helvetica', 'italic');
+          doc.setFontSize(7);
+          doc.setTextColor(...slate500);
+          doc.text('No answers on file for this checklist (it was completed before answers were saved, or marked complete without filling it in).', marginL, y);
+          y += 4;
+        }
+
+        const cols = 4;
+        const body: any[][] = [];
+        let lastSection = '';
+        let n = 0;
+        for (const r of def.rows) {
+          if (r.section && r.section !== lastSection) {
+            body.push([{ content: r.section, colSpan: cols, styles: { fontStyle: 'bold', fillColor: bgLight, textColor: slate800 } }]);
+            lastSection = r.section;
+          }
+          const question = `${r.title}${r.required ? ' *' : ''}`;
+          const isNote = r.elType === 'html';
+          const answerText = isNote ? '' : answers ? formatChecklistAnswer(r, answers[r.name]) : '—';
+          const optionsText = isNote ? '' : r.options ? `${r.type} — ${r.options}` : r.type;
+          body.push([
+            isNote ? '' : String(++n),
+            question,
+            { content: answerText, styles: answers && answerText !== '—' ? { fontStyle: 'bold' } : { textColor: slate500 } },
+            { content: optionsText, styles: { textColor: slate500, fontSize: 6.5 } },
+          ]);
+        }
+
+        autoTable(doc, {
+          startY: y,
+          head: [['#', 'Question', 'Answer', 'Answer type / available options']],
+          body,
+          styles: { fontSize: 7, cellPadding: { top: 2, right: 3, bottom: 2, left: 3 }, overflow: 'linebreak' },
+          headStyles: { fillColor: purple, textColor: 255, fontStyle: 'bold', fontSize: 7 },
+          columnStyles: {
+            0: { cellWidth: 8 },
+            1: { cellWidth: contentW * 0.38 },
+            2: { cellWidth: contentW * 0.27 },
+            3: { cellWidth: 'auto' },
+          },
+          bodyStyles: { textColor: slate800 },
+          margin: { left: marginL, right: marginR, bottom: 16 },
+          tableLineColor: slate300,
+          tableLineWidth: 0.1,
+        });
+        y = (doc as any).lastAutoTable.finalY + 6;
+      });
     }
 
     // Assignment items table
@@ -405,7 +734,7 @@ function twoColRow(
       const assignRows = tasks.assignment.map((item) => [
         item.assignment_name,
         item.assignment_code,
-        progress.assignment?.[item.assignment_code] === 'Y' ? '✓ Done' : '✗ Pending',
+        progress.assignment?.[item.assignment_code] === 'Y' ? 'Done' : 'Pending',
       ]);
 
       if (y > pageH - 40) { doc.addPage(); y = 16; }
@@ -430,7 +759,7 @@ function twoColRow(
         didParseCell: (data) => {
           if (data.section === 'body' && data.column.index === 2) {
             const val = data.cell.raw as string;
-            data.cell.styles.textColor = val.startsWith('✓') ? emerald600 : amber600;
+            data.cell.styles.textColor = val === 'Done' ? emerald600 : amber600;
             data.cell.styles.fontStyle = 'bold';
           }
         },
@@ -447,7 +776,7 @@ function twoColRow(
       const commRows = tasks.communication.map((item) => [
         item.communication_name,
         item.communication_code,
-        progress.communication?.[item.communication_code] === 'Y' ? '✓ Done' : '✗ Pending',
+        progress.communication?.[item.communication_code] === 'Y' ? 'Done' : 'Pending',
       ]);
 
       if (y > pageH - 40) { doc.addPage(); y = 16; }
@@ -472,7 +801,7 @@ function twoColRow(
         didParseCell: (data) => {
           if (data.section === 'body' && data.column.index === 2) {
             const val = data.cell.raw as string;
-            data.cell.styles.textColor = val.startsWith('✓') ? emerald600 : amber600;
+            data.cell.styles.textColor = val === 'Done' ? emerald600 : amber600;
             data.cell.styles.fontStyle = 'bold';
           }
         },

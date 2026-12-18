@@ -57,6 +57,34 @@ La pagina mostra:
 Un indicatore viene conteggiato solo dopo che sono stati registrati dei valori di misurazione. Vedi [Gestione della sicurezza](/docs/modules/safety-management).
 </Warning>
 
+### Come viene calcolato il punteggio
+
+Il punteggio si basa sul **periodo di misurazione più recente** — la data più recente in cui è stata registrata una misurazione. Contano solo gli indicatori misurati in quel periodo.
+
+Ogni indicatore ottiene punti in base al suo stato:
+
+| Stato dell'indicatore | Punti |
+|---|---|
+| Verde (in linea o meglio dell'obiettivo) | 1 |
+| Giallo (obiettivo parzialmente raggiunto) | 0,5 |
+| Rosso (obiettivo non raggiunto) | 0 |
+
+**Punteggio complessivo** = (punti totali ÷ numero di indicatori) × 100. I **punteggi per area** sono calcolati allo stesso modo, usando solo gli indicatori di quell'area.
+
+**Esempio:** supponiamo che l'ultimo periodo abbia 10 indicatori — 8 verdi, 1 giallo e 1 rosso.
+
+- Punti totali = (8 × 1) + (1 × 0,5) + (1 × 0) = **8,5**
+- Punteggio complessivo = 8,5 ÷ 10 × 100 = **85%** → **Eccellente**
+
+Se uno degli indicatori verdi passa al rosso, il punteggio scende a 75% (**Marginale**); se anche quello giallo diventa rosso, arriva a 70% — ancora marginale, ma un rosso in più lo porta sotto il 70% in **Insoddisfacente**.
+
+### Come migliorare il punteggio
+
+- **Registra le misurazioni regolarmente.** Un indicatore conta solo se ha una misurazione nel periodo più recente, quindi le lacune nei dati nascondono i problemi invece di risolverli.
+- **Sistema prima gli indicatori rossi.** Ogni indicatore rosso costa un punto intero; ogni giallo ne costa mezzo.
+- **Tieni d'occhio i punteggi per area.** Un'area debole (ad esempio la Manutenzione) abbassa il punteggio complessivo ed è facile non notarla nel totale.
+- **Fissa obiettivi realistici.** Obiettivi mai raggiunti mantengono gli indicatori permanentemente rossi.
+
 ---
 
 ## Permessi

@@ -45,16 +45,20 @@ export default function DFlightSettings() {
   const [pfxPasswordSet, setPfxPasswordSet] = useState(false);
   const [form, setForm] = useState<FormState>(EMPTY);
   const [removePfx, setRemovePfx] = useState(false);
-  const hasStoredPfx = form.pfx_content !== '' || pfxPasswordSet;
+  // The stored certificate never leaves the server; this only records that one exists.
+  // form.pfx_content holds just a file the user picked in this session.
+  const [pfxSet, setPfxSet] = useState(false);
+  const hasStoredPfx = pfxSet || form.pfx_content !== '' || pfxPasswordSet;
 
   const handleRemovePfx = () => {
     setForm((f) => ({ ...f, pfx_content: '', pfx_password: '' }));
     setPfxPasswordSet(false);
+    setPfxSet(false);
     setRemovePfx(true);
   };
 
   // Validation: at least one of password or PFX certificate must be present
-  const hasAuthMethod = (form.password.trim() !== '' || passwordSet) || (form.pfx_content !== '' || pfxPasswordSet);
+  const hasAuthMethod = (form.password.trim() !== '' || passwordSet) || (pfxSet || form.pfx_content !== '' || pfxPasswordSet);
   const validationError = !hasAuthMethod ? t('dflight.settings.toast.authRequired') : null;
 
   // Pre-production hosts (pre.d-flight.it, pre-ussp.d-flight.it, …) need the client id in the URL.
@@ -64,9 +68,9 @@ export default function DFlightSettings() {
     if (!raw) return null;
     try {
       const u = new URL(raw.startsWith('http') ? raw : `https://${raw}`);
-      if (!/^pre[.-][a-z0-9.-]*d-flight\.it$/i.test(u.hostname)) return null;
+      if (!/^pre(-[a-z0-9-]+)?\.d-flight\.it$/i.test(u.hostname)) return null;
       if (u.pathname.split('/').filter(Boolean).includes(cid)) return null;
-      return `The URL must include the client ID. Enter it as ${u.origin}/${cid || '<client-id>'}`;
+      return 'The URL must include the client ID.';
     } catch {
       return null;
     }
@@ -106,11 +110,12 @@ export default function DFlightSettings() {
           password:           '',
           client_id:          data.data.client_id          ?? '',
           easa_operator_code: data.data.easa_operator_code ?? '',
-          pfx_content:        data.data.pfx_content        ?? '',
+          pfx_content:        '',
           pfx_password:       '',
         });
         setPasswordSet(data.data.password_set ?? false);
         setPfxPasswordSet(data.data.pfx_password_set ?? false);
+        setPfxSet(data.data.pfx_set ?? false);
       }
     } catch {
       toast.error(t('dflight.settings.toast.loadFailed'));
@@ -150,7 +155,8 @@ export default function DFlightSettings() {
       setSaved(true);
       setPasswordSet(form.password.trim() !== '' || passwordSet);
       setPfxPasswordSet(form.pfx_password.trim() !== '' || pfxPasswordSet);
-      setForm((f) => ({ ...f, password: '', pfx_password: '' }));
+      if (form.pfx_content !== '') setPfxSet(true);
+      setForm((f) => ({ ...f, password: '', pfx_password: '', pfx_content: '' }));
       setRemovePfx(false);
       setTimeout(() => setSaved(false), 2500);
       toast.success(t('dflight.settings.toast.saved'));
@@ -208,9 +214,6 @@ export default function DFlightSettings() {
               </p>
               <div className="grid gap-4 sm:grid-cols-1 max-w-md">
                 {field('base_url', t('dflight.settings.baseUrl'), t('dflight.settings.baseUrlPlaceholder'), { mono: false })}
-                {urlClientIdError && (
-                  <p className="text-[11px] text-red-500 -mt-2">{urlClientIdError}</p>
-                )}
               </div>
             </div>
 
@@ -309,9 +312,9 @@ export default function DFlightSettings() {
                 <div className="space-y-1.5">
                   <Label className={`text-xs ${labelCls}`}>
                     PFX File
-                    {form.pfx_content && (
+                    {(form.pfx_content || pfxSet) && (
                       <span className={`ml-2 text-[10px] ${isDark ? 'text-emerald-400' : 'text-emerald-600'}`}>
-                        (File uploaded)
+                        ({form.pfx_content ? 'New file selected' : 'Certificate stored'})
                       </span>
                     )}
                   </Label>

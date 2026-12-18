@@ -159,6 +159,8 @@ opm_approval_status: true,
     is_recurrent: !!row.recurring_group_id
       || !!(row.mission_metadata as any)?.is_recurrent
       || !!(row.mission_metadata as any)?.recurring_group_id,
+    recurrent_days_of_week: (row.mission_metadata as any)?.recurrent_days_of_week ?? null,
+    recurrent_end_date: (row.mission_metadata as any)?.recurrent_end_date ?? null,
     is_imported: !!(row.mission_metadata as any)?.is_imported,
   })) as unknown as Operation[];
 
@@ -224,6 +226,8 @@ export async function getOperation(id: number): Promise<Operation | null> {
     location_latitude: (data.mission_metadata as any)?.location_latitude ?? null,
     location_longitude: (data.mission_metadata as any)?.location_longitude ?? null,
     location_pseudo_name: (data.mission_metadata as any)?.location_pseudo_name ?? null,
+    recurrent_days_of_week: (data.mission_metadata as any)?.recurrent_days_of_week ?? null,
+    recurrent_end_date: (data.mission_metadata as any)?.recurrent_end_date ?? null,
     is_imported: !!(data.mission_metadata as any)?.is_imported,
   } as unknown as Operation;
 }
@@ -633,13 +637,15 @@ export async function updateOperation(id: number, input: UpdateOperationSchema, 
     }
   }
 
-  if (visualObservers?.length || (input as any).flight_mode !== undefined || (input as any).op_type !== undefined
+  const observersProvided = (input as any).visual_observer_ids !== undefined && (input as any).visual_observer_ids !== null;
+
+  if (observersProvided || (input as any).flight_mode !== undefined || (input as any).op_type !== undefined
     || (input as any).uspace_id !== undefined || (input as any).location_latitude !== undefined
     || (input as any).location_longitude !== undefined || (input as any).location_pseudo_name !== undefined) {
     const currentMetadata = current?.mission_metadata as any ?? {};
-    updatePayload.mission_metadata = {
+    const nextMetadata: Record<string, unknown> = {
       ...currentMetadata,
-      ...(visualObservers?.length && { visual_observers: visualObservers }),
+      ...(observersProvided && visualObservers?.length && { visual_observers: visualObservers }),
       ...((input as any).flight_mode !== undefined && { flight_mode: (input as any).flight_mode }),
       ...((input as any).op_type !== undefined && { op_type: (input as any).op_type }),
       ...((input as any).uspace_id !== undefined && { uspace_id: (input as any).uspace_id }),
@@ -647,6 +653,10 @@ export async function updateOperation(id: number, input: UpdateOperationSchema, 
       ...((input as any).location_longitude !== undefined && { location_longitude: (input as any).location_longitude }),
       ...((input as any).location_pseudo_name !== undefined && { location_pseudo_name: (input as any).location_pseudo_name }),
     };
+    if (observersProvided && !visualObservers?.length) {
+      delete nextMetadata.visual_observers;
+    }
+    updatePayload.mission_metadata = nextMetadata;
   }
 
   await prisma.pilot_mission.update({
@@ -953,6 +963,7 @@ export async function batchAutofill(
           assignment: {},
         };
         const progress: Record<string, Record<string, string>> = {
+          ...existing,  
           checklist: { ...existing.checklist },
           communication: { ...existing.communication },
           assignment: { ...existing.assignment },

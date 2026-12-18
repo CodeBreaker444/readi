@@ -1,4 +1,4 @@
-import { getPostFlightData, updatePostFlightData, upsertMissionResult } from "@/backend/services/mission/post-flight-service";
+import { getPostFlightData, getMissionComponents, updatePostFlightData, upsertMissionResult } from "@/backend/services/mission/post-flight-service";
 import { getMissionResultList } from "@/backend/services/mission/result-service";
 import { apiError, dbError, internalError, notFound, zodError } from "@/lib/api-error";
 import { zDateString } from '@/lib/zod-date';
@@ -17,9 +17,10 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const [flightData, resultsRes] = await Promise.all([
+    const [flightData, resultsRes, components] = await Promise.all([
       getPostFlightData(missionId),
       getMissionResultList(session!.user.ownerId),
+      getMissionComponents(missionId),
     ]);
 
     return NextResponse.json({
@@ -27,6 +28,7 @@ export async function GET(req: NextRequest) {
       data: {
         flight: flightData,
         result_options: resultsRes.data,
+        components,
       },
     });
   } catch (err) {

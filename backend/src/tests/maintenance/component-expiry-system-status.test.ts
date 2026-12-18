@@ -25,6 +25,7 @@ const day = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISO
 const stored = (meta: Record<string, unknown>, expiryOffset: number) => ({
   component_metadata: meta,
   fk_tool_id: 3,
+  tool: { fk_owner_id: 1 },
   current_usage_hours: 0,
   current_maintenance_hours: 0,
   current_maintenance_flights: 0,

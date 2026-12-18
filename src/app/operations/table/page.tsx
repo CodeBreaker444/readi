@@ -5,6 +5,7 @@ import { usePermissions } from '@/components/permissions/PermissionsProvider';
 import type { DFlightTrajectoryCircle } from '@/config/types/operation';
 import GeneralCommunicationDialog from '@/components/operation/GeneralCommunicationDialog';
 import ImportOperationDialog from '@/components/operation/ImportOperationDialog';
+import ReportComponentsDialog from '@/components/operation/ReportComponentsDialog';
 import { NewOperationModal, type FlightRequestMissionContext } from '@/components/operation/NewOperationModal';
 import {
   AttachmentsDialog,
@@ -79,6 +80,8 @@ export interface Operation {
   op_type?: string | null;
   mission_group_label?: string | null;
   is_recurrent?: boolean | null;
+  recurrent_days_of_week?: number[] | null;
+  recurrent_end_date?: string | null;
   uspace_id?: string | null;
   dflight_mission_id?: string | null;
   dflight_flight_authorisation_status?: string | null;
@@ -146,6 +149,20 @@ export default function OperationsPage() {
   }, []);
   const [importOpen, setImportOpen] = useState(false);
   const [commOpen, setCommOpen] = useState(false);
+  const [reportTarget, setReportTarget] = useState<Operation | null>(null);
+
+  const handleReportConfirm = async (selectedComponentIds: number[]) => {
+    const op = reportTarget;
+    if (!op) return;
+    setReportTarget(null);
+    const toastId = toast.loading(t('operations.table.toast.reportGenerating', { missionCode: op.mission_code }));
+    try {
+      await generateMissionReport(op, timezone, selectedComponentIds);
+      toast.success(t('operations.table.toast.reportDownloaded'), { id: toastId });
+    } catch {
+      toast.error(t('operations.table.toast.reportFailed'), { id: toastId });
+    }
+  };
   const [editTarget, setEditTarget] = useState<Operation | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Operation | null>(null);
   const [attachTarget, setAttachTarget] = useState<Operation | null>(null);
@@ -221,15 +238,7 @@ const tableMeta = useMemo<OperationTableMeta>(
     onDelete: (op) => setDeleteTarget(op),
     onViewDetails: (op) => setDetailTarget(op),
     onViewZones: (op) => setZonesTarget(op),
-    onDownloadReport: async (op) => {
-      const toastId = toast.loading(t('operations.table.toast.reportGenerating', { missionCode: op.mission_code }));
-      try {
-        await generateMissionReport(op, timezone);
-        toast.success(t('operations.table.toast.reportDownloaded'), { id: toastId });
-      } catch {
-        toast.error(t('operations.table.toast.reportFailed'), { id: toastId });
-      }
-    },
+    onDownloadReport: (op) => setReportTarget(op),
     onSubmitDFlightAuth: async (op) => {
       setSubmittingDFlightAuthId(op.pilot_mission_id);
       try {
@@ -552,6 +561,13 @@ const table = useReactTable({
         open={importOpen}
         onClose={() => setImportOpen(false)}
         onSaved={handleSaved}
+      />
+      <ReportComponentsDialog
+        open={!!reportTarget}
+        missionId={reportTarget?.pilot_mission_id ?? null}
+        missionCode={reportTarget?.mission_code}
+        onClose={() => setReportTarget(null)}
+        onConfirm={handleReportConfirm}
       />
       <GeneralCommunicationDialog
         open={commOpen}

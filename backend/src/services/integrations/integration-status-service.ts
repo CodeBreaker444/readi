@@ -18,8 +18,8 @@ import { sendNotificationEmailWithResult } from '../../../../lib/resend/mail';
  */
 
 export type CheckStatus = 'UP' | 'DOWN' | 'NOT_CONFIGURED' | 'PAUSED';
-export type ServiceKey = 'flytbase' | 'dflight' | 'flytrelay';
-export const SERVICE_KEYS: ServiceKey[] = ['flytbase', 'dflight', 'flytrelay'];
+export type ServiceKey = 'flytbase' | 'dflight' | 'dflight_pw' | 'flytrelay';
+export const SERVICE_KEYS: ServiceKey[] = ['flytbase', 'dflight', 'dflight_pw', 'flytrelay'];
 
 export const HEALTHY_INTERVAL_MS = 60 * 60 * 1000;
 export const DEGRADED_INTERVAL_MS = 10 * 60 * 1000;
@@ -33,6 +33,8 @@ export const CHECK_DEFINITIONS: { key: string; service: ServiceKey; label: strin
   { key: 'flytbase.fetch_log', service: 'flytbase', label: 'Fetch one flight log (GUTMA)' },
   { key: 'dflight.auth', service: 'dflight', label: 'Authentication (token)' },
   { key: 'dflight.userinfo', service: 'dflight', label: 'User info API' },
+  { key: 'dflight_pw.auth', service: 'dflight_pw', label: 'Authentication (token)' },
+  { key: 'dflight_pw.userinfo', service: 'dflight_pw', label: 'User info API' },
   { key: 'flytrelay.list_logs', service: 'flytrelay', label: 'List flight logs' },
   { key: 'flytrelay.fetch_log', service: 'flytrelay', label: 'Fetch one flight log (GUTMA)' },
 ];
@@ -157,10 +159,27 @@ async function resolveDFlightCreds(
   };
 }
 
+/** Password-only D-Flight monitor: custom credentials only, never a certificate, no company fallback. */
+function resolveDFlightPwCreds(cfg: Awaited<ReturnType<typeof getConfigRow>>): DFlightCreds | null {
+  if (!cfg.dflight_pw_base_url || !cfg.dflight_pw_username || !cfg.dflight_pw_client_id) return null;
+  const password = dec(cfg.dflight_pw_password);
+  if (!password) return null;
+  return {
+    base_url: cfg.dflight_pw_base_url,
+    username: cfg.dflight_pw_username,
+    password,
+    client_id: cfg.dflight_pw_client_id,
+    pfx_content: null,
+    pfx_password: null,
+    source: 'custom',
+  };
+}
+
 /** Super-admin view of the config: secrets are masked, never returned. */
 export async function getStatusConfigView() {
   const cfg = await getConfigRow();
   const [fb, df] = await Promise.all([resolveFlytbaseCreds(cfg), resolveDFlightCreds(cfg)]);
+  const dfPw = resolveDFlightPwCreds(cfg);
   return {
     flytbase: {
       // Stored custom credentials (even unreadable ones, so they can be replaced or reset).
@@ -177,6 +196,16 @@ export async function getStatusConfigView() {
       has_password: !!df?.password,
       has_pfx: !!df?.pfx_content,
       source: df?.source ?? null,
+    },
+    dflight_pw: {
+      // Stored values count as custom even when the password is unreadable, so they can be replaced or reset.
+      custom: !!(cfg.dflight_pw_base_url && cfg.dflight_pw_username && cfg.dflight_pw_client_id),
+      base_url: cfg.dflight_pw_base_url ?? null,
+      username: cfg.dflight_pw_username ?? null,
+      client_id: cfg.dflight_pw_client_id ?? null,
+      has_password: !!dfPw?.password,
+      has_pfx: false,
+      source: cfg.dflight_pw_base_url ? 'custom' : null,
     },
     flytrelay: {
       base_url: env.FLYTRELAY_BASE_URL ?? null,
@@ -295,6 +324,38 @@ export async function updateDFlightMonitorConfig(
   });
 }
 
+export async function updateDFlightPwMonitorConfig(
+  data: { base_url: string; username: string; client_id: string; password?: string | null } | null,
+) {
+  const cfg = await getConfigRow();
+  if (data === null) {
+    await prisma.integration_status_config.update({
+      where: { id: 1 },
+      data: {
+        dflight_pw_base_url: null,
+        dflight_pw_username: null,
+        dflight_pw_password: null,
+        dflight_pw_client_id: null,
+        updated_at: new Date(),
+      },
+    });
+    return;
+  }
+  // Blank password = keep the stored one (if any).
+  const password = data.password ? enc(data.password) : cfg.dflight_pw_password;
+  if (!password) throw new Error('Password is required for password-based D-Flight monitoring');
+  await prisma.integration_status_config.update({
+    where: { id: 1 },
+    data: {
+      dflight_pw_base_url: data.base_url.trim(),
+      dflight_pw_username: data.username.trim(),
+      dflight_pw_client_id: data.client_id.trim(),
+      dflight_pw_password: password,
+      updated_at: new Date(),
+    },
+  });
+}
+
 export async function updateNotifyEmails(emails: string[]) {
   const unique = Array.from(new Set(emails.map((e) => e.trim().toLowerCase()).filter(Boolean)));
   await prisma.integration_status_config.upsert({
@@ -381,15 +442,15 @@ async function runFlytbaseChecks(creds: FlytbaseCreds | null): Promise<CheckResu
   return [auth, list, fetchOne];
 }
 
-async function runDFlightChecks(creds: DFlightCreds | null): Promise<CheckResult[]> {
+async function runDFlightChecks(creds: DFlightCreds | null, service: 'dflight' | 'dflight_pw' = 'dflight'): Promise<CheckResult[]> {
   if (!creds) {
-    return notConfigured(['dflight.auth', 'dflight.userinfo'], 'dflight', 'No D-Flight credentials available');
+    return notConfigured([`${service}.auth`, `${service}.userinfo`], service, 'No D-Flight credentials available');
   }
   const pfx = creds.pfx_content ?? undefined;
   const pfxPw = creds.pfx_password ?? undefined;
 
   let accessToken: string | null = null;
-  const auth = await timed('dflight.auth', 'dflight', async () => {
+  const auth = await timed(`${service}.auth`, service, async () => {
     const tok = await getDFlightToken(
       { base_url: creds.base_url, username: creds.username, password: creds.password ?? undefined, client_id: creds.client_id },
       pfx,
@@ -399,7 +460,7 @@ async function runDFlightChecks(creds: DFlightCreds | null): Promise<CheckResult
     return `Token issued for ${creds.username}`;
   });
 
-  const userinfo = await timed('dflight.userinfo', 'dflight', async () => {
+  const userinfo = await timed(`${service}.userinfo`, service, async () => {
     if (!accessToken) return { status: 'NOT_CONFIGURED', message: 'Skipped: authentication failed' };
     const info = await getDFlightUserInfo(creds.base_url, accessToken, creds.client_id, pfx, pfxPw);
     return info.easaOperatorId ? `Operator ${info.easaOperatorId}` : 'User info returned';
@@ -444,7 +505,7 @@ async function runFlytrelayChecks(fb: FlytbaseCreds | null): Promise<CheckResult
 
 function labelFor(key: string): string {
   const def = CHECK_DEFINITIONS.find((d) => d.key === key);
-  const service = { flytbase: 'FlytBase', dflight: 'D-Flight', flytrelay: 'FlytRelay' }[def?.service ?? 'flytbase'];
+  const service = { flytbase: 'FlytBase', dflight: 'D-Flight (certificate)', dflight_pw: 'D-Flight (password)', flytrelay: 'FlytRelay' }[def?.service ?? 'flytbase'];
   return `${service} — ${def?.label ?? key}`;
 }
 
@@ -524,6 +585,7 @@ export async function runIntegrationStatusChecks({ force }: { force: boolean }):
   if (claimed.count === 0) return { ran: false, reason: 'Another run is in progress' };
 
   const [fb, df] = await Promise.all([resolveFlytbaseCreds(cfg), resolveDFlightCreds(cfg)]);
+  const dfPw = resolveDFlightPwCreds(cfg);
   const paused = new Set(cfg.paused_services);
   const pausedResults = (service: ServiceKey): CheckResult[] =>
     CHECK_DEFINITIONS.filter((d) => d.service === service).map((d) => ({
@@ -536,11 +598,12 @@ export async function runIntegrationStatusChecks({ force }: { force: boolean }):
   const groups = await Promise.allSettled([
     paused.has('flytbase') ? pausedResults('flytbase') : runFlytbaseChecks(fb),
     paused.has('dflight') ? pausedResults('dflight') : runDFlightChecks(df),
+    paused.has('dflight_pw') ? pausedResults('dflight_pw') : runDFlightChecks(dfPw, 'dflight_pw'),
     paused.has('flytrelay') ? pausedResults('flytrelay') : runFlytrelayChecks(fb),
   ]);
   const rawResults: CheckResult[] = groups.flatMap((g, i) => {
     if (g.status === 'fulfilled') return g.value;
-    const service = (['flytbase', 'dflight', 'flytrelay'] as const)[i];
+    const service = (['flytbase', 'dflight', 'dflight_pw', 'flytrelay'] as const)[i];
     return CHECK_DEFINITIONS.filter((d) => d.service === service).map((d) => ({
       key: d.key,
       service,

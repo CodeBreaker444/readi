@@ -1880,6 +1880,12 @@
         "abortedCannotUpdate": "Le missioni annullate non possono essere aggiornate.",
         "abortPrompt": "Motivo dell'annullamento (facoltativo — inviato al cliente con l'aggiornamento di stato):"
       },
+      "reportComponents": {
+        "title": "Scarica il report della missione",
+        "description": "I componenti con un aggiornamento di manutenzione (e il drone principale, se nessun drone è stato aggiornato) sono preselezionati. Seleziona o deseleziona qualsiasi componente del sistema per includerlo nel report.",
+        "empty": "Nessun componente trovato per il sistema di questa missione.",
+        "download": "Scarica il report"
+      },
       "procedureBadge": {
         "noLuc": "Nessun LUC",
         "noLucTooltip": "Nessuna procedura assegnata",

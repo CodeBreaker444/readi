@@ -171,6 +171,9 @@ export default function SystemStatusPage() {
       {data && editing === 'dflight' && (
         <DFlightCredentialsDialog config={data.config} t={t} onClose={closeDialog} onSaved={load} />
       )}
+      {data && editing === 'dflight_pw' && (
+        <DFlightCredentialsDialog mode="password" config={data.config} t={t} onClose={closeDialog} onSaved={load} />
+      )}
     </div>
   );
 }

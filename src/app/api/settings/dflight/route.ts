@@ -27,14 +27,15 @@ export async function GET() {
     const integration = await getDFlightIntegration(session!.user.ownerId);
     if (!integration) return NextResponse.json({ code: 1, data: null });
 
-    const { password: _, pfx_password: __, ...safe } = integration;
-    return NextResponse.json({ 
-      code: 1, 
-      data: { 
-        ...safe, 
+    const { password: _, pfx_password: __, pfx_content: ___, ...safe } = integration;
+    return NextResponse.json({
+      code: 1,
+      data: {
+        ...safe,
         password_set: !!integration.password,
-        pfx_password_set: !!integration.pfx_password 
-      } 
+        pfx_set: !!integration.pfx_content,
+        pfx_password_set: !!integration.pfx_password,
+      },
     });
   } catch (err: any) {
     return internalError(E.SV001, err);

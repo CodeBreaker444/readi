@@ -128,13 +128,14 @@ function MissionChecklistModal({
       .finally(() => setLoading(false));
   }, [open, missionId, checklistCode, t]);
 
-  async function saveCompletion(transactionSignId?: string) {
+  async function saveCompletion(responses: Record<string, unknown> | null, transactionSignId?: string) {
     setSaving(true);
     try {
       await axios.patch(`/api/operation/missions/${missionId}/luc`, {
         task_type: 'checklist',
         task_code: checklistCode,
         completed: true,
+        ...(responses ? { responses } : {}),
         ...(transactionSignId ? { transaction_sign_id: transactionSignId } : {}),
       });
       toast.success(t('planning.evaluation.savedSuccess'));
@@ -151,13 +152,13 @@ function MissionChecklistModal({
       pendingSurveyRef.current = survey;
       setShowAuthModal(true);
     } else {
-      await saveCompletion();
+      await saveCompletion(survey?.data ?? null);
     }
   }
 
   async function handleAuthSuccess(transactionSignId: string) {
     setShowAuthModal(false);
-    await saveCompletion(transactionSignId);
+    await saveCompletion(pendingSurveyRef.current?.data ?? null, transactionSignId);
   }
 
   function handleAuthCancel() {

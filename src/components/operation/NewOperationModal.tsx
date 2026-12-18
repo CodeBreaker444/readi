@@ -187,13 +187,20 @@ export function NewOperationModal({ open, onClose, onSuccess, isDark, editOperat
 
     const validateRecurrentDates = () => {
         if (!isRecurrent) return true
-        if (!schedulerForm.scheduledStart || !recurrentEndDate || recurrentDays.length === 0) {
-            setRecurrentDateError(t('operations.importOperation.errors.datesRequired'))
-            return false
-        }
+        if (!schedulerForm.scheduledStart || !recurrentEndDate || recurrentDays.length === 0) return false
         if (recurrentDateError) return false
         return true
     }
+
+    useEffect(() => {
+        if (!isRecurrent) return
+        const requiredMsg = t('operations.importOperation.errors.datesRequired')
+        if (!schedulerForm.scheduledStart || !recurrentEndDate || recurrentDays.length === 0) {
+            setRecurrentDateError(requiredMsg)
+        } else {
+            setRecurrentDateError(prev => (prev === requiredMsg ? '' : prev))
+        }
+    }, [isRecurrent, schedulerForm.scheduledStart, recurrentEndDate, recurrentDays, t])
 
     const handleRecurrentToggle = (checked: boolean) => {
         setIsRecurrent(checked)
@@ -686,6 +693,7 @@ export function NewOperationModal({ open, onClose, onSuccess, isDark, editOperat
                     dflight_trajectory_data: circleRequired && circle
                         ? { type: 'circle' as const, center: { lat: circle.lat, lng: circle.lng }, radius_m: circle.radiusM }
                         : null,
+                    visual_observer_ids: visualObserverIds.map(Number),
                 }
                 const res = await axios.put(`/api/operation/${editOperation.pilot_mission_id}`, payload)
                 toast.success(t('operations.newOperation.toast.updateSuccess'))

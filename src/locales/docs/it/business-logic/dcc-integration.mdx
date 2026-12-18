@@ -82,7 +82,7 @@ Readi  →  proxy VPN (vpn-proxy.theun1t.com)  →  VPN  →  DCC del cliente
 DCC del cliente  →  VPN  →  proxy VPN  →  Readi
 ```
 
-Il proxy VPN è un livello **in più**: l'autenticazione con chiave API descritta sopra resta identica. Ogni chiamata, in entrambe le direzioni, porta in più l'intestazione `X-Proxy-Key`.
+Il proxy VPN è un livello **in più**: l'autenticazione con chiave API descritta sopra resta identica. Ogni chiamata, in entrambe le direzioni, porta in più l'intestazione `X-Proxy-Key`. Le chiamate da Readi portano anche l'intestazione `X-Destination-Url` (vedi [Chiamate da Readi verso il DCC](#chiamate-da-readi-verso-il-dcc)).
 
 ### Attivazione (solo Super Admin)
 
@@ -99,6 +99,8 @@ Quando la VPN è attiva, gli amministratori dell'azienda vedono un riquadro **Pr
 ### Chiamate da Readi verso il DCC
 
 Con la VPN attiva, **ogni** chiamata al cliente porta `X-Proxy-Key` insieme alle intestazioni già descritte (`X-API-Key`, `X-Readi-Timestamp`, `X-Readi-Signature`). Questo vale per tutti gli aggiornamenti (nuova missione, accettata, rifiutata, avviata, terminata, annullata, registro di volo), per gli aggiornamenti dell'URL di stato (`IN_PROGRESS`, `COMPLETED`, ...) e per i nuovi tentativi. I nuovi tentativi usano sempre la chiave attuale.
+
+Ogni chiamata porta anche `X-Destination-Url`: l'**URL DCC completo** a cui è destinata la chiamata. Per i callback è l'**URL di callback** dell'integrazione del cliente con il percorso dell'aggiornamento aggiunto (per esempio `https://vpn-proxy.theun1t.com/movyon/api/missions/...`); per gli aggiornamenti di stato è l'**URL di stato** così com'è salvato. `X-Destination-Url` viene inviata solo con la VPN attiva: senza VPN non vengono aggiunte né `X-Proxy-Key` né `X-Destination-Url`.
 
 ### Richieste dal DCC verso Readi
 

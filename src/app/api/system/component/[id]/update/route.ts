@@ -1,6 +1,6 @@
 import { logEvent } from '@/backend/services/auditLog/audit-log';
 import { getToolCode, updateComponent } from '@/backend/services/system/system-service';
-import { internalError, zodError } from '@/lib/api-error';
+import { internalError, notFound, zodError } from '@/lib/api-error';
 import { zDateString } from '@/lib/zod-date';
 import { requireFeatureAccess, requirePermission } from '@/lib/auth/api-auth';
 import { E } from '@/lib/error-codes';
@@ -75,8 +75,11 @@ export async function POST(
     const parsed = schema.safeParse(body);
     if (!parsed.success) return zodError(E.VL009, parsed.error);
 
+    const componentId = Number(id);
+    if (!Number.isInteger(componentId)) return notFound(E.NF009);
+
     const existing = await prisma.tool_component.findUnique({
-      where: { component_id: Number(id) },
+      where: { component_id: componentId },
       select: { component_metadata: true, fk_tool_id: true },
     });
 
@@ -85,13 +88,14 @@ export async function POST(
     const movedToWarehouse = !wasDetached && isNowDetached;
     const movedFromWarehouse = wasDetached && !isNowDetached;
 
-    const result = await updateComponent(Number(id), {
+    const result = await updateComponent(componentId, {
       ...parsed.data,
-      fk_parent_component_id: parsed.data.fk_parent_component_id ?? null,
       initial_usage_hours: parsed.data.initial_usage_hours ?? null,
       initial_maintenance_hours: parsed.data.initial_maintenance_hours ?? null,
       initial_maintenance_flights: parsed.data.initial_maintenance_flights ?? null,
     }, session!.user.ownerId);
+
+    if (result.notFound) return notFound(result.notFound === 'system' ? E.NF008 : E.NF009);
 
     if (result.code === 1) {
       const systemCode = await getToolCode(parsed.data.fk_tool_id, session!.user.ownerId);

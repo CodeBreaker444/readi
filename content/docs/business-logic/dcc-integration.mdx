@@ -82,7 +82,7 @@ Readi  →  VPN proxy (vpn-proxy.theun1t.com)  →  VPN  →  client DCC
 client DCC  →  VPN  →  VPN proxy  →  Readi
 ```
 
-The VPN proxy is an **extra layer**: the API-key authentication described above stays exactly the same. Every call, in both directions, additionally carries the `X-Proxy-Key` header.
+The VPN proxy is an **extra layer**: the API-key authentication described above stays exactly the same. Every call, in both directions, additionally carries the `X-Proxy-Key` header. Calls from Readi also carry the `X-Destination-Url` header (see [Calls from Readi to the DCC](#calls-from-readi-to-the-dcc)).
 
 ### Enabling it (Super Admin only)
 
@@ -99,6 +99,8 @@ When the VPN is on, the company's admins see a **VPN Proxy** panel under **Setti
 ### Calls from Readi to the DCC
 
 With the VPN on, **every** call to the client carries `X-Proxy-Key` alongside the headers already described (`X-API-Key`, `X-Readi-Timestamp`, `X-Readi-Signature`). This applies to all updates (new mission, accepted, denied, started, finished, cancelled, flight log), to the status URL updates (`IN_PROGRESS`, `COMPLETED`, ...) and to retries. Retries always use the current key.
+
+Every one of these calls also carries `X-Destination-Url`: the **full DCC URL** the call is meant for. For callbacks this is the **Callback URL** from the client integration with the path of the update added (for example `https://vpn-proxy.theun1t.com/movyon/api/missions/...`); for status updates it is the **Status URL** as saved. `X-Destination-Url` is only sent when the VPN is on: without the VPN, neither `X-Proxy-Key` nor `X-Destination-Url` is added.
 
 ### Requests from the DCC to Readi
 

@@ -94,6 +94,21 @@ export async function POST(request: NextRequest) {
       });
     }
 
+    if (result.conflictToolId != null) {
+      logEvent({
+        eventType: 'REJECTED',
+        entityType: 'system',
+        entityId: result.conflictToolId,
+        description: `Could not create system '${data.tool_code}' — ${result.message}`,
+        userId: session!.user.userId,
+        userName: session!.user.fullname,
+        userEmail: session!.user.email,
+        userRole: session!.user.role,
+        ownerId,
+        metadata: { requestedCode: data.tool_code, conflictToolId: result.conflictToolId },
+      });
+    }
+
     return NextResponse.json(result);
   } catch (err) {
     return internalError(E.SV001, err);
