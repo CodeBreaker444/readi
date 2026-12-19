@@ -1,3 +1,5 @@
+import { ruleError } from '@/lib/api-error';
+import { RuleError } from '@/lib/rule-error';
 import {
   addMissionTestLogbook,
   buildMissionTestS3Key,
@@ -111,11 +113,12 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true, data: newEntry });
   } catch (error) {
+    if (error instanceof RuleError) return ruleError(error);
     console.error("ADD mission-test-logbook error:", error);
     return NextResponse.json(
       {
         error:
-          error instanceof Error ? error.message : "Internal server error",
+          "Internal server error",
       },
       { status: 500 }
     );

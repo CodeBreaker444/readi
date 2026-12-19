@@ -36,6 +36,7 @@ import type {
 import { usePermissions } from "@/components/permissions/PermissionsProvider";
 import { SessionUser } from "@/lib/auth/server-session";
 import axios from "axios";
+import { getRequestErrorMessage } from "@/lib/api-error-message";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import Breadcrumbs from "../Breadcrumbs";
@@ -181,7 +182,7 @@ export const PlanningMissionContent: FC<PlanningMissionProps> = ({ user }) => {
     } catch (err) {
       setLogbookList(previousList);
       console.error("Delete failed:", err);
-      toast.error(t("planning.missionPlanning.deleteFailed"));
+      toast.error(getRequestErrorMessage(err, t("planning.missionPlanning.deleteFailed")));
     } finally {
       setIdToDelete(null);
       setDeleteDialogOpen(false);

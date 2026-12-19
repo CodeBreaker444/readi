@@ -2,7 +2,8 @@ import { addReport, uploadAttachment } from '@/backend/services/system/maintenan
 import { getTicketAssignee } from '@/backend/services/system/maintenance-ticket-queries';
 import { requireAuth, requireFeatureAccess, userHasSubRole } from '@/lib/auth/api-auth';
 import { roleHasPermission } from '@/lib/auth/roles';
-import { apiError, forbidden, internalError, zodError } from '@/lib/api-error';
+import { TicketRuleError } from '@/backend/services/system/maintenance-ticket-errors';
+import { apiError, forbidden, internalError, zodError, ruleError } from '@/lib/api-error';
 import { E } from '@/lib/error-codes';
 import { NextRequest, NextResponse } from 'next/server';
 import z from 'zod';
@@ -90,6 +91,9 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ status: 'OK' });
   } catch (err) {
+    if (err instanceof TicketRuleError) {
+      return ruleError(err);
+    }
     console.error('[POST /api/maintenance/tickets/report]', err);
     return internalError(E.SV001, err);
   }

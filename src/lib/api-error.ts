@@ -4,6 +4,7 @@
 
 import { NextResponse } from 'next/server';
 import { E, ErrorCodeKey, ErrorEntry } from './error-codes';
+import type { RuleError } from './rule-error';
 
 export type { ErrorCodeKey };
 
@@ -65,6 +66,14 @@ export function zodError(
   return apiError(entry, 400, zodErr.flatten().fieldErrors);
 }
 
+
+/**
+ * A RuleError thrown by a service (wrong state, not found, rule broken): return its message
+ * with its status, so the user sees the reason instead of a generic internal error.
+ */
+export function ruleError(err: RuleError): NextResponse<ApiErrorBody> {
+  return apiError({ ...E.BL011, message: err.message }, err.httpStatus);
+}
 
 /** 401 — no session. */
 export const unauthorized = (entry: ErrorEntry) => apiError(entry, 401);

@@ -1,6 +1,7 @@
 'use client';
 import { useAuthorization } from '@/components/authorization/AuthorizationProvider';
 import axios from 'axios';
+import { getRequestErrorMessage } from '@/lib/api-error-message';
 import { FileText, Upload, X } from 'lucide-react';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -109,7 +110,7 @@ const FileUpload: React.FC<FileUploadProps> = ({
       toast.success(t('planning.files.fileRemoveSuccess'));
     } catch (error) {
       console.error('Error removing file:', error);
-      toast.error(t('planning.files.fileRemoveError'));
+      toast.error(getRequestErrorMessage(error, t('planning.files.fileRemoveError')));
     }
   };
 

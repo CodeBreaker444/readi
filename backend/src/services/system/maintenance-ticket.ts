@@ -27,7 +27,7 @@ import {
   uploadFileToS3,
 } from '@/lib/s3Client';
 import { describeRenewal, type ExpiryRenewal } from '@/lib/system/expiry-renewal';
-import { TicketAssignError } from './maintenance-ticket-errors';
+import { TicketRuleError } from './maintenance-ticket-errors';
 import { addTicketEvent } from './maintenance-ticket-events';
 import { applyExpiryRenewals, planExpiryRenewals } from './maintenance-ticket-expiry';
 import { assertComponentsBelongToTool, assertComponentsTicketable, assertSystemCanCloseTicket } from './maintenance-ticket-guards';
@@ -142,8 +142,8 @@ export async function closeTicket(payload: CloseTicketPayload): Promise<{
     },
   });
 
-  if (!ticket) throw new Error('Ticket not found');
-  if (ticket.ticket_status === 'CLOSED') throw new Error('Ticket is already closed');
+  if (!ticket) throw new TicketRuleError('Ticket not found', 404);
+  if (ticket.ticket_status === 'CLOSED') throw new TicketRuleError('Ticket is already closed', 409);
   await assertSystemCanCloseTicket(ticket.fk_tool_id!);
 
   const now = new Date();
@@ -261,8 +261,8 @@ export async function assignTicket(payload: AssignTicketPayload): Promise<void> 
     where: { ticket_id: payload.ticket_id },
     select: { ticket_status: true },
   });
-  if (!existing) throw new TicketAssignError('Ticket not found', 404);
-  if (existing.ticket_status === 'CLOSED') throw new TicketAssignError('Cannot assign a closed ticket', 409);
+  if (!existing) throw new TicketRuleError('Ticket not found', 404);
+  if (existing.ticket_status === 'CLOSED') throw new TicketRuleError('Cannot assign a closed ticket', 409);
 
   const ticket = await prisma.maintenance_ticket.update({
     where: { ticket_id: payload.ticket_id },
@@ -285,6 +285,14 @@ export async function assignTicket(payload: AssignTicketPayload): Promise<void> 
 
 
 export async function addReport(payload: AddReportPayload): Promise<void> {
+  // Check before inserting, so a report on a closed ticket is rejected instead of saved and then failing on close.
+  const existing = await prisma.maintenance_ticket.findUnique({
+    where: { ticket_id: payload.ticket_id },
+    select: { ticket_status: true },
+  });
+  if (!existing) throw new TicketRuleError('Ticket not found', 404);
+  if (existing.ticket_status === 'CLOSED') throw new TicketRuleError('Cannot add a report to a closed ticket', 409);
+
   await prisma.maintenance_ticket_report.create({
     data: {
       fk_ticket_id:   payload.ticket_id,
@@ -372,9 +380,9 @@ export async function startIntervention(ticketId: number, userId: number, userEm
     },
   });
 
-  if (!ticket) throw new Error('Ticket not found');
-  if (ticket.ticket_status === 'CLOSED') throw new Error('Cannot start intervention on a closed ticket');
-  if (ticket.intervention_started_at) throw new Error('Intervention already started for this ticket');
+  if (!ticket) throw new TicketRuleError('Ticket not found', 404);
+  if (ticket.ticket_status === 'CLOSED') throw new TicketRuleError('Cannot start intervention on a closed ticket', 409);
+  if (ticket.intervention_started_at) throw new TicketRuleError('Intervention already started for this ticket', 409);
 
   await prisma.maintenance_ticket.update({
     where: { ticket_id: ticketId },
@@ -407,10 +415,10 @@ export async function endIntervention(ticketId: number, userId: number, userEmai
     },
   });
 
-  if (!ticket) throw new Error('Ticket not found');
-  if (ticket.ticket_status === 'CLOSED') throw new Error('Cannot end intervention on a closed ticket');
-  if (!ticket.intervention_started_at) throw new Error('Intervention has not been started yet');
-  if (ticket.intervention_ended_at) throw new Error('Intervention already ended for this ticket');
+  if (!ticket) throw new TicketRuleError('Ticket not found', 404);
+  if (ticket.ticket_status === 'CLOSED') throw new TicketRuleError('Cannot end intervention on a closed ticket', 409);
+  if (!ticket.intervention_started_at) throw new TicketRuleError('Intervention has not been started yet', 409);
+  if (ticket.intervention_ended_at) throw new TicketRuleError('Intervention already ended for this ticket', 409);
 
   await prisma.maintenance_ticket.update({
     where: { ticket_id: ticketId },

@@ -6,6 +6,7 @@ import {
   useReactTable,
 } from '@tanstack/react-table';
 import axios from 'axios';
+import { getRequestErrorMessage } from '@/lib/api-error-message';
 import { FileText, Loader2, Upload } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -117,8 +118,8 @@ export function EvaluationDetailFilePanel({ evaluationId, clientId }: Props) {
       setFiles((prev) =>
         prev.filter((f) => f.evaluation_file_id !== file.evaluation_file_id),
       );
-    } catch {
-      toast.error(t('planning.files.deleteFailed'));
+    } catch (err) {
+      toast.error(getRequestErrorMessage(err, t('planning.files.deleteFailed')));
     }
   }
 
