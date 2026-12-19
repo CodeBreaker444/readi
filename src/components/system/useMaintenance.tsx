@@ -293,7 +293,7 @@ export function useMaintenanceLogbook() {
         assigner_email: selectedUser?.email ?? '',
       });
     } catch (e: any) {
-      toast.error(e.response?.data?.message ?? e.message);
+      toast.error(e.response?.data?.message ?? e.response?.data?.error ?? e.message);
     } finally {
       setModalLoading(false);
     }

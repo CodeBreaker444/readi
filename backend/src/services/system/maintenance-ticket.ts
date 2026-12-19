@@ -27,6 +27,7 @@ import {
   uploadFileToS3,
 } from '@/lib/s3Client';
 import { describeRenewal, type ExpiryRenewal } from '@/lib/system/expiry-renewal';
+import { TicketAssignError } from './maintenance-ticket-errors';
 import { addTicketEvent } from './maintenance-ticket-events';
 import { applyExpiryRenewals, planExpiryRenewals } from './maintenance-ticket-expiry';
 import { assertComponentsBelongToTool, assertComponentsTicketable, assertSystemCanCloseTicket } from './maintenance-ticket-guards';
@@ -260,8 +261,8 @@ export async function assignTicket(payload: AssignTicketPayload): Promise<void> 
     where: { ticket_id: payload.ticket_id },
     select: { ticket_status: true },
   });
-  if (!existing) throw new Error('Ticket not found');
-  if (existing.ticket_status === 'CLOSED') throw new Error('Cannot assign a closed ticket');
+  if (!existing) throw new TicketAssignError('Ticket not found', 404);
+  if (existing.ticket_status === 'CLOSED') throw new TicketAssignError('Cannot assign a closed ticket', 409);
 
   const ticket = await prisma.maintenance_ticket.update({
     where: { ticket_id: payload.ticket_id },
