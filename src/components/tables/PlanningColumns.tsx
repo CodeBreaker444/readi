@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { type ColumnDef } from "@tanstack/react-table";
 import { TFunction } from "i18next";
 import { Eye, FolderOpen, Trash2 } from "lucide-react";
-import PlanningStatusBadge from "../planning/StatusBadge";
+import { PlanResultBadge, PlanStatusBadge } from "../planning/StatusBadge";
 
 interface ColumnOptions {
   isDark: boolean;
@@ -38,7 +38,10 @@ export function getPlanningColumns({
       header: t("planning.columns.yearRef"),
       size: 70,
       cell: ({ getValue }) => (
-        <span className={cn("font-mono text-[11px] tabular-nums font-medium", isDark ? "text-slate-200" : "text-slate-700")}>
+        <span className={cn(
+          "inline-flex items-center justify-center h-5 min-w-10.5 px-1.5 rounded font-mono text-[11px] tabular-nums font-semibold",
+          isDark ? "bg-slate-700 text-slate-300" : "bg-slate-100 text-slate-600"
+        )}>
           {String(getValue() ?? "—")}
         </span>
       ),
@@ -60,7 +63,7 @@ export function getPlanningColumns({
       header: t("planning.columns.customer"),
       size: 140,
       cell: ({ getValue }) => (
-        <span className={cn("truncate max-w-[130px] inline-block", isDark ? "text-slate-100" : "text-slate-800")}>{String(getValue() ?? "")}</span>
+        <span className={cn("truncate max-w-[130px] inline-block font-normal text-[13px]", isDark ? "text-slate-200" : "text-slate-800")}>{String(getValue() ?? "")}</span>
       ),
     },
 
@@ -80,7 +83,7 @@ export function getPlanningColumns({
       header: t("common.status"),
       size: 140,
       cell: ({ getValue }) => (
-        <PlanningStatusBadge status={String(getValue())} isDark={isDark} />
+        <PlanStatusBadge status={String(getValue() ?? "")} isDark={isDark} />
       ),
     },
 
@@ -89,7 +92,7 @@ export function getPlanningColumns({
       header: t("planning.form.result"),
       size: 120,
       cell: ({ getValue }) => (
-        <PlanningStatusBadge status={String(getValue())} isDark={isDark} />
+        <PlanResultBadge result={String(getValue() ?? "")} isDark={isDark} />
       ),
     },
 
@@ -108,7 +111,12 @@ export function getPlanningColumns({
           </button>
           <button
             onClick={() => onOpen(row.original)}
-            className={actionBtn}
+            className={cn(
+              "inline-flex cursor-pointer items-center justify-center p-1.5 rounded-md border transition-all",
+              isDark
+                ? "bg-violet-500/15 text-violet-300 border-violet-400/40 hover:bg-violet-500/30 hover:text-violet-100 hover:border-violet-400/70"
+                : "bg-violet-500/10 text-violet-600 border-violet-200 hover:bg-violet-500/20 hover:border-violet-300"
+            )}
             title={t("planning.columns.open")}
           >
             <FolderOpen className="w-4 h-4" />

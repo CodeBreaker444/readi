@@ -40,6 +40,7 @@ import {
 } from "@/components/ui/table";
 import type { MissionTestRow, PilotUser } from "@/config/types/evaluation-planning";
 import axios from "axios";
+import { getRequestErrorMessage } from "@/lib/api-error-message";
 import { Loader2, Pause, Play, Plus, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -195,7 +196,7 @@ export default function MissionTestLogbookModal({
                 await loadData();
             }
         } catch (err: any) {
-            toast.error(t("testLogbook.addFailed"));
+            toast.error(getRequestErrorMessage(err, t("testLogbook.addFailed")));
         } finally {
             setSubmitting(false);
         }

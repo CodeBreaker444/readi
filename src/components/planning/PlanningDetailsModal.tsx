@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Planning } from "@/config/types/evaluation-planning";
 import { cn } from "@/lib/utils";
-import PlanningStatusBadge from "./StatusBadge";
+import { PlanResultBadge, PlanStatusBadge } from "./StatusBadge";
 
 interface PlanningDetailsModalProps {
   open: boolean;
@@ -37,8 +37,8 @@ export default function PlanningDetailsModal({
     { label: "Assigned To", value: planning.pic_data ? `${planning.pic_data.fullname} [${planning.pic_data.user_profile_code}]` : "—" },
     { label: "Request Date", value: planning.planning_request_date },
     { label: "Last Update", value: planning.last_update },
-    { label: "Status", value: planning.planning_status, badge: true },
-    { label: "Result", value: planning.planning_result, badge: true },
+    { label: "Status", value: planning.planning_status, badge: "status" },
+    { label: "Result", value: planning.planning_result, badge: "result" },
     { label: "Procedure Name", value: planning.luc_procedure_desc || planning.luc_procedure_code },
     { label: "Procedure Version", value: planning.luc_procedure_ver },
   ];
@@ -49,8 +49,10 @@ export default function PlanningDetailsModal({
         {field.label}
       </Label>
       <div className="col-span-2">
-        {field.badge ? (
-          <PlanningStatusBadge status={field.value} isDark={isDark} />
+        {field.badge === "status" ? (
+          <PlanStatusBadge status={String(field.value ?? "")} isDark={isDark} />
+        ) : field.badge === "result" ? (
+          <PlanResultBadge result={String(field.value ?? "")} isDark={isDark} />
         ) : (
           <p className={cn("text-sm", isDark && "text-slate-100")}>{field.value}</p>
         )}

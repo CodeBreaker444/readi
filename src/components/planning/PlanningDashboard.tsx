@@ -4,9 +4,11 @@ import { useAuthorization } from "@/components/authorization/AuthorizationProvid
 import { Planning } from "@/config/types/evaluation-planning";
 import { cn } from "@/lib/utils";
 import axios from "axios";
+import { getRequestErrorMessage } from "@/lib/api-error-message";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import type { FilterFn } from "@tanstack/react-table";
 import { getPlanningColumns } from "../tables/PlanningColumns";
 import PageHeader from "./PageHeader";
 import PlanningTableCard from "./PlanningTableCard";
@@ -23,6 +25,29 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useRouter } from "next/navigation";
+
+/**
+ * Matches what the table shows, not just raw values: "PLAN_12" / "PLAN_2025_12",
+ * client name, description, year, status and result. Every typed word must match.
+ */
+const planningSearch: FilterFn<Planning> = (row, _columnId, filterValue) => {
+  const terms = String(filterValue ?? "").toLowerCase().trim().split(/\s+/).filter(Boolean);
+  if (!terms.length) return true;
+  const p = row.original;
+  const haystack = [
+    `plan_${p.planning_id}`,
+    `plan_${p.planning_year}_${p.planning_id}`,
+    p.planning_year,
+    p.client_name,
+    p.planning_desc,
+    p.planning_status,
+    p.planning_result,
+  ]
+    .filter((v) => v != null && v !== "")
+    .join(" ")
+    .toLowerCase();
+  return terms.every((term) => haystack.includes(term));
+};
 
 type PlanningProps = {
   isDark: boolean;
@@ -101,22 +126,22 @@ export default function PlanningDashboard({ isDark, userCanEdit, userCanDelete }
       }
     } catch (err: any) {
       setPlanningData(previousData);
-      toast.error(err.response?.data?.message || t("planning.dashboard.networkError"));
+      toast.error(getRequestErrorMessage(err, t("planning.dashboard.networkError")));
     } finally {
       setRowToDelete(null);
     }
   };
 
-  const handleOpen = (row: Planning) => {
+  const handleOpen = useCallback((row: Planning) => {
     router.push(
       `/planning/planning-mission?c_id=${row.fk_client_id ?? 0}&e_id=${row.fk_evaluation_id}&p_id=${row.planning_id}`
     );
-  };
+  }, [router]);
 
-  const handleViewDetails = (row: Planning) => {
+  const handleViewDetails = useCallback((row: Planning) => {
     setSelectedPlanningForDetails(row);
     setDetailsModalOpen(true);
-  };
+  }, []);
 
   const handleRowClick = useCallback((row: Planning) => {
     setSelectedRow((prev) => (prev?.planning_id === row.planning_id ? null : row));
@@ -167,6 +192,7 @@ export default function PlanningDashboard({ isDark, userCanEdit, userCanDelete }
           onGlobalFilterChange={setGlobalFilter}
           selectedRowId={selectedRow?.planning_id ?? null}
           onRowClick={handleRowClick}
+          globalFilterFn={planningSearch}
         />
       </div>
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>

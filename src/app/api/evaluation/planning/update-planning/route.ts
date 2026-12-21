@@ -1,7 +1,8 @@
+import { RuleError } from '@/lib/rule-error';
 
 import { updatePlanning } from "@/backend/services/planning/planning-dashboard";
 import { requireFeatureAccess, requirePermission } from "@/lib/auth/api-auth";
-import { internalError, zodError } from "@/lib/api-error";
+import { internalError, zodError, ruleError } from "@/lib/api-error";
 import { E } from "@/lib/error-codes";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -38,6 +39,7 @@ export async function POST(request: Request) {
 
         return NextResponse.json({ code: 1, message: "Updated" });
     } catch (err) {
+      if (err instanceof RuleError) return ruleError(err);
         return internalError(E.SV001, err);
     }
 }

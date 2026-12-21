@@ -4,6 +4,7 @@
  */
 import { supabase } from '@/backend/database/database';
 import { prisma } from '@/lib/prisma';
+import { TicketRuleError } from './maintenance-ticket-errors';
 import { blocksSystemWhenExpired, parseComponentMeta } from './maintenance-rules';
 import { findTicketBlockedComponents, getComponentStatusesForTool } from './maintenance-ticket-components';
 import {
@@ -87,8 +88,6 @@ export async function assertToolNotNonOperational(toolId: number): Promise<void>
   }
 }
 
-/** Thrown for expected business-rule failures so routes can answer 400 with the message instead of a generic 500. */
-export class TicketRuleError extends Error {}
 
 /**
  * A ticket cannot be closed while the system has turned NOT_OPERATIONAL (e.g. a component expired mid-ticket)

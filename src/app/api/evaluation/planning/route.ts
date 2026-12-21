@@ -1,6 +1,7 @@
+import { RuleError } from '@/lib/rule-error';
 
 import { addPlanningWithAssignment, deletePlanning, getPlanningData, getPlanningList, updatePlanning } from "@/backend/services/planning/planning-dashboard";
-import { internalError, zodError } from "@/lib/api-error";
+import { internalError, zodError, ruleError } from "@/lib/api-error";
 import { requireFeatureAccess, requirePermission } from "@/lib/auth/api-auth";
 import { E } from "@/lib/error-codes";
 import { NextRequest, NextResponse } from "next/server";
@@ -23,6 +24,7 @@ export async function GET(req: NextRequest) {
         const result = await getPlanningList(session!.user.ownerId);
         return NextResponse.json({ code: 1, message: "success", ...result });
     } catch (err) {
+      if (err instanceof RuleError) return ruleError(err);
         return internalError(E.SV001, err);
     }
 }
@@ -96,6 +98,7 @@ export async function POST(req: NextRequest) {
       data,
     });
   } catch (err) {
+    if (err instanceof RuleError) return ruleError(err);
     return internalError(E.SV001, err);
   }
 }
@@ -137,6 +140,7 @@ export async function PUT(req: NextRequest) {
         );
         return NextResponse.json({ code: 1, message: "Planning updated", data });
     } catch (err) {
+      if (err instanceof RuleError) return ruleError(err);
         return internalError(E.SV001, err);
     }
 }
@@ -160,6 +164,7 @@ export async function DELETE(req: NextRequest) {
         await deletePlanning(session!.user.ownerId, parsed.data.planning_id);
         return NextResponse.json({ code: 1, message: "Planning deleted" });
     } catch (err) {
+      if (err instanceof RuleError) return ruleError(err);
         return internalError(E.SV001, err);
     }
 }

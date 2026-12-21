@@ -71,58 +71,73 @@ export function ResultBadge({
   );
 }
 
+type BadgeCfg = { labelKey?: string; dot: string; bg: string; text: string };
 
-
-const STATUS_MAP: Record<string, { light: string; dark: string; dot: string }> = {
-  NEW: {
-    light: "bg-slate-100 text-slate-700",
-    dark: "bg-slate-700/40 text-slate-300",
-    dot: "bg-slate-400",
-  },
-  PROCESSING: {
-    light: "bg-amber-100 text-amber-700",
-    dark: "bg-amber-500/20 text-amber-300",
-    dot: "bg-amber-500",
-  },
-  REQ_FEEDBACK: {
-    light: "bg-violet-100 text-violet-700",
-    dark: "bg-violet-500/20 text-violet-300",
-    dot: "bg-violet-500",
-  },
-  POSITIVE_RESULT: {
-    light: "bg-emerald-100 text-emerald-700",
-    dark: "bg-emerald-500/20 text-emerald-300",
-    dot: "bg-emerald-500",
-  },
-  NEGATIVE_RESULT: {
-    light: "bg-rose-100 text-rose-700",
-    dark: "bg-rose-500/20 text-rose-300",
-    dot: "bg-rose-500",
-  },
-  PROGRESS: {
-    light: "bg-slate-100 text-slate-700",
-    dark: "bg-slate-700/40 text-slate-300",
-    dot: "bg-slate-400",
-  },
+// Planning badges — same palette as the evaluation table (EvaluationColumn.tsx)
+const STATUS_LIGHT: Record<string, BadgeCfg> = {
+  NEW:          { labelKey: "planning.status.newTask",    dot: "bg-sky-400",     bg: "bg-sky-50 border-sky-200",         text: "text-sky-700"     },
+  DRAFT:        {                                         dot: "bg-sky-400",     bg: "bg-sky-50 border-sky-200",         text: "text-sky-700"     },
+  PROGRESS:     { labelKey: "planning.status.inProgress", dot: "bg-amber-400",   bg: "bg-amber-50 border-amber-200",     text: "text-amber-700"   },
+  PROCESSING:   { labelKey: "planning.status.processing", dot: "bg-amber-400",   bg: "bg-amber-50 border-amber-200",     text: "text-amber-700"   },
+  TESTING:      {                                         dot: "bg-blue-400",    bg: "bg-blue-50 border-blue-200",       text: "text-blue-700"    },
+  REVIEW:       { labelKey: "planning.status.feedback",   dot: "bg-violet-400",  bg: "bg-violet-50 border-violet-200",   text: "text-violet-700"  },
+  REQ_FEEDBACK: { labelKey: "planning.status.feedback",   dot: "bg-violet-400",  bg: "bg-violet-50 border-violet-200",   text: "text-violet-700"  },
+  DONE:         { labelKey: "planning.status.done",       dot: "bg-emerald-400", bg: "bg-emerald-50 border-emerald-200", text: "text-emerald-700" },
+  SUSPENDED:    { labelKey: "planning.status.suspended",  dot: "bg-orange-400",  bg: "bg-orange-50 border-orange-200",   text: "text-orange-700"  },
 };
 
-interface PlanningStatusBadgeProps {
-  status: string;
-  isDark: boolean;
+const STATUS_DARK: Record<string, BadgeCfg> = {
+  NEW:          { labelKey: "planning.status.newTask",    dot: "bg-sky-400",     bg: "bg-sky-500/15 border-sky-500/30",         text: "text-sky-400"     },
+  DRAFT:        {                                         dot: "bg-sky-400",     bg: "bg-sky-500/15 border-sky-500/30",         text: "text-sky-400"     },
+  PROGRESS:     { labelKey: "planning.status.inProgress", dot: "bg-amber-400",   bg: "bg-amber-500/15 border-amber-500/30",     text: "text-amber-400"   },
+  PROCESSING:   { labelKey: "planning.status.processing", dot: "bg-amber-400",   bg: "bg-amber-500/15 border-amber-500/30",     text: "text-amber-400"   },
+  TESTING:      {                                         dot: "bg-blue-400",    bg: "bg-blue-500/15 border-blue-500/30",       text: "text-blue-400"    },
+  REVIEW:       { labelKey: "planning.status.feedback",   dot: "bg-violet-400",  bg: "bg-violet-500/15 border-violet-500/30",   text: "text-violet-400"  },
+  REQ_FEEDBACK: { labelKey: "planning.status.feedback",   dot: "bg-violet-400",  bg: "bg-violet-500/15 border-violet-500/30",   text: "text-violet-400"  },
+  DONE:         { labelKey: "planning.status.done",       dot: "bg-emerald-400", bg: "bg-emerald-500/15 border-emerald-500/30", text: "text-emerald-400" },
+  SUSPENDED:    { labelKey: "planning.status.suspended",  dot: "bg-orange-400",  bg: "bg-orange-500/15 border-orange-500/30",   text: "text-orange-400"  },
+};
+
+type ResultCfg = Omit<BadgeCfg, "dot">;
+
+const RESULT_LIGHT: Record<string, ResultCfg> = {
+  PROGRESS:        { labelKey: "planning.status.inProgress", bg: "bg-slate-100",   text: "text-slate-500" },
+  PROCESSING:      { labelKey: "planning.status.processing", bg: "bg-slate-100",   text: "text-slate-500" },
+  RESULT_POSITIVE: { labelKey: "planning.status.positive",   bg: "bg-emerald-500", text: "text-white"     },
+  POSITIVE_RESULT: { labelKey: "planning.status.positive",   bg: "bg-emerald-500", text: "text-white"     },
+  RESULT_NEGATIVE: { labelKey: "planning.status.refused",    bg: "bg-red-500",     text: "text-white"     },
+  NEGATIVE_RESULT: { labelKey: "planning.status.refused",    bg: "bg-red-500",     text: "text-white"     },
+};
+
+const RESULT_DARK: Record<string, ResultCfg> = {
+  ...RESULT_LIGHT,
+  PROGRESS:   { labelKey: "planning.status.inProgress", bg: "bg-slate-700", text: "text-slate-400" },
+  PROCESSING: { labelKey: "planning.status.processing", bg: "bg-slate-700", text: "text-slate-400" },
+};
+
+const humanize = (v: string) => (v ? v.replace(/_/g, " ") : "—");
+
+export function PlanStatusBadge({ status, isDark }: { status: string; isDark: boolean }) {
+  const { t } = useTranslation();
+  const cfg: BadgeCfg = (isDark ? STATUS_DARK : STATUS_LIGHT)[status]
+    ?? (isDark
+      ? { dot: "bg-slate-500", bg: "bg-slate-700/40 border-slate-600", text: "text-slate-400" }
+      : { dot: "bg-slate-300", bg: "bg-slate-50 border-slate-200",     text: "text-slate-500" });
+  return (
+    <span className={cn("inline-flex items-center gap-1.5 px-2 py-0.5 text-[11px] font-medium rounded-full border", cfg.bg, cfg.text)}>
+      <span className={cn("h-1.5 w-1.5 rounded-full", cfg.dot)} />
+      {cfg.labelKey ? t(cfg.labelKey) : humanize(status)}
+    </span>
+  );
 }
 
-export default function PlanningStatusBadge({ status, isDark }: PlanningStatusBadgeProps) {
-  const colors = STATUS_MAP[status] ?? STATUS_MAP.PROGRESS;
-
+export function PlanResultBadge({ result, isDark }: { result: string; isDark: boolean }) {
+  const { t } = useTranslation();
+  const cfg: ResultCfg = (isDark ? RESULT_DARK : RESULT_LIGHT)[result]
+    ?? (isDark ? { bg: "bg-slate-700", text: "text-slate-400" } : { bg: "bg-slate-100", text: "text-slate-400" });
   return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wide",
-        isDark ? colors.dark : colors.light
-      )}
-    >
-      <span className={cn("h-1.5 w-1.5 rounded-full", colors.dot)} />
-      {status.replace(/_/g, " ")}
+    <span className={cn("inline-flex items-center justify-center px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide rounded", cfg.bg, cfg.text)}>
+      {cfg.labelKey ? t(cfg.labelKey) : humanize(result)}
     </span>
   );
 }

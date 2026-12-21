@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { RuleError } from '@/lib/rule-error';
 
 import type {
   MissionTestCreateInput,
@@ -110,7 +111,7 @@ export async function addMissionTestLogbook(
   userRole?: string
 ): Promise<MissionTestRow> {
   if (input.fk_pic_id === input.fk_observer_id) {
-    throw new Error('Pilot in Command and Observer must be different users');
+    throw new RuleError('Pilot in Command and Observer must be different users', 400);
   }
 
   const data = await prisma.planning_test_logbook.create({

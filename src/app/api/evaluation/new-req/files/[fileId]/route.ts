@@ -1,3 +1,5 @@
+import { ruleError } from '@/lib/api-error';
+import { RuleError } from '@/lib/rule-error';
 import { deleteEvaluationFile } from '@/backend/services/planning/evaluationFiles';
 import { requirePermission } from '@/lib/auth/api-auth';
 import { NextRequest, NextResponse } from 'next/server';
@@ -18,9 +20,10 @@ export async function DELETE(
 
     return NextResponse.json(result);
   } catch (error) {
+    if (error instanceof RuleError) return ruleError(error);
     console.error('API Error:', error);
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Internal server error' },
+      { error: "Internal server error" },
       { status: 500 }
     );
   }

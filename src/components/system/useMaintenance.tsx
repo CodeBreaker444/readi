@@ -94,7 +94,7 @@ export function useMaintenanceLogbook() {
       const { data } = await axios.get(`/api/system/maintenance/tickets`);
       setTickets(data.tickets);
     } catch (e: any) {
-      toast.error(e.response?.data?.message ?? e.message);
+      toast.error(e.response?.data?.message ?? e.response?.data?.error ?? e.message);
     } finally {
       setTicketsLoading(false);
     }
@@ -121,7 +121,7 @@ export function useMaintenanceLogbook() {
       setDrones(dronesRes.data.data);
       setUsers(usersRes.data.data);
     } catch (e: any) {
-      toast.error(e.response?.data?.message ?? e.message);
+      toast.error(e.response?.data?.message ?? e.response?.data?.error ?? e.message);
     } finally {
       setModalLoading(false);
     }
@@ -135,7 +135,7 @@ export function useMaintenanceLogbook() {
       const { data } = await axios.get(`/api/system/maintenance/lookups?type=components&tool_id=${toolId}${typeParam}`);
       setComponents(data.data);
     } catch (e: any) {
-      toast.error(e.response?.data?.message ?? e.message);
+      toast.error(e.response?.data?.message ?? e.response?.data?.error ?? e.message);
     }
   }, []);
 
@@ -152,7 +152,7 @@ export function useMaintenanceLogbook() {
         axios
           .get(`/api/system/maintenance/lookups?type=components&tool_id=${toolId}${typeParam}`)
           .then(({ data }) => setComponents(data.data))
-          .catch((e: any) => toast.error(e.response?.data?.message ?? e.message));
+          .catch((e: any) => toast.error(e.response?.data?.message ?? e.response?.data?.error ?? e.message));
       }
       return p;
     });
@@ -174,7 +174,7 @@ export function useMaintenanceLogbook() {
       const { data } = await axios.get(`/api/system/maintenance/lookups?type=users`);
       setUsers(data.data);
     } catch (e: any) {
-      toast.error(e.response?.data?.message ?? e.message);
+      toast.error(e.response?.data?.message ?? e.response?.data?.error ?? e.message);
     } finally {
       setModalLoading(false);
     }
@@ -201,7 +201,7 @@ export function useMaintenanceLogbook() {
       const { data } = await axios.get(`/api/system/maintenance/tickets/events?ticket_id=${id}`);
       setEvents(data.events);
     } catch (e: any) {
-      toast.error(e.response?.data?.message ?? e.message);
+      toast.error(e.response?.data?.message ?? e.response?.data?.error ?? e.message);
     } finally {
       setModalLoading(false);
     }
@@ -234,7 +234,7 @@ export function useMaintenanceLogbook() {
       if(e.response?.status === 409) {
         toast.error(t('systems.maintenanceLogbook.toasts.ticketExists'));
       } else {
-        toast.error(e.response?.data?.message ?? e.message);
+        toast.error(e.response?.data?.message ?? e.response?.data?.error ?? e.message);
       }
     }finally {
       setModalLoading(false);
@@ -293,7 +293,7 @@ export function useMaintenanceLogbook() {
         assigner_email: selectedUser?.email ?? '',
       });
     } catch (e: any) {
-      toast.error(e.response?.data?.message ?? e.message);
+      toast.error(e.response?.data?.message ?? e.response?.data?.error ?? e.message);
     } finally {
       setModalLoading(false);
     }
@@ -326,7 +326,7 @@ export function useMaintenanceLogbook() {
         });
       }
     } catch (e: any) {
-      toast.error(e.response?.data?.message ?? e.message);
+      toast.error(e.response?.data?.message ?? e.response?.data?.error ?? e.message);
     } finally {
       setModalLoading(false);
     }
@@ -345,7 +345,7 @@ export function useMaintenanceLogbook() {
       toast.success(t('systems.maintenanceLogbook.toasts.fileUploaded'));
       closeModal('upload');
     } catch (e: any) {
-      toast.error(e.response?.data?.message ?? e.message);
+      toast.error(e.response?.data?.message ?? e.response?.data?.error ?? e.message);
     } finally {
       setModalLoading(false);
     }
@@ -361,7 +361,7 @@ export function useMaintenanceLogbook() {
       );
       toast.success(action === 'start' ? t('systems.maintenanceLogbook.toasts.interventionStarted') : t('systems.maintenanceLogbook.toasts.interventionEnded'));
     } catch (e: any) {
-      toast.error(e.response?.data?.message ?? e.message);
+      toast.error(e.response?.data?.message ?? e.response?.data?.error ?? e.message);
     }
   }, [updateLocalTicket, t]);
 

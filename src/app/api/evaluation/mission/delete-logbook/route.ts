@@ -1,3 +1,5 @@
+import { ruleError } from '@/lib/api-error';
+import { RuleError } from '@/lib/rule-error';
 import { deleteMissionPlanningLogbook } from "@/backend/services/planning/mission-test-logbook";
 import { requireFeatureAccess, requirePermission } from "@/lib/auth/api-auth";
 import { NextRequest, NextResponse } from "next/server";
@@ -43,11 +45,12 @@ export async function POST(req: NextRequest) {
       data: result,
     });
   } catch (error) {
+    if (error instanceof RuleError) return ruleError(error);
     console.error("DELETE mission-planning-logbook error:", error);
     return NextResponse.json(
       {
         error:
-          error instanceof Error ? error.message : "Internal server error",
+          "Internal server error",
       },
       { status: 500 }
     );

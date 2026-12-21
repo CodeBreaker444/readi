@@ -12,6 +12,7 @@ import {
   useReactTable,
 } from '@tanstack/react-table';
 import axios from 'axios';
+import { getRequestErrorMessage } from '@/lib/api-error-message';
 import { FileX2, Loader2, Search } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -79,7 +80,7 @@ export function EvaluationTable({ onView, isDark }: { onView?: (ev: Evaluation) 
       setDeleteTarget(null);
       fetchEvaluations();
     } catch (err) {
-      toast.error(t('planning.evaluation.deleteFailed'));
+      toast.error(getRequestErrorMessage(err, t('planning.evaluation.deleteFailed')));
     } finally {
       setIsDeleting(false);
     }

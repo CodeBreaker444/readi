@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { RuleError } from '@/lib/rule-error';
 import { buildS3Url, deleteFileFromS3, uploadFileToS3 } from '@/lib/s3Client';
 
 function buildEvaluationS3Key(ownerId: number, evaluationId: number, originalName: string): string {
@@ -57,14 +58,20 @@ export async function uploadEvaluationFile(
 }
 
 export async function deleteEvaluationFile(fileId: number, ownerId: number) {
+  const fileData = await prisma.evaluation_file.findUnique({
+    where: { file_id: fileId },
+    select: { file_path: true, fk_evaluation_id: true },
+  });
+  if (!fileData) throw new RuleError('File not found', 404);
+
+  // The file must belong to an evaluation of the caller's organization.
+  const owned = await prisma.evaluation.findFirst({
+    where: { evaluation_id: fileData.fk_evaluation_id, fk_owner_id: ownerId },
+    select: { evaluation_id: true },
+  });
+  if (!owned) throw new RuleError('File not found', 404);
+
   try {
-    const fileData = await prisma.evaluation_file.findUnique({
-      where: { file_id: fileId },
-      select: { file_path: true },
-    });
-
-    if (!fileData) throw new Error('File not found');
-
     if (fileData.file_path) {
       await deleteFileFromS3(fileData.file_path);
     }
