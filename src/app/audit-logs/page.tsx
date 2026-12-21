@@ -186,10 +186,10 @@ export default function AuditLogsPage() {
             : 'bg-white/80 border-black/[0.06] shadow-[0_1px_2px_rgba(0,0,0,0.04)]'
           }`}
       >
-        <div className="mx-auto max-w-[1600px] px-6 py-3.5 flex items-center justify-between">
-          <div className="flex items-center gap-3.5">
-            <div className="w-1 h-6 rounded-full bg-violet-600" />
-            <div>
+        <div className="mx-auto max-w-[1600px] px-4 sm:px-6 py-3.5 flex flex-col items-start gap-3 md:flex-row md:items-center md:justify-between">
+          <div className="flex min-w-0 items-center gap-3.5">
+            <div className="w-1 h-6 shrink-0 rounded-full bg-violet-600" />
+            <div className="min-w-0">
               <h1
                 className={`text-[15px] font-semibold tracking-[-0.01em] ${isDark ? 'text-slate-100' : 'text-gray-900'
                   }`}
@@ -204,7 +204,7 @@ export default function AuditLogsPage() {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex max-w-full flex-wrap items-center gap-3">
             <div className={`flex items-center rounded-lg border overflow-hidden ${isDark ? 'border-slate-700' : 'border-gray-200'}`}>
               {([
                 { id: 'events', label: t('auditLogs.eventRecordsTab') },
@@ -213,7 +213,7 @@ export default function AuditLogsPage() {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`px-4 cursor-pointer py-1.5 text-xs font-medium transition-colors ${activeTab === tab.id
+                  className={`px-3 sm:px-4 cursor-pointer py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${activeTab === tab.id
                       ? isDark
                         ? 'bg-violet-500/20 text-violet-400'
                         : 'bg-violet-50 text-violet-700'
@@ -243,7 +243,7 @@ export default function AuditLogsPage() {
         </div>
       </div>
 
-      <div className="mx-auto max-w-[1600px] px-6 py-6">
+      <div className="mx-auto max-w-[1600px] px-4 sm:px-6 py-6">
         {activeTab === 'transactions' && (
           <SecureTransactionsTab isDark={isDark} />
         )}

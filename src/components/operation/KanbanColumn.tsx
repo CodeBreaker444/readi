@@ -13,6 +13,8 @@ interface KanbanColumnProps {
   columnId: "scheduled" | "in_progress" | "done";
   onDragStart: (e: React.DragEvent, missionId: number, sourceColumn: string) => void;
   onDrop: (e: React.DragEvent, targetColumn: string) => void;
+  /** Moves a mission to the next column; used where drag and drop is unavailable (touch). */
+  onAdvance?: (mission: Mission) => void;
   onViewDetails: (mission: Mission) => void;
   onUpdateMaintenance?: (mission: Mission) => void;
   onOpenLuc?: (mission: Mission) => void;
@@ -32,6 +34,7 @@ export function KanbanColumn({
   columnId,
   onDragStart,
   onDrop,
+  onAdvance,
   onViewDetails,
   onUpdateMaintenance,
   onOpenLuc,
@@ -86,6 +89,12 @@ export function KanbanColumn({
             mission={mission}
             draggable
             onDragStart={(e) => onDragStart(e, mission.mission_id, columnId)}
+            advanceLabel={
+              columnId === "scheduled" ? t("operations.board.card.startMission")
+              : columnId === "in_progress" ? t("operations.board.card.completeMission")
+              : undefined
+            }
+            onAdvance={onAdvance && columnId !== "done" ? () => onAdvance(mission) : undefined}
             onViewDetails={onViewDetails}
             onUpdateMaintenance={onUpdateMaintenance ? () => onUpdateMaintenance(mission) : undefined}
             onOpenLuc={onOpenLuc}

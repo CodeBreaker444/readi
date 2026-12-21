@@ -1963,6 +1963,8 @@
         "lucAllCompleted": "Alle Aufgaben abgeschlossen",
         "lucProcedureTasks": "Verfahrensaufgaben",
         "completeLucTasks": "Aufgaben abschließen",
+        "startMission": "Mission starten",
+        "completeMission": "Mission abschließen",
         "completeTasks": "Aufgaben abschließen",
         "updateMaintenance": "Wartung aktualisieren",
         "updateMaintenanceCycle": "Wartungszyklus aktualisieren",

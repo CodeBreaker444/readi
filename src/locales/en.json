@@ -1970,6 +1970,8 @@
         "lucAllCompleted": "All tasks completed",
         "lucProcedureTasks": "Procedure tasks",
         "completeLucTasks": "Complete Procedure tasks",
+        "startMission": "Start mission",
+        "completeMission": "Complete mission",
         "completeTasks": "Complete Tasks",
         "updateMaintenance": "Update Maintenance",
         "updateMaintenanceCycle": "Update maintenance cycle",

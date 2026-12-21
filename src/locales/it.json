@@ -1965,6 +1965,8 @@
         "lucAllCompleted": "Tutti i compiti completati",
         "lucProcedureTasks": "Compiti procedura",
         "completeLucTasks": "Completa compiti",
+        "startMission": "Avvia missione",
+        "completeMission": "Completa missione",
         "completeTasks": "Completa compiti",
         "updateMaintenance": "Aggiorna manutenzione",
         "updateMaintenanceCycle": "Aggiorna ciclo di manutenzione",

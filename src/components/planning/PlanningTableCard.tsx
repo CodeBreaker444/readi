@@ -47,9 +47,9 @@ export default function PlanningTableCard({
         isDark ? "bg-[#0c0f1a] border-slate-800" : "bg-white border-slate-200"
       )}
     >
-      <CardHeader className="px-5 py-3.5">
-        <div className="flex items-center justify-between">
-          <div>
+      <CardHeader className="px-4 sm:px-5 py-3.5">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="min-w-0">
             <h2
               className={cn(
                 "text-sm font-semibold",
@@ -63,8 +63,8 @@ export default function PlanningTableCard({
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="relative">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="relative flex-1 sm:flex-none min-w-0">
               <Search
                 className={cn(
                   "absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 pointer-events-none",
@@ -77,7 +77,7 @@ export default function PlanningTableCard({
                 value={globalFilter}
                 onChange={(e) => onGlobalFilterChange(e.target.value)}
                 className={cn(
-                  "pl-8 h-8 text-xs w-56",
+                  "pl-8 h-8 text-xs w-full sm:w-56",
                   isDark
                     ? "bg-slate-950 border-slate-700 text-slate-100 placeholder:text-slate-400 hover:border-slate-500 focus-visible:border-violet-500 focus-visible:ring-1 focus-visible:ring-violet-500/40"
                     : "bg-white border-slate-300 text-slate-900 placeholder:text-slate-400"
@@ -88,7 +88,7 @@ export default function PlanningTableCard({
             <Badge
               variant="secondary"
               className={cn(
-                "font-mono text-[11px] tabular-nums",
+                "font-mono text-[11px] tabular-nums shrink-0 whitespace-nowrap",
                 isDark
                   ? "bg-slate-800 text-slate-400 hover:bg-slate-800"
                   : "bg-slate-100 text-slate-500 hover:bg-slate-100"

@@ -45,8 +45,8 @@ export function FlightRequestsHeader({
   const { t } = useTranslation();
 
   return (
-    <div className={`px-6 py-4 border-b ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white/80 border-gray-200'}`}>
-      <div className="max-w-[1600px] mx-auto flex items-center justify-between gap-4">
+    <div className={`px-4 sm:px-6 py-4 border-b ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white/80 border-gray-200'}`}>
+      <div className="max-w-[1600px] mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-3 md:gap-4">
         <div className="flex items-center gap-3">
           <div className="w-1 h-6 rounded-full bg-violet-600" />
           <div>
@@ -54,10 +54,10 @@ export function FlightRequestsHeader({
             <p className={`text-xs ${isDark ? 'text-slate-500' : 'text-gray-400'}`}>{t('planning.flightRequests.subtitle')}</p>
           </div>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           {!hideFilter && onClientChange && (
           <Select value={filterClient} onValueChange={onClientChange}>
-            <SelectTrigger className={`h-8 text-xs w-44 ${isDark ? 'bg-slate-800 border-slate-700 text-slate-200' : 'bg-gray-50 border-gray-200'}`}>
+            <SelectTrigger className={`h-8 text-xs w-full min-[420px]:w-44${isDark ? 'bg-slate-800 border-slate-700 text-slate-200' : 'bg-gray-50 border-gray-200'}`}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent className={`max-h-72 ${isDark ? 'bg-[#0c0f1a] border-slate-800 text-slate-200' : ''}`}>
@@ -73,7 +73,7 @@ export function FlightRequestsHeader({
           )}
           {!hideFilter && (
           <Select value={filterStatus} onValueChange={onFilterChange}>
-            <SelectTrigger className={`h-8 text-xs w-36 ${isDark ? 'bg-slate-800 border-slate-700 text-slate-200' : 'bg-gray-50 border-gray-200'}`}>
+            <SelectTrigger className={`h-8 text-xs w-full min-[420px]:w-36${isDark ? 'bg-slate-800 border-slate-700 text-slate-200' : 'bg-gray-50 border-gray-200'}`}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent className={isDark ? 'bg-[#0c0f1a] border-slate-800 text-slate-200' : ''}>
