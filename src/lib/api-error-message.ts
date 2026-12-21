@@ -87,6 +87,16 @@ export function getApiErrorMessage(
   );
 }
 
+/**
+ * Toast text for a failed axios request: the server's reason when it refused the request (4xx,
+ * e.g. "Planning is already in TESTING status"), otherwise `fallback` (5xx, network error).
+ */
+export function getRequestErrorMessage(err: unknown, fallback: string): string {
+  const res = (err as { response?: { status?: number; data?: unknown } } | null)?.response;
+  if (!res?.status || res.status < 400 || res.status >= 500) return fallback;
+  return getApiErrorMessage(res.data as Parameters<typeof getApiErrorMessage>[0], fallback);
+}
+
 const vt = (key: string, english: string, opts: Record<string, string | number> = {}) =>
   i18n.isInitialized ? i18n.t(`apiValidation.${key}`, { defaultValue: english, ...opts }) : english;
 

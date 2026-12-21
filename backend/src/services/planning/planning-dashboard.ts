@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { RuleError } from '@/lib/rule-error';
 import { EvaluationTask } from '@/config/types/evaluation';
 import { DroneTool, FileType, MissionTemplate, PilotUser, PlanningLogbookRow, PlanningTestLogbookRow, RepositoryFile } from '@/config/types/evaluation-planning';
 import { ProcedureSteps } from '@/config/types/lcuProcedures';
@@ -238,7 +239,7 @@ export async function getPlanningData(ownerId: number, planningId: number) {
     },
   });
 
-  if (!data) throw new Error('Planning not found');
+  if (!data) throw new RuleError('Planning not found', 404);
 
   const client = data.client;
   const evaluation = data.evaluation;
@@ -345,7 +346,7 @@ export async function updatePlanning(
     data: updateObj,
   });
 
-  if (result.count === 0) throw new Error('Planning not found or access denied');
+  if (result.count === 0) throw new RuleError('Planning not found or access denied', 404);
 
   logEvent({
     eventType: 'UPDATE',
@@ -370,9 +371,9 @@ export async function deletePlanning(ownerId: number, planningId: number) {
     select: { planning_status: true },
   });
 
-  if (!existing) throw new Error('Planning not found');
+  if (!existing) throw new RuleError('Planning not found', 404);
   if (existing.planning_status !== 'NEW') {
-    throw new Error('Only planning with status NEW can be deleted');
+    throw new RuleError('Only planning with status NEW can be deleted', 409);
   }
 
   await prisma.$transaction([
@@ -532,7 +533,7 @@ export async function deleteMissionPlanningLogbook(
   });
 
   if (!existing) {
-    throw new Error('Mission planning logbook entry not found or access denied');
+    throw new RuleError('Mission planning logbook entry not found or access denied', 404);
   }
 
   const relatedTests = await prisma.planning_test_logbook.findMany({
@@ -972,11 +973,11 @@ export async function movePlanningToTesting(ownerId: number, planningId: number)
   });
 
   if (!existing) {
-    throw new Error('Planning not found or access denied');
+    throw new RuleError('Planning not found or access denied', 404);
   }
 
   if (existing.planning_status === 'TESTING') {
-    throw new Error('Planning is already in TESTING status');
+    throw new RuleError('Planning is already in TESTING status', 409);
   }
 
   await prisma.planning.updateMany({
@@ -1022,7 +1023,7 @@ export async function getPlanningTasks(
     select: { planning_id: true, fk_evaluation_id: true, planning_json: true },
   });
 
-  if (!planningBase) throw new Error('Planning not found or access denied');
+  if (!planningBase) throw new RuleError('Planning not found or access denied', 404);
 
   let planningJson: Record<string, any> = {};
   const raw = planningBase.planning_json;

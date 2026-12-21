@@ -312,6 +312,13 @@ export const E = {
   /** Organization quota reached. */
   BL010: { code: 'BL010', category: 'BusinessLogic', message: 'Organization limit reached', detail: 'Action would exceed the configured quota for this owner (seats, active missions, etc.).' },
 
+  /**
+   * A service refused the request with a specific reason (RuleError) — e.g. "Ticket is already closed".
+   * The response `error` carries that reason, translated in the browser through `apiMessages`.
+   * Keep this code OUT of the `apiErrors` locale section: a translation there would replace the specific reason with a generic one.
+   */
+  BL011: { code: 'BL011', category: 'BusinessLogic', message: 'The request was refused', detail: 'RuleError thrown by a service; the specific user-facing reason replaces this message (see ruleError() in api-error.ts).' },
+
   // ── DCC Integration (DC) ─────────────────────────────────────────────────
 
   /** getDccCallbackUrl returned null — URL not configured. */

@@ -1,6 +1,7 @@
+import { RuleError } from '@/lib/rule-error';
 import { getPlanningTasks, updatePlanningTask } from '@/backend/services/planning/planning-dashboard';
 import { requireFeatureAccess, requirePermission } from '@/lib/auth/api-auth';
-import {  apiError, internalError, zodError } from '@/lib/api-error';
+import {  apiError, internalError, zodError, ruleError } from '@/lib/api-error';
 import { E } from '@/lib/error-codes';
 import { NextRequest, NextResponse } from 'next/server';
 import z from 'zod';
@@ -27,6 +28,7 @@ export async function GET(
         const result = await getPlanningTasks(session!.user.ownerId, id);
         return NextResponse.json({ code: 1, message: 'Planning tasks fetched successfully', tasks: result.tasks, allCompleted: result.allCompleted, data: result.tasks, dataRows: result.tasks.length });
     } catch (err: any) {
+      if (err instanceof RuleError) return ruleError(err);
         if (err.name === 'ZodError') {
             return NextResponse.json({ success: false, errors: err.flatten().fieldErrors }, { status: 400 });
         }
@@ -64,6 +66,7 @@ export async function PUT(
         }
         return NextResponse.json({ code: 1, message: 'Planning task updated successfully' });
   } catch (err) {
+    if (err instanceof RuleError) return ruleError(err);
     return internalError(E.SV001, err);
   }
 }

@@ -104,7 +104,7 @@ export async function DELETE(
     const result = await deleteEvaluationFile(session!.user.ownerId, id, fileId);
 
     if (!result.success) {
-      return apiError(E.SV002, 422);
+      return apiError({ ...E.BL011, message: result.message ?? E.BL011.message }, result.message === 'File not found' ? 404 : 403);
     }
 
     return NextResponse.json({ success: true });

@@ -18,6 +18,7 @@ import {
   getSortedRowModel,
   useReactTable,
   type ColumnDef,
+  type FilterFn,
   type SortingState,
 } from "@tanstack/react-table";
 import { ChevronDown, ChevronsUpDown, ChevronUp } from "lucide-react";
@@ -37,6 +38,8 @@ interface DataTableProps<T> {
   onRowClick?: (row: T) => void;
   pageSize?: number;
   emptyMessage?: string;
+  /** Row-level search; when given it replaces the default per-column match. */
+  globalFilterFn?: FilterFn<T>;
 }
 
 export default function PlanningDataTable<T extends { [key: string]: any }>({
@@ -50,6 +53,7 @@ export default function PlanningDataTable<T extends { [key: string]: any }>({
   onRowClick,
   pageSize = 8,
   emptyMessage = "No records found",
+  globalFilterFn,
 }: DataTableProps<T>) {
   const [sorting, setSorting] = useState<SortingState>([]);
    const [pagination, setPagination] = useState({
@@ -63,6 +67,10 @@ export default function PlanningDataTable<T extends { [key: string]: any }>({
     state: { sorting, globalFilter, pagination},
     onSortingChange: setSorting,
     onGlobalFilterChange,
+    ...(globalFilterFn && {
+      globalFilterFn,
+      getColumnCanGlobalFilter: () => true,
+    }),
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),

@@ -9,7 +9,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Planning } from "@/config/types/evaluation-planning";
 import { cn } from "@/lib/utils";
-import type { ColumnDef } from "@tanstack/react-table";
+import type { ColumnDef, FilterFn } from "@tanstack/react-table";
 import { Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import PlanningDataTable from "./PlanningDataTable";
@@ -23,6 +23,7 @@ interface PlanningTableCardProps {
   onGlobalFilterChange: (v: string) => void;
   selectedRowId: number | null;
   onRowClick: (row: Planning) => void;
+  globalFilterFn?: FilterFn<Planning>;
 }
 
 export default function PlanningTableCard({
@@ -34,6 +35,7 @@ export default function PlanningTableCard({
   onGlobalFilterChange,
   selectedRowId,
   onRowClick,
+  globalFilterFn,
 }: PlanningTableCardProps) {
   const { t } = useTranslation(); 
   const textMuted = isDark ? "text-slate-400" : "text-slate-500";
@@ -109,6 +111,7 @@ export default function PlanningTableCard({
           selectedRowId={selectedRowId}
           onRowClick={onRowClick}
           emptyMessage={t('planning.dashboard.noRecords')}
+          globalFilterFn={globalFilterFn}
         />
       </CardContent>
     </Card>
