@@ -20,9 +20,53 @@ Può rispondere su missioni, flotta, avvisi, conformità, manutenzione e altro. 
 
 ---
 
+## Da dove arrivano le risposte
+
+L'assistente capisce cosa chiedi e cerca nel posto giusto:
+
+| La tua domanda riguarda | Dove cerca |
+|---|---|
+| I tuoi dati: missioni, strumenti, avvisi, ticket | I tuoi dati in Readi |
+| Regole, manuali, checklist, audit e conformità | Le procedure aziendali caricate da un amministratore |
+| Regole o notizie esterne, come EASA o FAA | Una ricerca sul web, con le fonti indicate |
+| Componenti scaduti o fuori servizio | I dati di scadenza dei componenti. Un componente scaduto rende il suo sistema non operativo |
+
+Alcune domande usano più fonti. Una domanda su conformità, audit, violazioni o sulla sicurezza del volo controlla sia i tuoi dati sia le procedure aziendali.
+
+Dopo ogni risposta propone tre brevi domande di approfondimento. Fai clic su una per porla.
+
+---
+
+## Consigli per risposte migliori
+
+- Sii specifico: "Mostra le missioni annullate questo mese" funziona meglio di "missioni".
+- Indica il periodo: oggi, questa settimana, questo mese, il mese scorso o quest'anno.
+- Per l'ultimo o il primo elemento, scrivi "ultima" o "prima". Ad esempio, "Qual è stata la mia ultima missione?" restituisce un solo risultato.
+- Gli elenchi mostrano fino a 15 righe per impostazione predefinita. Chiedi un conteggio se ti serve solo il numero.
+- Costi e prezzi non vengono mai mostrati, né password o chiavi di accesso.
+
+---
+
 ## Cosa può vedere
 
 L'assistente mostra solo ciò che il tuo ruolo può vedere. Un pilota, ad esempio, vede solo le proprie missioni, e un utente non vede mai i dati di un'altra azienda.
+
+Non copre lo stato del sistema. Per verificare se FlytBase, D-Flight o FlytRelay funzionano, apri invece [Stato delle integrazioni](/docs/modules/integration-status).
+
+Le domande suggerite e i dati raggiungibili dipendono dal tuo ruolo:
+
+| Ruolo | Argomenti principali |
+|---|---|
+| **Pilota (PIC)** | Proprie missioni, piani di volo, dichiarazioni, notifiche, file |
+| **OPM** | Missioni, piani, turni, checklist, documenti LUC, utenti, strumenti, manutenzione, audit, conformità, sicurezza, avvisi, formazione, clienti |
+| **Safety Manager** | Rapporti e azioni di sicurezza, KPI, avvisi, formazione |
+| **Accountable Manager** | Missioni, piani, strumenti, documenti LUC, audit, conformità |
+| **Compliance Monitoring Manager** | Audit, rilievi, requisiti ed evidenze di conformità, KPI |
+| **Maintenance Manager** | Strumenti, componenti, ticket di manutenzione, avvisi |
+| **Training Manager** | Formazione, presenze, KPI, utenti e profili |
+| **Amministratore** | Tutto ciò che vede un OPM |
+
+Se chiedi qualcosa che il tuo ruolo non può vedere, l'assistente non può rispondere con i dati. Rivolgiti a chi ha il ruolo giusto.
 
 ---
 
@@ -38,7 +82,9 @@ Un amministratore può vedere le risposte che otterrebbe un OPM:
 
 ## Limite di utilizzo
 
-L'assistente ha una quota di utilizzo. Quando sta per esaurirsi, vedi un avviso come "Rimane solo il 10%".
+L'assistente ha una quota di utilizzo. Quando sta per esaurirsi, vedi un avviso come "Rimane solo il 10%". Quando si esaurisce, attendi il rinnovo della quota o chiedi a un amministratore.
+
+Se l'assistente è occupato o non disponibile, vedi un messaggio che lo indica. Riprova tra un momento.
 
 <Note>
 L'assistente è un aiuto, non un registro. Per qualsiasi cosa ufficiale, come un audit, controlla la pagina in cui si trovano i dati.

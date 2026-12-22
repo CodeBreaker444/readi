@@ -20,9 +20,53 @@ It can answer about missions, fleet, alerts, compliance, maintenance and more. C
 
 ---
 
+## Where the answers come from
+
+The assistant works out what you are asking and looks in the right place:
+
+| Your question is about | It looks in |
+|---|---|
+| Your own data: missions, tools, alerts, tickets | Your Readi data |
+| Rules, manuals, checklists, audits and compliance | The company procedures that an administrator has uploaded |
+| Outside rules or news, such as EASA or FAA | A web search, with the sources shown |
+| Expired or out-of-service components | Component expiry data. An expired component makes its system non-operational |
+
+Some questions use more than one place. A question about compliance, an audit, a violation or whether it is safe to fly checks both your data and the company procedures.
+
+After each answer it suggests three short follow-up questions. Click one to ask it.
+
+---
+
+## Tips for good answers
+
+- Be specific: "Show cancelled missions this month" works better than "missions".
+- Say the time range you mean: today, this week, this month, last month or this year.
+- For the latest or first item, say "last" or "first". For example, "What was my last mission?" returns one result.
+- Lists show up to 15 rows by default. Ask for a count if you only need the number.
+- Costs and prices are never shown, and neither are passwords or access keys.
+
+---
+
 ## What it can see
 
 The assistant only shows what your role is allowed to see. A pilot only sees their own missions, for example, and a user never sees another company's data.
+
+It does not cover system health. To check whether FlytBase, D-Flight or FlytRelay are working, open [Integration Status](/docs/modules/integration-status) instead.
+
+The suggested questions and the data it can reach depend on your role:
+
+| Role | Main topics |
+|---|---|
+| **Pilot (PIC)** | Own missions, flight plans, declarations, notifications, files |
+| **OPM** | Missions, plans, shifts, checklists, LUC documents, users, tools, maintenance, audits, compliance, safety, alerts, training, clients |
+| **Safety Manager** | Safety reports and actions, KPIs, alerts, training |
+| **Accountable Manager** | Missions, plans, tools, LUC documents, audits, compliance |
+| **Compliance Monitoring Manager** | Audits, findings, compliance requirements and evidence, KPIs |
+| **Maintenance Manager** | Tools, components, maintenance tickets, alerts |
+| **Training Manager** | Training, attendance, KPIs, users and profiles |
+| **Administrator** | Everything an OPM can see |
+
+If you ask about something your role cannot see, the assistant cannot answer it from data. Ask someone with the right role.
 
 ---
 
@@ -38,7 +82,9 @@ An administrator can look at the answers an OPM would get:
 
 ## Usage limit
 
-The assistant has a usage allowance. When it is nearly used up, you see a warning such as "Only 10% remaining".
+The assistant has a usage allowance. When it is nearly used up, you see a warning such as "Only 10% remaining". When it runs out, wait for the allowance to renew or ask an administrator.
+
+If the assistant is busy or unavailable, you see a message saying so. Try again in a moment.
 
 <Note>
 The assistant is a helper, not a record. For anything official, such as an audit, check the page where the data lives.
