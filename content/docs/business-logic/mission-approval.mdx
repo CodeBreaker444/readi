@@ -24,6 +24,40 @@ If a user's manager setting is changed, they need to log in again for it to take
 
 ---
 
+## Ways a mission skips manual approval
+
+A pilot's mission is authorized automatically, with no OPM deciding by hand, when **any one** of these paths applies. If none does, the mission waits for an OPM and the OPMs (or the admins, if the department has no OPM) receive a **Mission approval requested** notification and email.
+
+| Path | What must be true | Details |
+|---|---|---|
+| **Geofence** (system perimeter) | The selected **system** has a geofence configured, and the mission has a **mission plan** that lies inside it | [Plan inside the geofence](#exemption-missions-with-a-plan-inside-the-geofence) |
+| **Auto Auth** | The pilot has a **department**, and an active OPM of that **same department** has **Auto Auth** on | [Auto Auth](#auto-auth-automatic-approval-by-an-opm) |
+| **Zone-validated flight request** | The mission is created from a client flight request that passed the zone check | [Flight request exemption](#exemption-missions-for-zone-validated-flight-requests) |
+
+### Checklist: geofence path
+
+1. **Configure the geofence on the system.** Go to **Systems → Manage**, click the **fence icon** (*Operation zones*) on the system row, draw the perimeter and/or green zones, then **Save zones**. See [Systems → Operation zones](/docs/modules/systems).
+2. **Select that system** on the mission.
+3. **Give the mission a mission plan.** The mission type must use a plan: an **Open** mission has no plan, so this path never applies to it. The plan needs at least 2 points.
+4. **Keep the whole plan inside the green zones.** The waypoints and every leg between them must be inside the perimeter and, if the system has green zones, inside a green zone. They must not touch a red zone, a red line or an unsurveyed zone.
+
+### Checklist: Auto Auth path
+
+1. The **pilot** has a **department** set in **Team → Personnel**.
+2. An **active OPM** of the **same department** has **Auto Auth** ticked. The department name must match exactly (spelling, case and spaces).
+
+### Troubleshooting: "Mission approval requested"
+
+If a mission you expected to be authorized automatically still produces this notification, check the points above:
+
+- The text says *no department/OPM is set for this pilot*: the pilot has no department, so Auto Auth could not match any OPM.
+- The mission is *Open*, has no plan, or has a plan with fewer than 2 points: the geofence path does not apply.
+- The system has no geofence, or the plan leaves the green zones or touches a red or unsurveyed zone: the geofence path does not apply.
+
+Fixing the settings does not approve a mission that is already pending. Edit the mission (change the plan or system) so the geofence rule is checked again, or have an OPM approve it.
+
+---
+
 ## Request lifecycle
 
 ```

@@ -24,6 +24,40 @@ Se l'impostazione di responsabile di un utente viene modificata, l'utente deve a
 
 ---
 
+## Come una missione salta l'approvazione manuale
+
+La missione di un pilota viene autorizzata automaticamente, senza che un OPM decida a mano, quando si applica **uno qualsiasi** di questi percorsi. Se nessuno si applica, la missione resta in attesa di un OPM e gli OPM (o gli admin, se il reparto non ha un OPM) ricevono una notifica e un'email **Mission approval requested**.
+
+| Percorso | Cosa deve essere vero | Dettagli |
+|---|---|---|
+| **Geofence** (perimetro del sistema) | Il **sistema** selezionato ha un geofence configurato e la missione ha un **piano di missione** dentro di esso | [Piano dentro il geofence](#esenzione-missioni-con-piano-dentro-il-geofence) |
+| **Auto Auth** | Il pilota ha un **reparto** e un OPM attivo dello **stesso reparto** ha l'**Auto Auth** attiva | [Auto Auth](#auto-auth-approvazione-automatica-da-parte-di-un-opm) |
+| **Richiesta di volo con zona verificata** | La missione è creata da una richiesta di volo del cliente che ha superato il controllo delle zone | [Esenzione richieste di volo](#esenzione-missioni-per-richieste-di-volo-con-zona-verificata) |
+
+### Checklist: percorso geofence
+
+1. **Configura il geofence sul sistema.** Vai su **Sistemi → Elenco Sistemi Drone**, clicca l'**icona della recinzione** (*Zone operative*) sulla riga del sistema, disegna il perimetro e/o le zone verdi, poi **Salva zone**. Vedi [Sistemi → Zone operative](/docs/modules/systems).
+2. **Seleziona quel sistema** nella missione.
+3. **Assegna alla missione un piano di missione.** Il tipo di missione deve usare un piano: una missione **Open** non ha un piano, quindi questo percorso non vale mai per essa. Il piano deve avere almeno 2 punti.
+4. **Tieni tutto il piano dentro le zone verdi.** I waypoint e ogni tratto tra di essi devono stare dentro il perimetro e, se il sistema ha zone verdi, dentro una zona verde. Non devono toccare una zona rossa, una linea rossa o una zona non rilevata.
+
+### Checklist: percorso Auto Auth
+
+1. Il **pilota** ha un **reparto** impostato in **Team → Personnel**.
+2. Un **OPM attivo** dello **stesso reparto** ha l'**Auto Auth** spuntata. Il nome del reparto deve coincidere esattamente (ortografia, maiuscole e spazi).
+
+### Risoluzione problemi: "Mission approval requested"
+
+Se una missione che ti aspettavi fosse autorizzata automaticamente genera comunque questa notifica, controlla i punti sopra:
+
+- Il testo dice *no department/OPM is set for this pilot*: il pilota non ha un reparto, quindi l'Auto Auth non ha trovato nessun OPM.
+- La missione è *Open*, non ha un piano o ha un piano con meno di 2 punti: il percorso geofence non si applica.
+- Il sistema non ha un geofence, oppure il piano esce dalle zone verdi o tocca una zona rossa o non rilevata: il percorso geofence non si applica.
+
+Correggere le impostazioni non approva una missione già in attesa. Modifica la missione (cambia il piano o il sistema) in modo che la regola del geofence venga ricontrollata, oppure fai approvare la missione da un OPM.
+
+---
+
 ## Ciclo di vita della richiesta
 
 ```
