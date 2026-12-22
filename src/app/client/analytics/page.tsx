@@ -322,7 +322,7 @@ export default function ClientAnalyticsPage() {
                 <h2 className={cn('text-sm font-semibold mb-4', textMain)}>
                   {t('clientPortal.flightsPerMonth', 'Flights per Month')}
                 </h2>
-                <ResponsiveContainer width="100%" height={200}>
+                <ResponsiveContainer width="100%" height={200} minWidth={0} initialDimension={{ width: 300, height: 200 }}>
                   <BarChart data={chartData} barCategoryGap="30%">
                     <CartesianGrid strokeDasharray="3 3" stroke={gridLine} vertical={false} />
                     <XAxis dataKey="label" tick={{ fontSize: 11, fill: axisColor }} axisLine={false} tickLine={false} />
@@ -343,7 +343,7 @@ export default function ClientAnalyticsPage() {
                 <h2 className={cn('text-sm font-semibold mb-4', textMain)}>
                   {t('clientPortal.hoursPerMonth', 'Flight Hours per Month')}
                 </h2>
-                <ResponsiveContainer width="100%" height={200}>
+                <ResponsiveContainer width="100%" height={200} minWidth={0} initialDimension={{ width: 300, height: 200 }}>
                   <BarChart data={chartData} barCategoryGap="30%">
                     <CartesianGrid strokeDasharray="3 3" stroke={gridLine} vertical={false} />
                     <XAxis dataKey="label" tick={{ fontSize: 11, fill: axisColor }} axisLine={false} tickLine={false} />
@@ -360,7 +360,7 @@ export default function ClientAnalyticsPage() {
               <h2 className={cn('text-sm font-semibold mb-4', textMain)}>
                 {t('clientPortal.distancePerMonth', 'Distance Flown per Month (km)')}
               </h2>
-              <ResponsiveContainer width="100%" height={180}>
+              <ResponsiveContainer width="100%" height={180} minWidth={0} initialDimension={{ width: 300, height: 180 }}>
                 <BarChart data={chartData} barCategoryGap="30%">
                   <CartesianGrid strokeDasharray="3 3" stroke={gridLine} vertical={false} />
                   <XAxis dataKey="label" tick={{ fontSize: 11, fill: axisColor }} axisLine={false} tickLine={false} />
