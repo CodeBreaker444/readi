@@ -282,12 +282,17 @@ const table = useReactTable({
   onSortingChange: setSorting,
   onRowSelectionChange: setRowSelection,
   enableRowSelection: true,
+  autoResetPageIndex: false,
   getCoreRowModel: getCoreRowModel(),
   getSortedRowModel: getSortedRowModel(),
   getPaginationRowModel: getPaginationRowModel(),
   getRowId: (row) => String(row.pilot_mission_id),
   meta: tableMeta,
 });
+
+  useEffect(() => {
+    table.setPageIndex(0);
+  }, [filters, sorting]);
 
   const selectedRows = table.getSelectedRowModel().rows.map((r) => r.original);
   // A PIC (non-manager) can only assign themselves; the API enforces the same rule.

@@ -24,7 +24,6 @@ const AddSystemModal = lazy(() => import("@/components/system/AddSystemModal"));
 
 
 const STORAGE_KEY = "droneMapFilters.v2";
-const MAP_HEIGHT = typeof window !== "undefined" && window.innerWidth < 640 ? "300px" : "480px";
 
 function defaultFilters(): MapFiltersType {
   return { status: "", clientId: "", search: "", onlyDock: true, onlyInstalled: true };
@@ -64,6 +63,11 @@ export default function DroneToolMapPage() {
   const [showAddModel, setShowAddModel] = useState(false);
   const [showAddComponent, setShowAddComponent] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  // Viewport-dependent, so decided after mount to keep the server and first client render identical.
+  const [mapHeight, setMapHeight] = useState("480px");
+  useEffect(() => {
+    if (window.innerWidth < 640) setMapHeight("300px");
+  }, []);
 
   const droneMapRef = useRef<DroneMapHandle>(null);
 
@@ -334,7 +338,7 @@ export default function DroneToolMapPage() {
               components={componentData}
               modelMap={modelMap}
               toolsById={toolsById}
-              height={MAP_HEIGHT}
+              height={mapHeight}
               loadingTools={loading}
               loadingComponents={loadingComponents}
               onPanTo={handlePanTo}
@@ -346,16 +350,16 @@ export default function DroneToolMapPage() {
           <div id="drone-map-container" className={`lg:col-span-8 rounded-xl border shadow-sm p-4
       ${isDark ? "bg-[#0f1320] border-white/[0.08]" : "bg-white border-gray-200"}`}>
             {loading ? (
-              <DroneMapSkeleton height={isFullscreen ? "100vh" : MAP_HEIGHT} />
+              <DroneMapSkeleton height={isFullscreen ? "100vh" : mapHeight} />
             ) : (
               <div className="relative">
                 <Suspense fallback={
-                  <DroneMapSkeleton height={isFullscreen ? "100vh" : MAP_HEIGHT} />
+                  <DroneMapSkeleton height={isFullscreen ? "100vh" : mapHeight} />
                 }>
                   <DroneMap
                     ref={droneMapRef}
                     tools={filteredTools}
-                    height={isFullscreen ? "100vh" : MAP_HEIGHT}
+                    height={isFullscreen ? "100vh" : mapHeight}
                     onToolClick={handleDetail}
                   />
                 </Suspense>

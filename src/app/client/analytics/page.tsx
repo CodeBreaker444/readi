@@ -264,7 +264,7 @@ export default function ClientAnalyticsPage() {
                       <Skeleton
                         key={j}
                         className="flex-1 rounded-t-sm"
-                        style={{ height: `${30 + Math.random() * 60}%` }}
+                        style={{ height: `${30 + ((j * 37 + i * 17) % 60)}%` }}
                       />
                     ))}
                   </div>
@@ -278,7 +278,7 @@ export default function ClientAnalyticsPage() {
                   <Skeleton
                     key={j}
                     className="flex-1 rounded-t-sm"
-                    style={{ height: `${20 + Math.random() * 70}%` }}
+                    style={{ height: `${20 + ((j * 37) % 70)}%` }}
                   />
                 ))}
               </div>
