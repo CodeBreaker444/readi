@@ -90,7 +90,7 @@ Per ogni componente con un ciclo di manutenzione definito:
 
 **Priorità:** DUE > ALERT > OK (prevale lo stato peggiore)
 
-**Soglia:** ALERT si attiva all'80% (configurabile)
+**Soglia:** ALERT si attiva a una soglia fissa dell'80% (costante `MAINTENANCE_ALERT_THRESHOLD_PERCENT`). Il cron job e le notifiche usano sempre l'80%. Solo la vista della Dashboard di manutenzione ha un cursore per la soglia, che cambia ciò che viene mostrato a schermo, non il momento in cui vengono inviati gli avvisi.
 
 **Impatto del rapporto cicli batteria:** Il conteggio dei voli viene moltiplicato per battery_cycle_ratio prima del confronto con il limite di voli.
 
@@ -117,6 +117,8 @@ Le notifiche vengono inviate quando:
 1. Lo stato del componente è ALERT o DUE
 2. Il componente non è stato notificato oggi (deduplicazione)
 3. I destinatari sono utenti attivi con ruoli: OPM, RM, ADMIN
+
+Gli avvisi in-app vanno sempre agli utenti OPM, RM e ADMIN. Le email sono separate: seguono la configurazione degli eventi `maintenance_alert` / `maintenance_due` (ruoli e utenti scelti lì) e i controlli email descritti più sotto.
 
 ### Logica di deduplicazione
 
@@ -182,6 +184,8 @@ Il tipo viene conservato nel ticket e nel record di manutenzione creato alla chi
 | ticket_closed | Ticket chiuso/risolto |
 | intervention_started | L'intervento di manutenzione ha inizio |
 | intervention_ended | L'intervento di manutenzione termina |
+| maintenance_alert | Un componente si avvicina al limite di manutenzione (ALERT) |
+| maintenance_due | Un componente ha raggiunto il limite di manutenzione (DUE) |
 
 ### Abilitazione delle email
 
@@ -189,6 +193,19 @@ Le email vengono inviate solo quando:
 1. L'email di sistema a livello aziendale è abilitata
 2. La notifica email a livello di modulo è abilitata per l'evento specifico
 3. Il limite giornaliero di email non è stato raggiunto
+
+---
+
+## Flusso "Segnala problema" del pilota
+
+Da un'operazione, un pilota può segnalare un problema sul sistema della missione. L'azione:
+
+1. Rifiuta la richiesta se il sistema ha già un ticket aperto, o se un componente selezionato non può avere un ticket
+2. Crea un ticket di manutenzione di tipo **STANDARD** per il sistema, con i componenti selezionati
+3. Imposta il sistema e i componenti selezionati su **NOT_OPERATIONAL**
+4. Invia una notifica in-app agli utenti ADMIN e OPM dell'azienda e registra l'evento nel registro di audit
+
+Il ticket segue poi il normale flusso dei ticket descritto sopra.
 
 ---
 
@@ -234,7 +251,7 @@ Le email vengono inviate solo quando:
 
 ## Regole di business chiave
 
-1. **Avvisi basati su soglia:** ALERT all'80%, DUE al 100% dei limiti di manutenzione (Ore/Voli di manutenzione rispetto ai limiti del modello)
+1. **Avvisi basati su soglia:** ALERT a una soglia fissa dell'80%, DUE al 100% dei limiti di manutenzione (Ore/Voli di manutenzione rispetto ai limiti del modello)
 2. **Prevale lo stato peggiore:** Stato del sistema = peggiore stato dei componenti (NOT_OPERATIONAL > MAINTENANCE > OPERATIONAL)
 3. **Priorità del ticket:** Un ticket di manutenzione aperto forza il sistema allo stato MAINTENANCE
 4. **Deduplicazione giornaliera:** Ogni componente viene notificato una volta al giorno per stato

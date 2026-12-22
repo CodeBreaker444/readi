@@ -17,9 +17,8 @@ Questa pagina elenca l'accesso **predefinito** di ogni ruolo in ogni modulo. La 
 
 | Ruoli | Comportamento | Personalizzabile nell'editor dei permessi dei ruoli |
 |---|---|---|
-| **AM, SM, OM, MM, TM, CMM, DC, VM, PIC** | Seguono le tabelle sotto. Dove un ruolo ha accesso a una funzionalità, può essere impostato tra sola lettura (R) e completo (R · W · D). | **Sì**, per le funzionalità a cui il ruolo ha già accesso |
+| **AM, SM, OM, MM, TM, CMM, DC, VM, PIC, RM, SLA** | Seguono le tabelle sotto. Dove un ruolo ha accesso a una funzionalità, può essere impostato tra sola lettura (R) e completo (R · W · D). | **Sì**, per le funzionalità a cui il ruolo ha già accesso |
 | **ADMIN, OPM, SUPERADMIN** | Sempre accesso completo ovunque. | No |
-| **RM, SLA** | Seguono regole integrate basate sull'area (per esempio configurazione o registri di bordo). | No |
 | **CLIENT** | Solo Portale cliente. Vedi [Portale cliente](/docs/modules/client-portal). | No |
 
 ### L'editor dei permessi dei ruoli
@@ -27,6 +26,10 @@ Questa pagina elenca l'accesso **predefinito** di ogni ruolo in ogni modulo. La 
 Un ADMIN, OPM o SUPERADMIN apre **Team → Ruoli e permessi**. Ogni colonna è un ruolo e ogni riga una funzionalità. Fai clic su una cella per passare da **R** (sola lettura) ad **A** (accesso completo: lettura, scrittura ed eliminazione). Premi **Salva** sulla colonna del ruolo. La modifica si applica a ogni utente di quel ruolo nella tua azienda che non ha una personalizzazione individuale. Un utente con permessi personalizzati individuali segue quelli al posto del suo ruolo.
 
 Una funzionalità a cui un ruolo non ha accesso (indicata con – nelle tabelle) appare come un trattino nell'editor e non può essere modificata da lì. L'eliminazione dipende sempre dal flag Manager, quindi non può essere concessa solo dall'editor.
+
+<Note>
+La chiusura di un ticket di manutenzione è un'eccezione: è riservata a **RM**, **ADMIN** e **SUPERADMIN**, qualunque cosa indichi la tabella dei permessi. L'OPM non può chiudere i ticket.
+</Note>
 
 <Note>
 Alcune impostazioni non fanno parte della tabella modificabile. Per esempio, i **Tipi di evento**, le **Notifiche e-mail** e i **Webhook** del Registro eventi, e le impostazioni D-Flight e DCC, possono essere modificati solo da ADMIN, OPM e SUPERADMIN.

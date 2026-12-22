@@ -3,20 +3,33 @@ title: "Codice di autorizzazione (PIN)"
 description: "Come funziona il PIN di autorizzazione, cosa succede se non è impostato e il flusso crittografico completo."
 ---
 
-Ogni cambio di stato di una missione sulla Bacheca delle operazioni richiede un **PIN di autorizzazione crittografico**: un codice di 6 cifre che protegge una chiave privata usata per firmare digitalmente ogni transizione di stato.
+Le azioni sensibili in Readi richiedono un **PIN di autorizzazione crittografico**: un codice di 6 cifre che protegge una chiave privata usata per firmare digitalmente l'azione. Avvio, completamento e ripristino di una missione sulla Bacheca delle operazioni sono i casi più noti, ma il PIN è usato in molti altri punti (vedi sotto).
+
+---
+
+## Azioni che richiedono il PIN
+
+| Gruppo | Azioni |
+|---|---|
+| Bacheca delle operazioni | Avviare una missione, completare una missione, riportare una missione a In corso |
+| Pianificazione | Creare una pianificazione, segnare una valutazione come **Completata** o inviarla in **Revisione**, caricare una revisione |
+| Missioni | Creare una missione da un volo, allegare un log di volo |
+| Sistemi | Mettere un drone in operatività, scollegare un componente |
+| Checklist | Completare una checklist |
+| Eliminazioni | Eliminare record in tutti i moduli (missioni, pianificazioni, sistemi, utenti, documenti, procedure, corsi, clienti, contatti, chiavi API, elenchi di configurazione e altro) |
 
 ---
 
 ## Cosa succede se il PIN non è impostato
 
-Se un utente prova a cambiare lo stato di una missione senza un PIN configurato, l'azione viene bloccata:
+Si apre la finestra del PIN, ma al posto del campo PIN mostra:
 
-> **"Authorization PIN not set up"** — HTTP 422
+> **"You have not set up your authorization PIN yet. Please go to Settings → Security to configure it before authorizing actions."**
 
-L'utente deve andare in **Impostazioni → Sicurezza** e configurare il proprio PIN prima di poter eseguire qualsiasi cambio di stato delle missioni.
+L'azione non viene inviata. Se una richiesta di firma raggiunge comunque il server senza un PIN, risponde **"Authorization PIN not set up"** (HTTP 422).
 
 <Warning>
-Non esiste alcuna scorciatoia. Senza un PIN, il trascinamento di una scheda missione sulla Bacheca delle operazioni viene annullato in silenzio dopo la restituzione dell'errore.
+Non esiste alcuna scorciatoia. Configura il PIN in **Impostazioni → Sicurezza** prima di usare queste azioni.
 </Warning>
 
 ---
@@ -39,7 +52,7 @@ Il PIN in sé non viene mai memorizzato: esiste solo in memoria durante la firma
 
 ```
 1. L'utente trascina la scheda della missione sulla Bacheca delle operazioni
-2. Viene attivato il controllo di autorizzazione (tipo di azione: avvio o completamento della missione)
+2. Viene attivato il controllo di autorizzazione (tipo di azione: mission_start, mission_complete o mission_revert)
 3. Si apre AuthorizationModal
 4. L'utente inserisce il PIN di 6 cifre
 5. Il frontend deriva la chiave (PIN + salt + IV tramite PBKDF2)
@@ -50,7 +63,8 @@ Il PIN in sé non viene mai memorizzato: esiste solo in memoria durante la firma
    → transazione salvata nella tabella transaction_signs
    → restituisce transaction_sign_id
 9. POST /api/operation/board/status
-   → pilot_mission.fk_mission_status_id aggiornato
+   → vincoli della missione controllati, stato di pilot_mission aggiornato
+   (il PIN è verificato nella fase di firma, non in questa route)
 10. La scheda della missione si sposta nella nuova colonna
 ```
 
@@ -73,9 +87,9 @@ Il PIN in sé non viene mai memorizzato: esiste solo in memoria durante la firma
 
 | Campo | Significato |
 |---|---|
-| `action_type` | `mission_start` o `mission_complete` |
-| `entity_type` | Sempre `mission` |
-| `entity_id` | Il `pilot_mission_id` che è stato modificato |
+| `action_type` | Cosa è stato autorizzato, ad es. `mission_start`, `mission_complete`, `mission_revert`, `delete` |
+| `entity_type` | Il tipo di record, ad es. `mission` |
+| `entity_id` | L'id del record che è stato modificato |
 | `jwt_token` | JWT firmato completo: verificabile rispetto alla chiave pubblica |
 | `payload_preview` | Istantanea JSON del contesto dell'azione |
 | `integrity_status` | `valid` / `invalid` |
@@ -86,8 +100,7 @@ Il PIN in sé non viene mai memorizzato: esiste solo in memoria durante la firma
 
 | Scenario | Risultato |
 |---|---|
-| PIN non configurato | HTTP 422 — "Authorization PIN not set up". Vai in Impostazioni → Sicurezza |
+| PIN non configurato | La finestra chiede di impostare il PIN in Impostazioni → Sicurezza; l'azione non viene inviata |
 | PIN errato | La decifratura lato client fallisce. Finestra: "Incorrect PIN. Please try again." |
 | PIN corretto | La chiave privata viene decifrata, il JWT firmato, la transazione memorizzata e lo stato cambia |
-| L'utente dimentica il PIN | L'amministratore reimposta la coppia di chiavi dalla gestione utenti. Le vecchie transazioni restano in `transaction_signs` |
-| Ruolo ADMIN | Deve prima impersonare un OPM tramite l'header `x-opm-impersonate` |
+| L'utente dimentica il PIN | L'utente imposta un nuovo PIN in **Impostazioni → Sicurezza** (**Cambia PIN**). Viene generata una nuova coppia di chiavi e le firme precedenti restano valide e verificabili. Non esiste un reset da parte dell'amministratore |

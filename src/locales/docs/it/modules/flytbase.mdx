@@ -1,56 +1,60 @@
 ---
 title: "Control Center"
-description: "Collega il tuo account Control Center, consulta i voli recenti e salvali in Readi."
+description: "Configura le organizzazioni di Control Center, consulta i voli recenti e salvali in Readi."
 ---
 
 La connessione a Control Center ti permette di portare in Readi i voli effettuati con i tuoi droni, così diventano parte dei tuoi registri di volo.
 
 ---
 
-## Collegare il tuo account
+## Ottenere l'accesso
 
-Apri **Control Center** nella barra laterale e inserisci:
+Gli utenti non inseriscono il proprio token di Control Center. Un amministratore configura l'accesso una sola volta in **Configurazione C2** (descritta sotto):
 
-| Campo | Cosa inserire |
-|---|---|
-| Nome | Etichetta facoltativa, ad esempio "Produzione" |
-| API Token | Una chiave di lunga durata del tuo account Control Center (non un token di accesso di breve durata) |
-| ID organizzazione | Si trova nella dashboard di Control Center, in Impostazioni organizzazione |
+1. **Aggiungi l'organizzazione:** nella scheda **Organizzazioni**, aggiungi il tuo account Control Center con nome, ID organizzazione e API token.
+2. **Assegnala agli utenti:** nella scheda **Permessi**, dai a ogni utente le organizzazioni che può usare.
 
-1. Fai clic su **Verifica token**. Readi mostra l'account a cui appartiene il token (nome, nome utente, telefono, organizzazione).
-2. Controlla che sia il tuo account, quindi fai clic su **Sì, salva questo token**.
-
-Il token viene conservato in modo sicuro e non viene mai mostrato agli altri utenti. Per cambiarlo usa **Sostituisci token**, oppure **Rimuovi** per scollegare. Dopo la rimozione, i voli di Control Center non sono più disponibili finché non viene aggiunto un nuovo token.
+Una volta assegnata un'organizzazione, l'utente può aprire **Control Center → Voli** e consultarne i voli.
 
 <Warning>
-Se vedi "Nessun token API di Control Center configurato", chiedi al tuo amministratore di collegare l'account.
+Se vedi "No FlytBase integration configured. Please contact your administrator to grant access to an organization.", non hai alcuna organizzazione assegnata. Chiedi a un amministratore di assegnartene una in Configurazione C2.
 </Warning>
 
 ---
 
 ## Voli recenti
 
-**Control Center → Voli recenti** elenca gli ultimi voli del tuo account. Scegli un intervallo di tempo (ultime 1, 6, 12 o 24 ore, oppure gli ultimi 20 voli) e seleziona un volo per vederne l'anteprima.
+**Control Center → Voli** elenca gli ultimi voli. Scegli prima una delle tue organizzazioni dall'elenco a sinistra, poi un intervallo di tempo (ultime 1, 6, 12 o 24 ore, oppure gli ultimi 20 voli) e seleziona un volo per vederne l'anteprima.
 
 L'anteprima ha tre schede:
 
 | Scheda | Mostra |
 |---|---|
 | **Mappa** | Il percorso volato |
-| **Log di volo** | Ogni punto registrato: ora, posizione, altitudine, velocità, direzione e batteria |
+| **Log GUTMA** | Ogni punto registrato: ora, posizione, altitudine, velocità, direzione e batteria |
 | **Info volo** | Pilota, missione, ora di inizio e fine, durata, distanza, il drone, i dettagli di batteria e controller, ed eventi di volo |
 
 ---
 
 ## Salvare un volo in Readi
 
-Fai clic su **Archivia in ReADI** per salvare il volo. I voli già salvati mostrano l'etichetta **Salvato in ReADI**.
+Fai clic su **Archivia su ReADI** per salvare il volo. I voli già salvati mostrano l'etichetta **Salvato su ReADI**.
+
+L'archiviazione aggiorna anche le tue attrezzature. Readi trova i componenti i cui numeri di serie compaiono nel file del volo (il drone, il controller e le batterie o i payload). Per ciascuno aggiunge la durata del volo alle ore totali del componente e, quando è impostato un limite di manutenzione, fa avanzare i contatori di manutenzione (ore dalla manutenzione e un volo in più). Se il volo è collegato a una missione, vengono aggiornati anche il tempo di volo e l'inizio e la fine effettivi della missione. I contatori di una batteria vengono applicati una sola volta per giorno di log di volo.
 
 <Warning>
-Aggiungi prima all'elenco delle attrezzature i numeri di serie del drone e del controller. Se non sono registrati, Readi ti chiede di registrarli prima di archiviare.
+Aggiungi prima all'elenco delle attrezzature i numeri di serie del drone e del controller. Se non sono registrati, Readi ti chiede di registrarli prima di archiviare e non viene salvato nulla.
+
+Se il file non contiene alcun numero di serie utilizzabile, l'archiviazione fallisce con \
 </Warning>
 
 Un volo archiviato può poi essere inviato a un DCC collegato come report di volo della missione (vedi [Integrazione DCC](/docs/business-logic/dcc-integration)).
+
+---
+
+## Scheda FlytRelay
+
+La pagina Voli ha una scheda **C2** e, per alcuni utenti, una scheda **FlytRelay**. La scheda FlytRelay compare solo quando FlytRelay è abilitato per la tua azienda **e** il tuo utente ha l'accesso a FlytRelay (impostato da un amministratore nel profilo dell'utente). Se non la vedi, chiedi a un amministratore di verificare entrambe le impostazioni. Elenca i voli FlytRelay dell'organizzazione selezionata a sinistra e ne mostra l'anteprima della telemetria.
 
 ---
 

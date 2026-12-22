@@ -32,10 +32,11 @@ Module Event Triggered
 
 | Frontend Label | Parameter | Maintenance Impact |
 |---|---|---|
-| Email Notifications Enabled | `email_notifications_enabled` | Master switch for general emails |
-| Operations Email Enabled | `operation_email_enabled` | Master switch for operations module emails |
-| System Email Enabled | `system_email_enabled` | **YES** - Master switch for maintenance/system module emails |
-| Daily Email Limit | `daily_email_limit` | Maximum emails per day per company (default: 1000) |
+| Email Notifications Enabled | `email_notifications_enabled` | Master switch for modules other than operations, maintenance and training (default: off) |
+| Operations Email Enabled | `operation_email_enabled` | Master switch for operations module emails, including calendar events (default: off) |
+| System Email Enabled | `system_email_enabled` | **YES** - Master switch for maintenance/system module emails (default: off) |
+| Training Email Enabled | `training_email_enabled` | Master switch for training module emails (default: off) |
+| Daily Email Limit | `daily_email_limit` | Maximum emails per day per company (default: 100) |
 | Daily Email Count | `daily_email_count` | Current daily email count (auto-reset) |
 | Daily Email Count Reset Date | `daily_email_count_reset_date` | Date when counter was last reset |
 
@@ -43,7 +44,7 @@ Module Event Triggered
 
 | Frontend Label | Parameter | Maintenance Impact |
 |---|---|---|
-| Module Name | `module_name` | Module identifier (maintenance, operations, planning, etc.) |
+| Module Name | `module_name` | Module identifier (`maintenance`, `operations`, `training`) |
 | Event Type | `event_type` | Specific event (e.g., ticket_created, mission_assigned) |
 | Is Enabled | `is_enabled` | **YES** - Per-event enablement for maintenance alerts |
 | Notification Roles | `notification_roles` | Roles to notify (OPM, RM, ADMIN, etc.) |
@@ -60,15 +61,18 @@ Module Event Triggered
 1. **Company-Level Module Check:**
    - For operations: Check operation_email_enabled
    - For maintenance: Check system_email_enabled
+   - For training: Check training_email_enabled
    - For other modules: Check email_notifications_enabled
 
 2. **Event-Level Configuration Check:**
    - Query configuration by owner, module, and event type
-   - Check if event is enabled
+   - The configuration row must exist **and** be enabled. If the row is missing, no email is sent
 
 3. **Both Must Be True:**
    - Company-level enabled AND event-level enabled → email sent
    - Otherwise → email skipped
+
+**All company switches default to off.** A newly created company sends no email until an admin turns on the relevant switch and enables the events.
 
 ---
 
@@ -82,6 +86,8 @@ Module Event Triggered
 3. Compare count to limit
 4. If count >= limit → limit reached, skip email
 5. Otherwise → email allowed
+
+**What counts:** the limit is counted **per send**, not per recipient: one email delivered to five recipients uses one slot. In-app notifications are not affected by the limit.
 
 ### Counter Reset
 
@@ -133,7 +139,7 @@ Some events (e.g., ticket_assigned, mission_assigned) support direct user assign
 
 **Logic:**
 - If assigned user ID provided:
-  - Fetch user by ID
+  - Fetch user by ID (active users of the company only)
   - Validate user has email
   - Check daily email limit
   - Send email directly to that user only
@@ -145,7 +151,7 @@ Some events (e.g., ticket_assigned, mission_assigned) support direct user assign
 **Benefits:**
 - Ensures assigned person receives notification
 - Reduces email noise (only relevant recipients)
-- Bypasses role configuration for critical assignments
+- Bypasses role configuration for critical assignments (the event must still be enabled and the company must be under the daily limit)
 
 ---
 
@@ -157,7 +163,7 @@ Some events (e.g., ticket_assigned, mission_assigned) support direct user assign
 1. Check if notification already sent today
 2. If not sent:
    - Fetch owner details
-   - Send notification to platform admins
+   - Send notification to the company's active ADMIN users (not platform admins)
    - Mark notification as sent in database
 
 **Notification Content:**
@@ -178,6 +184,8 @@ Some events (e.g., ticket_assigned, mission_assigned) support direct user assign
 | ticket_closed | Ticket resolved/closed |
 | intervention_started | Maintenance intervention begins |
 | intervention_ended | Maintenance intervention ends |
+| maintenance_alert | Component approaching its maintenance limit |
+| maintenance_due | Component reached its maintenance limit |
 
 ### Operations Module Events
 
@@ -187,6 +195,17 @@ Some events (e.g., ticket_assigned, mission_assigned) support direct user assign
 | mission_assigned | Pilot/drone assigned |
 | mission_started | Mission status = IN_PROGRESS |
 | mission_completed | Mission status = COMPLETED |
+| calendar_event_created | Calendar event created |
+| calendar_event_updated | Calendar event updated |
+
+### Training Module Events
+
+| Event Type | Trigger |
+|---|---|
+| training_created | Training created |
+| training_updated | Training updated |
+| training_deleted | Training deleted |
+| training_certification_expiring | Certification about to expire (reminders at 30/14/7/3/1 days) |
 
 ---
 
@@ -244,7 +263,7 @@ Some events (e.g., ticket_assigned, mission_assigned) support direct user assign
 - **Planning Module:** Can trigger calendar events
 - **System Module:** Owner settings control module-level enablement
 - **User Module:** User roles and active status determine recipients
-- **Admin Module:** Platform admins notified on limit reached
+- **Admin Module:** The company's ADMIN users are notified on limit reached
 
 ---
 
@@ -255,9 +274,11 @@ Some events (e.g., ticket_assigned, mission_assigned) support direct user assign
 2. **Daily Limit Enforcement:** Hard limit per company, auto-resets daily
 3. **Role + User Recipients:** Union of role-based and specific user selections
 4. **Direct Assignment Override:** Critical assignments can bypass role configuration
-5. **Limit Reached Notification:** Admins notified once per day when limit reached
+5. **Limit Reached Notification:** The company's ADMIN users are notified once per day when limit reached
 6. **Non-Blocking Emails:** Email failures don't fail parent operations
 7. **Deduplication:** Same component notified once per day (maintenance alerts)
 8. **Module-Specific Switches:** Different modules have different master switches
 9. **Active Users Only:** Inactive users excluded from recipient lists
 10. **Counter Reset:** Automatic reset when reset date != today
+11. **Off by Default:** All company switches start disabled; no email is sent until they are turned on
+

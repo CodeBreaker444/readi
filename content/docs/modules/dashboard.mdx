@@ -11,23 +11,27 @@ The Dashboard is the first page after login. It has two views, **Dashboard** and
 
 ### Totals
 
-Cards at the top show the totals for the selected period (**This Year**, **This Month** or **This Week**):
+Cards at the top show the totals for the **current calendar year**. There is no period selector: a mission counts towards a year by its **scheduled start date**.
 
 | Card | Meaning |
 |---|---|
-| Total Missions | Missions in the period |
-| Logged Drones | Drones that flew |
-| Hours Flown | Total flight time |
-| Km Flown | Total distance |
-| Customers Served | Clients with at least one mission |
+| Total Missions | All missions scheduled this year, whatever their status (planned, in progress, completed or cancelled) |
+| Logged Drones | Distinct drones assigned to those missions |
+| Hours Flown | Total flight time of those missions, in whole hours |
+| Km Flown | Total distance of those missions, in kilometres |
+| Customers Served | Distinct clients reached through the missions' planning (missions without a planning link are not counted) |
+
+<Note>
+Pilots (role PIC) see only their own missions in the cards, charts and lists. Other roles see the whole company.
+</Note>
 
 ### Mission Results
 
-A chart splits missions into **Completed**, **In Progress** and **Failed**, so you can spot problems early.
+A chart groups this year's missions by their recorded result type. Missions that have no result yet are shown as **Pending**, so you can spot problems early.
 
 ### Past and Next Missions
 
-Two lists show what was flown recently and what is coming up. Each row has the mission ID, pilot, date and status. Use **Search** and **Filter** to narrow the list. Missions without a pilot show "Not Assigned".
+Two lists show what was flown recently and what is coming up. They are split only by the mission's scheduled start (a scheduled start in the past goes to the past list, a later one to the next list) — not by status — and each list shows at most 50 missions. Each row has the mission ID, pilot, date and status. Use **Search** and **Filter** to narrow the list. Missions without a pilot show "Not Assigned".
 
 <Warning>
 Missions waiting for an OPM's approval, and companies using D-Flight where the authorization has not yet been accepted, do not appear as ready to fly. See [Mission Approval (OPM)](/docs/business-logic/mission-approval).
@@ -48,7 +52,7 @@ The **SHI Index & KPIs** page turns your safety indicators into a single score, 
 The page shows:
 
 - **Overall score** and its status
-- **Safety score by area** (Compliance, Training, Operations, Maintenance), each with its number of indicators
+- **Safety score by area** (Operations, Maintenance, Training, SMS, Compliance, ICT, and Other for indicators without an area), each with its number of indicators
 - **Monthly trend:** current, average and peak score, and change from the previous month
 - **Indicator cards:** each indicator's value against its target, marked Good, Marginal or Alert
 - **Indicator trend:** select an indicator to see its history and how close it is to target
@@ -65,9 +69,15 @@ Each indicator gets points from its status:
 
 | Indicator status | Points |
 |---|---|
-| Green (on track or better than target) | 1 |
-| Yellow (partially met target) | 0.5 |
-| Red (target not met) | 0 |
+| Green | 1 |
+| Yellow | 0.5 |
+| Red | 0 |
+
+The colour comes from the status text stored with each measurement:
+
+- **Green:** the status says *above target*, *excellent* or *success* (or is "green").
+- **Yellow:** the status says *on target* or *normal* (or is "yellow"). A status Readi does not recognise also counts as yellow.
+- **Red:** the status says *below target*, *poor*, *error* or *fail* (or is "red").
 
 **Overall score** = (total points ÷ number of indicators) × 100. **Area scores** are calculated the same way, using only the indicators in that area.
 

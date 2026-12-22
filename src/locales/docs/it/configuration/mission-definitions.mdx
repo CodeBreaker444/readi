@@ -23,7 +23,9 @@ Ogni pagina funziona allo stesso modo. Mostra quanti elementi hai, con un elenco
 3. Compila i campi. Sono tutti obbligatori.
 4. Clicca su **Aggiungi**. Per modificarne uno in seguito, usa il suo pulsante di modifica e **Salva modifiche**.
 
-L'eliminazione chiede conferma.
+Eliminare chiede conferma. Un elemento eliminato viene **disattivato**, non cancellato: scompare dagli elenchi e dalle nuove missioni, ma le missioni che lo usavano lo mantengono.
+
+**I codici devono essere univoci nella tua azienda.** Se riusi un codice ancora attivo ottieni "Status code already exists", "Category code already exists", "Mission type code already exists" o "Result code already exists". Elimina (disattiva) prima il vecchio elemento, oppure scegli un altro codice.
 
 <Warning>
 Le missioni che usano già un valore lo mantengono. Rifletti prima di rinominare o eliminare qualcosa che è in uso, perché cambia il modo in cui si leggono le missioni passate.
@@ -38,7 +40,11 @@ Gli stati sono l'insieme più importante perché governano la Bacheca giornalier
 - **Ordine:** la posizione dello stato nel flusso di lavoro, dal primo all'ultimo.
 - **Stato finale:** spuntalo per uno stato che conclude una missione, come Completata o Annullata. La pagina mostra quanti stati sono attivi e quanti sono finali.
 
-Modificare gli stati predefiniti può influire su quali spostamenti sono consentiti. Consulta prima [Vincoli di stato della missione](/docs/platform-rules/mission-status-gates) e [Ciclo di vita della missione](/docs/business-logic/mission-lifecycle).
+<Warning>
+La Bacheca giornaliera trova gli stati di **avvio** e di **completamento** tramite il loro **codice**, senza distinguere maiuscole e minuscole. L'avvio cerca `IN_PROGRESS`, `IN_FLIGHT` o `IN ESECUZIONE`; il completamento cerca `COMPLETED` o `COMPLETATA`. Vengono considerati solo gli stati attivi. Se rinomini il codice o elimini (disattivi) questi stati, l'avvio e il completamento di una missione dalla Bacheca giornaliera possono ripiegare su ID di stato predefiniti e mettere la missione nello stato sbagliato. Mantieni per ogni passaggio uno stato attivo con uno di questi codici.
+</Warning>
+
+La modifica degli stati può influire su quali spostamenti sono consentiti. Consulta prima [Vincoli di stato della missione](/docs/platform-rules/mission-status-gates) e [Ciclo di vita della missione](/docs/business-logic/mission-lifecycle).
 
 ---
 

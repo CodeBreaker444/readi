@@ -3,24 +3,24 @@ title: "Approvazione missioni (OPM)"
 description: "Come le missioni create dai piloti vengono inviate agli OPM del loro reparto per l'approvazione, chi è esente e cosa innesca ogni decisione."
 ---
 
-Le missioni create da un pilota normale non sono attive subito. Vengono inviate come **richiesta di approvazione** agli OPM del reparto del pilota. La missione resta fuori dalla Bacheca giornaliera finché uno di loro non la approva.
+Le missioni create da un pilota (PIC) non sono attive subito. Vengono inviate come **richiesta di approvazione** agli OPM del reparto del pilota. La missione resta fuori dalla Bacheca giornaliera finché uno di loro non la approva.
 
 ---
 
 ## Chi ha bisogno dell'approvazione
 
-L'approvazione si applica solo ai **piloti che non sono responsabili**.
+L'approvazione si applica a **ogni pilota (PIC)**, che sia o meno contrassegnato come responsabile. Non dipende dall'impostazione di responsabile. Gli altri ruoli non hanno bisogno dell'approvazione perché non sono piloti.
 
 | Creatore | Approvazione richiesta |
 |---|---|
-| Pilota (non responsabile) | **Sì** |
-| Pilota contrassegnato come responsabile | No |
+| Pilota (PIC) | **Sì** |
+| Pilota (PIC) contrassegnato come responsabile | **Sì** |
 | OPM | No |
 | Manager, Admin, Super Admin | No |
 
-La missione di un pilota responsabile salta del tutto il passaggio di approvazione: nessun OPM viene avvisato e la richiesta di autorizzazione D-Flight viene inviata appena la missione è creata, come per qualsiasi altra missione.
+L'impostazione di responsabile di un pilota **non** salta l'approvazione. Gli unici modi per evitare l'approvazione manuale sono quelli elencati in [Come una missione salta l'approvazione manuale](#come-una-missione-salta-lapprovazione-manuale).
 
-Se l'impostazione di responsabile di un utente viene modificata, l'utente deve accedere di nuovo perché abbia effetto.
+Le missioni create dal **Calendario operazioni** non vengono inviate per l'approvazione: sono create senza stato di approvazione, chiunque le crei.
 
 ---
 
@@ -45,16 +45,6 @@ La missione di un pilota viene autorizzata automaticamente, senza che un OPM dec
 
 1. Il **pilota** ha un **reparto** impostato in **Team → Personnel**.
 2. Un **OPM attivo** dello **stesso reparto** ha l'**Auto Auth** spuntata. Il nome del reparto deve coincidere esattamente (ortografia, maiuscole e spazi).
-
-### Risoluzione problemi: "Mission approval requested"
-
-Se una missione che ti aspettavi fosse autorizzata automaticamente genera comunque questa notifica, controlla i punti sopra:
-
-- Il testo dice *no department/OPM is set for this pilot*: il pilota non ha un reparto, quindi l'Auto Auth non ha trovato nessun OPM.
-- La missione è *Open*, non ha un piano o ha un piano con meno di 2 punti: il percorso geofence non si applica.
-- Il sistema non ha un geofence, oppure il piano esce dalle zone verdi o tocca una zona rossa o non rilevata: il percorso geofence non si applica.
-
-Correggere le impostazioni non approva una missione già in attesa. Modifica la missione (cambia il piano o il sistema) in modo che la regola del geofence venga ricontrollata, oppure fai approvare la missione da un OPM.
 
 ---
 
@@ -81,13 +71,19 @@ Il pilota crea la missione
 
 Le missioni che non richiedevano approvazione non mostrano alcuno stato di approvazione.
 
+### Cosa vede il pilota durante l'attesa
+
+- Una missione in attesa è **nascosta dalla Bacheca giornaliera**, anche al pilota, finché non viene approvata.
+- Se prova ad avviarla o spostarla, vede *This mission is waiting for OPM approval — it cannot be started or moved until it is approved.*
+- Dopo un rifiuto il messaggio è *An OPM denied this mission — it cannot be started or moved on the daily board.*
+
 ---
 
 ## Chi può decidere
 
 - Gli **OPM** possono decidere solo le richieste **del proprio reparto**. Un OPM senza reparto non vede alcuna richiesta.
 - Gli **Admin e i Super Admin** possono decidere le richieste di ogni reparto. Questo vale anche per i reparti senza OPM.
-- **La prima decisione è definitiva.** Se due OPM agiscono contemporaneamente, al secondo viene comunicato che la richiesta è già stata decisa.
+- **La prima decisione è definitiva.** Se due OPM agiscono contemporaneamente, al secondo viene mostrato *This request has already been decided.*
 - Le **missioni ricorrenti** sono un'unica richiesta: approvare o rifiutare una occorrenza vale per l'intera serie.
 
 ---

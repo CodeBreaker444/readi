@@ -49,6 +49,8 @@ Each row in the Maintenance Logbook has actions:
 | Action | What it does |
 |---|---|
 | **Assign** | Choose or change the technician |
+| **Start** | Marks the start of the intervention. The ticket status becomes **In Progress** |
+| **End** | Marks the end of the intervention. The ticket goes back to **Open** (it is not closed) |
 | **Report** | Add the technician's work report (below) |
 | **Upload** | Attach a file as evidence, with a short description |
 | **Download Files** | Download the attached files |
@@ -64,6 +66,10 @@ Open **Report** to record what was done:
 - **Attachment (optional):** a photo, document or other file.
 
 Save it with **Save Report**. A ticket can have several reports.
+
+### Who can work on a ticket
+
+Admins, Super Admins and Responsible Managers can report, upload files and start or end an intervention on any ticket. Other users can do this only if they are the **assigned technician** of that ticket **and** have the **PIC-Technician** sub-role. A technician can never close the ticket: the **Close ticket on save** option is refused for them.
 
 ### Ticket history and evidence
 
@@ -103,7 +109,9 @@ The day counter starts again from the **day the ticket was closed**, not from th
 Closing a ticket returns the system to **operational** only when nothing else is holding it back. These still apply after you close it:
 
 - **Another open ticket** on the same system keeps it in maintenance. Only the ticket you close is affected.
-- **An expired component** (past its expiry date or its flight or hour limit) keeps the system **not operational**, and is not reset. Expiry is permanent: no maintenance ticket can be created for an expired component. Decommission it, remove it, or move it to the warehouse. See [System Status Rules](/docs/platform-rules/system-status-rules).
+- **An expired component** (past its expiry date or its flight or hour limit) keeps the system **not operational**. What happens next depends on the component's **Permanent expiry** setting (permanent is the default):
+  - **Permanent expiry:** the component cannot be renewed and no maintenance ticket can be created for it. It is not reset when you close a ticket. Decommission it, remove it, or move it to the warehouse. See [System Status Rules](/docs/platform-rules/system-status-rules).
+  - **Not permanent:** a ticket can cover the component, and closing the ticket renews its expiry (see above).
 - **Dismissed or decommissioned components** stay as they are.
 - If the system became **not operational** while the ticket was open (for example a component expired in the meantime), Readi will not let you close the ticket. It asks you to change the system status to **Maintenance** first, then close it.
 
@@ -111,13 +119,13 @@ Closing a ticket returns the system to **operational** only when nothing else is
 
 A component can pass its expiry date, or its flight or flight-hour limit, while the ticket is still open. The system then becomes **Not Operational** and the ticket **cannot be closed** until you have dealt with it:
 
-1. **Deal with the expired component.** Expiry is permanent, so it cannot be renewed. Set it to Decommissioned, remove it from the system, or move it to the warehouse. See [System Status Rules](/docs/platform-rules/system-status-rules).
+1. **Deal with the expired component.** If its expiry is **permanent** (the default), it cannot be renewed: set it to Decommissioned, remove it from the system, or move it to the warehouse. If its expiry is **not permanent**, it can be renewed by closing a ticket that covers it. See [System Status Rules](/docs/platform-rules/system-status-rules).
 2. **Set the system status to Maintenance.**
 3. **Close the ticket** as usual.
 
 Until both steps are done, Readi refuses to close the ticket. This stops a system with an expired part from being closed out as if it were ready to fly.
 
-Closing a ticket (or saving a report with **Close ticket on save**) is limited to the Responsible Manager (RM), Admin and Super Admin roles.
+Closing a ticket (or saving a report with **Close ticket on save**) is limited to the Responsible Manager (RM), Admin and Super Admin roles. OPMs and technicians cannot close tickets.
 
 <Warning>
 Closing a ticket restarts the maintenance counters, so only close it when the work is really finished.
@@ -149,6 +157,8 @@ The Maintenance Logbook shows totals for **Total**, **Open**, **Closed** and **H
 | **Intervention Started / Ended** | Work on a ticket begins or ends |
 
 For each event, choose **Notify Roles**, the roles that receive the email. If no role is selected, nobody is emailed for that event. Changes are saved automatically.
+
+The automatic **Maintenance Alert** email always uses a fixed threshold of **80%** of a component's limit. The threshold slider on the Maintenance Dashboard only changes what you see on that page; it does not change when alert emails are sent.
 
 If the page says email notifications are disabled, ask your administrator to switch them on for the company. See also [Email Notifications](/docs/business-logic/email-notifications).
 

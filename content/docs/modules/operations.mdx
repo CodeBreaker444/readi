@@ -90,20 +90,30 @@ For Open, STS-01, STS-02 and PDRA missions you also draw the flight area on the 
 
 A pilot's mission goes to the OPMs of their department for approval before it appears on the Daily Board. See [Mission Approval (OPM)](/docs/business-logic/mission-approval).
 
+### Does this mission need OPM approval?
+
+Not always. A pilot's mission skips manual approval when any one of these applies:
+
+- The mission **plan is inside the geofence** of the selected system
+- **Auto Auth** is on for an OPM of the **same department** as the pilot
+- The mission comes from a **zone-validated flight request**
+
+See [Ways a mission skips manual approval](/docs/business-logic/mission-approval#ways-a-mission-skips-manual-approval) for the exact conditions.
+
 ---
 
 ## Daily Board
 
 Each mission is a card in one of three columns: **Scheduled**, **In Progress** or **Done**. Drag a card to the next column to start or finish the mission.
 
-**Today** on the board is your own calendar day in the time zone of your profile (UTC if none is set), so a mission planned for 03:00 in India shows on that day. A mission still **Scheduled** is marked **Aborted** automatically only once it is more than 25 hours past its scheduled start without ever being started, which is over in every time zone. An aborted mission is a closed record and cannot be edited or restored.
+**Today** on the board is your own calendar day in the time zone of your profile (UTC if none is set), so a mission planned for 03:00 in India shows on that day. A mission still **Scheduled** is marked **Aborted** automatically only when it has no actual start and no actual end and is more than 25 hours past its scheduled start, which is over in every time zone. A mission already **In Progress** is never aborted automatically. An aborted mission is a closed record and cannot be edited or restored.
 
 Cards show the pilot, the system, and its maintenance state (**Maintenance OK**, **Alert**, **Due** or **In Maintenance**). Open a card for the timeline (planned, official start and end, actual start and end), people and equipment, and flight results.
 
 Before a card can move, Readi checks that:
 
 - The system is Operational and not in maintenance
-- The pilot has filed today's declaration (below)
+- You have filed today's declaration (below). It is checked on start only
 - The mission has OPM approval, if it needed it
 - D-Flight has accepted it, if your company uses D-Flight
 - You have set an **Authorization PIN**, which you enter to confirm the move
@@ -112,7 +122,7 @@ See [Mission Status Gates](/docs/platform-rules/mission-status-gates) and [Autho
 
 ### Daily Pilot Declaration
 
-Each day a pilot must confirm, before starting a mission, that they:
+Each day, before starting a mission, the person who starts it (the logged-in user, not necessarily the assigned pilot) must confirm that they:
 
 - are rested and not fatigued
 - are physically and mentally fit
@@ -120,7 +130,7 @@ Each day a pilot must confirm, before starting a mission, that they:
 - have reviewed the mission plan and area
 - have inspected the equipment and drone systems
 
-All items must be ticked before submitting.
+All items must be ticked before submitting. The declaration counts for the current day in **UTC**. If it is missing when you start a mission, the declaration window opens and the start continues once you submit it.
 
 ### Procedure tasks
 
@@ -139,6 +149,10 @@ When a mission is finished, **Mission Complete** has three tabs:
 | **Post-Flight Data** | Result, notes, distance and other final details |
 
 A component that reaches its maintenance limit shows "Maintenance is overdue". See the [Maintenance Module](/docs/business-logic/maintenance-module).
+
+### Report Issue
+
+In the mission detail (Mission Table) use **Report Issue** to flag a problem with the drone. Pick the affected components and describe the issue. Readi creates a **maintenance ticket** and sets the system and the selected components to **Not Operational**. Missions on that system cannot be started until the ticket is closed.
 
 ---
 

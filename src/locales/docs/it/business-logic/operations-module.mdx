@@ -17,12 +17,11 @@ Il modulo Operazioni gestisce l'intero ciclo di vita della missione, dalla creaz
 Pianificazione approvata
   → Missione creata (stato PLANNED)
   → Pilota e drone assegnati
-  → Controllo pre-volo completato
+  → Approvazione OPM (missioni create dai piloti) e autorizzazione D-Flight (se abilitata)
+  → Dichiarazione giornaliera completata, PIN di autorizzazione inserito
   → Missione avviata (stato IN_PROGRESS)
-  → PIN di autorizzazione inserito
   → Registrazione della telemetria (integrazione FlytBase)
   → Missione completata (stato COMPLETED)
-  → Controllo post-volo completato
   → Log di volo allegato
   → Ciclo di manutenzione aggiornato
   → Notifiche email inviate
@@ -53,9 +52,7 @@ Pianificazione approvata
 | Altitudine massima | `max_altitude` | Altitudine di picco in metri (>120m = segnalazione di conformità) |
 | Posizione | `location` | Luogo del volo |
 | Note | `notes` | Note della missione |
-| Stato | `status_name` | Stato della missione (PLANNED, IN_PROGRESS, COMPLETED, CANCELLED, FAILED) |
-| Controllo pre-volo OK | `pre_flight_check_ok` | Checklist pre-volo firmata |
-| Controllo post-volo OK | `post_flight_check_ok` | Checklist post-volo firmata |
+| Stato | `status_name` | Stato della missione (PLANNED, IN_PROGRESS, COMPLETED, CANCELLED, ABORTED) |
 | Flag incidente | `incident_flag` | Si è verificato un incidente di sicurezza |
 | RTH non pianificato | `rth_unplanned` | Ritorno al punto di partenza non pianificato |
 | Perdita di collegamento | `link_loss` | Collegamento di comunicazione perso |
@@ -67,17 +64,21 @@ Pianificazione approvata
 
 | Stato | Transizioni consentite | Logica di business |
 |---|---|---|
-| PLANNED | IN_PROGRESS, CANCELLED | Stato iniziale, in attesa di esecuzione |
-| IN_PROGRESS | COMPLETED, FAILED | Drone in volo, telemetria attiva |
+| PLANNED | IN_PROGRESS, CANCELLED, ABORTED | Stato iniziale, in attesa di esecuzione |
+| IN_PROGRESS | COMPLETED, ABORTED | Drone in volo, telemetria attiva |
 | COMPLETED | Nessuna | Completamento del volo riuscito |
 | CANCELLED | Nessuna | Annullata prima del decollo |
-| FAILED | Nessuna | Avviata ma non completata normalmente |
+| ABORTED | Nessuna | Record chiuso: interrotta da una persona o automaticamente. Non può più essere modificata |
 
 **Transizioni di stato:**
-- PLANNED → IN_PROGRESS: Richiede controllo pre-volo OK, sistema OPERATIONAL
-- IN_PROGRESS → COMPLETED: Richiede controllo post-volo OK, actual_end registrato
-- IN_PROGRESS → FAILED: Flag di incidente impostati, può essere presentato un rapporto di sicurezza
+- PLANNED → IN_PROGRESS: deve superare i vincoli di avvio qui sotto (dichiarazione giornaliera, nessun ticket di manutenzione aperto, approvazione OPM, autorizzazione D-Flight, non interrotta)
+- IN_PROGRESS → COMPLETED: actual_end registrato. Restano validi l'approvazione OPM, lo stato di stop D-Flight e il blocco per missione interrotta
+- PLANNED o IN_PROGRESS → ABORTED: interrotta dalla Bacheca giornaliera con un motivo facoltativo, oppure automaticamente (vedi sotto)
 - PLANNED → CANCELLED: actual_start rimane NULL
+
+**Interruzione automatica:** una missione ancora PLANNED, senza inizio o fine effettivi registrati, viene impostata su ABORTED 25 ore dopo l'inizio programmato. Il controllo viene eseguito quando si carica la Bacheca giornaliera. Una missione già IN_PROGRESS non viene mai interrotta automaticamente.
+
+Per l'elenco completo dei controlli su uno spostamento nella bacheca, vedi [Vincoli di stato della missione](/docs/platform-rules/mission-status-gates).
 
 ---
 
@@ -130,7 +131,6 @@ Se il tipo di operazione è PDRA e la missione viene creata più di 1 ora dopo i
 **Validazione:**
 - Il pilota deve avere il ruolo PIC o PILOT
 - Il pilota deve essere attivo
-- Viene verificata la disponibilità del pilota (nessuna missione IN_PROGRESS in contemporanea)
 - Viene verificata la certificazione del pilota (se richiesta dal tipo di missione)
 
 ### Assegnazione del drone
@@ -138,20 +138,23 @@ Se il tipo di operazione è PDRA e la missione viene creata più di 1 ora dopo i
 **Validazione:**
 - Il sistema deve essere OPERATIONAL (non MAINTENANCE o NOT_OPERATIONAL)
 - Il sistema deve essere attivo
-- Viene verificata la disponibilità del sistema (nessuna missione IN_PROGRESS in contemporanea)
 - Viene verificato lo stato di manutenzione del sistema
 - Viene verificata la posizione del sistema (se la missione ha un requisito di posizione specifico)
 
 ---
 
-## Logica del controllo pre-volo
+## Vincoli di avvio
 
-**Logica:**
-1. Carica le voci della checklist dalla procedura LUC
-2. Il pilota deve completare tutte le voci obbligatorie della checklist
-3. Ogni voce deve avere una prova (foto, documento o firma)
-4. Il sistema valida tutte le voci prima di consentire l'avvio della missione
-5. Il sistema deve essere OPERATIONAL per il volo
+L'avvio di una missione dalla Bacheca giornaliera è bloccato se non passano tutti questi controlli:
+
+1. **PIN di autorizzazione** inserito
+2. **Dichiarazione giornaliera** completata dall'utente che avvia la missione
+3. **Nessun ticket di manutenzione aperto** sul drone
+4. **Approvazione OPM**, per le missioni create dai piloti (non in attesa né rifiutata). Vedi [Approvazione missioni (OPM)](/docs/business-logic/mission-approval)
+5. **Autorizzazione D-Flight accettata**, quando la missione ha una richiesta D-Flight. Vedi [Autorizzazione missioni D-Flight](/docs/business-logic/dflight-authorization)
+6. La missione **non è interrotta**
+
+La checklist pre-volo firmata sulla missione non viene controllata dalla bacheca. Vedi [Vincoli di stato della missione](/docs/platform-rules/mission-status-gates) per messaggi e rimedi.
 
 ---
 
@@ -285,16 +288,14 @@ ACKNOWLEDGED ──collega a missione──▶ ASSIGNED ──▶ IN_PROGRESS �
 
 ---
 
-## Logica di blocco della missione
+## Blocco della missione interrotta
 
-### Prevenzione delle missioni concorrenti
-
-**Scopo:** Impedire che lo stesso pilota/drone sia impegnato in più missioni
+**Scopo:** Una missione interrotta è un record chiuso.
 
 **Logica:**
-- Verifica la presenza di missioni attive per il pilota/drone
-- Se esiste una missione attiva, genera un errore
-- Applicato alle assegnazioni dei piloti, alle assegnazioni dei droni e all'autorizzazione di avvio della missione
+- Una volta che una missione è ABORTED (manualmente o automaticamente), non sono più accettate modifiche né spostamenti nella bacheca
+- Il messaggio è *This mission has been aborted and can no longer be edited.*
+- Il sistema **non** impedisce di assegnare lo stesso pilota o drone a più missioni contemporaneamente
 
 ---
 
@@ -319,8 +320,8 @@ ACKNOWLEDGED ──collega a missione──▶ ASSIGNED ──▶ IN_PROGRESS �
 
 ### Dipendenze dirette
 
-- L'Inizio effettivo (actual_start) dipende da: Controllo pre-volo OK (pre_flight_check_ok), Sistema OPERATIONAL (tool_status), PIN di autorizzazione
-- La Fine effettiva (actual_end) dipende da: Controllo post-volo OK (post_flight_check_ok), PIN di autorizzazione
+- L'Inizio effettivo (actual_start) dipende da: i vincoli di avvio (dichiarazione giornaliera, nessun ticket di manutenzione aperto, approvazione OPM, D-Flight), PIN di autorizzazione
+- La Fine effettiva (actual_end) dipende da: PIN di autorizzazione
 - La Durata del volo (flight_duration) dipende da: Inizio effettivo (actual_start), Fine effettiva (actual_end) - calcolata
 - L'Altitudine massima (max_altitude) dipende da: telemetria FlytBase
 - La Distanza percorsa (distance_flown) dipende da: telemetria FlytBase (traccia GPS)
@@ -343,15 +344,15 @@ ACKNOWLEDGED ──collega a missione──▶ ASSIGNED ──▶ IN_PROGRESS �
 
 ## Regole di business chiave
 
-1. **Flusso degli stati:** PLANNED → IN_PROGRESS → COMPLETED (o FAILED/CANCELLED)
-2. **Pre-volo obbligatorio:** Il sistema deve essere OPERATIONAL (tool_status), checklist completata
+1. **Flusso degli stati:** PLANNED → IN_PROGRESS → COMPLETED (o CANCELLED/ABORTED)
+2. **Vincoli di avvio:** dichiarazione giornaliera, nessun ticket di manutenzione aperto, approvazione OPM, autorizzazione D-Flight, non interrotta
 3. **Autorizzazione obbligatoria:** PIN richiesto per inizio e fine
 4. **Un registro per missione:** L'allegato del registro di volo è univoco per missione
 5. **Aggiornamento manutenzione:** **SÌ** - Ore/Voli di manutenzione del componente aggiornati automaticamente al completamento (actual_end, flight_duration)
-6. **Prevenzione della concorrenza:** Pilota/drone non possono essere in più missioni attive
+6. **Blocco per interruzione:** Una missione ABORTED non può più essere modificata né spostata
 7. **Notifiche email:** Inviate alla creazione, assegnazione, avvio, completamento
 8. **Conformità PDRA:** Creazione della missione >1h dopo il volo segnalata
 9. **Segnalazione altitudine:** >120m segnalato per la revisione di conformità
 10. **Assegnazione diretta:** Le email possono essere inviate direttamente agli utenti assegnati
-11. **Blocco per manutenzione:** Le missioni non possono iniziare se il drone ha ticket di manutenzione aperti (sistema in stato MAINTENANCE)
+11. **Blocco per manutenzione:** Le missioni non possono iniziare se il drone ha un ticket di manutenzione aperto
 12. **Impatto del rapporto batteria:** Conteggio dei voli moltiplicato per il Rapporto cicli batteria (battery_cycle_ratio) per i calcoli di manutenzione

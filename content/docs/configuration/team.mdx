@@ -6,15 +6,39 @@ description: "User accounts, roles, departments, qualifications and staff profil
 ## Main capabilities
 
 - Create and manage user accounts (name, email, role, timezone)
-- Role assignment: PIC, OPM, SM, AM, CMM, MM, TM, DC, SLA, ADMIN
+- Role assignment from 13 roles (see [Roles](#roles))
 - Viewer and Manager flags for additional permission layers
 - Departments and qualifications for each person
-- Territorial unit assignment
 - Resend activation invites to pending users
 
 ## User activation flow
 
 New users receive an activation email with a one-time link. Until activated, they appear as **Pending**. Use "Resend Invite" if the email was missed.
+
+---
+
+## Roles
+
+| Code | Role |
+|---|---|
+| **PIC** | Pilot in Command |
+| **OPM** | Operation Manager |
+| **SM** | Safety Manager |
+| **AM** | Accountable Manager |
+| **CMM** | Compliance Monitoring Manager |
+| **RM** | Responsabile Manutenzione (maintenance manager) |
+| **TM** | Training Manager |
+| **DC** | Data Controller |
+| **SLA** | SLA Manager |
+| **ADMIN** | Administrator |
+| **OM** | Operations Manager |
+| **MM** | Mission Manager |
+| **VM** | Viewer Manager |
+
+- **The role cannot be changed after the user is created.** In edit mode the **Role** field is disabled. To give someone a different role, create a new user.
+- Picking a role sets the **Viewer** and **Manager** flags to that role's default (PIC, SM, AM and VM start as Viewer; all other roles start as Manager). You can adjust the flags afterwards.
+
+See [Role Glossary](/docs/business-logic/role-glossary) for what each role does.
 
 ---
 
@@ -25,6 +49,16 @@ Departments group your people, for example "Flight Operations" or "Maintenance".
 - **Assign a department:** choose it in the **Department** field when you create or edit a user.
 - **Create or manage departments:** next to that field, click **Manage** to add a new department or remove one, without leaving the form.
 - **Filter:** on the Team page, use **All Departments** to see one department.
+
+Rules:
+
+- A department name must be **unique in your company**. Upper and lower case are ignored, so "Flight Ops" and "flight ops" count as the same name.
+- **Renaming** a department renames it on every user who has it.
+- You **cannot delete** a department while users are assigned to it. Move those users to another department first.
+
+<Warning>
+Mission approval routing and [Auto Auth](#opm-auto-auth) match the department **text exactly**. Make sure the pilot's department and the OPM's department are the same, and be careful when renaming. See [Ways a mission skips manual approval](/docs/business-logic/mission-approval#ways-a-mission-skips-manual-approval).
+</Warning>
 
 ---
 
@@ -115,7 +149,7 @@ The **Roles & Permissions** page shows what each role can do by default. Each ro
 
 - Click a cell to switch between **Read-only** and **Full access**.
 - Click **Save** under a role to store its changes.
-- **OPM** and **Admin** always have full access and cannot be changed.
+- **OPM** and **Admin** always have full access and cannot be changed. All other roles can be edited.
 - A user without a personal override follows this table.
 
 See [Role Permissions](/docs/business-logic/role-permissions) for what each role means.
