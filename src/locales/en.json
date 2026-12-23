@@ -518,6 +518,7 @@
     "companyDirectory": "Company Directory",
     "systemStatus": "Integration Status",
     "releaseLogs": "Release Logs",
+    "notificationSettings": "Notifications",
     "securityApiKeys": "Security & API Keys",
     "securityEmailConfig": "Email Configuration",
     "integrations": "Integrations",
@@ -666,6 +667,7 @@
       "allPlatform": "all platform notifications",
       "empty": "There are no notification settings for the pages you can access.",
       "emailOffByCompany": "Email for this notification is turned off by your company",
+      "pageSubtitle": "Choose which notifications you receive in the platform and by email.",
       "allEmail": "all emails",
       "errors": {
         "load": "Could not load notification settings",

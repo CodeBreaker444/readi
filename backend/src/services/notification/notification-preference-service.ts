@@ -281,14 +281,24 @@ const MODULE_DEFAULT_ROLES: Record<string, ReadonlyArray<{ eventType: string; de
   training: TRAINING_EVENTS,
 };
 
+/** Module events that also send an in-app notification, independent of the email switches. */
+const IN_APP_MODULE_EVENTS = new Set([
+  'operations.mission_created', 'operations.mission_started', 'operations.mission_completed',
+  'operations.calendar_event_created', 'operations.calendar_event_updated',
+  'training.training_created', 'training.training_updated', 'training.training_deleted',
+  'training.training_certification_expiring',
+]);
+
 /** Slot events for pilots that a non-PIC pilot-group member can receive (slots can be assigned to them). */
 const SLOT_PILOT_EVENT_KEYS = ['slot.group_published', 'slot.assigned', 'slot.approved', 'slot.rejected', 'slot.changed'];
 
 /**
  * Settings the user actually receives notifications for, whatever their role or page access,
  * so every recipient gets a switch:
- *  - module events (mission/calendar/training/maintenance) the company switched on and set up
- *    for the user's role or for the user directly (or for its default roles when nobody is set);
+ *  - module events set up for the user's role or for the user directly (or for the event's default
+ *    roles when nobody is set). Events with an in-app notification (mission created/started/completed,
+ *    calendar, training) count whatever the email switches; the others are email only, so they count
+ *    only when the company switched the event on;
  *  - training events, for the owner of a training course;
  *  - the pilot slot events, for members of a pilot group (an OPM can assign them slots).
  * Fails soft: on error, returns what it has.
@@ -299,20 +309,22 @@ export async function getReceivedEventKeys(user: { userId: number; ownerId: numb
   try {
     const [configs, trainerCount, groupCount] = await Promise.all([
       prisma.module_email_notification_config.findMany({
-        where: { fk_owner_id: user.ownerId, is_enabled: true },
-        select: { module_name: true, event_type: true, notification_roles: true, notification_user_ids: true },
+        where: { fk_owner_id: user.ownerId },
+        select: { module_name: true, event_type: true, is_enabled: true, notification_roles: true, notification_user_ids: true },
       }),
       prisma.training.count({ where: { trainer_user_id: user.userId } }),
       prisma.pilot_group_member.count({ where: { fk_user_id: user.userId } }),
     ]);
 
-    for (const c of configs) {
-      const configured = c.notification_roles.length > 0 || c.notification_user_ids.length > 0;
-      const roles = configured
-        ? c.notification_roles
-        : MODULE_DEFAULT_ROLES[c.module_name]?.find((e) => e.eventType === c.event_type)?.defaultRoles ?? [];
-      if (roles.includes(user.role) || c.notification_user_ids.includes(user.userId)) {
-        add(`${c.module_name}.${c.event_type}`);
+    const byKey = new Map(configs.map((c) => [`${c.module_name}.${c.event_type}`, c]));
+    for (const [moduleName, events] of Object.entries(MODULE_DEFAULT_ROLES)) {
+      for (const e of events) {
+        const key = `${moduleName}.${e.eventType}`;
+        const c = byKey.get(key);
+        if (!IN_APP_MODULE_EVENTS.has(key) && c?.is_enabled !== true) continue;
+        const configured = !!c && (c.notification_roles.length > 0 || c.notification_user_ids.length > 0);
+        const roles = configured ? c!.notification_roles : e.defaultRoles;
+        if (roles.includes(user.role) || (configured && c!.notification_user_ids.includes(user.userId))) add(key);
       }
     }
     if (trainerCount > 0) {

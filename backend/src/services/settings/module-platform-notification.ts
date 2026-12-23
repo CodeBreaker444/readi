@@ -30,9 +30,6 @@ export async function dispatchModulePlatformNotification(
 ): Promise<void> {
   try {
     const config = await getModuleEmailConfig(ownerId, moduleName, eventType);
-    // Only events the company switched on in Settings -> Email notifications. The company-wide
-    // email switch is not checked: it is about email, not the in-app notification.
-    if (config?.is_enabled !== true) return;
     const configured = !!config && (config.notification_roles.length > 0 || config.notification_user_ids.length > 0);
     const roles = configured
       ? config!.notification_roles

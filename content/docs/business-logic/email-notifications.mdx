@@ -261,7 +261,7 @@ See [Flight Requests](/docs/modules/operations#flight-requests) for the full wor
 
 ## User Notification Preferences
 
-Every user can turn each notification off for the platform, for email, or for both, in **Profile → Notification settings**. See [Notification Settings](/docs/modules/notification-settings).
+Every user can turn each notification off for the platform, for email, or for both, in **Settings → Notifications**. See [Notification Settings](/docs/modules/notification-settings).
 
 **Logic:**
 1. The company and event checks above run first. A user cannot turn on an email the company has off.
@@ -271,7 +271,7 @@ Every user can turn each notification off for the platform, for email, or for bo
 
 **Storage:** one row per user and event in `user_notification_preference` (`platform_enabled`, `email_enabled`). No row means both channels are on.
 
-**Grayed-out switches:** in the profile, an Email switch is disabled when the company would not send that email (module switch and event switch for module emails, `email_notifications_enabled` for the others). The user's stored choice is kept.
+**Grayed-out switches:** on the Settings → Notifications page, an Email switch is disabled when the company would not send that email (module switch and event switch for module emails, `email_notifications_enabled` for the others). The user's stored choice is kept.
 
 **Daily alerts:** component expired, maintenance alert/due and insurance expiring alerts are sent at most once per item per day. Each send is recorded in `notification_daily_claim`, so turning the in-app notification off does not make the email repeat.
 
@@ -314,5 +314,5 @@ Every user can turn each notification off for the platform, for email, or for bo
 9. **Active Users Only:** Inactive users excluded from recipient lists
 10. **Counter Reset:** Automatic reset when reset date != today
 11. **Off by Default:** All company switches start disabled; no email is sent until they are turned on
-12. **User Opt-Out:** Users who turned an event's email off in their profile are removed from its recipients
+12. **User Opt-Out:** Users who turned an event's email off in Settings → Notifications are removed from its recipients
 

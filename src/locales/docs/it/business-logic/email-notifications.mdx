@@ -261,7 +261,7 @@ Vedi [Richieste di volo](/docs/modules/operations#richieste-di-volo) per il flus
 
 ## Preferenze di notifica degli utenti
 
-Ogni utente può disattivare ogni notifica per la piattaforma, per l'email o per entrambe, in **Profilo → Impostazioni notifiche**. Vedi [Impostazioni notifiche](/docs/modules/notification-settings).
+Ogni utente può disattivare ogni notifica per la piattaforma, per l'email o per entrambe, in **Impostazioni → Notifiche**. Vedi [Impostazioni notifiche](/docs/modules/notification-settings).
 
 **Logica:**
 1. Le verifiche a livello aziendale e di evento descritte sopra vengono eseguite per prime. Un utente non può attivare un'email che l'azienda ha disattivato.
@@ -271,7 +271,7 @@ Ogni utente può disattivare ogni notifica per la piattaforma, per l'email o per
 
 **Archiviazione:** una riga per utente ed evento in `user_notification_preference` (`platform_enabled`, `email_enabled`). Nessuna riga significa entrambi i canali attivi.
 
-**Interruttori disattivati:** nel profilo, un interruttore Email è disabilitato quando l'azienda non invierebbe quell'email (interruttore del modulo e dell'evento per le email di modulo, `email_notifications_enabled` per le altre). La scelta salvata dell'utente viene conservata.
+**Interruttori disattivati:** nella pagina Impostazioni → Notifiche, un interruttore Email è disabilitato quando l'azienda non invierebbe quell'email (interruttore del modulo e dell'evento per le email di modulo, `email_notifications_enabled` per le altre). La scelta salvata dell'utente viene conservata.
 
 **Avvisi giornalieri:** gli avvisi di componente scaduto, avviso/scadenza di manutenzione e assicurazione in scadenza vengono inviati al massimo una volta al giorno per elemento. Ogni invio è registrato in `notification_daily_claim`, così disattivare la notifica in piattaforma non fa ripetere l'email.
 
@@ -314,5 +314,5 @@ Ogni utente può disattivare ogni notifica per la piattaforma, per l'email o per
 9. **Solo utenti attivi:** Gli utenti inattivi sono esclusi dagli elenchi dei destinatari
 10. **Azzeramento del contatore:** Azzeramento automatico quando la data di azzeramento != oggi
 11. **Disattivato per impostazione predefinita:** Tutti gli interruttori aziendali partono disabilitati; non viene inviata alcuna email finché non vengono attivati
-12. **Esclusione da parte dell'utente:** Gli utenti che hanno disattivato l'email di un evento nel proprio profilo vengono rimossi dai destinatari
+12. **Esclusione da parte dell'utente:** Gli utenti che hanno disattivato l'email di un evento in Impostazioni → Notifiche vengono rimossi dai destinatari
 
