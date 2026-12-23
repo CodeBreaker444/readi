@@ -306,20 +306,35 @@ What happens when you save a PIC:
 - The PIC and the client's OPMs are notified (see the table above). Saving the same PIC again does not notify again.
 - The change is written to the audit log.
 
-Choosing **No fixed pilot** removes the mapping. Open requests go back to being unassigned, and new requests notify the OPMs to assign a pilot. Nobody is notified for a removal.
+Which existing requests are affected when you save:
+
+| Request status | Assigned to the PIC? |
+|---|---|
+| New | Yes |
+| Acknowledged | Yes |
+| Assigned (linked to a mission, not started yet) | No: the mission already has its pilot |
+| In Progress (started) | No |
+| Completed | No |
+| Issue (mission aborted or cancelled) | No |
+| Rejected / Cancelled | No |
+
+Mapping a client to a PIC **never changes the pilot of an existing mission**. It only affects requests that have no mission yet, so the PIC is pre-selected when the mission is created. The count in the message and in the notifications includes only the New and Acknowledged requests. The dialog shows this reminder above the client list.
+
+Choosing **No fixed pilot** removes the mapping. Open requests (New or Acknowledged) go back to being unassigned; the others are left as they are. New requests notify the OPMs to assign a pilot. Nobody is notified for a removal.
 
 Rules:
 
 - Only **active clients** can be mapped, and only **active PICs** of your company can be chosen. Inactive clients are not listed, and the server refuses them.
 - If a mapped PIC later becomes inactive, the client shows as *No fixed pilot* and new requests go to the OPMs, as if nothing were mapped.
 - Only OPM-level roles (OPM, Admin, Superadmin) with edit access to **Operation → Flight Requests** can change the mapping. Other roles get a permission error.
+- An OPM attached to a client (**Team → Personnel**) sees and maps **only that client**. Admins and Superadmins can map every client.
 - The mapping applies to **external** requests only.
 
 When the OPM then clicks **Link to Mission → Create a new mission** for a request of a mapped client, the form pre-selects the **client**, the **system** (the matched one) and the **pilot** (the mapped PIC). The OPM can still pick another pilot. A PIC creating the mission is always selected as the pilot, as described below.
 
 ### What client users see
 
-A user who is attached to a client (**Team → Personnel**) only sees the flight requests **of that client**, not those of other clients. Users with no client see all requests.
+A user who is attached to a client (**Team → Personnel**) only sees the flight requests **of that client**, not those of other clients. Users with no client see all requests. **Admins and Superadmins** always see the requests of every client, even when a client is attached to them.
 
 ### Status follows the mission
 

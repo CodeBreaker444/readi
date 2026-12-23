@@ -306,20 +306,35 @@ Cosa succede quando salvi un PIC:
 - Il PIC e gli OPM del cliente vengono notificati (vedi la tabella sopra). Salvare di nuovo lo stesso PIC non notifica di nuovo.
 - La modifica viene scritta nel registro di audit.
 
-Scegliendo **No fixed pilot** l'associazione viene rimossa. Le richieste aperte tornano non assegnate e le nuove richieste notificano gli OPM perché assegnino un pilota. Per una rimozione non viene notificato nessuno.
+Quali richieste esistenti sono interessate quando salvi:
+
+| Stato della richiesta | Assegnata al PIC? |
+|---|---|
+| Nuova | Sì |
+| Riconosciuta | Sì |
+| Assegnata (collegata a una missione, non ancora avviata) | No: la missione ha già il suo pilota |
+| In corso (avviata) | No |
+| Completata | No |
+| Problema (missione interrotta o annullata) | No |
+| Rifiutata / Annullata | No |
+
+Associare un cliente a un PIC **non cambia mai il pilota di una missione esistente**. Interessa solo le richieste che non hanno ancora una missione, così il PIC viene preselezionato quando la missione viene creata. Il conteggio nel messaggio e nelle notifiche include solo le richieste Nuove e Riconosciute. La finestra mostra questo promemoria sopra l'elenco dei clienti.
+
+Scegliendo **No fixed pilot** l'associazione viene rimossa. Le richieste aperte (Nuove o Riconosciute) tornano non assegnate; le altre restano come sono. Le nuove richieste notificano gli OPM perché assegnino un pilota. Per una rimozione non viene notificato nessuno.
 
 Regole:
 
 - Solo i **clienti attivi** possono essere associati e solo i **PIC attivi** della tua azienda possono essere scelti. I clienti inattivi non sono elencati e il server li rifiuta.
 - Se un PIC associato diventa inattivo, il cliente appare come *No fixed pilot* e le nuove richieste vanno agli OPM, come se non ci fosse alcuna associazione.
 - Solo i ruoli di livello OPM (OPM, Admin, Superadmin) con accesso in modifica a **Operazioni → Richieste di volo** possono cambiare l'associazione. Gli altri ruoli ricevono un errore di permesso.
+- Un OPM associato a un cliente (**Team → Personale**) vede e associa **solo quel cliente**. Admin e Superadmin possono associare tutti i clienti.
 - L'associazione vale solo per le richieste **esterne**.
 
 Quando l'OPM fa poi clic su **Collega a missione → Crea una nuova missione** per una richiesta di un cliente associato, il modulo preseleziona il **cliente**, il **sistema** (quello associato) e il **pilota** (il PIC associato). L'OPM può comunque scegliere un altro pilota. Un PIC che crea la missione è sempre selezionato come pilota, come descritto più avanti.
 
 ### Cosa vedono gli utenti cliente
 
-Un utente associato a un cliente (**Team → Personale**) vede solo le richieste di volo **di quel cliente**, non quelle degli altri clienti. Gli utenti senza cliente vedono tutte le richieste.
+Un utente associato a un cliente (**Team → Personale**) vede solo le richieste di volo **di quel cliente**, non quelle degli altri clienti. Gli utenti senza cliente vedono tutte le richieste. **Admin e Superadmin** vedono sempre le richieste di tutti i clienti, anche quando sono associati a un cliente.
 
 ### Lo stato segue la missione
 
