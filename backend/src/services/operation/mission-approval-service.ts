@@ -1,9 +1,9 @@
-import { env } from '@/backend/config/env';
 import { authorizeMissionWithDFlight, isReportableDFlightFailure } from '@/backend/services/integrations/dflight-mission-authorization-service';
 import type { SessionUser } from '@/lib/auth/server-session';
 import { prisma } from '@/lib/prisma';
 import { opmAutoAuthApprovalNote } from '@/lib/opm-auto-approval';
-import { sendNotificationEmail } from '../../../../lib/resend/mail';
+import { filterRecipients } from '@/backend/services/notification/notification-preference-service';
+import { sendEventEmail } from '@/backend/services/notification/notification-service';
 
 export type OpmApprovalStatus = 'PENDING' | 'APPROVED' | 'DENIED';
 
@@ -122,6 +122,8 @@ export function autoAuthDeciderId(approval: Record<string, unknown> | null | und
 
 async function notifyUsers(
   ownerId: number,
+  /** Profile notification setting (config/notification-preferences.ts) the recipients can opt out of. */
+  eventKey: string,
   users: { user_id: number; email: string | null }[],
   title: string,
   message: string,
@@ -130,8 +132,9 @@ async function notifyUsers(
 ) {
   if (!users.length) return;
 
-  await prisma.notification.createMany({
-    data: users.map((u) => ({
+  const platformUsers = await filterRecipients(users, (u) => u.user_id, eventKey, 'platform');
+  if (platformUsers.length) await prisma.notification.createMany({
+    data: platformUsers.map((u) => ({
       fk_user_id: u.user_id,
       notification_type: APPROVAL_NOTIFICATION_TYPE,
       notification_title: title,
@@ -144,15 +147,16 @@ async function notifyUsers(
     })),
   });
 
-  const owner = await prisma.owner.findUnique({
-    where: { owner_id: ownerId },
-    select: { email_notifications_enabled: true },
+  // Company email switch, user opt-outs, daily limit and counter.
+  await sendEventEmail({
+    ownerId,
+    userIds: users.map((u) => u.user_id),
+    eventKey,
+    title,
+    message,
+    notificationType: APPROVAL_NOTIFICATION_TYPE,
+    actionUrl: url,
   });
-  if (owner?.email_notifications_enabled !== true) return;
-
-  const emails = users.map((u) => u.email).filter((e): e is string => !!e);
-  const emailUrl = env.APP_URL ? `${env.APP_URL.replace(/\/$/, '')}${url}` : url;
-  await sendNotificationEmail(emails, title, message, APPROVAL_NOTIFICATION_TYPE, emailUrl);
 }
 
 /** Notify the department's OPMs and managers that a pilot submitted a mission. */
@@ -193,6 +197,7 @@ export async function notifyApprovalRequested(
 
   await notifyUsers(
     user.ownerId,
+    'mission.approval_requested',
     recipients,
     'Mission approval requested',
     `${user.fullname} submitted mission ${label} for approval${department ? ` (${department})` : ' — no department/OPM is set for this pilot'}.`,
@@ -215,6 +220,7 @@ export async function notifyAutoAuthApproved(
     : first.mission_code ?? `#${first.pilot_mission_id}`;
   await notifyUsers(
     user.ownerId,
+    'mission.auto_approved',
     [opm],
     'Mission auto-approved',
     `Mission ${label} submitted by ${user.fullname} was approved automatically because Auto Auth is enabled for you.`,
@@ -442,6 +448,7 @@ export async function decideMissionApproval(
       const approved = decision === 'APPROVED';
       await notifyUsers(
         user.ownerId,
+        'mission.approval_decided',
         [requester],
         approved ? 'Mission approved' : 'Mission denied',
         `${user.fullname} ${approved ? 'approved' : 'denied'} mission ${mission.mission_code}${note?.trim() ? `: ${note.trim()}` : '.'}`,

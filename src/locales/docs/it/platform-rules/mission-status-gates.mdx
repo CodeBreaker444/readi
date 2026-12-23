@@ -3,55 +3,106 @@ title: "Vincoli di stato della missione"
 description: "Tutte le condizioni che bloccano un cambio di stato della missione sulla Bacheca delle operazioni."
 ---
 
-Il cambio di stato di una missione (ad es. PLANNED → IN_PROGRESS) è subordinato a diversi controlli indipendenti. Tutti devono essere superati prima che l'aggiornamento proceda.
+Gli spostamenti sulla bacheca sono **Programmata → In corso** (avvio), **In corso → Completata** (completamento) e **Ripristina** (ritorno a In corso). Una missione può anche essere **Annullata**. Ogni spostamento è subordinato a diversi controlli indipendenti. Tutti devono essere superati prima che l'aggiornamento proceda.
+
+Alcuni controlli vengono eseguiti nel browser prima dell'invio della richiesta, gli altri sul server. In ogni caso, uno spostamento bloccato lascia la scheda dov'era.
 
 ---
 
 ## Vincolo 1 — PIN di autorizzazione
 
-L'utente che agisce deve avere un PIN di autorizzazione configurato.
+Ogni spostamento (avvio, completamento, ripristino) apre prima la finestra del **PIN di autorizzazione**. Il PIN firma l'azione, poi lo spostamento viene inviato.
 
-- **Blocco:** nessun PIN di autorizzazione è stato configurato per questo utente
-- **Errore:** "Authorization PIN not set up"
-- **Soluzione:** l'utente configura il PIN in Impostazioni → Sicurezza
+- **Blocco:** non hai configurato un PIN. La finestra mostra "You have not set up your authorization PIN yet" e lo spostamento non viene inviato. Se la firma viene comunque eseguita senza PIN, il server risponde "Authorization PIN not set up"
+- **PIN errato:** "Incorrect PIN. Please try again."
+- **Soluzione:** imposta il PIN in **Impostazioni → Sicurezza**
 
----
-
-## Vincolo 2 — Dichiarazione giornaliera del pilota
-
-Il pilota assegnato alla missione deve aver presentato una dichiarazione oggi.
-
-- **Blocco:** il pilota non ha presentato una dichiarazione pre-volo dall'inizio di oggi (00:00)
-- **Soluzione:** il pilota presenta la propria dichiarazione pre-volo per la giornata
+La route di stato non controlla il PIN: lo fa la richiesta di firma. Vedi [Codice di autorizzazione (PIN)](/docs/platform-rules/authorization-code).
 
 ---
 
-## Vincolo 3 — Stato operativo del sistema
+## Vincolo 2 — Dichiarazione giornaliera
 
-Il drone deve essere `OPERATIONAL`.
+Controllata **solo all'avvio**.
 
-- **Condizioni di blocco:**
-  - Componente attivo con `expiration_date <= today` → `NOT_OPERATIONAL`
-  - Ticket di manutenzione aperto (`ticket_status != CLOSED`) → `MAINTENANCE`
-- **Soluzione:** sostituisci/disattiva il componente scaduto, oppure chiudi il ticket di manutenzione
+- **Chi:** l'utente che esegue lo spostamento (l'utente connesso), non il pilota assegnato alla missione
+- **Quale giorno:** la data di oggi in **UTC**. La dichiarazione deve essere completata (checklist selezionata)
+- **Blocco:** nessuna dichiarazione completata per te oggi. Errore "Daily declaration not found"
+- **Soluzione:** si apre la finestra della dichiarazione. Completala e lo spostamento viene ritentato
 
 ---
 
-## Vincolo 4 — Blocco dello stato finale
+## Vincolo 3 — Manutenzione del drone
 
-Gli stati terminali non possono avere ulteriori transizioni.
+Controllato **solo all'avvio**, quando la missione ha un drone.
 
-- **Stati finali:** `COMPLETED`, `CANCELLED`, `FAILED` (`is_final_status = true`)
-- **Effetto:** la scheda della missione non è trascinabile sulla bacheca
+- **Blocco:** il drone ha un ticket di manutenzione aperto. La bacheca mostra "Drone in manutenzione" e il server risponde 409 "Drone is currently in maintenance. Close the maintenance ticket before starting this mission."
+- **Soluzione:** chiudi il ticket di manutenzione
+
+I componenti scaduti **non** sono controllati dallo spostamento sulla bacheca. Rendono il sistema `NOT_OPERATIONAL`, che lo esclude dall'elenco dei droni quando pianifichi una missione e compare nel Calendario. Un sistema reso `NOT_OPERATIONAL` da **Segnala problema** ha un ticket aperto, quindi qui è bloccato.
+
+---
+
+## Vincolo 4 — Missione annullata
+
+Una missione annullata è un record chiuso.
+
+- **Blocco:** lo stato è `ABORTED`. Messaggio: "This mission has been aborted and can no longer be edited."
+- **Soluzione:** nessuna. Pianifica una nuova missione se devi ancora volare
+
+---
+
+## Vincolo 5 — Approvazione OPM
+
+Si applica a ogni spostamento (avvio, completamento, ripristino).
+
+- **Blocco:** la missione richiede l'approvazione dell'OPM ed è ancora in attesa, oppure un OPM l'ha negata
+- **Messaggi:**
+  - "This mission is waiting for OPM approval — it cannot be started or moved until it is approved."
+  - "An OPM denied this mission — it cannot be started or moved on the daily board."
+- **Soluzione:** un OPM la approva. Vedi [Approvazione missioni (OPM)](/docs/business-logic/mission-approval)
+
+Le missioni senza obbligo di approvazione (create da un OPM o un manager, importate) non sono interessate.
+
+---
+
+## Vincolo 6 — D-Flight
+
+Si applica solo quando la missione ha una richiesta D-Flight e non è stato scelto **Salta l'autorizzazione D-Flight**.
+
+**All'avvio**, D-Flight deve aver **accettato** l'autorizzazione al volo.
+
+- **Messaggio:** "This mission has not been authorized by D-Flight yet — it cannot be started until authorization is accepted."
+
+**All'avvio, al completamento e al ripristino**, la missione non deve essere stata fermata da D-Flight:
+
+| Campo D-Flight | Valori bloccanti |
+|---|---|
+| Stato della missione | `ABORT`, `ABORTED`, `ABORTING`, `CANCELLED`, `WITHDRAWN` |
+| Autorizzazione al volo | `REJECTED`, `REVOKED`, `WITHDRAWN` |
+| Clearance di volo | `CLEARANCE_REJECTED`, `CLEARANCE_REJECTED_BY_SYSTEM` |
+
+- **Messaggi:** "D-Flight has marked this mission as … — it can no longer proceed on the daily board.", "D-Flight has … this mission's flight authorization — …", "D-Flight has rejected this mission's flight clearance — …"
+- **Soluzione:** risolvi in D-Flight. Vedi [Autorizzazione missione D-Flight](/docs/business-logic/dflight-authorization)
+
+---
+
+## Vincolo 7 — Spostamento valido
+
+La bacheca consente solo **Programmata → In corso** e **In corso → Completata**. Qualsiasi altro rilascio mostra "Spostamento non valido". Le schede in **Completata** non possono essere trascinate. Per tornare indietro usa Ripristina (chiudere **Missione completata** prima di registrare la manutenzione richiede il PIN e riporta la missione In corso).
+
+Stato terminale: `ABORTED`. Sulla bacheca non esiste alcuno spostamento a Fallita o Cancellata.
 
 ---
 
 ## Riepilogo
 
-| Vincolo | Condizione di blocco | Risoluzione |
+| Vincolo | Si applica a | Condizione di blocco |
 |---|---|---|
-| PIN di autorizzazione | Nessun PIN di autorizzazione configurato | Configura il PIN in Impostazioni → Sicurezza |
-| Dichiarazione giornaliera | Nessuna dichiarazione presentata oggi | Il pilota presenta la dichiarazione pre-volo |
-| NOT_OPERATIONAL | Componente scaduto | Sostituisci o disattiva il componente |
-| MAINTENANCE | Ticket di manutenzione aperto | Chiudi il ticket |
-| Blocco dello stato finale | Già COMPLETED / CANCELLED / FAILED | N/D: stato terminale |
+| PIN di autorizzazione | Avvio, completamento, ripristino | PIN mancante o errato |
+| Dichiarazione giornaliera | Avvio | L'utente che agisce non ha una dichiarazione completata oggi (UTC) |
+| Manutenzione del drone | Avvio | Ticket di manutenzione aperto |
+| Missione annullata | Tutti gli spostamenti | Stato `ABORTED` |
+| Approvazione OPM | Tutti gli spostamenti | Approvazione in attesa o negata |
+| D-Flight accettato | Avvio | Non ancora `ACCEPTED` |
+| D-Flight fermata | Avvio, completamento, ripristino | Annullata, cancellata, ritirata, rifiutata o revocata |

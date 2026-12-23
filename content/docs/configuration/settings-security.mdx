@@ -66,6 +66,8 @@ Your PIN protects that key and never leaves your browser. The page shows your ke
 
 If you try to confirm an action without a PIN you will see "Authorization PIN not set up".
 
+**Forgot your PIN?** You can set a new one yourself under **Settings → Security** (**Change PIN**). There is no admin reset. See [Authorization Code (PIN)](/docs/platform-rules/authorization-code).
+
 ### Changing your PIN
 Use **Change PIN**. This creates a new signing key. Records you signed before stay valid and can still be checked.
 
@@ -83,6 +85,30 @@ API keys let another program, such as an external flight app, send flight missio
 4. **Copy the key now.** It is shown only once.
 
 The other program sends it in the `X-API-KEY` header when it submits a mission. If the [VPN proxy](/docs/business-logic/dcc-integration#vpn-proxy) is on for your company, the request must also contain the `X-Proxy-Key` header, otherwise it is rejected with 403. The table lists each key with its name, the start of the key, its status, when it was last used and when it expires.
+
+### Linking a key to a client
+
+When you create a key you can optionally choose a **Client**. The default is "No client (organisation-wide)".
+
+- A key linked to a client marks every mission it sends as coming from that client. Each mission's first waypoint is checked against the operation zones of the systems assigned to that client. If it is outside them, the request is **REJECTED** automatically and the reason is returned in the response.
+- A key with no client skips this zone check. A client with no system that has operation zones is not rejected either; the check just cannot validate it.
+
+### What the key accepts
+
+- Up to **10 missions per request**. A larger request gets "Maximum 10 missions can be created per request", and an empty list gets "missions array must not be empty".
+- Coordinates follow GeoJSON order: `[longitude, latitude]`, with an optional altitude third. Longitude must be between -180 and 180 and latitude between -90 and 90. Swapping them is a common mistake.
+- If one mission in a request fails, the missions created earlier in the same request are rolled back and you get "Failed to create mission '…'".
+
+### API key errors
+
+| Error | Cause and fix |
+|---|---|
+| Missing X-API-KEY header | The program did not send the key. |
+| Invalid API key | The key is wrong or was deleted. |
+| This API key has been revoked | Create a new key under Settings → Security. |
+| This API key expired on … | Create a new key. |
+| Missing X-Proxy-Key header / Invalid X-Proxy-Key header | Your company uses the VPN proxy. Send the request through it with the correct `X-Proxy-Key`. |
+| The VPN proxy is not configured correctly for this company | Contact the administrator. |
 
 - **Revoke** stops a key from working but keeps it in the list.
 - **Delete** removes it completely.

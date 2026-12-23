@@ -1,7 +1,7 @@
 import { ruleError } from '@/lib/api-error';
 import { RuleError } from '@/lib/rule-error';
 import { deleteEvaluationFile } from '@/backend/services/planning/evaluationFiles';
-import { requirePermission } from '@/lib/auth/api-auth';
+import { requireFeatureAccess } from '@/lib/auth/api-auth';
 import { NextRequest, NextResponse } from 'next/server';
 
 export async function DELETE(
@@ -9,7 +9,7 @@ export async function DELETE(
   { params }: { params: Promise<{ fileId: string }> }
 ) {
   try {
-    const { session, error } = await requirePermission('view_planning_advanced');
+    const { session, error } = await requireFeatureAccess('planning_new_evaluation', 'create');
     if (error) return error;
 
     const { fileId } = await params;

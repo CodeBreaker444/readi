@@ -67,16 +67,21 @@ export default function EditUserPage() {
         fullname: formData.fullname,
         email: formData.email,
         phone: formData.phone,
-        fk_user_profile_id: formData.fk_user_profile_id,
-        fk_client_id: formData.fk_client_id || null,
-        user_type: formData.user_type,
-        active: formData.active,
-        is_viewer: formData.is_viewer,
-        is_manager: formData.is_manager,
-        flytrelay_access: formData.flytrelay_access,
-        opm_auto_auth: formData.opm_auto_auth === true,
-        department: formData.department || null,
-        timezone: formData.timezone || undefined,
+        ...(userData?.user_role === 'CLIENT'
+          // Client users only edit account details: keep role, client and access fields untouched.
+          ? { fk_client_id: formData.fk_client_id || null, active: formData.active, timezone: formData.timezone || undefined }
+          : {
+              fk_user_profile_id: formData.fk_user_profile_id,
+              fk_client_id: formData.fk_client_id || null,
+              user_type: formData.user_type,
+              active: formData.active,
+              is_viewer: formData.is_viewer,
+              is_manager: formData.is_manager,
+              flytrelay_access: formData.flytrelay_access,
+              opm_auto_auth: formData.opm_auto_auth === true,
+              department: formData.department || null,
+              timezone: formData.timezone || undefined,
+            }),
       });
       const data = res.data;
       if (data.code !== 1) {
@@ -108,3 +113,5 @@ export default function EditUserPage() {
     />
   );
 }
+
+

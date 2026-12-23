@@ -43,12 +43,13 @@ export async function getChecklistById(
 }
 
 export async function saveChecklistResult(
+  ownerId: number,
   evaluationId: number,
   taskId: number,
   checklistData: Record<string, unknown>,
 ): Promise<{ updated: boolean }> {
   const actionRow = await prisma.evaluation_action.findFirst({
-    where: { action_id: taskId, fk_evaluation_id: evaluationId },
+    where: { action_id: taskId, fk_evaluation_id: evaluationId, evaluation: { fk_owner_id: ownerId } },
     select: { dependencies: true },
   });
   if (!actionRow) return { updated: false };

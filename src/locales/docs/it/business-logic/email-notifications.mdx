@@ -32,10 +32,11 @@ Evento del modulo attivato
 
 | Etichetta nell'interfaccia | Parametro | Impatto sulla manutenzione |
 |---|---|---|
-| Notifiche email abilitate | `email_notifications_enabled` | Interruttore generale per le email generiche |
-| Email operazioni abilitate | `operation_email_enabled` | Interruttore generale per le email del modulo operazioni |
-| Email sistemi abilitate | `system_email_enabled` | **SÌ** - Interruttore generale per le email del modulo manutenzione/sistemi |
-| Limite giornaliero di email | `daily_email_limit` | Numero massimo di email al giorno per azienda (predefinito: 1000) |
+| Notifiche email abilitate | `email_notifications_enabled` | Interruttore generale per i moduli diversi da operazioni, manutenzione e formazione (predefinito: disattivato) |
+| Email operazioni abilitate | `operation_email_enabled` | Interruttore generale per le email del modulo operazioni, inclusi gli eventi del calendario (predefinito: disattivato) |
+| Email sistemi abilitate | `system_email_enabled` | **SÌ** - Interruttore generale per le email del modulo manutenzione/sistemi (predefinito: disattivato) |
+| Email formazione abilitate | `training_email_enabled` | Interruttore generale per le email del modulo formazione (predefinito: disattivato) |
+| Limite giornaliero di email | `daily_email_limit` | Numero massimo di email al giorno per azienda (predefinito: 100) |
 | Conteggio giornaliero di email | `daily_email_count` | Conteggio attuale delle email giornaliere (azzeramento automatico) |
 | Data di azzeramento del conteggio giornaliero | `daily_email_count_reset_date` | Data in cui il contatore è stato azzerato l'ultima volta |
 
@@ -43,7 +44,7 @@ Evento del modulo attivato
 
 | Etichetta nell'interfaccia | Parametro | Impatto sulla manutenzione |
 |---|---|---|
-| Nome modulo | `module_name` | Identificatore del modulo (maintenance, operations, planning, ecc.) |
+| Nome modulo | `module_name` | Identificatore del modulo (`maintenance`, `operations`, `training`) |
 | Tipo di evento | `event_type` | Evento specifico (ad es. ticket_created, mission_assigned) |
 | Abilitato | `is_enabled` | **SÌ** - Abilitazione per singolo evento per gli avvisi di manutenzione |
 | Ruoli da notificare | `notification_roles` | Ruoli da notificare (OPM, RM, ADMIN, ecc.) |
@@ -60,15 +61,18 @@ Evento del modulo attivato
 1. **Controllo del modulo a livello aziendale:**
    - Per le operazioni: verifica operation_email_enabled
    - Per la manutenzione: verifica system_email_enabled
+   - Per la formazione: verifica training_email_enabled
    - Per gli altri moduli: verifica email_notifications_enabled
 
 2. **Controllo della configurazione a livello di evento:**
    - Interroga la configurazione per owner, modulo e tipo di evento
-   - Verifica se l'evento è abilitato
+   - La riga di configurazione deve esistere **ed** essere abilitata. Se la riga manca, non viene inviata alcuna email
 
 3. **Entrambi devono essere veri:**
    - Livello aziendale abilitato E livello evento abilitato → email inviata
    - Altrimenti → email saltata
+
+**Tutti gli interruttori aziendali sono disattivati per impostazione predefinita.** Un'azienda appena creata non invia alcuna email finché un amministratore non attiva l'interruttore pertinente e abilita gli eventi.
 
 ---
 
@@ -82,6 +86,8 @@ Evento del modulo attivato
 3. Confronta il conteggio con il limite
 4. Se conteggio >= limite → limite raggiunto, email saltata
 5. Altrimenti → email consentita
+
+**Cosa viene conteggiato:** il limite è conteggiato **per invio**, non per destinatario: una email consegnata a cinque destinatari consuma un solo slot. Le notifiche in-app non sono interessate dal limite.
 
 ### Azzeramento del contatore
 
@@ -133,7 +139,7 @@ Alcuni eventi (ad es. ticket_assigned, mission_assigned) supportano l'assegnazio
 
 **Logica:**
 - Se viene fornito un ID utente assegnato:
-  - Recupera l'utente per ID
+  - Recupera l'utente per ID (solo utenti attivi dell'azienda)
   - Verifica che l'utente abbia un'email
   - Controlla il limite giornaliero di email
   - Invia l'email direttamente solo a quell'utente
@@ -145,7 +151,7 @@ Alcuni eventi (ad es. ticket_assigned, mission_assigned) supportano l'assegnazio
 **Vantaggi:**
 - Garantisce che la persona assegnata riceva la notifica
 - Riduce il rumore delle email (solo destinatari rilevanti)
-- Aggira la configurazione dei ruoli per le assegnazioni critiche
+- Aggira la configurazione dei ruoli per le assegnazioni critiche (l'evento deve comunque essere abilitato e l'azienda deve essere sotto il limite giornaliero)
 
 ---
 
@@ -157,7 +163,7 @@ Alcuni eventi (ad es. ticket_assigned, mission_assigned) supportano l'assegnazio
 1. Verifica se la notifica è già stata inviata oggi
 2. Se non è stata inviata:
    - Recupera i dettagli dell'owner
-   - Invia la notifica agli amministratori della piattaforma
+   - Invia la notifica agli utenti ADMIN attivi dell'azienda (non agli amministratori della piattaforma)
    - Segna la notifica come inviata nel database
 
 **Contenuto della notifica:**
@@ -178,6 +184,8 @@ Alcuni eventi (ad es. ticket_assigned, mission_assigned) supportano l'assegnazio
 | ticket_closed | Ticket risolto/chiuso |
 | intervention_started | Inizia l'intervento di manutenzione |
 | intervention_ended | Termina l'intervento di manutenzione |
+| maintenance_alert | Un componente si avvicina al limite di manutenzione |
+| maintenance_due | Un componente ha raggiunto il limite di manutenzione |
 
 ### Eventi del modulo Operazioni
 
@@ -187,6 +195,17 @@ Alcuni eventi (ad es. ticket_assigned, mission_assigned) supportano l'assegnazio
 | mission_assigned | Pilota/drone assegnato |
 | mission_started | Stato della missione = IN_PROGRESS |
 | mission_completed | Stato della missione = COMPLETED |
+| calendar_event_created | Evento del calendario creato |
+| calendar_event_updated | Evento del calendario aggiornato |
+
+### Eventi del modulo Formazione
+
+| Tipo di evento | Trigger |
+|---|---|
+| training_created | Formazione creata |
+| training_updated | Formazione aggiornata |
+| training_deleted | Formazione eliminata |
+| training_certification_expiring | Certificazione in scadenza (promemoria a 30/14/7/3/1 giorni) |
 
 ---
 
@@ -244,7 +263,7 @@ Alcuni eventi (ad es. ticket_assigned, mission_assigned) supportano l'assegnazio
 - **Modulo Pianificazione:** Può attivare eventi del calendario
 - **Modulo Sistema:** Le impostazioni dell'owner controllano l'abilitazione a livello di modulo
 - **Modulo Utente:** I ruoli e lo stato attivo degli utenti determinano i destinatari
-- **Modulo Admin:** Gli amministratori della piattaforma vengono notificati al raggiungimento del limite
+- **Modulo Admin:** Gli utenti ADMIN dell'azienda vengono notificati al raggiungimento del limite
 
 ---
 
@@ -255,9 +274,11 @@ Alcuni eventi (ad es. ticket_assigned, mission_assigned) supportano l'assegnazio
 2. **Applicazione del limite giornaliero:** Limite rigido per azienda, si azzera automaticamente ogni giorno
 3. **Destinatari per ruolo + utente:** Unione delle selezioni per ruolo e per utente specifico
 4. **Sostituzione tramite assegnazione diretta:** Le assegnazioni critiche possono aggirare la configurazione dei ruoli
-5. **Notifica di limite raggiunto:** Gli amministratori vengono notificati una volta al giorno quando il limite è raggiunto
+5. **Notifica di limite raggiunto:** Gli utenti ADMIN dell'azienda vengono notificati una volta al giorno quando il limite è raggiunto
 6. **Email non bloccanti:** Gli errori delle email non fanno fallire le operazioni padre
 7. **Deduplicazione:** Lo stesso componente viene notificato una volta al giorno (avvisi di manutenzione)
 8. **Interruttori specifici per modulo:** Moduli diversi hanno interruttori generali diversi
 9. **Solo utenti attivi:** Gli utenti inattivi sono esclusi dagli elenchi dei destinatari
 10. **Azzeramento del contatore:** Azzeramento automatico quando la data di azzeramento != oggi
+11. **Disattivato per impostazione predefinita:** Tutti gli interruttori aziendali partono disabilitati; non viene inviata alcuna email finché non vengono attivati
+

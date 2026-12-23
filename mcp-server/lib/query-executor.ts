@@ -104,6 +104,10 @@ export async function executeQueryPlan(plan: QueryPlan, userId: number, ownerID:
     if (role === "PIC" && plan.table === "pilot_mission")
         conditions.push(Prisma.sql`"fk_pilot_user_id" = ${userId}`);
 
+    // A PIC only sees flight plans assigned to them
+    if (role === "PIC" && plan.table === "planning")
+        conditions.push(Prisma.sql`"assigned_to_user_id" = ${userId}`);
+
     if (plan.date_filter) {
         const { start, end } = dateRange(plan.date_filter.range);
         const col = Prisma.raw(`"${plan.date_filter.column}"`);

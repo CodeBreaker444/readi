@@ -9,7 +9,7 @@ description: "All scheduled background jobs (Vercel Cron): schedules and what ea
 
 Scheduled background jobs are defined in `vercel.json` and run as Vercel Cron Jobs. Each job is protected by a shared secret (`CRON_SECRET`), so only the scheduler can trigger it.
 
-**Execution pattern:** all jobs fetch every active owner (`owner_active: 'Y'`) and loop over them, processing/sending notifications per owner independently. A failure for one owner is caught and logged; it does not stop processing of the remaining owners.
+**Execution pattern:** the owner-based jobs (`refresh-maintenance-days`, `check-maintenance-alerts`, `check-insurance-expiration`, `check-training-expiration`, `reset-email-counters`) fetch every active owner (`owner_active: 'Y'`) and loop over them, processing each independently. A failure for one owner is caught and logged; it does not stop the remaining owners. Other jobs work differently: `check-component-expiration` groups the expired components it finds by owner, and the slot, weather, DCC and integration-status jobs query their own records directly.
 
 ---
 
@@ -25,7 +25,10 @@ Scheduled background jobs are defined in `vercel.json` and run as Vercel Cron Jo
 | `check-training-expiration` | `0 6 * * *` | Daily at 06:00 |
 | `slot-approval-reminder` | `0 * * * *` | Every hour |
 | `slot-publish` | `*/5 * * * *` | Every 5 minutes |
-| `refresh-weather-forecasts` | `*/30 * * * *` | Every 30 minutes |
+| `dcc-callback-retry` | `*/5 * * * *` | Every 5 minutes |
+| `refresh-weather-tiles` | `*/5 * * * *` | Every 5 minutes |
+| `refresh-weather-forecasts` | `*/15 * * * *` | Every 15 minutes |
+| `integration-status` | `*/10 * * * *` | Every 10 minutes (the check itself runs hourly when everything is up) |
 
 Schedules are defined in `vercel.json` at the project root and are evaluated in UTC by Vercel Cron.
 
@@ -43,19 +46,19 @@ Schedules are defined in `vercel.json` at the project root and are evaluated in 
 
 - **Schedule:** `0 */6 * * *` (every 6 hours)
 - **Purpose:** Finds active tool components whose `expiration_date` has passed and sends expiration notifications, grouped by owner. It does not create maintenance tickets.
-- **Sends email:** Yes, subject to the module/event enablement checks described in [Email Notification Business Logic](/docs/business-logic/email-notifications).
+- **Sends email:** No. It creates in-app notifications only, for the company's OPM, RM and ADMIN users.
 
 ### check-maintenance-alerts
 
 - **Schedule:** `0 */6 * * *` (every 6 hours)
-- **Purpose:** Evaluates maintenance alert triggers (e.g., usage/cycle thresholds) per owner and sends maintenance alert emails.
-- **Sends email:** Yes, subject to the `system_email_enabled` company switch and per-event config.
+- **Purpose:** Evaluates each component's maintenance usage per owner against a **fixed 80%** alert threshold (and 100% for due). It is not configurable per company. It creates in-app notifications for OPM, RM and ADMIN users and sends the `maintenance_alert` / `maintenance_due` emails.
+- **Sends email:** Yes, subject to the `system_email_enabled` company switch, the per-event config and the daily email limit. In-app notifications are always created.
 
 ### check-insurance-expiration
 
 - **Schedule:** `0 */6 * * *` (every 6 hours)
-- **Purpose:** Finds drone/D-Flight insurance policies nearing or past expiry per owner and sends expiry reminder emails.
-- **Sends email:** Yes.
+- **Purpose:** Finds component insurance policies that have **not yet expired** and are within their own `alert_days_before` window (default 30 days) before the expiry date. Policies already expired are not picked up. Each policy is notified at most once per day.
+- **Sends email:** Yes, but only to that insurance's own alert recipients (`alert_recipients`), and subject to the daily email limit. An in-app notification is also created.
 
 ### reset-email-counters
 
@@ -66,7 +69,7 @@ Schedules are defined in `vercel.json` at the project root and are evaluated in 
 ### check-training-expiration
 
 - **Schedule:** `0 6 * * *` (daily, 06:00)
-- **Purpose:** Finds training/course certifications expiring within the configured reminder thresholds (30/14/7/3/1 days) per owner and sends training certification expiring emails.
+- **Purpose:** Finds training/course certifications expiring in **exactly** 30, 14, 7, 3 or 1 days (no reminder is sent on other days) per owner and sends training certification expiring emails.
 - **Sends email:** Yes, subject to `training_email_enabled` and the `training_certification_expiring` event config. As of the `trainer_user_id`/course-owner change, the course owner (`training.trainer_user_id`) is also notified in addition to the configured roles/users.
 
 ### slot-approval-reminder
@@ -81,9 +84,27 @@ Schedules are defined in `vercel.json` at the project root and are evaluated in 
 - **Purpose:** Finds slot groups whose scheduled **publish time** has passed and whose pilots have not been told yet. It claims each group first, so two overlapping runs never notify twice, then notifies the pilots who can see the group: the members of its audience pilot groups, or all active pilots of the company when it has no audience. Visibility itself does not depend on this job: pilots see a group as soon as its time passes.
 - **Sends email:** Yes, and an in-app notification, subject to the company's daily email limit. See [Slot Booking](/docs/modules/slot-booking).
 
+### dcc-callback-retry
+
+- **Schedule:** `*/5 * * * *` (every 5 minutes)
+- **Purpose:** Retries DCC callbacks and status updates that failed on first delivery (the outbox). Each run processes up to 50 due items, oldest first. Failed items are retried with increasing delays (1 min, 5 min, 30 min, 2 h, 6 h); after 6 attempts in total the item is marked FAILED and waits for a manual resend. Newer status updates for the same mission supersede older queued ones. See [DCC Integration](/docs/business-logic/dcc-integration).
+- **Sends email:** No.
+
+### refresh-weather-tiles
+
+- **Schedule:** `*/5 * * * *` (every 5 minutes)
+- **Purpose:** Keeps the cached weather map tiles fresh. It re-fetches tiles requested in the last 30 minutes whose copy is older than 5 minutes (up to 40 per run) and purges tiles nobody has requested recently.
+- **Sends email:** No.
+
+### integration-status
+
+- **Schedule:** `*/10 * * * *` (every 10 minutes)
+- **Purpose:** Platform-level monitor of the external integrations (e.g. FlytBase, D-Flight). The job fires every 10 minutes but the service decides whether a check is due: hourly while everything is up, every 10 minutes while something is down. It does nothing when the monitoring switch is off.
+- **Sends email:** Yes, only when a service goes down or recovers, to the monitor's notify list. No emails are sent while monitoring is off.
+
 ### refresh-weather-forecasts
 
-- **Schedule:** `*/30 * * * *` (every 30 minutes)
+- **Schedule:** `*/15 * * * *` (every 15 minutes)
 - **Purpose:** Keeps the stored slot-booking weather forecast fresh. It re-fetches the locations that someone viewed in the last 6 hours and whose copy is older than 30 minutes (up to 20 per run), and deletes locations nobody has viewed for 24 hours. Screens read the stored forecast and only call the weather service when a location has no copy or the copy is stale. See [Slot Booking](/docs/modules/slot-booking#weather).
 - **Sends email:** No.
 

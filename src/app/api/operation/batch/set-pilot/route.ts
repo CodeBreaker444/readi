@@ -1,6 +1,7 @@
 import { logEvent } from '@/backend/services/auditLog/audit-log';
 import { batchSetPilot } from '@/backend/services/operation/operation-service';
 import { notifyPilotAssignment } from '@/backend/services/notification/notification-service';
+import { sendMissionAssignedModuleEmail } from '@/backend/services/settings/module-email-notification-service';
 import { apiError, internalError } from '@/lib/api-error';
 import { requirePermission } from '@/lib/auth/api-auth';
 import { canChangePilot, isSelfAssignOnly } from '@/lib/auth/pilot-assignment';
@@ -40,6 +41,13 @@ export async function POST(req: NextRequest) {
           fromUserId:  session!.user.userId,
         })),
       );
+      sendMissionAssignedModuleEmail(ownerId, {
+        missionCode: result.updatedMissions.map((m) => m.code).join(', '),
+        missionType: 'Mission',
+        assignedBy: session!.user.fullname,
+        assignedTo: result.pilotName,
+        role: 'Pilot',
+      }, [pilot_id]).catch((err) => console.error('[batch/set-pilot] assigned email failed:', err));
     }
 
     logEvent({

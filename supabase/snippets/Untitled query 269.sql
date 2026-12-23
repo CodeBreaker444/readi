@@ -1,5 +1,10 @@
-ALTER TABLE public.integration_status_config
-  ADD COLUMN IF NOT EXISTS dflight_pw_base_url  VARCHAR(255),
-  ADD COLUMN IF NOT EXISTS dflight_pw_username  VARCHAR(255),
-  ADD COLUMN IF NOT EXISTS dflight_pw_password  TEXT,
-  ADD COLUMN IF NOT EXISTS dflight_pw_client_id VARCHAR(255);
+CREATE TABLE IF NOT EXISTS public.notification_daily_claim (
+  fk_owner_id INTEGER      NOT NULL REFERENCES public.owner(owner_id) ON DELETE CASCADE,
+  claim_key   VARCHAR(150) NOT NULL,
+  claim_day   DATE         NOT NULL,
+  created_at  TIMESTAMP(6) NOT NULL DEFAULT now(),
+  PRIMARY KEY (fk_owner_id, claim_key, claim_day)
+);
+CREATE INDEX IF NOT EXISTS idx_ndc_claim_day ON public.notification_daily_claim (claim_day);
+
+ALTER TABLE public.notification_daily_claim ENABLE ROW LEVEL SECURITY;

@@ -49,6 +49,8 @@ Ogni riga del Registro di manutenzione ha delle azioni:
 | Azione | Cosa fa |
 |---|---|
 | **Assegna** | Scegli o cambia il tecnico |
+| **Start** | Segna l'inizio dell'intervento. Lo stato del ticket diventa **In corso** |
+| **End** | Segna la fine dell'intervento. Il ticket torna **Aperto** (non viene chiuso) |
 | **Rapporto** | Aggiungi il rapporto di lavoro del tecnico (vedi sotto) |
 | **Carica** | Allega un file come evidenza, con una breve descrizione |
 | **Scarica File** | Scarica i file allegati |
@@ -64,6 +66,10 @@ Apri **Rapporto** per registrare cosa è stato fatto:
 - **Allegato (facoltativo):** una foto, un documento o un altro file.
 
 Salvalo con **Salva Rapporto**. Un ticket può avere più rapporti.
+
+### Chi può lavorare su un ticket
+
+Admin, Super Admin e Responsible Manager possono aggiungere rapporti, caricare file e avviare o terminare un intervento su qualsiasi ticket. Gli altri utenti possono farlo solo se sono il **tecnico assegnato** a quel ticket **e** hanno il sottoruolo **PIC-Technician**. Un tecnico non può mai chiudere il ticket: l'opzione **Chiudi il ticket al salvataggio** viene rifiutata.
 
 ### Cronologia del ticket ed evidenze
 
@@ -103,7 +109,9 @@ Il contatore dei giorni riparte dal **giorno in cui il ticket è stato chiuso**,
 La chiusura di un ticket riporta il sistema a **operativo** solo quando nient'altro lo trattiene. Queste condizioni continuano a valere dopo la chiusura:
 
 - **Un altro ticket aperto** sullo stesso sistema lo mantiene in manutenzione. Viene influenzato solo il ticket che chiudi.
-- **Un componente scaduto** (oltre la data di scadenza o il limite di voli o di ore) mantiene il sistema **non operativo** e non viene azzerato. La scadenza è permanente: non si può creare alcun ticket di manutenzione per un componente scaduto. Mettilo fuori servizio, rimuovilo o spostalo nel magazzino. Vedi [Regole sullo stato dei sistemi](/docs/platform-rules/system-status-rules).
+- **Un componente scaduto** (oltre la data di scadenza o il limite di voli o di ore) mantiene il sistema **non operativo**. Cosa succede dopo dipende dall'impostazione **Scadenza permanente** del componente (permanente è il valore predefinito):
+  - **Scadenza permanente:** il componente non può essere rinnovato e non si può creare alcun ticket di manutenzione per esso. Non viene azzerato alla chiusura di un ticket. Mettilo fuori servizio, rimuovilo o spostalo nel magazzino. Vedi [Regole sullo stato dei sistemi](/docs/platform-rules/system-status-rules).
+  - **Non permanente:** un ticket può coprire il componente e la chiusura del ticket ne rinnova la scadenza (vedi sopra).
 - **I componenti dismessi o fuori servizio** restano come sono.
 - Se il sistema è diventato **non operativo** mentre il ticket era aperto (ad esempio un componente è scaduto nel frattempo), Readi non ti permette di chiudere il ticket. Ti chiede di cambiare prima lo stato del sistema in **Manutenzione**, poi di chiuderlo.
 
@@ -111,13 +119,13 @@ La chiusura di un ticket riporta il sistema a **operativo** solo quando nient'al
 
 Un componente può superare la data di scadenza, o il limite di voli o di ore di volo, mentre il ticket è ancora aperto. Il sistema diventa allora **Non Operativo** e il ticket **non può essere chiuso** finché non hai risolto la situazione:
 
-1. **Gestisci il componente scaduto.** La scadenza è permanente, quindi non può essere rinnovata. Impostalo su Fuori servizio, rimuovilo dal sistema o spostalo nel magazzino. Vedi [Regole sullo stato dei sistemi](/docs/platform-rules/system-status-rules).
+1. **Gestisci il componente scaduto.** Se la sua scadenza è **permanente** (il valore predefinito), non può essere rinnovata: impostalo su Fuori servizio, rimuovilo dal sistema o spostalo nel magazzino. Se la scadenza **non è permanente**, può essere rinnovata chiudendo un ticket che lo copre. Vedi [Regole sullo stato dei sistemi](/docs/platform-rules/system-status-rules).
 2. **Imposta lo stato del sistema su Manutenzione.**
 3. **Chiudi il ticket** come al solito.
 
 Finché entrambi i passaggi non sono completati, Readi rifiuta di chiudere il ticket. Questo evita che un sistema con una parte scaduta venga chiuso come se fosse pronto al volo.
 
-La chiusura di un ticket (o il salvataggio di un rapporto con **Chiudi il ticket al salvataggio**) è limitata ai ruoli Responsible Manager (RM), Admin e Super Admin.
+La chiusura di un ticket (o il salvataggio di un rapporto con **Chiudi il ticket al salvataggio**) è limitata ai ruoli Responsible Manager (RM), Admin e Super Admin. Gli OPM e i tecnici non possono chiudere i ticket.
 
 <Warning>
 La chiusura di un ticket riavvia i contatori di manutenzione, quindi chiudilo solo quando il lavoro è davvero terminato.
@@ -149,6 +157,8 @@ Il Registro di manutenzione mostra i totali dei ticket **Totale**, **Aperti**, *
 | **Intervento iniziato / terminato** | Il lavoro su un ticket inizia o termina |
 
 Per ogni evento, scegli **Notifica Ruoli**, cioè i ruoli che ricevono l'email. Se non è selezionato alcun ruolo, nessuno riceve email per quell'evento. Le modifiche vengono salvate automaticamente.
+
+L'email automatica di **Allerta Manutenzione** usa sempre una soglia fissa dell'**80%** del limite di un componente. Il cursore della soglia nella Dashboard Manutenzione modifica solo ciò che vedi in quella pagina; non cambia quando vengono inviate le email di allerta.
 
 Se la pagina indica che le notifiche email sono disattivate, chiedi al tuo amministratore di attivarle per l'azienda. Vedi anche [Notifiche email](/docs/business-logic/email-notifications).
 

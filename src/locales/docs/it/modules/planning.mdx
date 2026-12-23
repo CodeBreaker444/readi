@@ -11,7 +11,7 @@ Il percorso abituale è:
 Nuova richiesta di valutazione → Valutazione → Pianificazione → Piano di missione → Missione
 ```
 
-Una pianificazione deve concludersi con un **esito positivo** prima che si possa creare una missione che richiede un piano (PDRA).
+Una missione che richiede un piano (PDRA) deve essere collegata a una pianificazione **attiva** dello stesso cliente. L'esito positivo è l'obiettivo di una pianificazione, ma l'app non lo richiede per creare una missione.
 
 ---
 
@@ -30,16 +30,32 @@ Elenca le tue richieste di valutazione con il relativo stato. Aprine una per seg
 
 ---
 
-## Stati della pianificazione
+## Stati
+
+**Richieste di valutazione** (stato della richiesta):
 
 | Stato | Significato |
 |---|---|
-| Nuova attività / Nuova pianificazione | Appena creata |
-| In elaborazione / In corso | In lavorazione |
-| Richiesta di feedback | In attesa della risposta di qualcuno |
-| Sospesa / In attesa | In pausa |
-| Completata positiva (✓ Positiva) | Approvata: si possono creare missioni |
-| Completata rifiutata (✗ Rifiutata) | Non approvata |
+| Nuovo Compito | Appena creata |
+| In Corso | In lavorazione |
+| Richiesta Feedback | In attesa della risposta di qualcuno |
+| Sospeso | In pausa |
+| Completato | Conclusa. Impostato anche quando la valutazione viene spostata in pianificazione |
+
+Una valutazione ha anche un esito: In Elaborazione, ✓ Positivo o ✗ Rifiutato.
+
+**Pianificazioni:**
+
+| Stato | Significato |
+|---|---|
+| Nuova Pianificazione | Appena creata. Solo una pianificazione in questo stato può essere eliminata (le missioni collegate vengono scollegate, non eliminate) |
+| In elaborazione | In lavorazione |
+| Richiesta Feedback | In attesa della risposta di qualcuno |
+| Testing | In fase di test |
+| ✓ Positivo | Approvata |
+| ✗ Rifiutato | Non approvata; rivedila e riportala in elaborazione |
+
+L'ordine sopra è il flusso consigliato; l'app non lo impone. Spostare una valutazione in pianificazione crea una nuova pianificazione e segna la valutazione come Completata in un solo passaggio, senza verificare che il lavoro di valutazione sia completo.
 
 ---
 

@@ -3,20 +3,33 @@ title: "Authorization Code (PIN)"
 description: "How the Authorization PIN works, what happens when it is not set, and the full cryptographic flow."
 ---
 
-Every mission status change on the Operations Board requires a **cryptographic Authorization PIN** — a 6-digit code that protects a private key used to digitally sign every status transition.
+Sensitive actions in Readi require a **cryptographic Authorization PIN** — a 6-digit code that protects a private key used to digitally sign the action. Mission start, complete and revert on the Operations Board are the best-known ones, but the PIN is used in many other places (see below).
+
+---
+
+## Actions That Ask for the PIN
+
+| Group | Actions |
+|---|---|
+| Operations Board | Start a mission, complete a mission, revert a mission to In Progress |
+| Planning | Create a planning, mark an evaluation **Done** or send it for **Review**, upload a revision |
+| Missions | Create a mission from a flight, attach a flight log |
+| Systems | Put a drone in operation, detach a component |
+| Checklists | Complete a checklist |
+| Deletes | Deleting records across modules (missions, plannings, systems, users, documents, procedures, courses, clients, contacts, API keys, configuration lists and more) |
 
 ---
 
 ## What Happens If the PIN Is Not Set
 
-If a user tries to change a mission status without a PIN configured, the action is blocked:
+The PIN window opens, but instead of the PIN field it shows:
 
-> **"Authorization PIN not set up"** — HTTP 422
+> **"You have not set up your authorization PIN yet. Please go to Settings → Security to configure it before authorizing actions."**
 
-The user must go to **Settings → Security** and configure their PIN before any mission status changes can be performed.
+The action is not sent. If a signing request still reaches the server without a PIN, it answers **"Authorization PIN not set up"** (HTTP 422).
 
 <Warning>
-There is no workaround. Without a PIN, dragging a mission card on the Operations Board is silently cancelled after the error is returned.
+There is no workaround. Set up your PIN in **Settings → Security** before using these actions.
 </Warning>
 
 ---
@@ -39,7 +52,7 @@ The PIN itself is never stored — it only exists in memory during signing.
 
 ```
 1. User drags mission card on Operations Board
-2. Authorization check triggered (action type: mission start or mission complete)
+2. Authorization check triggered (action type: mission_start, mission_complete or mission_revert)
 3. AuthorizationModal opens
 4. User enters 6-digit PIN
 5. Frontend derives key (PIN + salt + IV via PBKDF2)
@@ -50,7 +63,8 @@ The PIN itself is never stored — it only exists in memory during signing.
    → transaction stored in transaction_signs table
    → returns transaction_sign_id
 9. POST /api/operation/board/status
-   → pilot_mission.fk_mission_status_id updated
+   → mission gates checked, pilot_mission status updated
+   (the PIN is enforced in the signing step, not in this route)
 10. Mission card moves to new column
 ```
 
@@ -73,9 +87,9 @@ The PIN itself is never stored — it only exists in memory during signing.
 
 | Field | Meaning |
 |---|---|
-| `action_type` | `mission_start` or `mission_complete` |
-| `entity_type` | Always `mission` |
-| `entity_id` | The `pilot_mission_id` that was changed |
+| `action_type` | What was authorised, e.g. `mission_start`, `mission_complete`, `mission_revert`, `delete` |
+| `entity_type` | The kind of record, e.g. `mission` |
+| `entity_id` | The id of the record that was changed |
 | `jwt_token` | Full signed JWT — verifiable against public key |
 | `payload_preview` | JSON snapshot of the action context |
 | `integrity_status` | `valid` / `invalid` |
@@ -86,8 +100,7 @@ The PIN itself is never stored — it only exists in memory during signing.
 
 | Scenario | Result |
 |---|---|
-| PIN not set up | HTTP 422 — "Authorization PIN not set up". Go to Settings → Security |
+| PIN not set up | The window says to set the PIN in Settings → Security; the action is not sent |
 | Wrong PIN | Client-side decryption fails. Modal: "Incorrect PIN. Please try again." |
 | Correct PIN | Private key decrypts, JWT signed, transaction stored, status changes |
-| User forgets PIN | Admin resets the key pair from user management. Old transactions remain in `transaction_signs` |
-| ADMIN role | Must impersonate OPM first via `x-opm-impersonate` header |
+| User forgets PIN | The user sets a new PIN in **Settings → Security** (**Change PIN**). This generates a new key pair, and earlier signatures stay valid and verifiable. There is no admin reset |

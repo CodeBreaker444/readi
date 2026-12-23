@@ -90,20 +90,30 @@ Per le missioni Open, STS-01, STS-02 e PDRA disegni anche l'area di volo sulla m
 
 La missione di un pilota va agli OPM del suo reparto per l'approvazione prima di comparire sulla Bacheca giornaliera. Vedi [Approvazione missioni (OPM)](/docs/business-logic/mission-approval).
 
+### Questa missione richiede l'approvazione dell'OPM?
+
+Non sempre. La missione di un pilota salta l'approvazione manuale quando si verifica una di queste condizioni:
+
+- Il **piano della missione è dentro il geofence** del sistema selezionato
+- **Auto Auth** è attivo per un OPM dello **stesso reparto** del pilota
+- La missione deriva da una **richiesta di volo con zona verificata**
+
+Vedi [Come una missione salta l'approvazione manuale](/docs/business-logic/mission-approval#come-una-missione-salta-lapprovazione-manuale) per le condizioni esatte.
+
 ---
 
 ## Bacheca giornaliera
 
 Ogni missione è una scheda in una di tre colonne: **Programmata**, **In corso** o **Completata**. Trascina una scheda nella colonna successiva per avviare o terminare la missione.
 
-**Oggi** sulla bacheca è il tuo giorno di calendario nel fuso orario del tuo profilo (UTC se non è impostato), quindi una missione pianificata alle 03:00 in India compare in quel giorno. Una missione ancora **Programmata** viene contrassegnata automaticamente come **Annullata** solo quando sono passate più di 25 ore dall'inizio previsto senza che sia mai stata avviata, un limite che è superato in qualsiasi fuso orario. Una missione annullata è un record chiuso e non può essere modificata né ripristinata.
+**Oggi** sulla bacheca è il tuo giorno di calendario nel fuso orario del tuo profilo (UTC se non è impostato), quindi una missione pianificata alle 03:00 in India compare in quel giorno. Una missione ancora **Programmata** viene contrassegnata automaticamente come **Annullata** solo quando non ha né inizio né fine effettivi e sono passate più di 25 ore dall'inizio previsto, un limite che è superato in qualsiasi fuso orario. Una missione già **In corso** non viene mai annullata automaticamente. Una missione annullata è un record chiuso e non può essere modificata né ripristinata.
 
 Le schede mostrano il pilota, il sistema e il suo stato di manutenzione (**Manutenzione OK**, **Allerta**, **In scadenza** o **In manutenzione**). Apri una scheda per vedere la cronologia (pianificato, inizio e fine ufficiali, inizio e fine effettivi), persone e attrezzature, e i risultati del volo.
 
 Prima che una scheda possa essere spostata, Readi verifica che:
 
 - Il sistema sia Operativo e non in manutenzione
-- Il pilota abbia presentato la dichiarazione di oggi (vedi sotto)
+- Tu abbia presentato la dichiarazione di oggi (vedi sotto). Viene controllata solo all'avvio
 - La missione abbia l'approvazione dell'OPM, se necessaria
 - D-Flight l'abbia accettata, se la tua azienda usa D-Flight
 - Tu abbia impostato un **PIN di autorizzazione**, che inserisci per confermare lo spostamento
@@ -112,7 +122,7 @@ Vedi [Controlli di stato della missione](/docs/platform-rules/mission-status-gat
 
 ### Dichiarazione giornaliera del pilota
 
-Ogni giorno, prima di avviare una missione, il pilota deve confermare di:
+Ogni giorno, prima di avviare una missione, chi la avvia (l'utente connesso, non necessariamente il pilota assegnato) deve confermare di:
 
 - essere riposato e non affaticato
 - essere in forma fisica e mentale
@@ -120,7 +130,7 @@ Ogni giorno, prima di avviare una missione, il pilota deve confermare di:
 - aver esaminato il piano e l'area della missione
 - aver ispezionato le attrezzature e i sistemi del drone
 
-Tutte le voci devono essere selezionate prima dell'invio.
+Tutte le voci devono essere selezionate prima dell'invio. La dichiarazione vale per il giorno corrente in **UTC**. Se manca quando avvii una missione, si apre la finestra della dichiarazione e l'avvio prosegue dopo l'invio.
 
 ### Attività della procedura
 
@@ -139,6 +149,10 @@ Quando una missione è terminata, **Missione Completata** ha tre schede:
 | **Dati post-volo** | Esito, note, distanza e altri dettagli finali |
 
 Un componente che raggiunge il suo limite di manutenzione mostra "Manutenzione scaduta". Vedi il [Modulo Manutenzione](/docs/business-logic/maintenance-module).
+
+### Segnala problema
+
+Nel dettaglio della missione (Tabella missione) usa **Segnala problema** per segnalare un problema al drone. Scegli i componenti interessati e descrivi il problema. Readi crea un **ticket di manutenzione** e imposta il sistema e i componenti selezionati su **Non operativo**. Le missioni su quel sistema non possono essere avviate finché il ticket non viene chiuso.
 
 ---
 

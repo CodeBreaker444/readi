@@ -346,6 +346,7 @@
     },
     "addUser": "Aggiungi Utente",
     "editUser": "Modifica Utente",
+    "editClientUserHint": "Gli utenti cliente non possono essere aggiornati qui. Aggiornali dalla pagina Clienti.",
     "deleteUser": "Elimina Utente",
     "resendInvite": "Reinvia invito",
     "sending": "Invio in corso…",
@@ -652,6 +653,24 @@
     "actions": {
       "update": "Aggiorna profilo",
       "updating": "Aggiornamento..."
+    },
+    "notifications": {
+      "title": "Impostazioni notifiche",
+      "subtitle": "Scegli quali notifiche ricevere nella piattaforma e via email. Le email vengono inviate solo se la tua azienda le ha abilitate.",
+      "platform": "Piattaforma",
+      "email": "Email",
+      "reset": "Ripristina predefiniti",
+      "resetDone": "Impostazioni notifiche ripristinate",
+      "locked": "Sempre attiva",
+      "notAvailable": "Non inviata su questo canale",
+      "allPlatform": "tutte le notifiche in piattaforma",
+      "empty": "Non ci sono impostazioni di notifica per le pagine a cui hai accesso.",
+      "emailOffByCompany": "Le email per questa notifica sono disattivate dalla tua azienda",
+      "allEmail": "tutte le email",
+      "errors": {
+        "load": "Impossibile caricare le impostazioni notifiche",
+        "save": "Impossibile salvare le impostazioni notifiche"
+      }
     },
     "curriculum": {
       "title": "Curriculum Formativo",
@@ -1965,6 +1984,8 @@
         "lucAllCompleted": "Tutti i compiti completati",
         "lucProcedureTasks": "Compiti procedura",
         "completeLucTasks": "Completa compiti",
+        "startMission": "Avvia missione",
+        "completeMission": "Completa missione",
         "completeTasks": "Completa compiti",
         "updateMaintenance": "Aggiorna manutenzione",
         "updateMaintenanceCycle": "Aggiorna ciclo di manutenzione",

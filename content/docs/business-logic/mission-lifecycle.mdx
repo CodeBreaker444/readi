@@ -20,8 +20,8 @@ A **Mission** is a single flight event tied to a pilot, a drone, and a flight pl
 | Flight time | `flight_duration` | Minutes in the air |
 | Distance | `distance_flown` | Kilometres flown |
 | Max altitude | `max_altitude` | Peak altitude in metres (>120 m = compliance flag) |
-| Pre-flight check | `pre_flight_check_ok` | Checklist signed off before flight |
-| Post-flight check | `post_flight_check_ok` | Checklist signed off after flight |
+| Pre-flight check | `pre_flight_check_ok` | Checklist sign-off record. Not checked when starting a mission |
+| Post-flight check | `post_flight_check_ok` | Checklist sign-off record. Not checked when completing a mission |
 | Incident flag | `incident_flag` | Safety incident occurred |
 | RTH unplanned | `rth_unplanned` | Drone returned home unexpectedly |
 | Link loss | `link_loss` | Comms link was lost |
@@ -40,9 +40,11 @@ Organisation-defined in `pilot_mission_status`.
 | `IN_PROGRESS` | false | Drone is airborne |
 | `COMPLETED` | true | Flight finished successfully |
 | `CANCELLED` | true | Called off before takeoff |
-| `FAILED` | true | Started but did not complete normally |
+| `ABORTED` | true | Aborted by a person, or automatically when the scheduled day passed without a start. The mission is locked |
 
 `is_final_status = true` marks terminal states — no further transitions expected.
+
+There is no `FAILED` mission status. A flight that goes wrong is recorded with the incident flags, or the mission is aborted.
 
 ---
 
@@ -52,28 +54,33 @@ Organisation-defined in `pilot_mission_status`.
 1. CREATION
    Mission linked to planning_id, status = PLANNED, pilot + drone assigned
 
-2. PRE-FLIGHT
-   pre_flight_check_ok = true, pilot_declaration (Pre-flight) filed
-   System must be OPERATIONAL
+2. OPM APPROVAL (missions created by pilots)
+   Request goes to the department's OPMs, mission hidden from the Daily Board until approved
+   Skipped when an exemption applies (geofence, Auto Auth, zone-validated flight request)
 
-3. TAKEOFF → IN_PROGRESS
+3. D-FLIGHT AUTHORIZATION (companies with D-Flight enabled)
+   Request sent at creation, or after OPM approval
+   The mission appears on the Daily Board once D-Flight accepts it
+
+4. TAKEOFF → IN_PROGRESS
+   Gates: daily declaration, no open maintenance ticket, OPM approval, D-Flight accepted
    Actual start time recorded, Authorization PIN required
    FlytBase telemetry begins, battery charge at takeoff recorded
 
-4. LANDING → COMPLETED
+5. LANDING → COMPLETED
    Actual end time recorded, Authorization PIN required
    flight_duration, distance_flown, max_altitude recorded
-
-5. POST-FLIGHT
-   post_flight_check_ok = true, pilot_declaration (Post-flight) filed
    Results stored in pilot_mission_result
 
-6. FAILURE
-   status = FAILED, incident flags set, safety report may be filed
+6. ABORT
+   status = ABORTED, by a person (optional reason) or automatically 25 h after a scheduled start that never began
+   The mission is locked
 
 7. CANCELLATION
    status = CANCELLED, actual_start remains NULL
 ```
+
+See [Mission Approval (OPM)](/docs/business-logic/mission-approval), [D-Flight Mission Authorization](/docs/business-logic/dflight-authorization) and [Mission Status Gates](/docs/platform-rules/mission-status-gates).
 
 ---
 
