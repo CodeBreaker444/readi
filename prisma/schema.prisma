@@ -810,6 +810,8 @@ model client {
   created_at            DateTime?               @default(now()) @db.Timestamp(6)
   updated_at            DateTime?               @default(now()) @db.Timestamp(6)
   username              String?                 @db.VarChar(100)
+  /// PIC every external flight request of this client is mapped to (set by an OPM)
+  fk_default_pic_id     Int?
   ai_stream_mapping     ai_stream_mapping[]
   calendar_shift        calendar_shift[]
   countries             countries?              @relation(fields: [fk_country_id], references: [country_id], onDelete: NoAction, onUpdate: NoAction)
@@ -1456,6 +1458,8 @@ model flight_requests {
   zone_validated      Boolean?
   fk_matched_tool_id  Int?
   zone_check          Json?
+  /// PIC the request is mapped to (client default PIC)
+  fk_assigned_pic_id  Int?
   /// X-Proxy-Source sent by the VPN proxy with the request
   proxy_source        String?        @db.VarChar(100)
   /// X-Proxy-Event-Id sent by the VPN proxy with the request

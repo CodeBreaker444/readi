@@ -25,7 +25,6 @@ import { toast } from 'sonner';
 import { useTimezone } from '../../components/TimezoneProvider';
 import { useTheme } from '../../components/useTheme';
 import { CurriculumTable, TrainingCurriculumRecord } from './CurriculumTable';
-import { NotificationPreferencesCard } from './NotificationPreferencesCard';
 
 export default function Profile({ user }: { user: SessionUser }) {
   const { t } = useTranslation();
@@ -378,8 +377,6 @@ export default function Profile({ user }: { user: SessionUser }) {
             </CardContent>
           </Card>
         )}
-
-        <NotificationPreferencesCard isDark={isDark} />
 
         {/* Training curriculum card */}
         <Card className={cardClass}>

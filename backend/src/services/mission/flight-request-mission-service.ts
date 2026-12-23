@@ -128,6 +128,7 @@ async function loadRequest(requestId: number, ownerId: number) {
       external_mission_id: true,
       dcc_status: true,
       fk_client_id: true,
+      fk_assigned_pic_id: true,
       fk_pilot_mission_id: true,
       waypoint: true,
       zone_validated: true,
@@ -462,13 +463,15 @@ export interface FlightRequestMissionContext {
   zoned_tool_ids: number[];
   /** Of those, the systems whose zones cover the request location (no OPM approval needed). */
   covering_tool_ids: number[];
+  /** PIC the request (or its client) is mapped to; pre-selected as the mission's pilot. */
+  assigned_pic_id: number | null;
 }
 
 export async function getFlightRequestMissionContext(requestId: number, ownerId: number): Promise<FlightRequestMissionContext> {
   const request = await assertRequestLinkable(requestId, ownerId);
   const [client, tool] = await Promise.all([
     request.fk_client_id
-      ? prisma.client.findFirst({ where: { client_id: request.fk_client_id, fk_owner_id: ownerId }, select: { client_name: true } })
+      ? prisma.client.findFirst({ where: { client_id: request.fk_client_id, fk_owner_id: ownerId }, select: { client_name: true, fk_default_pic_id: true } })
       : null,
     request.fk_matched_tool_id
       ? prisma.tool.findFirst({ where: { tool_id: request.fk_matched_tool_id, fk_owner_id: ownerId }, select: { tool_code: true } })
@@ -498,5 +501,6 @@ export async function getFlightRequestMissionContext(requestId: number, ownerId:
     distance_m: check?.distanceM ?? null,
     zoned_tool_ids: zoned.ids,
     covering_tool_ids: request.zone_validated === true ? zoned.covering : [],
+    assigned_pic_id: request.fk_assigned_pic_id ?? client?.fk_default_pic_id ?? null,
   };
 }

@@ -274,6 +274,69 @@ Quando una richiesta è **Riconosciuta**, la scheda **Azione** mostra **Collega 
 
 Quando la richiesta viene collegata, il suo stato diventa **Assegnata** e il DCC del cliente riceve *Accettata* con il drone del sistema della missione.
 
+### Notifiche per le richieste esterne
+
+Le richieste esterne (dal DCC di un cliente, dall'API o dal Portale clienti) notificano le persone che devono occuparsene. **Le richieste interne non sono interessate.**
+
+| Quando | Chi viene notificato | Cosa dice |
+|---|---|---|
+| Arriva una nuova richiesta esterna che supera la [verifica della zona](#verifica-della-zona-allarrivo) | Gli **OPM associati al cliente della richiesta** (impostato in **Team → Personale**). Se al cliente non è associato alcun OPM, **tutti gli OPM** dell'azienda | *Nuova richiesta di volo*: ID della richiesta e cliente, con l'invito ad assegnare un pilota |
+| L'OPM crea o collega una missione e sceglie il pilota | Il pilota | La consueta notifica *Nuova assegnazione* per la missione |
+| Arriva la richiesta e il suo cliente è [associato a un PIC](#assegnare-le-richieste-di-un-cliente-a-un-pilota) | Il PIC associato e gli OPM del cliente | PIC: *Richiesta di volo assegnata a te*. OPM: *Richiesta di volo assegnata a un pilota*, con il **nome del pilota** |
+| Un OPM associa un cliente a un PIC | Il PIC e gli OPM del cliente | PIC: *Richieste di volo assegnate a te*. OPM: *Cliente associato a un pilota*, con il nome del pilota e quante richieste aperte sono state assegnate |
+| Un OPM passa un cliente a un altro PIC, o ne rimuove il PIC | Il PIC associato in precedenza | *Richieste di volo non più assegnate a te*, con il nome del nuovo pilota se c'è |
+
+Da sapere:
+
+- Ogni notifica arriva nella **campanella** e per **email**. Ogni utente può disattivare l'una o l'altra in **Profilo → Impostazioni notifiche → External flight requests** (vedi [Impostazioni notifiche](/docs/modules/notification-settings)). Gli interruttori email dell'azienda non si applicano a queste email.
+- Una richiesta **rifiutata dalla verifica della zona** non notifica nessuno: il DCC del cliente riceve subito il rifiuto.
+- Una richiesta **inviata di nuovo** con lo stesso ID missione aggiorna solo la richiesta esistente e non notifica di nuovo.
+- Le notifiche aprono la pagina **Richieste di volo**.
+
+### Assegnare le richieste di un cliente a un pilota
+
+Un OPM può associare **tutte le richieste esterne di un cliente a un unico PIC**, così nessuno deve assegnare ogni richiesta a mano.
+
+1. Apri **Richieste di volo → Esterne** e fai clic su **Assign clients to PIC**. Il pulsante è mostrato a OPM, Admin e Superadmin.
+2. Ogni cliente attivo è elencato con un selettore del pilota. Scegli un PIC, oppure **No fixed pilot**, e fai clic su **Save**.
+
+Cosa succede quando salvi un PIC:
+
+- Ogni richiesta **aperta** del cliente (**Nuova** o **Riconosciuta**) viene assegnata subito a quel pilota. Il messaggio indica quante.
+- Ogni **nuova** richiesta del cliente viene assegnata al pilota appena arriva.
+- Il PIC e gli OPM del cliente vengono notificati (vedi la tabella sopra). Salvare di nuovo lo stesso PIC non notifica di nuovo.
+- La modifica viene scritta nel registro di audit.
+
+Quali richieste esistenti sono interessate quando salvi:
+
+| Stato della richiesta | Assegnata al PIC? |
+|---|---|
+| Nuova | Sì |
+| Riconosciuta | Sì |
+| Assegnata (collegata a una missione, non ancora avviata) | No: la missione ha già il suo pilota |
+| In corso (avviata) | No |
+| Completata | No |
+| Problema (missione interrotta o annullata) | No |
+| Rifiutata / Annullata | No |
+
+Associare un cliente a un PIC **non cambia mai il pilota di una missione esistente**. Interessa solo le richieste che non hanno ancora una missione, così il PIC viene preselezionato quando la missione viene creata. Il conteggio nel messaggio e nelle notifiche include solo le richieste Nuove e Riconosciute. La finestra mostra questo promemoria sopra l'elenco dei clienti.
+
+Scegliendo **No fixed pilot** l'associazione viene rimossa. Le richieste aperte (Nuove o Riconosciute) tornano non assegnate; le altre restano come sono. Le nuove richieste notificano gli OPM perché assegnino un pilota. Per una rimozione non viene notificato nessuno.
+
+Regole:
+
+- Solo i **clienti attivi** possono essere associati e solo i **PIC attivi** della tua azienda possono essere scelti. I clienti inattivi non sono elencati e il server li rifiuta.
+- Se un PIC associato diventa inattivo, il cliente appare come *No fixed pilot* e le nuove richieste vanno agli OPM, come se non ci fosse alcuna associazione.
+- Solo i ruoli di livello OPM (OPM, Admin, Superadmin) con accesso in modifica a **Operazioni → Richieste di volo** possono cambiare l'associazione. Gli altri ruoli ricevono un errore di permesso.
+- Un OPM associato a un cliente (**Team → Personale**) vede e associa **solo quel cliente**. Admin e Superadmin possono associare tutti i clienti.
+- L'associazione vale solo per le richieste **esterne**.
+
+Quando l'OPM fa poi clic su **Collega a missione → Crea una nuova missione** per una richiesta di un cliente associato, il modulo preseleziona il **cliente**, il **sistema** (quello associato) e il **pilota** (il PIC associato). L'OPM può comunque scegliere un altro pilota. Un PIC che crea la missione è sempre selezionato come pilota, come descritto più avanti.
+
+### Cosa vedono gli utenti cliente
+
+Un utente associato a un cliente (**Team → Personale**) vede solo le richieste di volo **di quel cliente**, non quelle degli altri clienti. Gli utenti senza cliente vedono tutte le richieste. **Admin e Superadmin** vedono sempre le richieste di tutti i clienti, anche quando sono associati a un cliente.
+
 ### Lo stato segue la missione
 
 Lo stato di una richiesta collegata **non si cambia più a mano**. I pulsanti In corso, Completata e Problema sono stati rimossi. Lo stato segue la missione collegata sulla **Bacheca giornaliera** (e nella Tabella missione):

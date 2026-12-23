@@ -5,7 +5,7 @@ import {
   resetNotificationPreferences,
   updateNotificationPreferences,
 } from '@/backend/services/notification/notification-preference-service';
-import { internalError } from '@/lib/api-error';
+import { forbidden, internalError } from '@/lib/api-error';
 import { requireAuth } from '@/lib/auth/api-auth';
 import { getSessionEffectivePermissions } from '@/lib/auth/feature-permissions';
 import type { FeatureKey } from '@/lib/auth/feature-permissions-types';
@@ -43,6 +43,8 @@ export async function GET() {
   try {
     const { session, error } = await requireAuth();
     if (error) return error;
+    // Client-portal users have no notification settings page.
+    if (session!.user.role === 'CLIENT') return forbidden(E.PX001);
     const data = await getNotificationPreferences(await viewerOf(session!));
     return NextResponse.json({ success: true, data });
   } catch (err) {
@@ -55,6 +57,8 @@ export async function PUT(req: NextRequest) {
   try {
     const { session, error } = await requireAuth();
     if (error) return error;
+    // Client-portal users have no notification settings page.
+    if (session!.user.role === 'CLIENT') return forbidden(E.PX001);
 
     const parsed = updateSchema.safeParse(await req.json().catch(() => null));
     if (!parsed.success) {
@@ -81,6 +85,8 @@ export async function DELETE() {
   try {
     const { session, error } = await requireAuth();
     if (error) return error;
+    // Client-portal users have no notification settings page.
+    if (session!.user.role === 'CLIENT') return forbidden(E.PX001);
     const viewer = await viewerOf(session!);
     await resetNotificationPreferences(viewer.userId);
     const data = await getNotificationPreferences(viewer);

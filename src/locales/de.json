@@ -518,6 +518,7 @@
     "companyDirectory": "Unternehmensverzeichnis",
     "systemStatus": "Integrationsstatus",
     "releaseLogs": "Release-Protokolle",
+    "notificationSettings": "Benachrichtigungen",
     "securityApiKeys": "Sicherheit und API-Schlussel",
     "securityEmailConfig": "E-Mail-Konfiguration",
     "integrations": "Integrationen",
@@ -666,6 +667,7 @@
       "allPlatform": "alle Plattform-Benachrichtigungen",
       "empty": "Für die Seiten, auf die Sie Zugriff haben, gibt es keine Benachrichtigungseinstellungen.",
       "emailOffByCompany": "E-Mails für diese Benachrichtigung sind von Ihrem Unternehmen deaktiviert",
+      "pageSubtitle": "Wählen Sie, welche Benachrichtigungen Sie in der Plattform und per E-Mail erhalten.",
       "allEmail": "alle E-Mails",
       "errors": {
         "load": "Benachrichtigungseinstellungen konnten nicht geladen werden",

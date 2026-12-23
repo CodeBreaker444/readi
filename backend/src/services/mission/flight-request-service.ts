@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client';
 import { createHash, randomUUID } from 'crypto';
 import { logEvent } from '@/backend/services/auditLog/audit-log';
 import { applyIntakeZoneCheck } from '@/backend/services/mission/flight-request-mission-service';
+import { queueNewExternalRequest } from '@/backend/services/mission/flight-request-pic-service';
 import type { FlightRequestZoneCheck } from '@/backend/services/mission/flight-request-zone-service';
 import type { DccCallbackResult } from '@/types/dcc-callback';
 
@@ -225,6 +226,8 @@ export async function upsertFlightRequestByExternalId(
     select: { request_id: true },
   });
   const intake = await applyIntakeZoneCheck(row.request_id, input.owner_id, input.client_id, input.waypoint, input.external_mission_id);
+  // Rejected requests (outside the zones) need nobody's attention.
+  if (intake.dcc_status !== 'REJECTED') queueNewExternalRequest(row.request_id, input.owner_id);
   return {
     request_id: row.request_id,
     created: true,
@@ -234,10 +237,12 @@ export async function upsertFlightRequestByExternalId(
   };
 }
 
-export async function listFlightRequests(owner_id: number, status?: string): Promise<FlightRequest[]> {
+/** `user_client_id`: a user attached to a client only sees that client's requests. */
+export async function listFlightRequests(owner_id: number, status?: string, user_client_id?: number | null): Promise<FlightRequest[]> {
   const rows = await prisma.flight_requests.findMany({
     where: {
       fk_owner_id: owner_id,
+      ...(user_client_id ? { fk_client_id: user_client_id } : {}),
       ...(status && status !== 'ALL' ? { dcc_status: status } : {}),
     },
     orderBy: { created_at: 'desc' },

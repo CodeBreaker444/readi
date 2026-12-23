@@ -19,6 +19,7 @@ Module Event Triggered
   → Check Event Email Enabled (config-level)
   → Check Daily Email Limit
   → Get Recipient Emails (roles + specific users)
+  → Remove Users Who Turned This Email Off (profile notification settings)
   → Send Email via Resend
   → Increment Daily Email Count
   → Check if Limit Just Reached → Notify Admins
@@ -198,6 +199,18 @@ Some events (e.g., ticket_assigned, mission_assigned) support direct user assign
 | calendar_event_created | Calendar event created |
 | calendar_event_updated | Calendar event updated |
 
+### External Flight Request Events
+
+Sent for **external** flight requests only. They are always sent when the event happens: the company module switches do not apply (like slot booking), but each user's own email setting does.
+
+| Event | Trigger | Recipients |
+|---|---|---|
+| flight_request.received | A new external request arrives and passes the zone check, and its client has no PIC mapped | OPMs attached to the client (all OPMs if none) |
+| flight_request.pic_assigned | A request arrives for a client mapped to a PIC, or an OPM maps a client to a PIC | OPMs attached to the client (all OPMs if none) |
+| flight_request.assigned_to_you | Same triggers as above; also when a client is moved to another PIC or unmapped | The mapped PIC; on a move or unmapping, the previously mapped PIC |
+
+See [Flight Requests](/docs/modules/operations#flight-requests) for the full workflow.
+
 ### Training Module Events
 
 | Event Type | Trigger |
@@ -246,6 +259,26 @@ Some events (e.g., ticket_assigned, mission_assigned) support direct user assign
 
 ---
 
+## User Notification Preferences
+
+Every user can turn each notification off for the platform, for email, or for both, in **Settings → Notifications**. See [Notification Settings](/docs/modules/notification-settings).
+
+**Logic:**
+1. The company and event checks above run first. A user cannot turn on an email the company has off.
+2. After the recipients are resolved, users who turned that event's email off are removed. This covers role recipients, specific users, direct assignments and the training course owner.
+3. If nobody is left, no email is sent and the daily count is not increased.
+4. If preferences cannot be read, the email is sent to everyone (fail open), so a preference problem never silently drops an email.
+
+**Storage:** one row per user and event in `user_notification_preference` (`platform_enabled`, `email_enabled`). No row means both channels are on.
+
+**Grayed-out switches:** on the Settings → Notifications page, an Email switch is disabled when the company would not send that email (module switch and event switch for module emails, `email_notifications_enabled` for the others). The user's stored choice is kept.
+
+**Daily alerts:** component expired, maintenance alert/due and insurance expiring alerts are sent at most once per item per day. Each send is recorded in `notification_daily_claim`, so turning the in-app notification off does not make the email repeat.
+
+**Always sent:** the D-Flight abort/withdrawal alert to the pilot is not a setting. Its email ignores user preferences and the daily limit (it still counts towards it) and is only skipped when `email_notifications_enabled` is off.
+
+---
+
 ## Parameter Dependencies
 
 ### Direct Dependencies
@@ -281,4 +314,5 @@ Some events (e.g., ticket_assigned, mission_assigned) support direct user assign
 9. **Active Users Only:** Inactive users excluded from recipient lists
 10. **Counter Reset:** Automatic reset when reset date != today
 11. **Off by Default:** All company switches start disabled; no email is sent until they are turned on
+12. **User Opt-Out:** Users who turned an event's email off in Settings → Notifications are removed from its recipients
 

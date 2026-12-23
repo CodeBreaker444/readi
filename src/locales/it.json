@@ -518,6 +518,7 @@
     "companyDirectory": "Directory aziendale",
     "systemStatus": "Stato delle integrazioni",
     "releaseLogs": "Log delle versioni",
+    "notificationSettings": "Notifiche",
     "securityApiKeys": "Sicurezza e chiavi API",
     "securityEmailConfig": "Configurazione e-mail",
     "integrations": "Integrazioni",
@@ -666,6 +667,7 @@
       "allPlatform": "tutte le notifiche in piattaforma",
       "empty": "Non ci sono impostazioni di notifica per le pagine a cui hai accesso.",
       "emailOffByCompany": "Le email per questa notifica sono disattivate dalla tua azienda",
+      "pageSubtitle": "Scegli quali notifiche ricevere nella piattaforma e via email.",
       "allEmail": "tutte le email",
       "errors": {
         "load": "Impossibile caricare le impostazioni notifiche",

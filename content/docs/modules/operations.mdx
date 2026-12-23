@@ -274,6 +274,69 @@ Once a request is **Acknowledged**, the **Action** tab shows **Link to Mission**
 
 When the request is linked, its status becomes **Assigned**, and the client's DCC receives *Accepted* with the drone of the mission's system.
 
+### Notifications for external requests
+
+External requests (from a client's DCC, the API or the Client Portal) notify the people who have to act on them. **Internal requests are not affected.**
+
+| When | Who is notified | What it says |
+|---|---|---|
+| A new external request arrives and passes the [zone check](#zone-check-on-arrival) | The **OPMs attached to the request's client** (set in **Team → Personnel**). If the client has no OPM attached, **all OPMs** of the company | *New flight request*: the request ID and client, with the instruction to assign a pilot |
+| The OPM creates or links a mission and chooses the pilot | The pilot | The usual *New Assignment* notification for the mission |
+| The request arrives and its client is [mapped to a PIC](#assign-a-clients-requests-to-a-pilot) | The mapped PIC, and the client's OPMs | PIC: *Flight request assigned to you*. OPMs: *Flight request assigned to a pilot*, with the **pilot's name** |
+| An OPM maps a client to a PIC | The PIC, and the client's OPMs | PIC: *Flight requests assigned to you*. OPMs: *Client mapped to a pilot*, with the pilot's name and how many open requests were assigned |
+| An OPM moves a client to another PIC, or removes its PIC | The previously mapped PIC | *Flight requests no longer assigned to you*, with the new pilot's name when there is one |
+
+Good to know:
+
+- Each notification is sent to the **bell** and by **email**. Every user can turn either off in **Profile → Notification settings → External flight requests** (see [Notification Settings](/docs/modules/notification-settings)). The company email switches do not apply to these emails.
+- A request **rejected by the zone check** notifies nobody: the client's DCC receives the denial straight away.
+- A request that is **sent again** with the same mission ID only updates the existing request. It does not notify again.
+- Notifications open the **Flight Requests** page.
+
+### Assign a client's requests to a pilot
+
+An OPM can map **all the external requests of a client to a single PIC**, so nobody has to assign each request by hand.
+
+1. Open **Flight Requests → External** and click **Assign clients to PIC**. The button is shown to OPM, Admin and Superadmin.
+2. Each active client is listed with a pilot selector. Choose a PIC, or **No fixed pilot**, and click **Save**.
+
+What happens when you save a PIC:
+
+- Every **open** request of the client (**New** or **Acknowledged**) is assigned to that pilot now. The message tells you how many.
+- Every **new** request of the client is assigned to the pilot as soon as it arrives.
+- The PIC and the client's OPMs are notified (see the table above). Saving the same PIC again does not notify again.
+- The change is written to the audit log.
+
+Which existing requests are affected when you save:
+
+| Request status | Assigned to the PIC? |
+|---|---|
+| New | Yes |
+| Acknowledged | Yes |
+| Assigned (linked to a mission, not started yet) | No: the mission already has its pilot |
+| In Progress (started) | No |
+| Completed | No |
+| Issue (mission aborted or cancelled) | No |
+| Rejected / Cancelled | No |
+
+Mapping a client to a PIC **never changes the pilot of an existing mission**. It only affects requests that have no mission yet, so the PIC is pre-selected when the mission is created. The count in the message and in the notifications includes only the New and Acknowledged requests. The dialog shows this reminder above the client list.
+
+Choosing **No fixed pilot** removes the mapping. Open requests (New or Acknowledged) go back to being unassigned; the others are left as they are. New requests notify the OPMs to assign a pilot. Nobody is notified for a removal.
+
+Rules:
+
+- Only **active clients** can be mapped, and only **active PICs** of your company can be chosen. Inactive clients are not listed, and the server refuses them.
+- If a mapped PIC later becomes inactive, the client shows as *No fixed pilot* and new requests go to the OPMs, as if nothing were mapped.
+- Only OPM-level roles (OPM, Admin, Superadmin) with edit access to **Operation → Flight Requests** can change the mapping. Other roles get a permission error.
+- An OPM attached to a client (**Team → Personnel**) sees and maps **only that client**. Admins and Superadmins can map every client.
+- The mapping applies to **external** requests only.
+
+When the OPM then clicks **Link to Mission → Create a new mission** for a request of a mapped client, the form pre-selects the **client**, the **system** (the matched one) and the **pilot** (the mapped PIC). The OPM can still pick another pilot. A PIC creating the mission is always selected as the pilot, as described below.
+
+### What client users see
+
+A user who is attached to a client (**Team → Personnel**) only sees the flight requests **of that client**, not those of other clients. Users with no client see all requests. **Admins and Superadmins** always see the requests of every client, even when a client is attached to them.
+
 ### Status follows the mission
 
 The status of a linked request is **not changed by hand** any more. The In Progress, Completed and Issue buttons are gone. It follows the linked mission on the **Daily Board** (and in the Mission Table):

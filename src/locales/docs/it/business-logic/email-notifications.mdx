@@ -19,6 +19,7 @@ Evento del modulo attivato
   → Verifica email abilitate per l'evento (a livello configurazione)
   → Verifica limite giornaliero di email
   → Recupero degli indirizzi dei destinatari (ruoli + utenti specifici)
+  → Rimozione degli utenti che hanno disattivato questa email (impostazioni notifiche del profilo)
   → Invio email tramite Resend
   → Incremento del contatore giornaliero di email
   → Verifica se il limite è stato appena raggiunto → Notifica agli amministratori
@@ -198,6 +199,18 @@ Alcuni eventi (ad es. ticket_assigned, mission_assigned) supportano l'assegnazio
 | calendar_event_created | Evento del calendario creato |
 | calendar_event_updated | Evento del calendario aggiornato |
 
+### Eventi delle richieste di volo esterne
+
+Inviati solo per le richieste di volo **esterne**. Vengono sempre inviati quando l'evento si verifica: gli interruttori di modulo dell'azienda non si applicano (come per la prenotazione slot), ma l'impostazione email di ciascun utente sì.
+
+| Evento | Trigger | Destinatari |
+|---|---|---|
+| flight_request.received | Arriva una nuova richiesta esterna che supera la verifica della zona e il cui cliente non ha un PIC associato | OPM associati al cliente (tutti gli OPM se nessuno) |
+| flight_request.pic_assigned | Arriva una richiesta per un cliente associato a un PIC, oppure un OPM associa un cliente a un PIC | OPM associati al cliente (tutti gli OPM se nessuno) |
+| flight_request.assigned_to_you | Stessi trigger di sopra; anche quando un cliente passa a un altro PIC o non è più associato | Il PIC associato; in caso di cambio o rimozione, il PIC associato in precedenza |
+
+Vedi [Richieste di volo](/docs/modules/operations#richieste-di-volo) per il flusso completo.
+
 ### Eventi del modulo Formazione
 
 | Tipo di evento | Trigger |
@@ -246,6 +259,26 @@ Alcuni eventi (ad es. ticket_assigned, mission_assigned) supportano l'assegnazio
 
 ---
 
+## Preferenze di notifica degli utenti
+
+Ogni utente può disattivare ogni notifica per la piattaforma, per l'email o per entrambe, in **Impostazioni → Notifiche**. Vedi [Impostazioni notifiche](/docs/modules/notification-settings).
+
+**Logica:**
+1. Le verifiche a livello aziendale e di evento descritte sopra vengono eseguite per prime. Un utente non può attivare un'email che l'azienda ha disattivato.
+2. Dopo aver individuato i destinatari, vengono rimossi gli utenti che hanno disattivato l'email di quell'evento. Vale per i destinatari per ruolo, gli utenti specifici, le assegnazioni dirette e il responsabile del corso di formazione.
+3. Se non resta nessuno, non viene inviata alcuna email e il contatore giornaliero non aumenta.
+4. Se le preferenze non possono essere lette, l'email viene inviata a tutti (fail open), così un problema con le preferenze non fa mai perdere un'email senza avviso.
+
+**Archiviazione:** una riga per utente ed evento in `user_notification_preference` (`platform_enabled`, `email_enabled`). Nessuna riga significa entrambi i canali attivi.
+
+**Interruttori disattivati:** nella pagina Impostazioni → Notifiche, un interruttore Email è disabilitato quando l'azienda non invierebbe quell'email (interruttore del modulo e dell'evento per le email di modulo, `email_notifications_enabled` per le altre). La scelta salvata dell'utente viene conservata.
+
+**Avvisi giornalieri:** gli avvisi di componente scaduto, avviso/scadenza di manutenzione e assicurazione in scadenza vengono inviati al massimo una volta al giorno per elemento. Ogni invio è registrato in `notification_daily_claim`, così disattivare la notifica in piattaforma non fa ripetere l'email.
+
+**Sempre inviato:** l'avviso D-Flight di annullamento/ritiro al pilota non è un'impostazione. La sua email ignora le preferenze dell'utente e il limite giornaliero (ma conta comunque nel limite) e viene saltata solo quando `email_notifications_enabled` è disattivato.
+
+---
+
 ## Dipendenze dei parametri
 
 ### Dipendenze dirette
@@ -281,4 +314,5 @@ Alcuni eventi (ad es. ticket_assigned, mission_assigned) supportano l'assegnazio
 9. **Solo utenti attivi:** Gli utenti inattivi sono esclusi dagli elenchi dei destinatari
 10. **Azzeramento del contatore:** Azzeramento automatico quando la data di azzeramento != oggi
 11. **Disattivato per impostazione predefinita:** Tutti gli interruttori aziendali partono disabilitati; non viene inviata alcuna email finché non vengono attivati
+12. **Esclusione da parte dell'utente:** Gli utenti che hanno disattivato l'email di un evento in Impostazioni → Notifiche vengono rimossi dai destinatari
 

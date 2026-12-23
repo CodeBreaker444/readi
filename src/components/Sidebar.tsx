@@ -285,9 +285,10 @@ const Sidebar: React.FC<SidebarProps> = ({ isDark, role, isCollapsed, onToggleCo
     },
     {
       name: t('sidebar.settings'),
-      href: '/settings/security',
+      href: '/settings/notifications',
       icon: HiOutlineShieldCheck,
       subItems: [
+        { name: t('sidebar.notificationSettings', 'Notifications'), href: '/settings/notifications' },
         { name: t('sidebar.securityApiKeys'), href: '/settings/security' },
         ...(role && ['ADMIN', 'OPM', 'SUPERADMIN'].includes(role)
           ? [

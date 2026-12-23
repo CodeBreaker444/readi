@@ -209,22 +209,23 @@ describe('getReceivedEventKeys', () => {
     prismaMock.pilot_group_member.count.mockResolvedValue(0);
   });
 
-  it('includes enabled module events set up for the role or the user', async () => {
+  it('includes module events set up for the role or the user; in-app ones even when the email is off', async () => {
     prismaMock.module_email_notification_config.findMany.mockResolvedValue([
-      { module_name: 'operations', event_type: 'mission_created', notification_roles: ['VM'], notification_user_ids: [] },
-      { module_name: 'operations', event_type: 'mission_started', notification_roles: ['OPM'], notification_user_ids: [5] },
-      { module_name: 'operations', event_type: 'mission_completed', notification_roles: ['OPM'], notification_user_ids: [] },
+      { module_name: 'operations', event_type: 'mission_created', is_enabled: false, notification_roles: ['VM'], notification_user_ids: [] },
+      { module_name: 'operations', event_type: 'mission_started', is_enabled: true, notification_roles: ['OPM'], notification_user_ids: [5] },
+      { module_name: 'operations', event_type: 'mission_completed', is_enabled: true, notification_roles: ['OPM'], notification_user_ids: [] },
+      { module_name: 'maintenance', event_type: 'ticket_created', is_enabled: false, notification_roles: ['VM'], notification_user_ids: [] },
+      { module_name: 'maintenance', event_type: 'ticket_closed', is_enabled: true, notification_roles: ['VM'], notification_user_ids: [] },
     ]);
     const keys = await getReceivedEventKeys(user);
-    expect([...keys].sort()).toEqual(['operations.mission_created', 'operations.mission_started']);
-    expect(prismaMock.module_email_notification_config.findMany.mock.calls[0][0].where).toEqual({ fk_owner_id: 7, is_enabled: true });
+    expect([...keys].sort()).toEqual(['maintenance.ticket_closed', 'operations.mission_created', 'operations.mission_started']);
+    expect(prismaMock.module_email_notification_config.findMany.mock.calls[0][0].where).toEqual({ fk_owner_id: 7 });
   });
 
   it("uses the event's default roles when nobody is set up", async () => {
-    prismaMock.module_email_notification_config.findMany.mockResolvedValue([
-      { module_name: 'training', event_type: 'training_created', notification_roles: [], notification_user_ids: [] },
-    ]);
-    expect([...(await getReceivedEventKeys({ ...user, role: 'TM' }))]).toEqual(['training.training_created']);
+    const tm = [...(await getReceivedEventKeys({ ...user, role: 'TM' }))];
+    expect(tm).toEqual(expect.arrayContaining(['training.training_created', 'training.training_certification_expiring']));
+    expect(tm).not.toContain('operations.mission_created');
     expect([...(await getReceivedEventKeys(user))]).toEqual([]);
   });
 

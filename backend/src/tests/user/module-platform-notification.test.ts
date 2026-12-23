@@ -36,11 +36,22 @@ it('uses the configured roles and users', async () => {
   expect(prismaMock.notification.createMany).toHaveBeenCalledTimes(1);
 });
 
-it.each([[null], [{ ...ENABLED_EMPTY, is_enabled: false }]])('sends nothing when the event is not switched on for the company (%p)', async (config) => {
-  prismaMock.module_email_notification_config.findUnique.mockResolvedValue(config);
+it('is sent even when the email is switched off, to the default roles when nothing is set up', async () => {
+  prismaMock.module_email_notification_config.findUnique.mockResolvedValue(null);
   await dispatchModulePlatformNotification(7, 'operations', 'mission_created', n);
-  expect(prismaMock.public_users.findMany).not.toHaveBeenCalled();
-  expect(prismaMock.notification.createMany).not.toHaveBeenCalled();
+  expect(prismaMock.public_users.findMany.mock.calls[0][0].where.OR).toEqual([
+    { user_role: { in: ['OPM', 'ADMIN', 'PIC'] } },
+  ]);
+  expect(prismaMock.notification.createMany).toHaveBeenCalledTimes(1);
+});
+
+it('uses the configured recipients even when the email event is switched off', async () => {
+  prismaMock.module_email_notification_config.findUnique.mockResolvedValue({
+    notification_roles: ['TM'], notification_user_ids: [], is_enabled: false,
+  });
+  await dispatchModulePlatformNotification(7, 'training', 'training_created', n);
+  expect(prismaMock.public_users.findMany.mock.calls[0][0].where.OR).toEqual([{ user_role: { in: ['TM'] } }]);
+  expect(prismaMock.notification.createMany).toHaveBeenCalledTimes(1);
 });
 
 it("falls back to the event's default roles when no recipients are configured", async () => {

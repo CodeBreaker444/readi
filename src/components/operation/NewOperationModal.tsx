@@ -89,6 +89,8 @@ export interface FlightRequestMissionContext {
     zoned_tool_ids?: number[]
     /** Systems whose zones cover the request location (no OPM approval needed). */
     covering_tool_ids?: number[]
+    /** PIC the request (or its client) is mapped to. */
+    assigned_pic_id?: number | null
 }
 
 export interface NewOperationModalProps {
@@ -373,6 +375,13 @@ export function NewOperationModal({ open, onClose, onSuccess, isDark, editOperat
         if (!open || isEdit || !fr || currentUser?.role !== 'PIC' || pilotId) return
         if (pilots.some(p => p.user_id === currentUser.id)) setPilotId(String(currentUser.id))
     }, [open, isEdit, fr?.request_id, currentUser, pilots, pilotId])
+
+    // Pre-select the PIC the request's client is mapped to (a PIC creating the mission is always themselves).
+    useEffect(() => {
+        // Wait for the current user: a PIC must not get the mapped pilot before their own self-selection runs.
+        if (!open || isEdit || !fr?.assigned_pic_id || !currentUser || currentUser.role === 'PIC' || pilotId) return
+        if (pilots.some(p => p.user_id === fr.assigned_pic_id)) setPilotId(String(fr.assigned_pic_id))
+    }, [open, isEdit, fr?.request_id, fr?.assigned_pic_id, currentUser, pilots, pilotId])
 
     // Prefill from the flight request: client, start time, location and target.
     useEffect(() => {

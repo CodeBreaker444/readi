@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
-import { RotateCcw } from 'lucide-react';
+import { RotateCcw, UserCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 interface FlightRequestsHeaderProps {
@@ -23,6 +23,8 @@ interface FlightRequestsHeaderProps {
   showInternal?: boolean;
   onFilterChange: (value: string) => void;
   onRefresh: () => void;
+  /** Opens the "assign a client's requests to a PIC" dialog (OPM-level roles only). */
+  onAssignClients?: () => void;
 }
 
 export function FlightRequestsHeader({
@@ -41,6 +43,7 @@ export function FlightRequestsHeader({
   showInternal = true,
   onFilterChange,
   onRefresh,
+  onAssignClients,
 }: FlightRequestsHeaderProps) {
   const { t } = useTranslation();
 
@@ -111,6 +114,16 @@ export function FlightRequestsHeader({
               </button>
             ))}
           </div>
+          {tab === 'external' && onAssignClients && (
+            <Button
+              variant="default"
+              size="sm"
+              onClick={onAssignClients}
+              className="h-8 gap-1.5 bg-violet-600 text-xs font-medium text-white hover:bg-violet-700 cursor-pointer"
+            >
+              <UserCheck className="h-3.5 w-3.5" /> {t('planning.flightRequests.clientPic.button', 'Assign clients to PIC')}
+            </Button>
+          )}
           <Button
             variant="outline"
             size="sm"
