@@ -1,10 +1,4 @@
-CREATE TABLE IF NOT EXISTS public.notification_daily_claim (
-  fk_owner_id INTEGER      NOT NULL REFERENCES public.owner(owner_id) ON DELETE CASCADE,
-  claim_key   VARCHAR(150) NOT NULL,
-  claim_day   DATE         NOT NULL,
-  created_at  TIMESTAMP(6) NOT NULL DEFAULT now(),
-  PRIMARY KEY (fk_owner_id, claim_key, claim_day)
-);
-CREATE INDEX IF NOT EXISTS idx_ndc_claim_day ON public.notification_daily_claim (claim_day);
-
-ALTER TABLE public.notification_daily_claim ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.client
+  ADD COLUMN IF NOT EXISTS fk_default_pic_id INTEGER REFERENCES public.users(user_id) ON DELETE SET NULL;
+ALTER TABLE public.flight_requests
+  ADD COLUMN IF NOT EXISTS fk_assigned_pic_id INTEGER REFERENCES public.users(user_id) ON DELETE SET NULL;

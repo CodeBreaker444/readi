@@ -59,6 +59,7 @@ const EMAIL_WITHOUT_COMPANY_SWITCH = new Set([
   'slot.request_submitted', 'slot.approval_reminder', 'slot.group_published', 'slot.request_confirmation',
   'slot.approved', 'slot.assigned', 'slot.rejected', 'slot.changed',
   'maintenance.insurance_expiring',
+  'flight_request.received', 'flight_request.pic_assigned', 'flight_request.assigned_to_you',
 ]);
 
 const MODULE_EVENT_TYPES: Record<string, ReadonlySet<string>> = {

@@ -1,0 +1,151 @@
+---
+title: "Notification Settings"
+description: "Choose, for each notification, whether you receive it in Readi, by email, or both."
+---
+
+Every user can choose which notifications they receive, and how. Open your **Profile** and scroll to the **Notification settings** card.
+
+Each notification can arrive on two channels:
+
+| Channel | Where you see it |
+|---|---|
+| **Platform** | The bell, the pop-up in the top right corner and the [Notifications](/docs/modules/notifications) page |
+| **Email** | An email to the address on your profile |
+
+Everything is **on** by default. You only need to change what you do not want.
+
+---
+
+## Using the switches
+
+- Each notification has a **Platform** switch and an **Email** switch. Turn one off to stop that channel only.
+- Each section header has a switch per channel that turns the whole section on or off at once.
+- Changes are saved as soon as you flip a switch. If the save fails, the switch goes back and an error message appears.
+- Click the arrow next to a section to collapse or expand it.
+- **Reset to defaults** turns everything back on.
+
+---
+
+## Sections
+
+The card only shows the notifications that apply to you. See [What you see](#what-you-see).
+
+### Missions
+
+| Notification | When it is sent | Shown to |
+|---|---|---|
+| **Mission assigned to you** | You are assigned as pilot or visual observer of a mission | PIC |
+| **Mission approval requested** | A pilot submits a mission that needs approval | OPM, Admin, Superadmin and department managers |
+| **Mission approved or denied** | An OPM approves or denies a mission you submitted | PIC |
+| **Mission auto-approved for you** | A mission is approved in your name because Auto Auth is on for you | OPM |
+| **Mission created / started / completed** | A mission is created, started or completed | Users with access to the missions table |
+
+### External flight requests
+
+| Notification | When it is sent | Shown to |
+|---|---|---|
+| **New external flight request** | A client sends a flight request that needs a pilot | OPM, Admin, Superadmin |
+| **Client requests mapped to a pilot** | A client flight request is given to a pilot, or a client is mapped to one pilot | OPM, Admin, Superadmin |
+| **Flight request assigned to you** | A client flight request is assigned to you | PIC |
+
+### Slot booking
+
+| Notification | When it is sent | Shown to |
+|---|---|---|
+| **New or moved slot request** | A pilot requests a slot or moves a request | OPM, Admin |
+| **Approval day reminder** | On approval days, with the requests awaiting a decision | OPM, Admin |
+| **Slot group open for requests** | A slot group opens for requests | PIC |
+| **Request received** | Your slot request is waiting for approval | PIC |
+| **Slot approved** | Your slot request is approved | PIC |
+| **Slot assigned to you** | The OPM assigns you a slot directly | PIC |
+| **Slot request rejected or not selected** | Your request is rejected, or the slot goes to another pilot | PIC |
+| **Slot changed or cancelled** | A slot you requested or hold is changed, closed, removed or deleted | PIC |
+
+### Tasks & communications
+
+| Notification | When it is sent | Shown to |
+|---|---|---|
+| **Task assigned to you** | A planning, evaluation or mission procedure task is assigned to you | Everyone |
+| **New communication** | Someone sends you a mission, planning or evaluation communication | Everyone |
+
+### Calendar
+
+| Notification | When it is sent | Shown to |
+|---|---|---|
+| **Calendar event created** | A mission is added from the operations calendar | Users with access to the calendar |
+| **Calendar event updated** | A mission's name, start time or location changes | Users with access to the calendar |
+
+### Systems & maintenance
+
+| Notification | When it is sent | Shown to |
+|---|---|---|
+| **Ticket created or issue reported** | A maintenance ticket is opened or an issue is reported | Users with access to maintenance tickets |
+| **Ticket assigned** | A ticket is assigned to you or to a technician | Users with access to maintenance tickets |
+| **Ticket closed** | A ticket is closed and the system is operational again | Users with access to maintenance tickets |
+| **Intervention started / ended** | A maintenance intervention starts or ends | Users with access to maintenance tickets |
+| **Maintenance alert** | A component approaches its maintenance limit | Users with access to the maintenance dashboard |
+| **Maintenance due** | A component reaches its maintenance limit | Users with access to the maintenance dashboard |
+| **Component expired** | A component expires and its system becomes not operational | OPM, RM, Admin |
+| **Insurance expiring** | A D-Flight insurance is about to expire | Users with access to Systems |
+
+### Training
+
+| Notification | When it is sent | Shown to |
+|---|---|---|
+| **Training created / updated / deleted** | A training record changes | Users with access to training |
+| **Certification expiring** | A certification is about to expire | Users with access to training |
+
+---
+
+## What you see
+
+A notification appears in your card when **all** of these are true:
+
+1. **Your role** receives it, as listed in the tables above.
+2. **You can open the page** it is about. For example, if your role cannot open Slot Booking, the slot notifications are hidden. This follows your company's role permissions and any custom permissions on your account.
+
+A notification is also shown **whenever you actually receive it**, even if your role or page access would hide it, so you can always turn it off. For example:
+
+- Your company set you, or your role, as a recipient of a module email in Settings → Email notifications.
+- You own a training course, so you see the **Training** notifications.
+- You are in a pilot group, so you see the pilot **Slot booking** notifications.
+
+If no notification applies to you, the card says so.
+
+---
+
+## Grayed-out email switches
+
+An **Email** switch is grayed out and shown as off when your company has that email turned off. Hover it to see **Email for this notification is turned off by your company**.
+
+| Notification | Its email can be sent when |
+|---|---|
+| Mission created, started, completed, assigned and calendar events | **Operations Email Enabled** is on and the event is enabled in Settings → Email notifications |
+| Tickets, interventions, maintenance alert and maintenance due | **System Email Enabled** is on and the event is enabled |
+| Training notifications | **Training Email Enabled** is on and the event is enabled |
+| Approvals, communications, tasks and component expired | **Email Notifications Enabled** is on |
+| Slot booking, external flight requests and insurance expiring | Always: these emails have no company switch |
+
+Your earlier choice is kept. When your company turns the email back on, the switch shows what you last picked.
+
+In-app notifications for module events (mission created, started and completed, calendar and training) are also only sent when the event is enabled in Settings → Email notifications.
+
+---
+
+## Good to know
+
+- **Your company decides first.** Turning a switch on cannot make Readi send something your company has turned off. Turning it off always stops it for you.
+- **The daily email limit still applies.** Every email sent counts towards your company's daily limit: one send to several people counts once. When the limit is reached, further emails that day are skipped, and in-app notifications still arrive. See [Email Notifications](/docs/business-logic/email-notifications).
+- **Each alert is sent once a day.** Component expired, maintenance alert/due and insurance expiring alerts are sent at most once a day per item. Turning the in-app notification off does not make the email repeat.
+- **Hidden settings still apply.** If you turned something off and later lose access to its page, it stays off. **Reset to defaults** clears it.
+
+### Always sent
+
+The **D-Flight abort or withdrawal** alert is not in the card. When D-Flight aborts a mission, or withdraws its authorization while in flight, the pilot always gets it in Readi and by email. The email is sent even when the daily limit is reached. It is only skipped when **Email Notifications Enabled** is off for the company.
+
+---
+
+## Related
+
+- [Notifications](/docs/modules/notifications)
+- [Email Notifications](/docs/business-logic/email-notifications)

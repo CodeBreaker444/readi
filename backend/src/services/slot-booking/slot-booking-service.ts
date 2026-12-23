@@ -257,9 +257,11 @@ export async function notify(
     warning?: boolean;
     data?: Record<string, unknown>;
     skipEmail?: boolean;
+    actionUrl?: string;
   },
 ): Promise<void> {
   const { event, attachment, warning = false, data, skipEmail = false } = opts;
+  const actionUrl = opts.actionUrl ?? ACTION_URL;
   const type = warning ? NOTIFICATION_TYPE_WARNING : NOTIFICATION_TYPE;
   try {
     if (!targets.length) return;
@@ -273,7 +275,7 @@ export async function notify(
         notification_message: message,
         priority: warning ? 'high' : 'normal',
         is_read: false,
-        action_url: ACTION_URL,
+        action_url: actionUrl,
         created_at: new Date(),
         ...(Object.keys(notificationData).length ? { notification_data: notificationData } : {}),
       })),
@@ -302,7 +304,7 @@ export async function notify(
       title,
       message,
       type,
-      `${env.APP_URL ?? ''}${ACTION_URL}`,
+      `${env.APP_URL ?? ''}${actionUrl}`,
       attachments,
     );
     if (sent) await incrementDailyEmailCount(ownerId);

@@ -118,6 +118,37 @@ export const NOTIFICATION_SECTIONS: readonly NotificationSectionDef[] = [
     ],
   },
   {
+    id: 'flight_requests',
+    title: 'External flight requests',
+    description: 'Flight requests received from your clients.',
+    events: [
+      {
+        key: 'flight_request.received',
+        label: 'New external flight request',
+        description: 'A client sends a flight request: assign a pilot to it.',
+        channels: BOTH,
+        pages: FLIGHT_REQUESTS,
+        roles: ['OPM', 'ADMIN', 'SUPERADMIN'],
+      },
+      {
+        key: 'flight_request.pic_assigned',
+        label: 'Client requests mapped to a pilot',
+        description: 'A client flight request is assigned to a pilot, or a client is mapped to a single pilot.',
+        channels: BOTH,
+        pages: FLIGHT_REQUESTS,
+        roles: ['OPM', 'ADMIN', 'SUPERADMIN'],
+      },
+      {
+        key: 'flight_request.assigned_to_you',
+        label: 'Flight request assigned to you',
+        description: 'A client flight request is assigned to you.',
+        channels: BOTH,
+        pages: FLIGHT_REQUESTS,
+        roles: ['PIC'],
+      },
+    ],
+  },
+  {
     id: 'slot_booking',
     title: 'Slot booking',
     description: 'Slot requests, approvals and changes.',
