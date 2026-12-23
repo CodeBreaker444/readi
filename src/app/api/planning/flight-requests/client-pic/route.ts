@@ -1,5 +1,6 @@
 import {
   ClientPicError,
+  flightRequestClientScope,
   listClientPicMappings,
   setClientDefaultPic,
 } from '@/backend/services/mission/flight-request-pic-service';
@@ -24,7 +25,7 @@ export async function GET() {
     if (error) return error;
     if (!MANAGER_ROLES.includes(session!.user.role)) return apiError(E.PX006, 403);
 
-    const data = await listClientPicMappings(session!.user.ownerId, session!.user.clientId || null);
+    const data = await listClientPicMappings(session!.user.ownerId, flightRequestClientScope(session!.user));
     return NextResponse.json({ code: 1, ...data });
   } catch (err) {
     return internalError(E.SV001, err);
@@ -45,7 +46,7 @@ export async function POST(req: NextRequest) {
     const result = await setClientDefaultPic(u.ownerId, parsed.data.client_id, parsed.data.pic_id, {
       userId: u.userId,
       role: u.role,
-      clientId: u.clientId || null,
+      clientId: flightRequestClientScope(u),
     });
     return NextResponse.json({ code: 1, ...result });
   } catch (err) {

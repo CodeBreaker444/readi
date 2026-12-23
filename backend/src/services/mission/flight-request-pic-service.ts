@@ -15,6 +15,18 @@ function runAfterResponse(task: () => Promise<void>): void {
   }
 }
 
+/** Roles that see and manage every client's flight requests, even when a client is attached to them. */
+const ALL_CLIENTS_ROLES = ['ADMIN', 'SUPERADMIN'];
+
+/**
+ * The client a user's flight request access is limited to: the client attached to them
+ * (Team personnel), or null for no limit (no client attached, or Admin / Superadmin).
+ */
+export function flightRequestClientScope(user: { role: string; clientId?: number | null }): number | null {
+  if (ALL_CLIENTS_ROLES.includes(user.role)) return null;
+  return user.clientId || null;
+}
+
 /** Notifies (and maps to the client's PIC) a new external request that passed the zone check. */
 export function queueNewExternalRequest(requestId: number, ownerId: number): void {
   runAfterResponse(() => handleNewExternalRequest(requestId, ownerId));
