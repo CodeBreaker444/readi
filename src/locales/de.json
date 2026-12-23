@@ -653,6 +653,24 @@
       "update": "Profil aktualisieren",
       "updating": "Aktualisierung..."
     },
+    "notifications": {
+      "title": "Benachrichtigungseinstellungen",
+      "subtitle": "Wählen Sie, welche Benachrichtigungen Sie in der Plattform und per E-Mail erhalten. E-Mails werden nur gesendet, wenn Ihr Unternehmen sie aktiviert hat.",
+      "platform": "Plattform",
+      "email": "E-Mail",
+      "reset": "Auf Standard zurücksetzen",
+      "resetDone": "Benachrichtigungseinstellungen zurückgesetzt",
+      "locked": "Immer aktiv",
+      "notAvailable": "Wird über diesen Kanal nicht gesendet",
+      "allPlatform": "alle Plattform-Benachrichtigungen",
+      "empty": "Für die Seiten, auf die Sie Zugriff haben, gibt es keine Benachrichtigungseinstellungen.",
+      "emailOffByCompany": "E-Mails für diese Benachrichtigung sind von Ihrem Unternehmen deaktiviert",
+      "allEmail": "alle E-Mails",
+      "errors": {
+        "load": "Benachrichtigungseinstellungen konnten nicht geladen werden",
+        "save": "Benachrichtigungseinstellungen konnten nicht gespeichert werden"
+      }
+    },
     "curriculum": {
       "title": "Schulungscurriculum",
       "empty": "Keine Schulungsaufzeichnungen gefunden.",

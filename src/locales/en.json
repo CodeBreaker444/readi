@@ -653,6 +653,24 @@
       "update": "Update Profile",
       "updating": "Updating..."
     },
+    "notifications": {
+      "title": "Notification settings",
+      "subtitle": "Choose which notifications you receive in the platform and by email. Emails are only sent when your company has them enabled.",
+      "platform": "Platform",
+      "email": "Email",
+      "reset": "Reset to defaults",
+      "resetDone": "Notification settings reset to defaults",
+      "locked": "Always on",
+      "notAvailable": "Not sent on this channel",
+      "allPlatform": "all platform notifications",
+      "empty": "There are no notification settings for the pages you can access.",
+      "emailOffByCompany": "Email for this notification is turned off by your company",
+      "allEmail": "all emails",
+      "errors": {
+        "load": "Could not load notification settings",
+        "save": "Could not save notification settings"
+      }
+    },
     "curriculum": {
       "title": "Training Curriculum",
       "empty": "No training records found.",

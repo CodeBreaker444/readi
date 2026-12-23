@@ -3,6 +3,11 @@ import { notifyDccAcceptance } from '@/backend/services/mission/dcc-callback-ser
 import { notifyClientMissionStatus, type MissionStatusName } from '@/backend/services/mission/dcc-client-status-service';
 import { syncFlightRequestsForMission } from '@/backend/services/mission/flight-request-mission-service';
 import { notifyPilotAssignment } from '@/backend/services/notification/notification-service';
+import {
+  sendCalendarEventUpdatedModuleEmail,
+  sendMissionCompletedModuleEmail,
+  sendMissionStartedModuleEmail,
+} from '@/backend/services/settings/module-email-notification-service';
 import { deleteOperation, getOperation, MissionLinkError, updateOperation } from '@/backend/services/operation/operation-service';
 import { prisma } from '@/lib/prisma';
 import { revertMissionMaintenance } from '@/backend/services/operation/maintenance-cycle-service';
@@ -127,6 +132,10 @@ export async function PUT(req: NextRequest, { params }: Params) {
     }
 
     const currentSession = session || await getUserSession();
+    const before = await prisma.pilot_mission.findFirst({
+      where: { pilot_mission_id: id, fk_owner_id: session!.user.ownerId },
+      select: { mission_name: true, mission_code: true, scheduled_start: true, location: true, status_name: true },
+    });
     const updated = await updateOperation(id, validated, currentSession?.user.userId);
 
     logEvent({
@@ -151,7 +160,47 @@ export async function PUT(req: NextRequest, { params }: Params) {
       }).catch((notifyErr) => console.error('[operation/update] pilot notification failed:', notifyErr));
     }
 
+    // Calendar: tell people when what they see on the calendar (name, start, location) changed.
+    const after = before && await prisma.pilot_mission.findFirst({
+      where: { pilot_mission_id: id, fk_owner_id: session!.user.ownerId },
+      select: { mission_name: true, mission_code: true, scheduled_start: true, location: true },
+    });
+    if (before && after) {
+      const changes: string[] = [];
+      if ((after.mission_name ?? '') !== (before.mission_name ?? '')) changes.push('name');
+      if ((after.scheduled_start?.getTime() ?? null) !== (before.scheduled_start?.getTime() ?? null)) changes.push('start time');
+      if ((after.location ?? '') !== (before.location ?? '')) changes.push('location');
+      if (changes.length) {
+        sendCalendarEventUpdatedModuleEmail(session!.user.ownerId, {
+          title: after.mission_name || after.mission_code || `#${id}`,
+          missionCode: after.mission_code,
+          by: session!.user.fullname,
+          changes,
+          startDate: after.scheduled_start?.toISOString() ?? null,
+          location: after.location,
+        }).catch((err) => console.error('[operation/update] calendar notification failed:', err));
+      }
+    }
+
     const newStatus = (validated as any).status_name as MissionStatusName | undefined;
+
+    // Started / completed from the edit form (the daily board sends its own).
+    if (before && newStatus && newStatus !== before.status_name && (newStatus === 'IN_PROGRESS' || newStatus === 'COMPLETED')) {
+      const m = await prisma.pilot_mission.findFirst({
+        where: { pilot_mission_id: id, fk_owner_id: session!.user.ownerId },
+        select: { mission_code: true, actual_start: true, actual_end: true, notes: true, pilot_mission_type: { select: { type_name: true } } },
+      });
+      const base = { missionCode: m?.mission_code || `#${id}`, missionType: m?.pilot_mission_type?.type_name || 'Unknown' };
+      const send = newStatus === 'IN_PROGRESS'
+        ? sendMissionStartedModuleEmail(session!.user.ownerId, {
+            ...base, startedBy: session!.user.fullname, startTime: (m?.actual_start ?? new Date()).toISOString(),
+          })
+        : sendMissionCompletedModuleEmail(session!.user.ownerId, {
+            ...base, completedBy: session!.user.fullname, completionTime: (m?.actual_end ?? new Date()).toISOString(),
+            notes: m?.notes || undefined,
+          });
+      send.catch((err) => console.error('[operation/update] mission status notification failed:', err));
+    }
     if (newStatus) {
       // Linked flight requests follow the mission status.
       await syncFlightRequestsForMission(id);

@@ -1,6 +1,6 @@
 import { sendAssignment } from '@/backend/services/planning/evaluation-detail';
 import { internalError } from '@/lib/api-error';
-import { requirePermission } from '@/lib/auth/api-auth';
+import { requireFeatureAccess } from '@/lib/auth/api-auth';
 import { E } from '@/lib/error-codes';
 import { NextRequest, NextResponse } from 'next/server';
 import z from 'zod';
@@ -22,7 +22,7 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    const { session, error } = await requirePermission('view_planning_advanced');
+    const { session, error } = await requireFeatureAccess('planning_evaluation', 'create');
     if (error) return error;
 
     const { id: evaluationId } = paramsSchema.parse(await params);

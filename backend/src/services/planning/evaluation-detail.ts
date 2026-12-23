@@ -1,3 +1,5 @@
+import { filterUserIds } from '@/backend/services/notification/notification-preference-service';
+import { sendEventEmail } from '@/backend/services/notification/notification-service';
 import { prisma } from '@/lib/prisma';
 
 import { Evaluation, EvaluationFile, EvaluationTask, SendAssignmentPayload, SendAssignmentResult } from '@/config/types/evaluation';
@@ -678,7 +680,7 @@ export async function sendEvaluationCommunication(
 ): Promise<{ success: boolean; message?: string }> {
   const evalCheck = await prisma.evaluation.findFirst({
     where: { evaluation_id: evaluationId, fk_owner_id: ownerId },
-    select: { evaluation_id: true },
+    select: { evaluation_id: true, fk_client_id: true },
   });
 
   if (!evalCheck) {
@@ -720,6 +722,41 @@ export async function sendEvaluationCommunication(
     metadata: { evaluationId, toUserId: params.to_user_id, subject: params.subject, recipientName },
   });
 
+  const title = params.subject?.trim() || `New evaluation message — ${evalIdentifier}`;
+  const actionUrl = `/planning/evaluation-detail?e_id=${evaluationId}&c_id=${evalCheck.fk_client_id ?? ''}`;
+  try {
+    if ((await filterUserIds([params.to_user_id], 'communication.message', 'platform')).length) {
+      await prisma.notification.create({
+        data: {
+          fk_user_id: params.to_user_id,
+          notification_type: 'COMMUNICATION',
+          notification_title: title,
+          notification_message: params.message.slice(0, 200),
+          notification_data: {
+            communication_id: communication.communication_id,
+            procedure: 'evaluation',
+            fk_evaluation_id: evaluationId,
+            from_user_id: params.from_user_id,
+          },
+          priority: 'normal',
+          is_read: false,
+          action_url: actionUrl,
+        },
+      });
+    }
+  } catch (notifErr: any) {
+    console.warn('[sendEvaluationCommunication] notification insert warning:', notifErr.message);
+  }
+  void sendEventEmail({
+    ownerId,
+    userIds: [params.to_user_id],
+    eventKey: 'communication.message',
+    title,
+    message: params.message,
+    notificationType: 'COMMUNICATION',
+    actionUrl,
+  });
+
   return { success: true };
 }
 
@@ -748,7 +785,7 @@ export async function sendAssignment(
 
   const evalRow = await prisma.evaluation.findFirst({
     where: { evaluation_id: evaluationId, fk_owner_id: ownerId },
-    select: { evaluation_id: true },
+    select: { evaluation_id: true, fk_client_id: true },
   });
 
   if (!evalRow) {
@@ -802,7 +839,7 @@ export async function sendAssignment(
   }
 
   try {
-    await prisma.notification.create({
+    if ((await filterUserIds([toUserId], 'planning.assignment', 'platform')).length) await prisma.notification.create({
       data: {
         fk_user_id: toUserId,
         notification_type: 'assignment',
@@ -820,6 +857,15 @@ export async function sendAssignment(
   } catch (notifErr: any) {
     console.warn('[sendAssignment] notification insert warning:', notifErr.message);
   }
+  void sendEventEmail({
+    ownerId,
+    userIds: [toUserId],
+    eventKey: 'planning.assignment',
+    title: 'New Assignment',
+    message: message ? `${subject}\n\n${message}` : subject,
+    notificationType: 'assignment',
+    actionUrl: `/planning/evaluation-detail?e_id=${evaluationId}&c_id=${evalRow?.fk_client_id ?? ''}`,
+  });
 
   return { success: true, message: 'Assignment sent' };
 }

@@ -2,6 +2,8 @@
  * Delivery of maintenance alerts: in-app notifications + module emails.
  * What gets alerted (and the wording) is decided in maintenance-alert-logic.ts.
  */
+import { filterUserIds } from '@/backend/services/notification/notification-preference-service';
+import { claimDaily } from '@/backend/services/notification/daily-claim';
 import { prisma } from "@/lib/prisma";
 import { getMaintenanceDashboard } from "@/backend/services/system/maintenance-service";
 import { MaintenanceDrone } from "@/config/types/maintenance";
@@ -55,12 +57,14 @@ async function insertAlertNotifications(
   title: string,
   message: string,
   componentId: number,
-  status: string
+  status: string,
+  eventKey: string
 ): Promise<void> {
-  if (!userIds.length) return;
+  const recipients = await filterUserIds(userIds, eventKey, "platform");
+  if (!recipients.length) return;
 
   await prisma.notification.createMany({
-    data: userIds.map((userId) => ({
+    data: recipients.map((userId) => ({
       fk_user_id: userId,
       notification_title: title,
       notification_message: message,
@@ -81,7 +85,13 @@ export async function sendMaintenanceAlertNotifications(
   if (!alertItems.length) return;
 
   const alreadyNotified = await getAlreadyNotifiedToday(ownerId);
-  const toNotify = filterNotYetNotified(alertItems, alreadyNotified);
+  const candidates = filterNotYetNotified(alertItems, alreadyNotified);
+  if (!candidates.length) return;
+
+  // Today's in-app rows are not enough to detect a previous send: users may have turned them off.
+  const keyOf = (i: (typeof candidates)[number]) => `maintenance_alert:${i.tool_component_id}:${i.status}`;
+  const claimed = await claimDaily(ownerId, candidates.map(keyOf));
+  const toNotify = candidates.filter((i) => claimed.has(keyOf(i)));
   if (!toNotify.length) return;
 
   const managerIds = await getAlertManagerIds(ownerId);
@@ -95,7 +105,8 @@ export async function sendMaintenanceAlertNotifications(
       title,
       message,
       item.tool_component_id,
-      item.status
+      item.status,
+      isDue ? "maintenance.maintenance_due" : "maintenance.maintenance_alert"
     );
 
     // Send module-based email notification
