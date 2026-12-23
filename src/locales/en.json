@@ -346,6 +346,7 @@
     },
     "addUser": "Add User",
     "editUser": "Edit User",
+    "editClientUserHint": "Client users cannot be updated here. Update them from the Clients page.",
     "deleteUser": "Delete User",
     "resendInvite": "Resend invite",
     "sending": "Sending…",

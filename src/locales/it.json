@@ -346,6 +346,7 @@
     },
     "addUser": "Aggiungi Utente",
     "editUser": "Modifica Utente",
+    "editClientUserHint": "Gli utenti cliente non possono essere aggiornati qui. Aggiornali dalla pagina Clienti.",
     "deleteUser": "Elimina Utente",
     "resendInvite": "Reinvia invito",
     "sending": "Invio in corso…",

@@ -346,6 +346,7 @@
     },
     "addUser": "Benutzer hinzufügen",
     "editUser": "Benutzer bearbeiten",
+    "editClientUserHint": "Client-Benutzer können hier nicht aktualisiert werden. Aktualisieren Sie sie auf der Seite „Kunden“.",
     "deleteUser": "Benutzer löschen",
     "resendInvite": "Einladung erneut senden",
     "sending": "Senden…",

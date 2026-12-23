@@ -1026,6 +1026,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isDark, role, isCollapsed, onToggleCo
           </div>
 
           {/* Menu items */}
+          {!isClientRole && (
           <div className="p-1.5 space-y-0.5">
             <button
               onClick={() => { setShowUserMenu(false); router.push('/profile'); }}
@@ -1037,6 +1038,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isDark, role, isCollapsed, onToggleCo
               {t('topbar.profile')}
             </button>
           </div>
+          )}
 
           <div className={`px-1.5 pb-1.5 border-t ${isDark ? 'border-slate-700' : 'border-slate-100'}`}>
             <button
