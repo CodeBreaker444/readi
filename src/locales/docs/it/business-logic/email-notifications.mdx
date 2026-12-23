@@ -207,7 +207,7 @@ Inviati solo per le richieste di volo **esterne**. Vengono sempre inviati quando
 |---|---|---|
 | flight_request.received | Arriva una nuova richiesta esterna che supera la verifica della zona e il cui cliente non ha un PIC associato | OPM associati al cliente (tutti gli OPM se nessuno) |
 | flight_request.pic_assigned | Arriva una richiesta per un cliente associato a un PIC, oppure un OPM associa un cliente a un PIC | OPM associati al cliente (tutti gli OPM se nessuno) |
-| flight_request.assigned_to_you | Stessi trigger di sopra | Il PIC associato |
+| flight_request.assigned_to_you | Stessi trigger di sopra; anche quando un cliente passa a un altro PIC o non è più associato | Il PIC associato; in caso di cambio o rimozione, il PIC associato in precedenza |
 
 Vedi [Richieste di volo](/docs/modules/operations#richieste-di-volo) per il flusso completo.
 

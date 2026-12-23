@@ -214,17 +214,25 @@ export async function setClientDefaultPic(
     metadata: { pic_id: picId, previous_pic_id: client.fk_default_pic_id, mapped_requests: mapped },
   });
 
-  if (pic && client.fk_default_pic_id !== picId) {
-    const opms = await clientOpmTargets(ownerId, clientId);
+  const previousPicId = client.fk_default_pic_id;
+  if (previousPicId !== picId) {
     const data = { client_id: clientId };
+    // The pilot the client was mapped to before (still an active PIC): told the requests are no longer theirs.
+    const previous = previousPicId ? await picTarget(ownerId, previousPicId) : null;
+    const opms = pic ? await clientOpmTargets(ownerId, clientId) : [];
     const openText = mapped > 0 ? ` ${mapped} open request${mapped === 1 ? ' was' : 's were'} assigned now.` : '';
     runAfterResponse(async () => {
       await Promise.all([
-        notify(ownerId, opms, 'Client mapped to a pilot',
+        pic && notify(ownerId, opms, 'Client mapped to a pilot',
           `All external flight requests of ${client.client_name} are now assigned to ${pic.name}.${openText}`,
           { event: 'flight_request.pic_assigned', actionUrl: ACTION_URL, data }),
-        notify(ownerId, [pic.target], 'Flight requests assigned to you',
+        pic && notify(ownerId, [pic.target], 'Flight requests assigned to you',
           `All external flight requests of ${client.client_name} are now assigned to you.${openText}`,
+          { event: 'flight_request.assigned_to_you', actionUrl: ACTION_URL, data }),
+        previous && notify(ownerId, [previous.target], 'Flight requests no longer assigned to you',
+          pic
+            ? `External flight requests of ${client.client_name} are no longer assigned to you: they are now assigned to ${pic.name}.`
+            : `External flight requests of ${client.client_name} are no longer assigned to you: the OPM assigns a pilot to each request.`,
           { event: 'flight_request.assigned_to_you', actionUrl: ACTION_URL, data }),
       ]);
     });

@@ -95,6 +95,15 @@ export const NOTIFICATION_SECTIONS: readonly NotificationSectionDef[] = [
         roles: ['OPM'],
       },
       {
+        key: 'mission.dflight_abort',
+        label: 'D-Flight abort or withdrawal',
+        description: 'D-Flight aborts a mission you fly, or withdraws its authorization while you are in flight.',
+        channels: BOTH,
+        pages: MISSIONS,
+        roles: ['PIC'],
+        locked: true,
+      },
+      {
         key: 'operations.mission_created',
         label: 'Mission created',
         description: 'A new mission is created.',
@@ -140,8 +149,8 @@ export const NOTIFICATION_SECTIONS: readonly NotificationSectionDef[] = [
       },
       {
         key: 'flight_request.assigned_to_you',
-        label: 'Flight request assigned to you',
-        description: 'A client flight request is assigned to you.',
+        label: 'Flight requests assigned to you',
+        description: 'A client flight request is assigned to you, or a client\'s requests are taken off you.',
         channels: BOTH,
         pages: FLIGHT_REQUESTS,
         roles: ['PIC'],

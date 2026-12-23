@@ -207,7 +207,7 @@ Sent for **external** flight requests only. They are always sent when the event 
 |---|---|---|
 | flight_request.received | A new external request arrives and passes the zone check, and its client has no PIC mapped | OPMs attached to the client (all OPMs if none) |
 | flight_request.pic_assigned | A request arrives for a client mapped to a PIC, or an OPM maps a client to a PIC | OPMs attached to the client (all OPMs if none) |
-| flight_request.assigned_to_you | Same triggers as above | The mapped PIC |
+| flight_request.assigned_to_you | Same triggers as above; also when a client is moved to another PIC or unmapped | The mapped PIC; on a move or unmapping, the previously mapped PIC |
 
 See [Flight Requests](/docs/modules/operations#flight-requests) for the full workflow.
 
