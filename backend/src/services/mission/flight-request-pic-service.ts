@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { after } from 'next/server';
 import { logEvent } from '@/backend/services/auditLog/audit-log';
+import { logFlightRequestEvent, type FlightRequestActor } from '@/backend/services/mission/flight-request-audit';
 import { managerTargets, notify, type NotifyTarget } from '@/backend/services/slot-booking/slot-booking-service';
 
 /**
@@ -103,9 +104,18 @@ export async function handleNewExternalRequest(requestId: number, ownerId: numbe
       return;
     }
 
-    await prisma.flight_requests.update({
-      where: { request_id: requestId },
+    // Only while still open: a request denied or cancelled meanwhile is left alone.
+    const assigned = await prisma.flight_requests.updateMany({
+      where: { request_id: requestId, fk_owner_id: ownerId, dcc_status: { in: OPEN_STATUSES } },
       data: { fk_assigned_pic_id: pic.target.userId, updated_at: new Date() },
+    });
+    if (assigned.count === 0) return;
+    logFlightRequestEvent({
+      eventType: 'UPDATE',
+      requestId,
+      ownerId,
+      description: `Flight request ${label} automatically assigned to PIC ${pic.name} (client's default pilot)`,
+      metadata: { pic_id: pic.target.userId, client_id: req.fk_client_id, source: 'client_default_pic' },
     });
     await Promise.all([
       notify(ownerId, opms, 'Flight request assigned to a pilot',
@@ -183,20 +193,27 @@ export async function setClientDefaultPic(
 
   await prisma.client.update({ where: { client_id: clientId }, data: { fk_default_pic_id: picId, updated_at: new Date() } });
 
+  // Open requests whose PIC changes, listed first so each one gets its own audit entry.
+  const affected = await prisma.flight_requests.findMany({
+    where: {
+      fk_owner_id: ownerId,
+      fk_client_id: clientId,
+      dcc_status: { in: OPEN_STATUSES },
+      ...(pic
+        ? { OR: [{ fk_assigned_pic_id: null }, { fk_assigned_pic_id: { not: pic.target.userId } }] }
+        : { fk_assigned_pic_id: { not: null } }),
+    },
+    select: { request_id: true, external_mission_id: true, fk_assigned_pic_id: true },
+  });
+
   let mapped = 0;
-  if (pic) {
-    // One statement: a request that moves on (linked, denied, cancelled) meanwhile is not touched.
+  if (affected.length) {
+    // The status is checked again: a request that moved on (linked, denied, cancelled) meanwhile is not touched.
     const res = await prisma.flight_requests.updateMany({
-      where: { fk_owner_id: ownerId, fk_client_id: clientId, dcc_status: { in: OPEN_STATUSES } },
-      data: { fk_assigned_pic_id: pic.target.userId, updated_at: new Date() },
+      where: { request_id: { in: affected.map((r) => r.request_id) }, dcc_status: { in: OPEN_STATUSES } },
+      data: { fk_assigned_pic_id: pic ? pic.target.userId : null, updated_at: new Date() },
     });
-    mapped = res.count;
-  } else {
-    // Cleared: open requests go back to being assigned by the OPM.
-    await prisma.flight_requests.updateMany({
-      where: { fk_owner_id: ownerId, fk_client_id: clientId, dcc_status: { in: OPEN_STATUSES }, fk_assigned_pic_id: { not: null } },
-      data: { fk_assigned_pic_id: null, updated_at: new Date() },
-    });
+    mapped = pic ? res.count : 0;
   }
 
   logEvent({
@@ -211,8 +228,27 @@ export async function setClientDefaultPic(
     userEmail: by.email,
     userRole: by.role,
     ownerId,
-    metadata: { pic_id: picId, previous_pic_id: client.fk_default_pic_id, mapped_requests: mapped },
+    metadata: {
+      pic_id: picId,
+      previous_pic_id: client.fk_default_pic_id,
+      mapped_requests: mapped,
+      request_ids: affected.map((r) => r.request_id),
+    },
   });
+
+  const actor: FlightRequestActor = { userId: by.userId, userName: by.name, userEmail: by.email, userRole: by.role };
+  for (const r of affected) {
+    logFlightRequestEvent({
+      eventType: 'UPDATE',
+      requestId: r.request_id,
+      ownerId,
+      description: pic
+        ? `Flight request ${r.external_mission_id} assigned to PIC ${pic.name} (client ${client.client_name} mapped to this pilot)`
+        : `Flight request ${r.external_mission_id}: PIC unassigned (client ${client.client_name} PIC mapping removed)`,
+      actor,
+      metadata: { pic_id: picId, previous_pic_id: r.fk_assigned_pic_id, client_id: clientId, source: 'client_pic_mapping' },
+    });
+  }
 
   const previousPicId = client.fk_default_pic_id;
   if (previousPicId !== picId) {

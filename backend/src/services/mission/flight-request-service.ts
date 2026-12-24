@@ -672,6 +672,37 @@ export async function verifyFlightRequestOwnership(
   return !!row;
 }
 
+/**
+ * A request of this company the user may act on: `client_scope` (from flightRequestClientScope)
+ * limits a user attached to a client to that client's requests, as the list does. Null when not found
+ * or out of scope, so callers answer 404 either way.
+ */
+export async function findScopedFlightRequest(
+  request_id: number,
+  owner_id: number,
+  client_scope: number | null,
+): Promise<{ request_id: number; external_mission_id: string; dcc_status: string; fk_client_id: number | null; fk_pilot_mission_id: number | null } | null> {
+  return prisma.flight_requests.findFirst({
+    where: { request_id, fk_owner_id: owner_id, ...(client_scope ? { fk_client_id: client_scope } : {}) },
+    select: { request_id: true, external_mission_id: true, dcc_status: true, fk_client_id: true, fk_pilot_mission_id: true },
+  });
+}
+
+/** Request statuses an OPM can still deny: nothing has been scheduled for them yet. */
+export const DENIABLE_STATUSES = ['NEW', 'ACKNOWLEDGED'];
+
+/**
+ * Denies a request that is still NEW or ACKNOWLEDGED, in one statement so a request linked,
+ * cancelled or denied meanwhile is not touched. False when it was not deniable.
+ */
+export async function denyFlightRequest(request_id: number, owner_id: number, deny_note: string | null): Promise<boolean> {
+  const res = await prisma.flight_requests.updateMany({
+    where: { request_id, fk_owner_id: owner_id, dcc_status: { in: DENIABLE_STATUSES } },
+    data: { dcc_status: 'REJECTED', deny_note, updated_at: new Date() },
+  });
+  return res.count > 0;
+}
+
 export async function deleteFlightRequest(request_id: number, owner_id: number): Promise<void> {
   await prisma.flight_requests.deleteMany({
     where: { request_id, fk_owner_id: owner_id },

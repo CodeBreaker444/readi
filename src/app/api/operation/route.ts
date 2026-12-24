@@ -16,7 +16,9 @@ import { planSkipsOpmApproval } from '@/backend/services/mission/mission-plan-zo
 import { assertToolNotInMaintenance, assertToolNotNonOperational } from '@/backend/services/system/maintenance-ticket-guards';
 import { CreateOperationSchema, DFLIGHT_CIRCLE_MAX_RADIUS_M, ListOperationsQuerySchema } from '@/config/types/operation';
 import { apiError, internalError } from '@/lib/api-error';
-import { requirePermission } from '@/lib/auth/api-auth';
+import { requireFeatureAccess, requirePermission } from '@/lib/auth/api-auth';
+import { flightRequestClientScope } from '@/backend/services/mission/flight-request-pic-service';
+import { findScopedFlightRequest } from '@/backend/services/mission/flight-request-service';
 import { canChangePilot } from '@/lib/auth/pilot-assignment';
 import { logPilotRuleRejected } from '@/backend/services/operation/pilot-rule-audit';
 import { getUserSession } from '@/lib/auth/server-session';
@@ -133,6 +135,12 @@ export async function POST(req: NextRequest) {
     const rawFlightRequestId = Number(body?.flight_request_id);
     const flightRequestId = Number.isInteger(rawFlightRequestId) && rawFlightRequestId > 0 ? rawFlightRequestId : null;
     if (flightRequestId) {
+      // Same rights as "Link to Mission": edit access to flight requests, and only the user's own client's requests.
+      const { error: featureError } = await requireFeatureAccess('operation_flight_requests', 'edit');
+      if (featureError) return featureError;
+      if (!(await findScopedFlightRequest(flightRequestId, ownerId, flightRequestClientScope(session.user)))) {
+        return apiError(E.NF021, 404);
+      }
       try {
         const request = await assertRequestLinkable(flightRequestId, ownerId);
         // Refuse before anything is created, so a failed link never leaves an orphan mission.
