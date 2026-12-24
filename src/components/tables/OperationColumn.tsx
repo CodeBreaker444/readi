@@ -48,6 +48,8 @@ export interface OperationTableMeta {
   onSubmitDFlightAuth: (op: Operation) => void;
   submittingDFlightAuthId?: number | null;
   dFlightEnabled?: boolean;
+  /** False for missions the user may only view (a PIC on another pilot's mission they observe). */
+  canModify?: (op: Operation) => boolean;
 }
 
 const STATUS_CONFIG: Record<string, { label: string; light: string; dark: string; icon: React.ReactNode }> = {
@@ -211,6 +213,7 @@ export const getOperationColumns = (t: TFunction, isDark = false, timezone = 'Eu
     cell: ({ row }) => (
       <Checkbox
         checked={row.getIsSelected()}
+        disabled={!row.getCanSelect()}
         onCheckedChange={(value) => row.toggleSelected(!!value)}
         onClick={(e) => e.stopPropagation()}
         aria-label="Select row"
@@ -337,6 +340,8 @@ export const getOperationColumns = (t: TFunction, isDark = false, timezone = 'Eu
         && op.dflight_flight_authorisation_status !== 'ACCEPTED'
         && !(isCompleted && !!op.dflight_flight_authorisation_status);
       const submittingAuth = meta.submittingDFlightAuthId === op.pilot_mission_id;
+      // Missions a PIC only observes are view-only: no edit, delete or D-Flight submission.
+      const canModify = meta.canModify ? meta.canModify(op) : true;
       return (
         <div className="flex items-center gap-1">
           <Tooltip>
@@ -352,7 +357,7 @@ export const getOperationColumns = (t: TFunction, isDark = false, timezone = 'Eu
             hasZones={!!op.has_operation_zones}
             onClick={() => meta.onViewZones(op)}
           />
-          {needsDFlightAuth && (
+          {needsDFlightAuth && canModify && (
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
@@ -370,7 +375,7 @@ export const getOperationColumns = (t: TFunction, isDark = false, timezone = 'Eu
               <TooltipContent>{t('operations.actions.submitDFlightAuth')}</TooltipContent>
             </Tooltip>
           )}
-          <FeatureGate feature="operation_mission_table" require="edit">
+          {canModify && <FeatureGate feature="operation_mission_table" require="edit">
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button variant="ghost" size="icon" className="h-7 w-7" disabled={isAborted} onClick={() => meta.onEdit(op)}>
@@ -379,7 +384,7 @@ export const getOperationColumns = (t: TFunction, isDark = false, timezone = 'Eu
               </TooltipTrigger>
               <TooltipContent>{isAborted ? 'Aborted missions cannot be edited' : t('operations.actions.edit')}</TooltipContent>
             </Tooltip>
-          </FeatureGate>
+          </FeatureGate>}
           {isCompleted && (
             <Tooltip>
               <TooltipTrigger asChild>
@@ -395,7 +400,7 @@ export const getOperationColumns = (t: TFunction, isDark = false, timezone = 'Eu
               <TooltipContent>Download Mission Report</TooltipContent>
             </Tooltip>
           )}
-          <FeatureGate feature="operation_mission_table" require="delete">
+          {canModify && <FeatureGate feature="operation_mission_table" require="delete">
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => meta.onDelete(op)}>
@@ -404,7 +409,7 @@ export const getOperationColumns = (t: TFunction, isDark = false, timezone = 'Eu
               </TooltipTrigger>
               <TooltipContent>{t('operations.actions.delete')}</TooltipContent>
             </Tooltip>
-          </FeatureGate>
+          </FeatureGate>}
         </div>
       );
     },

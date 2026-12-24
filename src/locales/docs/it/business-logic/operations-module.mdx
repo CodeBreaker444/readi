@@ -125,8 +125,22 @@ Se il tipo di operazione è PDRA e la missione viene creata più di 1 ora dopo i
 ### Assegnazione del pilota
 
 **Chi può assegnare:**
-- OPM, admin e responsabili possono assegnare o cambiare qualsiasi pilota.
-- Un PIC che non è responsabile può solo aggiungere se stesso a una missione PLANNED che non ha ancora un pilota. Cambiare un pilota esistente o aggiungere un altro utente viene rifiutato con l'errore `PX007` (HTTP 403). Vale per Imposta pilota multiplo, modifica e creazione della missione.
+- OPM, admin e responsabili che non sono PIC possono assegnare o cambiare qualsiasi pilota.
+- Un PIC (anche se è anche responsabile) può essere pilota in comando solo **se stesso**. Impostare un altro pilota viene rifiutato con l'errore `PX007` (HTTP 403): "A PIC can only be the pilot in command themselves; add other pilots as visual observers." Vale per Imposta pilota multiplo, modifica, creazione, importazione, creazione da calendario e create-and-attach da un log di volo. Se in fase di creazione non viene indicato alcun pilota, il PIC diventa il pilota.
+- Un PIC può aggiungere se stesso a una missione PLANNED che non ha ancora un pilota (l'elenco **Imposta pilota** multiplo mostra solo il PIC). Non può mai cambiare il pilota di una missione con un'altra persona.
+- Altri PIC e piloti **possono** essere aggiunti come osservatori visivi.
+
+**Missioni che un PIC osserva soltanto:**
+- Una missione in cui il PIC è osservatore visivo è di sola lettura per lui. L'API rifiuta la modifica e l'eliminazione della missione di un altro pilota con l'errore `PX009` (HTTP 403): "You can only edit or delete your own missions; missions you observe are read-only."
+- L'eliminazione di una missione funziona solo sulle missioni della propria azienda.
+
+**Visibilità della Tabella missione per un PIC:** un PIC vede solo le missioni in cui è pilota in comando, le missioni senza pilota (così può prenderle in carico) e quelle in cui è osservatore visivo. Le missioni di altri piloti sono nascoste. Gli altri ruoli vedono tutte le missioni come prima.
+
+**Registro di audit (tipo di entità "operation"):**
+- Creazione: il registro include stato, sistema, pilota e osservatori visivi ("observers: A, B"). Anche le missioni create dal calendario e tramite create-and-attach da un log di volo vengono registrate come CREATE. Le missioni importate includono il nome del pilota.
+- Modifica: il registro indica la missione con il suo codice e registra i cambi di pilota ("pilot: Vecchio → Nuovo") e di osservatori visivi ("observers added: …; observers removed: …"), con gli ID nei metadati.
+- Imposta pilota multiplo: il registro elenca i codici delle missioni aggiornate e quante sono state saltate.
+- I tentativi rifiutati sono registrati con tipo di evento `REJECTED` e il codice errore (`PX007` o `PX009`) nella descrizione e nei metadati. Vedi [Registri di audit](/docs/records/audit-logs).
 
 **Validazione:**
 - Il pilota deve avere il ruolo PIC o PILOT

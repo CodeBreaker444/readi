@@ -18,12 +18,14 @@ A chronological log of what people did in Readi.
 - Compliance status changes
 - Document uploads
 - System and component changes
+- Missions (entity type `operation`): create, edit, delete and batch set pilot, including pilot and visual observer changes
+- Refused actions, logged as `REJECTED` (see below)
 
 ### Fields per entry
 
 | Field | Meaning |
 |---|---|
-| `event_type` | CREATE, UPDATE, DELETE |
+| `event_type` | CREATE, UPDATE, DELETE, REJECTED |
 | `entity_type` | What was changed |
 | `entity_id` | ID of the changed record |
 | `description` | Human-readable summary |
@@ -31,6 +33,13 @@ A chronological log of what people did in Readi.
 | `created_at` | When it happened |
 
 Use the filters (company, user, event, section) and the search box to narrow the list.
+
+### Mission (operation) entries
+
+- **Create:** status, system, pilot and visual observers ("observers: A, B"). Missions created from the calendar, via create-and-attach from a flight log, and imported missions are logged too (imports include the pilot name).
+- **Edit:** the mission is named by its code. Pilot changes appear as "pilot: Old → New" and visual observer changes as "observers added: …; observers removed: …". The ids are kept in the metadata.
+- **Batch set pilot:** lists the mission codes updated and how many were skipped.
+- **Refused attempts (`REJECTED`):** when a PIC tries something the [PIC rules](/docs/business-logic/operations-module#pilot-assignment) forbid, the attempt is recorded with the error code in the description and metadata. Examples: "Refused setting pilot of operation 'M-12' to Jane Doe [PX007]", "Refused edit of operation 'M-12': it is flown by another pilot [PX009]", "Refused deletion of operation … [PX009]".
 
 ---
 

@@ -2716,6 +2716,7 @@
         "createSuccess": "Operation created successfully",
         "createRecurrentSuccess": "{{count}} recurrent missions created successfully",
         "createError": "Failed to create operation",
+        "picSelfOnly": "As a PIC you can only create missions with yourself as Pilot in Command. Add other pilots as visual observers.",
         "dflightAuthError": "D-Flight authorization failed for {{missionCode}}",
         "postFlightSuccess": "Post-flight data saved successfully",
         "postFlightError": "Failed to save post-flight data"

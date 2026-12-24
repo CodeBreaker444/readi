@@ -2710,6 +2710,7 @@
         "updateError": "Impossibile aggiornare l'operazione",
         "createSuccess": "Operazione creata con successo",
         "createError": "Impossibile creare l'operazione",
+        "picSelfOnly": "Come PIC puoi creare missioni solo con te stesso come Pilot in Command. Aggiungi gli altri piloti come osservatori visivi.",
         "dflightAuthError": "Autorizzazione D-Flight non riuscita per {{missionCode}}",
         "postFlightSuccess": "Dati post-volo salvati con successo",
         "postFlightError": "Impossibile salvare i dati post-volo"

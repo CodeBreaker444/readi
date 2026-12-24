@@ -14,7 +14,9 @@ import { revertMissionMaintenance } from '@/backend/services/operation/maintenan
 import { DFLIGHT_CIRCLE_MAX_RADIUS_M, UpdateOperationSchema } from '@/config/types/operation';
 import { apiError, dbError, internalError, notFound, zodError } from '@/lib/api-error';
 import { requireFeatureAccess, requirePermission } from '@/lib/auth/api-auth';
-import { canChangePilot, isSelfAssignOnly } from '@/lib/auth/pilot-assignment';
+import { canChangePilot, canModifyMission } from '@/lib/auth/pilot-assignment';
+import { logPilotRuleRejected } from '@/backend/services/operation/pilot-rule-audit';
+import { getUserName } from '@/backend/services/shared/entity-names';
 import { getUserSession } from '@/lib/auth/server-session';
 import { E } from '@/lib/error-codes';
 import type { DccCallbackResult } from '@/types/dcc-callback';
@@ -120,38 +122,93 @@ export async function PUT(req: NextRequest, { params }: Params) {
       if (!owner?.d_flight_enabled) validated.dflight_skip_authorization = true;
     }
 
-    // A PIC (non-manager) may not change a mission's pilot; sending the unchanged pilot is fine.
-    if (validated.fk_pilot_user_id !== undefined && isSelfAssignOnly(session!.user)) {
-      const current = await prisma.pilot_mission.findFirst({
-        where: { pilot_mission_id: id, fk_owner_id: session!.user.ownerId },
-        select: { fk_pilot_user_id: true },
-      });
-      if (!canChangePilot(session!.user, validated.fk_pilot_user_id, current?.fk_pilot_user_id)) {
-        return apiError(E.PX007, 403);
-      }
-    }
-
+    const user = session!.user;
     const currentSession = session || await getUserSession();
     const before = await prisma.pilot_mission.findFirst({
-      where: { pilot_mission_id: id, fk_owner_id: session!.user.ownerId },
-      select: { mission_name: true, mission_code: true, scheduled_start: true, location: true, status_name: true },
+      where: { pilot_mission_id: id, fk_owner_id: user.ownerId },
+      select: {
+        mission_name: true, mission_code: true, scheduled_start: true, location: true, status_name: true,
+        fk_pilot_user_id: true, mission_metadata: true,
+      },
     });
+    if (!before) return notFound(E.NF004);
+    const missionLabel = `'${before.mission_code}'${before.mission_name ? ` — ${before.mission_name}` : ''}`;
+
+    // A PIC (managers included) may only change their own missions or pilot-less ones;
+    // missions where they are only a visual observer are read-only.
+    if (!canModifyMission(user, before.fk_pilot_user_id)) {
+      logPilotRuleRejected(user, {
+        code: 'PX009',
+        entityId: id,
+        description: `Refused edit of operation ${missionLabel}: it is flown by another pilot`,
+      });
+      return apiError(E.PX009, 403);
+    }
+
+    // A PIC may not set another pilot; sending the unchanged pilot, or themselves on a pilot-less mission, is fine.
+    if (validated.fk_pilot_user_id !== undefined
+      && !canChangePilot(user, validated.fk_pilot_user_id, before.fk_pilot_user_id)) {
+      const target = await getUserName(validated.fk_pilot_user_id);
+      logPilotRuleRejected(user, {
+        code: 'PX007',
+        entityId: id,
+        description: `Refused setting pilot of operation ${missionLabel} to ${target ?? `user #${validated.fk_pilot_user_id}`}`,
+        metadata: { requestedPilotId: validated.fk_pilot_user_id, currentPilotId: before.fk_pilot_user_id },
+      });
+      return apiError(E.PX007, 403);
+    }
+
     const updated = await updateOperation(id, validated, currentSession?.user.userId);
+
+    // Audit what changed in who flies / observes the mission, not only that it was saved.
+    const pilotChanged = validated.fk_pilot_user_id !== undefined
+      && validated.fk_pilot_user_id !== before.fk_pilot_user_id;
+    const details: string[] = [];
+    if (pilotChanged) {
+      const [fromName, toName] = await Promise.all([
+        before.fk_pilot_user_id ? getUserName(before.fk_pilot_user_id) : Promise.resolve(null),
+        getUserName(validated.fk_pilot_user_id!),
+      ]);
+      details.push(`pilot: ${fromName ?? 'none'} → ${toName ?? `#${validated.fk_pilot_user_id}`}`);
+    }
+    const prevObservers: { user_id: number; name: string }[] = (before.mission_metadata as any)?.visual_observers ?? [];
+    const nextObserverIds = parsed.data.visual_observer_ids;
+    if (nextObserverIds !== undefined) {
+      const prevIds = new Set(prevObservers.map((o) => o.user_id));
+      const nextIds = new Set(nextObserverIds);
+      const added = nextObserverIds.filter((uid) => !prevIds.has(uid));
+      const removed = prevObservers.filter((o) => !nextIds.has(o.user_id));
+      if (added.length || removed.length) {
+        const addedNames = await Promise.all(added.map(async (uid) => (await getUserName(uid)) ?? `#${uid}`));
+        if (addedNames.length) details.push(`observers added: ${addedNames.join(', ')}`);
+        if (removed.length) details.push(`observers removed: ${removed.map((o) => o.name).join(', ')}`);
+      }
+    }
 
     logEvent({
       eventType: 'UPDATE',
       entityType: 'operation',
       entityId: id,
-      description: `Updated operation #${id}${validated.mission_name ? ` '${validated.mission_name}'` : ''}`,
-      userId: session!.user.userId,
-      userName: session!.user.fullname,
-      userEmail: session!.user.email,
-      userRole: session!.user.role,
-      ownerId: session!.user.ownerId,
+      description: `Updated operation ${missionLabel}${details.length ? ` (${details.join('; ')})` : ''}`,
+      userId: user.userId,
+      userName: user.fullname,
+      userEmail: user.email,
+      userRole: user.role,
+      ownerId: user.ownerId,
+      ...(details.length && {
+        metadata: {
+          ...(pilotChanged && { previousPilotId: before.fk_pilot_user_id, newPilotId: validated.fk_pilot_user_id }),
+          ...(nextObserverIds !== undefined && {
+            previousObserverIds: prevObservers.map((o) => o.user_id),
+            newObserverIds: nextObserverIds,
+          }),
+        },
+      }),
     });
 
-    // Non-fatal: notification failure must not roll back a successful save
-    if (validated.fk_pilot_user_id) {
+    // Non-fatal: notification failure must not roll back a successful save.
+    // Only the newly assigned pilot is told; re-saving with the same pilot sends nothing.
+    if (pilotChanged && validated.fk_pilot_user_id) {
       notifyPilotAssignment({
         pilotUserId: validated.fk_pilot_user_id,
         missionId:   id,
@@ -244,28 +301,44 @@ export async function DELETE(req: NextRequest, { params }: Params) {
     if (isNaN(id)) return zodError(E.VL002, { flatten: () => ({ fieldErrors: {} }) });
 
     const session = await getUserSession();
-    const opInfo = await getOperation(id);
+    if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+    // Only missions of the user's own company can be deleted.
+    const opInfo = await prisma.pilot_mission.findFirst({
+      where: { pilot_mission_id: id, fk_owner_id: session.user.ownerId },
+      select: { mission_code: true, mission_name: true, fk_pilot_user_id: true },
+    });
+    if (!opInfo) return notFound(E.NF004);
+    const missionLabel = `'${opInfo.mission_code}'${opInfo.mission_name ? ` — ${opInfo.mission_name}` : ''}`;
+
+    // A PIC (managers included) may not delete a mission flown by another pilot, e.g. one they only observe.
+    if (!canModifyMission(session.user, opInfo.fk_pilot_user_id)) {
+      logPilotRuleRejected(session.user, {
+        code: 'PX009',
+        entityId: id,
+        description: `Refused deletion of operation ${missionLabel}: it is flown by another pilot`,
+      });
+      return apiError(E.PX009, 403);
+    }
 
     const revertMaintenance = req.nextUrl.searchParams.get('revert_maintenance') === '1';
-    if (revertMaintenance && session) {
+    if (revertMaintenance) {
       await revertMissionMaintenance(id, session.user.ownerId);
     }
 
     await deleteOperation(id);
 
-    if (session) {
-      logEvent({
-        eventType: 'DELETE',
-        entityType: 'operation',
-        entityId: id,
-        description: `Deleted operation '${opInfo?.mission_code ?? `#${id}`}'${opInfo?.mission_name ? ` — ${opInfo.mission_name}` : ''} (ID ${id})`,
-        userId: session.user.userId,
-        userName: session.user.fullname,
-        userEmail: session.user.email,
-        userRole: session.user.role,
-        ownerId: session.user.ownerId,
-      });
-    }
+    logEvent({
+      eventType: 'DELETE',
+      entityType: 'operation',
+      entityId: id,
+      description: `Deleted operation ${missionLabel} (ID ${id})`,
+      userId: session.user.userId,
+      userName: session.user.fullname,
+      userEmail: session.user.email,
+      userRole: session.user.role,
+      ownerId: session.user.ownerId,
+    });
 
     return new NextResponse(null, { status: 204 });
   } catch (err) {
