@@ -18,13 +18,13 @@ Client Request
   → Evaluation Created (NEW status)
   → LUC Procedure Assigned
   → Evaluation Tasks Created (checklist items)
-  → Evaluation Status Updated (PROCESSING → DONE)
-  → Planning Created (linked to evaluation)
+  → Evaluation Status Updated (NEW → PROGRESS → REVIEW → DONE)
+  → Planning Created (linked to evaluation; moving it to planning also sets the evaluation DONE)
   → Planning Status Flow (NEW → PROCESSING → REQ_FEEDBACK → POSITIVE_RESULT/NEGATIVE_RESULT)
   → Mission Logbook Added
   → Test Logbook Added
   → Planning Approved (POSITIVE_RESULT)
-  → Mission Creation Unlocked
+  → Missions can be linked to the planning (PDRA missions require an active planning)
 ```
 
 ---
@@ -37,7 +37,8 @@ Client Request
 |---|---|---|
 | Client | `client_id` | Client association |
 | LUC Procedure | `fk_luc_procedure_id` | LUC procedure reference for compliance |
-| Status | `evaluation_status` | Status: NEW, PROCESSING, DONE |
+| Status | `evaluation_status` | Status: NEW, PROGRESS, REVIEW, SUSPENDED, DONE |
+| Result | `evaluation_result` | Result: PROCESSING, RESULT_POSITIVE, RESULT_NEGATIVE |
 | Request Date | `evaluation_request_date` | Target completion date |
 | Year Reference | `evaluation_year` | Reporting year reference |
 | Description | `evaluation_description` | Evaluation description |
@@ -46,13 +47,17 @@ Client Request
 
 ### Evaluation Status Logic
 
-| Status | Allowed Transitions | Business Logic |
+| Status | Recommended Next | Business Logic |
 |---|---|---|
-| NEW | PROCESSING, DONE | Initial state, can be deleted |
-| PROCESSING | DONE | Under review, tasks in progress |
-| DONE | None | Completed, unlocks planning |
+| NEW | PROGRESS, DONE | Initial state, can be deleted |
+| PROGRESS | REVIEW, SUSPENDED, DONE | Tasks in progress |
+| REVIEW | PROGRESS, SUSPENDED, DONE | Waiting for feedback |
+| SUSPENDED | PROGRESS | Paused |
+| DONE | None | Completed. Also set automatically when the evaluation is moved to planning |
 
-**Deletion Rule:** Only evaluations with status NEW can be deleted. Once in PROCESSING or DONE, deletion is blocked.
+The next-status column is the recommended flow. The server accepts any valid status value and does not enforce these transitions.
+
+**Deletion Rule:** Only evaluations with status NEW can be deleted. Once in any other status, deletion is blocked.
 
 ---
 
@@ -74,16 +79,30 @@ Client Request
 
 ### Planning Status Logic
 
-| Status | Allowed Transitions | Business Logic |
+| Status | Recommended Next | Business Logic |
 |---|---|---|
 | NEW | PROCESSING, TESTING | Initial state, can be deleted |
 | PROCESSING | REQ_FEEDBACK, POSITIVE_RESULT, NEGATIVE_RESULT, TESTING | Under internal review |
 | REQ_FEEDBACK | PROCESSING, POSITIVE_RESULT, NEGATIVE_RESULT, TESTING | Awaiting sign-off |
-| POSITIVE_RESULT | None | Approved - ready for mission creation |
+| POSITIVE_RESULT | None | Approved |
 | NEGATIVE_RESULT | PROCESSING | Rejected - must be revised |
 | TESTING | POSITIVE_RESULT, NEGATIVE_RESULT | In testing phase |
 
-**Deletion Rule:** Only planning with status NEW can be deleted. Once in PROCESSING or beyond, deletion is blocked.
+The next-status column is the recommended flow. The server (`/api/evaluation/planning`) does not enforce these transitions: it validates only that the status is one of the allowed values.
+
+**Deletion Rule:** Only planning with status NEW can be deleted. Once in PROCESSING or beyond, deletion is blocked. Deleting a planning unlinks the missions that reference it (their planning link is cleared); the missions themselves are kept.
+
+---
+
+## Moving an Evaluation to Planning
+
+**Logic:**
+1. Fetch the evaluation by ID and owner
+2. Create a planning (status NEW) linked to the evaluation and client, with the name, description, type and planned date provided
+3. Set the evaluation status to DONE in the same step
+4. Record the event in the audit log
+
+**No completeness check:** nothing verifies that evaluation tasks are completed or that the evaluation was in REVIEW before it is moved. The evaluation becomes DONE as soon as it is moved.
 
 ---
 
@@ -187,8 +206,7 @@ Client Request
 1. Fetch planning by ID and owner
 2. Check status
 3. If status != NEW → throw error
-4. If status == NEW → delete planning
-5. Cascade delete related logbook entries
+4. If status == NEW → clear the planning link on missions that reference it, then delete the planning
 
 **Error:** "Only planning with status NEW can be deleted"
 
@@ -331,7 +349,7 @@ Client Request
 
 ### Cross-Module Dependencies
 
-- **Operations Module:** Planning with POSITIVE_RESULT status unlocks mission creation
+- **Operations Module:** A PDRA mission is linked to a planning of the same client. In the new-mission form the planning must be selected and must be active (`planning_active` = 'Y'). The planning status (POSITIVE_RESULT or otherwise) is not checked, and neither the form nor the server-side API requires POSITIVE_RESULT
 - **Maintenance Module:** Tool assignment in logbook requires operational system (System Status = OPERATIONAL)
 - **User Module:** PIC assignment requires active user with appropriate role
 - **Client Module:** Client association required for billing and reporting
@@ -343,7 +361,7 @@ Client Request
 
 ## Key Business Rules
 
-1. **Status Flow:** Evaluation (NEW → PROCESSING → DONE) → Planning (NEW → PROCESSING → REQ_FEEDBACK → POSITIVE_RESULT)
+1. **Status Flow (recommended):** Evaluation (NEW → PROGRESS → REVIEW → DONE) → Planning (NEW → PROCESSING → REQ_FEEDBACK → POSITIVE_RESULT). Transitions are not enforced by the server
 2. **Deletion Restriction:** Only NEW status can be deleted (both evaluation and planning)
 3. **Procedure Integration:** LUC Procedure (fk_luc_procedure_id) provides task templates
 4. **Task Management:** Tasks stored in planning JSON, support checklists
@@ -353,5 +371,5 @@ Client Request
 8. **Assignment Tracking:** Both creator (created_by_user_id) and PIC (assigned_to_user_id) tracked for audit
 9. **Testing Phase:** Planning can move to TESTING before final approval
 10. **Client Linkage:** Both evaluation and planning linked to client for billing
-11. **Mission Unlock:** Only planning with POSITIVE_RESULT status allows mission creation
+11. **PDRA Planning Link:** A PDRA mission needs an active planning (`planning_active` = 'Y'); POSITIVE_RESULT is not enforced
 12. **System Requirement:** Tool assignment in logbook requires operational system (System Status = OPERATIONAL)

@@ -30,7 +30,7 @@ export async function notifyTicketCreated(
       payload.assigned_to,
       `Maintenance Ticket Assigned — ${systemCode}`,
       `${reporter} opened a maintenance ticket on ${systemCode} and assigned it to you.${payload.note ? ` Note: ${payload.note}` : ''}`,
-      TICKETS_URL
+      TICKETS_URL, 'maintenance.ticket_assigned'
     ).catch(() => {});
 
     // Send module-based email notification to assigned user
@@ -52,7 +52,7 @@ export async function notifyTicketCreated(
     payload.fk_owner_id,
     `New Maintenance Ticket — ${systemCode}`,
     `A new maintenance ticket was opened on ${systemCode} by ${reporter}.${payload.note ? ` Note: ${payload.note}` : ''}`,
-    TICKETS_URL
+    TICKETS_URL, 'maintenance.ticket_created'
   ).catch(() => {});
 
   // Send module-based email notification
@@ -79,14 +79,14 @@ export async function notifyTicketClosed(args: {
   // Notify all reporters of the closed tickets
   const reporterIds = [...new Set(args.reporterUserIds.filter(Boolean))];
   for (const reporterId of reporterIds) {
-    sendNotificationToUser(reporterId!, notifTitle, notifMsg, TICKETS_URL).catch(() => {});
+    sendNotificationToUser(reporterId!, notifTitle, notifMsg, TICKETS_URL, 'maintenance.ticket_closed').catch(() => {});
   }
 
   if (args.toolId && args.ownerId) {
-    sendNotificationToClientManagers(args.toolId, args.ownerId, notifTitle, notifMsg, TICKETS_URL).catch(() => {});
+    sendNotificationToClientManagers(args.toolId, args.ownerId, notifTitle, notifMsg, TICKETS_URL, 'maintenance.ticket_closed').catch(() => {});
   }
   if (args.ownerId) {
-    sendNotificationToRoles(args.ownerId, ['OPM'], notifTitle, notifMsg, TICKETS_URL).catch(() => {});
+    sendNotificationToRoles(args.ownerId, ['OPM'], notifTitle, notifMsg, TICKETS_URL, 'maintenance.ticket_closed').catch(() => {});
 
     // Send module-based email notification
     sendModuleTicketClosedEmail(args.ownerId, {
@@ -116,7 +116,7 @@ export async function notifyTicketAssigned(
     payload.assigned_to,
     `Maintenance Ticket Assigned — ${systemCode}`,
     `A maintenance ticket on ${systemCode} has been assigned to you.`,
-    TICKETS_URL
+    TICKETS_URL, 'maintenance.ticket_assigned'
   ).catch(() => {});
 
   if (ticket.fk_owner_id) {
@@ -125,7 +125,7 @@ export async function notifyTicketAssigned(
       ticket.fk_owner_id,
       `Maintenance Ticket Assigned — ${systemCode}`,
       `A maintenance ticket on ${systemCode} has been assigned to ${techName}.`,
-      TICKETS_URL
+      TICKETS_URL, 'maintenance.ticket_assigned'
     ).catch(() => {});
 
     // Send module-based email notification to assigned user
@@ -161,7 +161,7 @@ export async function notifyInterventionStarted(ticketId: number, ticket: Interv
     ticket.fk_owner_id,
     `Maintenance In Progress — ${systemCode}`,
     `Maintenance intervention on ${systemCode} has started.`,
-    TICKETS_URL
+    TICKETS_URL, 'maintenance.intervention_started'
   ).catch(() => {});
 
   // Send module-based email notification
@@ -187,7 +187,7 @@ export async function notifyInterventionEnded(ticketId: number, ticket: Interven
     ticket.fk_owner_id,
     `Maintenance Intervention Ended — ${systemCode}`,
     `Maintenance intervention on ${systemCode} has ended and awaits closure.`,
-    TICKETS_URL
+    TICKETS_URL, 'maintenance.intervention_ended'
   ).catch(() => {});
 
   // Send module-based email notification

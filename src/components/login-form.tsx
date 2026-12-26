@@ -118,8 +118,10 @@ export function LoginForm() {
                 <div className="group relative">
                   <CiMail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-violet-500 transition-colors" />
                   <input
+                    suppressHydrationWarning
                     type="email"
                     name="email"
+                    autoComplete="email"
                     placeholder="name@gmail.com"
                     required
                     className="w-full h-10 pl-9 pr-4 text-sm text-slate-800 placeholder:text-slate-300 rounded-lg border border-slate-200 bg-white focus:border-violet-400 focus:ring-2 focus:ring-violet-100 outline-none transition-all duration-150"
@@ -135,6 +137,7 @@ export function LoginForm() {
                 <div className="group relative">
                   <CiLock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-violet-500 transition-colors" />
                   <input
+                    suppressHydrationWarning
                     type={showPassword ? 'text' : 'password'}
                     name="password"
                     placeholder="••••••••"

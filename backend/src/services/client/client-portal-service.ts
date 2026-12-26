@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { randomUUID } from 'crypto';
 import { applyIntakeZoneCheck } from '@/backend/services/mission/flight-request-mission-service';
+import { queueNewExternalRequest } from '@/backend/services/mission/flight-request-pic-service';
 
 export interface ClientInfo {
   client_name: string;
@@ -287,6 +288,8 @@ export async function createClientPortalFlightRequest(
   });
 
   const intake = await applyIntakeZoneCheck(record.request_id, input.owner_id, input.client_id, input.waypoint, external_mission_id);
+  // Same as a DCC request: notify the client's OPMs, or map it to the client's PIC.
+  if (intake.dcc_status !== 'REJECTED') queueNewExternalRequest(record.request_id, input.owner_id);
   return {
     request_id: record.request_id,
     dcc_status: intake.dcc_status,

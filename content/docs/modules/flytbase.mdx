@@ -1,43 +1,37 @@
 ---
 title: "Control Center"
-description: "Connect your Control Center account, browse recent flights, and save them into Readi."
+description: "Set up Control Center organizations, browse recent flights, and save them into Readi."
 ---
 
 The Control Center connection lets you bring flights flown with your drones into Readi, so they become part of your flight records.
 
 ---
 
-## Connecting your account
+## Getting access
 
-Open **Control Center** in the sidebar and enter:
+Users do not enter their own Control Center token. An administrator sets up access once in **C2 Config** (described below):
 
-| Field | What to enter |
-|---|---|
-| Name | Optional label, such as "Production" |
-| API Token | A long-lived key from your Control Center account (not a short-lived login token) |
-| Organization ID | Found in your Control Center dashboard under Organization Settings |
+1. **Add the organization:** in the **Organizations** tab, add your Control Center account with its name, Organization ID and API token.
+2. **Assign it to users:** in the **Permissions** tab, give each user the organizations they may use.
 
-1. Click **Verify token**. Readi shows the account the token belongs to (name, username, phone, organization).
-2. Check it is your account, then click **Yes, save this token**.
-
-The token is stored securely and is never shown to other users. To change it use **Replace token**, or **Remove** to disconnect. After removal, flights from Control Center are no longer available until a new token is added.
+Once an organization is assigned, the user can open **Control Center → Flights** and browse its flights.
 
 <Warning>
-If you see "No Control Center API token configured", ask your administrator to connect the account.
+If you see "No FlytBase integration configured. Please contact your administrator to grant access to an organization.", you have no organization assigned. Ask an administrator to assign one in C2 Config.
 </Warning>
 
 ---
 
 ## Recent Flights
 
-**Control Center → Recent Flights** lists the latest flights from your account. Choose a time window (last 1, 6, 12 or 24 hours, or the latest 20 flights) and select a flight to preview it.
+**Control Center → Flights** lists the latest flights. First pick one of your organizations from the list on the left, then choose a time window (last 1, 6, 12 or 24 hours, or the latest 20 flights) and select a flight to preview it.
 
 The preview has three tabs:
 
 | Tab | Shows |
 |---|---|
 | **Map** | The route flown |
-| **Flight Log** | Every recorded point: time, position, altitude, speed, heading and battery |
+| **GUTMA Log** | Every recorded point: time, position, altitude, speed, heading and battery |
 | **Flight Info** | Pilot, mission, start and end time, duration, distance, the drone, battery and controller details, and flight events |
 
 ---
@@ -46,11 +40,21 @@ The preview has three tabs:
 
 Click **Archive to ReADI** to save the flight. Flights already saved show a **Saved to ReADI** label.
 
+Archiving also updates your equipment. Readi finds the components whose serial numbers appear in the flight file (the drone, the controller and the batteries or payloads). For each one it adds the flight duration to the component's total hours and, when a maintenance limit is set, advances its maintenance counters (hours since maintenance, and one more flight). If the flight is linked to a mission, the mission's flight time and actual start and end are updated too. A battery's counters are applied only once per day of flight log.
+
 <Warning>
-Add the drone and controller serial numbers to your equipment list first. If they are not registered, Readi asks you to register them before archiving.
+Add the drone and controller serial numbers to your equipment list first. If they are not registered, Readi asks you to register them before archiving and nothing is saved.
+
+If the file contains no usable serial numbers at all, archiving fails with \
 </Warning>
 
 An archived flight can then be sent to a connected DCC as the mission's flight report (see [DCC Integration](/docs/business-logic/dcc-integration)).
+
+---
+
+## FlytRelay tab
+
+The Flights page has a **C2** tab and, for some users, a **FlytRelay** tab. The FlytRelay tab appears only when FlytRelay is enabled for your company **and** your user has FlytRelay access (set in your user's profile by an administrator). If you do not see it, ask an administrator to check both settings. It lists FlytRelay flights for the organization selected on the left and previews their telemetry.
 
 ---
 

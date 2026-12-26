@@ -74,7 +74,7 @@ export function SlotBookingShell({
           isDark ? 'bg-[#0a0e1a]/90 border-white/[0.06]' : 'bg-white/80 border-black/[0.06] shadow-[0_1px_2px_rgba(0,0,0,0.04)]',
         )}
       >
-        <div className="px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3.5">
             <div className="w-1 h-6 rounded-full bg-violet-600" />
             <div>
@@ -85,7 +85,7 @@ export function SlotBookingShell({
           {actions && <div className="flex items-center gap-2 flex-wrap">{actions}</div>}
         </div>
 
-        <div className="px-6 flex gap-1">
+        <div className="px-3 sm:px-6 flex gap-1 overflow-x-auto flex-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {!access &&
             [72, 64, 80].map((w, i) => (
               <div key={i} className="px-3 py-2.5 border-b-2 border-transparent -mb-px">
@@ -97,7 +97,7 @@ export function SlotBookingShell({
               key={tab.href}
               href={tab.href}
               className={cn(
-                'px-3 py-2 text-xs font-medium border-b-2 -mb-px transition-colors',
+                'px-3 py-2.5 text-xs font-medium border-b-2 -mb-px transition-colors whitespace-nowrap shrink-0',
                 pathname === tab.href
                   ? 'border-violet-600 text-violet-600'
                   : cn('border-transparent', muted(isDark), 'hover:text-violet-500'),
@@ -109,7 +109,7 @@ export function SlotBookingShell({
         </div>
       </div>
 
-      <div className="px-6 py-6">{children(isDark)}</div>
+      <div className="px-4 sm:px-6 py-6">{children(isDark)}</div>
     </div>
   );
 }

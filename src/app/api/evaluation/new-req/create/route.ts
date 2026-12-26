@@ -1,5 +1,5 @@
 import { createNewEvaluationRequest, EVALUATION_FK_MISSING_MESSAGE } from '@/backend/services/planning/evaluation';
-import { requireFeatureAccess, requirePermission } from '@/lib/auth/api-auth';
+import { requireFeatureAccess } from '@/lib/auth/api-auth';
 import { apiError, internalError } from '@/lib/api-error';
 import { E } from '@/lib/error-codes';
 import { NextRequest, NextResponse } from 'next/server';
@@ -31,11 +31,8 @@ export type EvaluationFormData = z.infer<typeof evaluationSchema>;
 
 export async function POST(request: NextRequest) {
   try {
-    const { session, error } = await requirePermission('view_planning_advanced');
+    const { session, error } = await requireFeatureAccess('planning_new_evaluation', 'create');
     if (error) return error;
-
-    const { error: featureError } = await requireFeatureAccess('planning_new_evaluation', 'create');
-    if (featureError) return featureError;
 
     let body: unknown;
     try {

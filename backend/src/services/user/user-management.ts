@@ -46,13 +46,13 @@ export interface UserUpdateData {
   fullname?: string;
   email: string;
   user_phone?: string;
-  fk_user_profile_id: number;
+  fk_user_profile_id?: number;
   fk_territorial_unit?: number | null;
   fk_client_id?: number | null;
-  user_type: string;
-  active: number;
-  is_viewer: 'Y' | 'N';
-  is_manager: 'Y' | 'N';
+  user_type?: string;
+  active?: number;
+  is_viewer?: 'Y' | 'N';
+  is_manager?: 'Y' | 'N';
   user_image?: string;
   user_signature?: string;
   flytrelay_access?: boolean;
@@ -305,10 +305,10 @@ export async function updateUser(userData: UserUpdateData) {
         ...nameData,
         email: userData.email,
         phone: userData.user_phone || null,
-        user_type: userData.user_type || null,
-        user_active: userData.active === 1 ? 'Y' : 'N',
+        ...(userData.user_type !== undefined ? { user_type: userData.user_type || null } : {}),
+        ...(userData.active !== undefined ? { user_active: userData.active === 1 ? 'Y' : 'N' } : {}),
         ...(userData.is_viewer ? { is_viewer: userData.is_viewer } : {}),
-        is_manager: userData.is_manager || null,
+        ...(userData.is_manager !== undefined ? { is_manager: userData.is_manager || null } : {}),
         department: userData.department,
         ...(userData.timezone ? { user_timezone: userData.timezone } : {}),
         fk_territorial_unit: toIntOrNull(userData.fk_territorial_unit),
@@ -330,13 +330,15 @@ export async function updateUser(userData: UserUpdateData) {
       });
     }
 
-    await prisma.user_owner.updateMany({
-      where: {
-        fk_user_id: userData.user_id,
-        ...(userData.owner_id > 0 ? { fk_owner_id: userData.owner_id } : {}),
-      },
-      data: { role_in_organization: getRoleLabel(userData.fk_user_profile_id) },
-    });
+    if (userData.fk_user_profile_id) {
+      await prisma.user_owner.updateMany({
+        where: {
+          fk_user_id: userData.user_id,
+          ...(userData.owner_id > 0 ? { fk_owner_id: userData.owner_id } : {}),
+        },
+        data: { role_in_organization: getRoleLabel(userData.fk_user_profile_id) },
+      });
+    }
 
     return { success: true, message: 'User updated successfully' };
   } catch (error) {

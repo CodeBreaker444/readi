@@ -1,0 +1,90 @@
+---
+title: "Integration Status"
+description: "Live health of the FlytBase, D-Flight and FlytRelay integrations, with scheduled checks and email alerts."
+---
+
+**Integration Status** shows whether the services Readi depends on are working right now. It is in the sidebar under **System Status** and is available to **Super Admins** only.
+
+The page refreshes by itself every minute.
+
+---
+
+## Reading the page
+
+| Area | What it shows |
+|---|---|
+| **Header** | When the page was last updated, the **Monitoring** switch, **Refresh** and **Run checks now** |
+| **Overall banner** | *All systems operational*, how many checks are failing, or *No checks have run yet* |
+| **Summary tiles** | Services healthy, checks passing, average response time and uptime over the last 24 hours |
+| **Checks table** | Every check with its status, response time, last check time, recent results and 24-hour uptime |
+| **Alert recipients** | Who is emailed when an integration goes down or comes back |
+| **How monitoring works** | The schedule, summarised on the page |
+
+---
+
+## Services and checks
+
+Checks are grouped by service:
+
+| Service | Checks |
+|---|---|
+| **FlytBase** | Authentication, list flight logs, fetch one flight log, user info API |
+| **D-Flight (certificate)** | Authentication with the certificate account |
+| **D-Flight (password)** | Authentication with the password account |
+| **FlytRelay** | Health of the flight log and telemetry service |
+
+Each check has one of these statuses:
+
+| Status | Meaning |
+|---|---|
+| **Up** | The check ran and the service answered correctly |
+| **Down** | The check ran and failed. Alert recipients are emailed |
+| **N/A** | The check could not run, for example no credentials, no flight log to fetch, or an earlier check failed. It sends no alert and does not count against uptime. Hover over it to see the reason |
+| **Pending** | The check has not run yet |
+| **Paused** | Monitoring is switched off for this service. Its checks are skipped, send no alerts and do not count toward uptime |
+
+---
+
+## Schedule and alerts
+
+- While every check passes, checks run **every hour**.
+- While any check is down, they run **every 10 minutes** until it recovers.
+- An alert email is sent **once when a check goes down** and **once when it is back up**.
+
+**Run checks now** runs everything immediately. It works even when monitoring is off, but it sends no emails.
+
+### Monitoring switch
+
+The **Monitoring** switch in the header turns scheduled checks and alert emails on or off for the whole environment. Use it, for example, on a test environment you do not want alerts from. When it is off the page says *Monitoring is turned off* and no checks are scheduled.
+
+### Pausing one service
+
+Use the pause control on a service row to stop monitoring just that service, for example during planned maintenance of D-Flight. Resume it from the same place and it is checked on the next run.
+
+---
+
+## Credentials used by the monitor
+
+By default the monitor uses an existing company integration. Each service row has a **Credentials** button to give the monitor its own account instead:
+
+- **FlytBase:** organization ID and API token.
+- **D-Flight (certificate):** base URL, username, client ID, the `.pfx` certificate and its password.
+- **D-Flight (password):** the password-account details.
+
+Leave a field blank to keep its current value. A service using its own credentials is marked **Custom**. A service using the environment settings is marked **Environment**. Use the reset option on the row (*Remove custom credentials and use an existing company integration*) to go back to the default.
+
+---
+
+## Alert recipients
+
+Add the email addresses that should be notified when an integration goes down or is back up. You can search the list, remove an address, and click **Send test** to check that emails arrive. Duplicate addresses are skipped, and there is a limit on how many recipients you can add. If the list is empty, **nobody is notified**.
+
+Changes are saved when you save the list. The page warns you if you have unsaved changes.
+
+---
+
+## Related
+
+- [Control Center](/docs/modules/flytbase)
+- [D-Flight Integration](/docs/business-logic/dflight-integration)
+- [Cron Jobs](/docs/business-logic/cron-jobs)

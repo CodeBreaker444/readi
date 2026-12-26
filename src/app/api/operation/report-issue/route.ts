@@ -112,7 +112,8 @@ export async function POST(req: NextRequest) {
       ['ADMIN', 'OPM'],
       notifTitle,
       notifMsg,
-      '/systems/maintenance-tickets'
+      '/systems/maintenance-tickets',
+      'maintenance.ticket_created'
     ).catch(() => { });
 
     return NextResponse.json({ status: 'OK', ticket_id });

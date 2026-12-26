@@ -3,7 +3,7 @@ import {
   deleteEvaluationFile,
   getEvaluationFiles
 } from '@/backend/services/planning/evaluation-detail';
-import { requireFeatureAccess, requirePermission } from '@/lib/auth/api-auth';
+import { requireFeatureAccess, requireFeatureView } from '@/lib/auth/api-auth';
 import { apiError, internalError, zodError } from '@/lib/api-error';
 import { E } from '@/lib/error-codes';
 import { NextRequest, NextResponse } from 'next/server';
@@ -18,7 +18,7 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    const { session, error } = await requirePermission('view_planning_advanced');
+    const { session, error } = await requireFeatureView('planning_evaluation');
     if (error) return error;
     const { id } = evaluationIdParamSchema.parse(await params);
 
@@ -42,7 +42,7 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    const { session, error } = await requirePermission('view_planning_advanced');
+    const { session, error } = await requireFeatureView('planning_evaluation');
     if (error) return error;
 
     const { error: featureError } = await requireFeatureAccess('planning_evaluation', 'edit');
@@ -88,7 +88,7 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    const { session, error } = await requirePermission('view_planning_advanced');
+    const { session, error } = await requireFeatureView('planning_evaluation');
     if (error) return error;
 
     const { error: featureError } = await requireFeatureAccess('planning_evaluation', 'delete');

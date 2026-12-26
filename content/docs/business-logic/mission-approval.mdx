@@ -3,24 +3,48 @@ title: "Mission Approval (OPM)"
 description: "How missions created by pilots are submitted to their department's OPMs for approval, who is exempt, and what each decision triggers."
 ---
 
-Missions created by a regular pilot are not active immediately. They are submitted as an **approval request** to the OPMs of the pilot's department. The mission stays off the Daily Board until one of them approves it.
+Missions created by a pilot (PIC) are not active immediately. They are submitted as an **approval request** to the OPMs of the pilot's department. The mission stays off the Daily Board until one of them approves it.
 
 ---
 
 ## Who needs approval
 
-Approval applies only to **pilots who are not managers**.
+Approval applies to **every pilot (PIC)**, whether or not the pilot is marked as a manager. It does not depend on the manager setting. Other roles do not need approval because they are not pilots.
 
 | Creator | Approval required |
 |---|---|
-| Pilot (not a manager) | **Yes** |
-| Pilot marked as a manager | No |
+| Pilot (PIC) | **Yes** |
+| Pilot (PIC) marked as a manager | **Yes** |
 | OPM | No |
 | Manager, Admin, Super Admin | No |
 
-A manager pilot's mission skips the approval step entirely: no OPM is notified, and the D-Flight authorization request is sent as soon as the mission is created, like any other mission.
+The manager setting on a pilot does **not** skip approval. The only ways to avoid manual approval are the ones listed in [Ways a mission skips manual approval](#ways-a-mission-skips-manual-approval).
 
-If a user's manager setting is changed, they need to log in again for it to take effect.
+Missions created from the **Operations Calendar** are not submitted for approval: they are created without an approval status, whoever creates them.
+
+---
+
+## Ways a mission skips manual approval
+
+A pilot's mission is authorized automatically, with no OPM deciding by hand, when **any one** of these paths applies. If none does, the mission waits for an OPM and the OPMs (or the admins, if the department has no OPM) receive a **Mission approval requested** notification and email.
+
+| Path | What must be true | Details |
+|---|---|---|
+| **Geofence** (system perimeter) | The selected **system** has a geofence configured, and the mission has a **mission plan** that lies inside it | [Plan inside the geofence](#exemption-missions-with-a-plan-inside-the-geofence) |
+| **Auto Auth** | The pilot has a **department**, and an active OPM of that **same department** has **Auto Auth** on | [Auto Auth](#auto-auth-automatic-approval-by-an-opm) |
+| **Zone-validated flight request** | The mission is created from a client flight request that passed the zone check | [Flight request exemption](#exemption-missions-for-zone-validated-flight-requests) |
+
+### Checklist: geofence path
+
+1. **Configure the geofence on the system.** Go to **Systems → Manage**, click the **fence icon** (*Operation zones*) on the system row, draw the perimeter and/or green zones, then **Save zones**. See [Systems → Operation zones](/docs/modules/systems).
+2. **Select that system** on the mission.
+3. **Give the mission a mission plan.** The mission type must use a plan: an **Open** mission has no plan, so this path never applies to it. The plan needs at least 2 points.
+4. **Keep the whole plan inside the green zones.** The waypoints and every leg between them must be inside the perimeter and, if the system has green zones, inside a green zone. They must not touch a red zone, a red line or an unsurveyed zone.
+
+### Checklist: Auto Auth path
+
+1. The **pilot** has a **department** set in **Team → Personnel**.
+2. An **active OPM** of the **same department** has **Auto Auth** ticked. The department name must match exactly (spelling, case and spaces).
 
 ---
 
@@ -47,13 +71,19 @@ Pilot creates mission
 
 Missions that did not need approval show no approval status.
 
+### What the pilot sees while waiting
+
+- A pending mission is **hidden from the Daily Board**, for the pilot too, until it is approved.
+- Trying to start or move it gives *This mission is waiting for OPM approval — it cannot be started or moved until it is approved.*
+- After a denial the message is *An OPM denied this mission — it cannot be started or moved on the daily board.*
+
 ---
 
 ## Who can decide
 
 - **OPMs** can decide requests from **their own department** only. An OPM without a department sees no requests.
 - **Admins and Super Admins** can decide requests from every department. This also covers departments that have no OPM.
-- **The first decision is final.** If two OPMs act at the same time, the second is told the request has already been decided.
+- **The first decision is final.** If two OPMs act at the same time, the second gets *This request has already been decided.*
 - **Recurring missions** are one request: approving or denying one occurrence applies to the whole series.
 
 ---

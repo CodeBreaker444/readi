@@ -7,6 +7,9 @@ import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
 import { revalidateTag, unstable_cache } from "next/cache";
 import { sendNotificationEmail } from "../../../../lib/resend/mail";
+import { filterRecipients, filterUserIds } from "./notification-preference-service";
+import { incrementDailyEmailCount, isDailyEmailLimitReached } from "@/backend/services/email/email-limit-service";
+import { env } from "@/backend/config/env";
 
 
 const MAX_LIST_LIMIT = 500;
@@ -194,13 +197,16 @@ export async function sendNotificationToRoles(
   roles: string[],
   title: string,
   message: string,
-  actionUrl?: string
+  actionUrl?: string,
+  /** Profile notification setting (config/notification-preferences.ts) that lets users opt out. */
+  eventKey?: string
 ): Promise<void> {
   await bestEffort("sendNotificationToRoles", async () => {
-    const users = await prisma.public_users.findMany({
+    let users = await prisma.public_users.findMany({
       where: { fk_owner_id: ownerId, user_active: "Y", user_role: { in: roles } },
       select: { user_id: true, email: true },
     });
+    if (eventKey) users = await filterRecipients(users, (u) => u.user_id, eventKey, "platform");
 
     if (!users.length) return;
 
@@ -223,20 +229,32 @@ export interface AssignmentNotificationPayload {
   missionId: number;
   missionCode: string;
   fromUserId: number;
+  /** Defaults to Pilot. */
+  role?: "Pilot" | "Observer";
 }
 
 export async function notifyPilotAssignment(
   assignments: AssignmentNotificationPayload | AssignmentNotificationPayload[]
 ): Promise<void> {
-  const rows = (Array.isArray(assignments) ? assignments : [assignments]).map((a) => ({
+  const wanted = await filterRecipients(
+    Array.isArray(assignments) ? assignments : [assignments],
+    (a) => a.pilotUserId,
+    "operations.mission_assigned",
+    "platform",
+  );
+  if (!wanted.length) return;
+  const rows = wanted.map((a) => ({
     fk_user_id: a.pilotUserId,
     notification_type: "assignment",
     notification_title: "New Assignment",
-    notification_message: `You have been assigned to operation ${a.missionCode}`,
+    notification_message: a.role === "Observer"
+      ? `You have been assigned as visual observer to operation ${a.missionCode}`
+      : `You have been assigned to operation ${a.missionCode}`,
     notification_data: {
       mission_id: a.missionId,
       task_code: a.missionCode,
       from_user_id: a.fromUserId,
+      role: a.role ?? "Pilot",
     },
     priority: "normal",
     is_read: false,
@@ -253,7 +271,8 @@ export async function sendNotificationToClientManagers(
   ownerId: number,
   title: string,
   message: string,
-  actionUrl?: string
+  actionUrl?: string,
+  eventKey?: string
 ): Promise<void> {
   await bestEffort("sendNotificationToClientManagers", async () => {
     const tool = await prisma.tool.findUnique({
@@ -264,7 +283,7 @@ export async function sendNotificationToClientManagers(
     const clientId = tool?.assigned_client_id;
     if (!clientId) return;
 
-    const users = await prisma.public_users.findMany({
+    let users = await prisma.public_users.findMany({
       where: {
         fk_owner_id: ownerId,
         fk_client_id: clientId,
@@ -273,6 +292,7 @@ export async function sendNotificationToClientManagers(
       },
       select: { user_id: true, email: true },
     });
+    if (eventKey) users = await filterRecipients(users, (u) => u.user_id, eventKey, 'platform');
 
     if (!users.length) return;
 
@@ -297,8 +317,10 @@ export async function sendNotificationToUser(
   userId: number,
   title: string,
   message: string,
-  actionUrl?: string
+  actionUrl?: string,
+  eventKey?: string
 ): Promise<void> {
+  if (eventKey && !(await filterUserIds([userId], eventKey, "platform")).length) return;
   await bestEffort("sendNotificationToUser", () =>
     prisma.notification.create({
       data: {
@@ -312,4 +334,41 @@ export async function sendNotificationToUser(
       },
     }),
   );
+}
+
+/**
+ * Fire-and-forget: email the given users about an event. Skipped when the company has email
+ * notifications off or reached its daily limit; users who turned the event's email off are dropped.
+ */
+export async function sendEventEmail(args: {
+  ownerId: number;
+  userIds: number[];
+  eventKey: string;
+  title: string;
+  message: string;
+  notificationType: string;
+  /** App path, e.g. /operations/table. */
+  actionUrl?: string | null;
+}): Promise<void> {
+  await bestEffort("sendEventEmail", async () => {
+    if (!args.userIds.length) return;
+    if (!(await isEmailNotificationsEnabled(args.ownerId))) return;
+
+    const userIds = await filterUserIds([...new Set(args.userIds)], args.eventKey, "email");
+    if (!userIds.length) return;
+    const users = await prisma.public_users.findMany({
+      where: { user_id: { in: userIds }, fk_owner_id: args.ownerId, user_active: "Y" },
+      select: { email: true },
+    });
+    const emails = [...new Set(users.map((u) => u.email).filter((e): e is string => !!e))];
+    if (!emails.length) return;
+
+    if (await isDailyEmailLimitReached(args.ownerId)) {
+      console.warn("[sendEventEmail] daily email limit reached for owner", args.ownerId);
+      return;
+    }
+    const url = args.actionUrl && env.APP_URL ? `${env.APP_URL.replace(/\/$/, "")}${args.actionUrl}` : args.actionUrl ?? null;
+    await sendNotificationEmail(emails, args.title, args.message, args.notificationType, url);
+    await incrementDailyEmailCount(args.ownerId);
+  });
 }

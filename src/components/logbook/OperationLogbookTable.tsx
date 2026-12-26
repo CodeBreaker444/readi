@@ -13,7 +13,7 @@ import {
   SortingState,
   useReactTable,
 } from "@tanstack/react-table";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
 import {
@@ -46,12 +46,20 @@ interface OperationLogbookTableProps {
 }
 
 export function OperationLogbookTable({ data, loading, isDark }: OperationLogbookTableProps) {
-  const [sorting, setSorting] = useState<SortingState>(loadStoredSorting);
+  const [sorting, setSorting] = useState<SortingState>([]);
+  const sortingHydrated = useRef(false);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [globalFilter, setGlobalFilter] = useState("");
   const [detailTarget, setDetailTarget] = useState<OperationLogbookItem | null>(null);
 
+  // Stored sorting is read after mount so the first client render matches the server HTML.
   useEffect(() => {
+    setSorting(loadStoredSorting());
+    sortingHydrated.current = true;
+  }, []);
+
+  useEffect(() => {
+    if (!sortingHydrated.current) return;
     window.localStorage.setItem(SORT_STORAGE_KEY, JSON.stringify(sorting));
   }, [sorting]);
 

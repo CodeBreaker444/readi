@@ -9,7 +9,7 @@ description: "Tutti i job pianificati in background (Vercel Cron): pianificazion
 
 I job pianificati in background sono definiti in `vercel.json` ed eseguiti come Vercel Cron Job. Ogni job è protetto da un segreto condiviso (`CRON_SECRET`), quindi solo lo scheduler può avviarlo.
 
-**Schema di esecuzione:** tutti i job recuperano ogni owner attivo (`owner_active: 'Y'`) e li scorrono uno per uno, elaborando/inviando le notifiche per ciascun owner in modo indipendente. Un errore per un owner viene intercettato e registrato; non interrompe l'elaborazione degli altri owner.
+**Schema di esecuzione:** i job basati sugli owner (`refresh-maintenance-days`, `check-maintenance-alerts`, `check-insurance-expiration`, `check-training-expiration`, `reset-email-counters`) recuperano ogni owner attivo (`owner_active: 'Y'`) e li scorrono uno per uno, elaborando ciascuno in modo indipendente. Un errore per un owner viene intercettato e registrato; non interrompe gli altri owner. Gli altri job funzionano diversamente: `check-component-expiration` raggruppa per owner i componenti scaduti che trova, mentre i job di slot, meteo, DCC e stato delle integrazioni interrogano direttamente i propri record.
 
 ---
 
@@ -25,7 +25,10 @@ I job pianificati in background sono definiti in `vercel.json` ed eseguiti come 
 | `check-training-expiration` | `0 6 * * *` | Ogni giorno alle 06:00 |
 | `slot-approval-reminder` | `0 * * * *` | Ogni ora |
 | `slot-publish` | `*/5 * * * *` | Ogni 5 minuti |
-| `refresh-weather-forecasts` | `*/30 * * * *` | Ogni 30 minuti |
+| `dcc-callback-retry` | `*/5 * * * *` | Ogni 5 minuti |
+| `refresh-weather-tiles` | `*/5 * * * *` | Ogni 5 minuti |
+| `refresh-weather-forecasts` | `*/15 * * * *` | Ogni 15 minuti |
+| `integration-status` | `*/10 * * * *` | Ogni 10 minuti (il controllo vero e proprio gira ogni ora quando tutto è attivo) |
 
 Le pianificazioni sono definite in `vercel.json` nella radice del progetto e vengono valutate in UTC da Vercel Cron.
 
@@ -43,19 +46,19 @@ Le pianificazioni sono definite in `vercel.json` nella radice del progetto e ven
 
 - **Pianificazione:** `0 */6 * * *` (ogni 6 ore)
 - **Scopo:** Trova i componenti degli strumenti attivi la cui `expiration_date` è trascorsa e invia le notifiche di scadenza, raggruppate per owner. Non crea ticket di manutenzione.
-- **Invia email:** Sì, soggetto ai controlli di abilitazione del modulo/evento descritti in [Logica di business delle notifiche email](/docs/business-logic/email-notifications).
+- **Invia email:** No. Crea solo notifiche in-app, per gli utenti OPM, RM e ADMIN dell'azienda.
 
 ### check-maintenance-alerts
 
 - **Pianificazione:** `0 */6 * * *` (ogni 6 ore)
-- **Scopo:** Valuta i trigger degli avvisi di manutenzione (ad es. soglie di utilizzo/cicli) per ogni owner e invia le email di avviso di manutenzione.
-- **Invia email:** Sì, soggetto all'interruttore aziendale `system_email_enabled` e alla configurazione per evento.
+- **Scopo:** Valuta per ogni owner l'utilizzo di manutenzione di ciascun componente rispetto a una soglia di avviso **fissa dell'80%** (e del 100% per la scadenza). Non è configurabile per azienda. Crea notifiche in-app per gli utenti OPM, RM e ADMIN e invia le email `maintenance_alert` / `maintenance_due`.
+- **Invia email:** Sì, soggetto all'interruttore aziendale `system_email_enabled`, alla configurazione per evento e al limite giornaliero di email. Le notifiche in-app vengono sempre create.
 
 ### check-insurance-expiration
 
 - **Pianificazione:** `0 */6 * * *` (ogni 6 ore)
-- **Scopo:** Trova le polizze assicurative di droni/D-Flight in scadenza o già scadute per ogni owner e invia le email di promemoria di scadenza.
-- **Invia email:** Sì.
+- **Scopo:** Trova le polizze assicurative dei componenti che **non sono ancora scadute** e rientrano nella propria finestra `alert_days_before` (predefinito 30 giorni) prima della data di scadenza. Le polizze già scadute non vengono considerate. Ogni polizza viene notificata al massimo una volta al giorno.
+- **Invia email:** Sì, ma solo ai destinatari di avviso propri di quella polizza (`alert_recipients`), e soggetto al limite giornaliero di email. Viene creata anche una notifica in-app.
 
 ### reset-email-counters
 
@@ -66,7 +69,7 @@ Le pianificazioni sono definite in `vercel.json` nella radice del progetto e ven
 ### check-training-expiration
 
 - **Pianificazione:** `0 6 * * *` (ogni giorno, alle 06:00)
-- **Scopo:** Trova le certificazioni di formazione/corso in scadenza entro le soglie di promemoria configurate (30/14/7/3/1 giorni) per ogni owner e invia le email di certificazione di formazione in scadenza.
+- **Scopo:** Trova le certificazioni di formazione/corso in scadenza esattamente tra 30, 14, 7, 3 o 1 giorni (negli altri giorni non viene inviato alcun promemoria) per ogni owner e invia le email di certificazione di formazione in scadenza.
 - **Invia email:** Sì, soggetto a `training_email_enabled` e alla configurazione dell'evento `training_certification_expiring`. Dopo la modifica di `trainer_user_id`/proprietario del corso, anche il proprietario del corso (`training.trainer_user_id`) viene notificato, oltre ai ruoli/utenti configurati.
 
 ### slot-approval-reminder
@@ -81,9 +84,27 @@ Le pianificazioni sono definite in `vercel.json` nella radice del progetto e ven
 - **Scopo:** Trova i gruppi di slot il cui **orario di pubblicazione** pianificato è trascorso e i cui piloti non sono ancora stati avvisati. Prende in carico ciascun gruppo per primo, così due esecuzioni sovrapposte non notificano mai due volte, quindi notifica i piloti che possono vedere il gruppo: i membri dei suoi gruppi di piloti destinatari, oppure tutti i piloti attivi dell'azienda quando non ha un pubblico. La visibilità in sé non dipende da questo job: i piloti vedono un gruppo non appena il suo orario è trascorso.
 - **Invia email:** Sì, e una notifica in-app, soggetto al limite giornaliero di email dell'azienda. Vedi [Prenotazione slot](/docs/modules/slot-booking).
 
+### dcc-callback-retry
+
+- **Pianificazione:** `*/5 * * * *` (ogni 5 minuti)
+- **Scopo:** Riprova le callback e gli aggiornamenti di stato DCC la cui prima consegna è fallita (l'outbox). Ogni esecuzione elabora fino a 50 elementi in scadenza, dal più vecchio. Gli elementi falliti vengono ritentati con attese crescenti (1 min, 5 min, 30 min, 2 h, 6 h); dopo 6 tentativi in totale l'elemento viene segnato come FAILED e attende un reinvio manuale. Gli aggiornamenti di stato più recenti della stessa missione sostituiscono quelli più vecchi in coda. Vedi [Integrazione DCC](/docs/business-logic/dcc-integration).
+- **Invia email:** No.
+
+### refresh-weather-tiles
+
+- **Pianificazione:** `*/5 * * * *` (ogni 5 minuti)
+- **Scopo:** Mantiene aggiornati i tile meteo in cache della mappa. Recupera di nuovo i tile richiesti negli ultimi 30 minuti la cui copia ha più di 5 minuti (fino a 40 per esecuzione) ed elimina i tile che nessuno ha richiesto di recente.
+- **Invia email:** No.
+
+### integration-status
+
+- **Pianificazione:** `*/10 * * * *` (ogni 10 minuti)
+- **Scopo:** Monitor a livello di piattaforma delle integrazioni esterne (ad es. FlytBase, D-Flight). Il job scatta ogni 10 minuti, ma è il servizio a decidere se un controllo è dovuto: ogni ora quando tutto è attivo, ogni 10 minuti finché qualcosa non funziona. Non fa nulla quando l'interruttore di monitoraggio è disattivato.
+- **Invia email:** Sì, solo quando un servizio va giù o si ripristina, alla lista di notifica del monitor. Nessuna email viene inviata quando il monitoraggio è disattivato.
+
 ### refresh-weather-forecasts
 
-- **Pianificazione:** `*/30 * * * *` (ogni 30 minuti)
+- **Pianificazione:** `*/15 * * * *` (ogni 15 minuti)
 - **Scopo:** Mantiene aggiornate le previsioni meteo memorizzate per la prenotazione slot. Recupera di nuovo le località che qualcuno ha visualizzato nelle ultime 6 ore e la cui copia ha più di 30 minuti (fino a 20 per esecuzione), ed elimina le località che nessuno ha visualizzato per 24 ore. Le schermate leggono la previsione memorizzata e chiamano il servizio meteo solo quando una località non ha una copia o la copia è obsoleta. Vedi [Prenotazione slot](/docs/modules/slot-booking#weather).
 - **Invia email:** No.
 

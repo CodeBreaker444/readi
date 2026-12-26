@@ -1,5 +1,6 @@
 import { createClientPortalFlightRequest } from '@/backend/services/client/client-portal-service';
 import { readWaypointLatLng } from '@/backend/services/mission/flight-request-zone-service';
+import { actorFromUser, logFlightRequestEvent } from '@/backend/services/mission/flight-request-audit';
 import { requireAuth } from '@/lib/auth/api-auth';
 import { internalError } from '@/lib/api-error';
 import { E } from '@/lib/error-codes';
@@ -37,6 +38,15 @@ export async function POST(req: NextRequest) {
       operator,
       localization,
       waypoint,
+    });
+
+    logFlightRequestEvent({
+      eventType: 'CREATE',
+      requestId: result.request_id,
+      ownerId,
+      description: `Flight request submitted from the client portal (status ${result.dcc_status})`,
+      actor: actorFromUser(session!.user),
+      metadata: { client_id: clientId, status: result.dcc_status, mission_type: mission_type ?? null, target: target ?? null },
     });
 
     // Stored as REJECTED when the location is outside every operation zone of the client's systems.

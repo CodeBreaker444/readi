@@ -119,7 +119,7 @@ function FileTable({
 
   return (
     <>
-      <div className={`rounded-md border ${isDark ? "border-slate-800" : ""}`}>
+      <div className={`rounded-md border overflow-x-auto ${isDark ? "border-slate-800" : ""}`}>
         <Table>
           <TableHeader className={isDark ? "bg-[#0c0f1a]" : "bg-slate-50/50"}>
             <TableRow className={isDark ? "border-slate-800 hover:bg-transparent" : ""}>
@@ -237,12 +237,12 @@ export default function RepositoryFilesCard({
     <div className="p-4">
       <Tabs defaultValue="logbook" className="w-full">
         <div className="overflow-x-auto">
-        <TabsList className={isDark ? "bg-slate-950 border border-slate-800 p-1 h-10 gap-1" : ""}>
+        <TabsList className={`w-full sm:w-auto group-data-[orientation=horizontal]/tabs:h-auto sm:group-data-[orientation=horizontal]/tabs:h-9 ${isDark ? "bg-slate-950 border border-slate-800 p-1 sm:h-10 gap-1" : ""}`}>
           <TabsTrigger
             value="logbook"
-            className={`gap-1.5 ${isDark ? "text-slate-200 dark:text-slate-200 dark:hover:text-slate-200 border border-transparent data-[state=active]:bg-violet-600/20 data-[state=active]:text-violet-200 dark:data-[state=active]:text-violet-200 dark:data-[state=active]:bg-violet-600/20 data-[state=active]:border-violet-500/40 dark:data-[state=active]:border-violet-500/40 data-[state=active]:shadow-none" : ""}`}
+            className={`gap-1 sm:gap-1.5 flex-1 sm:flex-none min-w-0 px-2 sm:px-3 text-[11px] sm:text-sm whitespace-normal sm:whitespace-nowrap h-auto sm:h-full py-1.5 sm:py-1 ${isDark ? "text-slate-200 dark:text-slate-200 dark:hover:text-slate-200 border border-transparent data-[state=active]:bg-violet-600/20 data-[state=active]:text-violet-200 dark:data-[state=active]:text-violet-200 dark:data-[state=active]:bg-violet-600/20 data-[state=active]:border-violet-500/40 dark:data-[state=active]:border-violet-500/40 data-[state=active]:shadow-none" : ""}`}
           >
-            <FolderOpen className="h-3.5 w-3.5" />
+            <FolderOpen className="hidden sm:block h-3.5 w-3.5 shrink-0" />
             {t("planning.files.missionFiles")}
             <Badge
               variant={isDark ? "outline" : "secondary"}
@@ -253,9 +253,9 @@ export default function RepositoryFilesCard({
           </TabsTrigger>
           <TabsTrigger
             value="test"
-            className={`gap-1.5 ${isDark ? "text-slate-200 dark:text-slate-200 dark:hover:text-slate-200 border border-transparent data-[state=active]:bg-violet-600/20 data-[state=active]:text-violet-200 dark:data-[state=active]:text-violet-200 dark:data-[state=active]:bg-violet-600/20 data-[state=active]:border-violet-500/40 dark:data-[state=active]:border-violet-500/40 data-[state=active]:shadow-none" : ""}`}
+            className={`gap-1 sm:gap-1.5 flex-1 sm:flex-none min-w-0 px-2 sm:px-3 text-[11px] sm:text-sm whitespace-normal sm:whitespace-nowrap h-auto sm:h-full py-1.5 sm:py-1 ${isDark ? "text-slate-200 dark:text-slate-200 dark:hover:text-slate-200 border border-transparent data-[state=active]:bg-violet-600/20 data-[state=active]:text-violet-200 dark:data-[state=active]:text-violet-200 dark:data-[state=active]:bg-violet-600/20 data-[state=active]:border-violet-500/40 dark:data-[state=active]:border-violet-500/40 data-[state=active]:shadow-none" : ""}`}
           >
-            <FolderOpen className="h-3.5 w-3.5" />
+            <FolderOpen className="hidden sm:block h-3.5 w-3.5 shrink-0" />
             {t("planning.files.missionTestFiles")}
             <Badge
               variant={isDark ? "outline" : "secondary"}

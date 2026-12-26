@@ -1,3 +1,6 @@
+import { filterUserIds } from '@/backend/services/notification/notification-preference-service';
+import { sendEventEmail } from '@/backend/services/notification/notification-service';
+import { claimDaily } from '@/backend/services/notification/daily-claim';
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
 
@@ -52,10 +55,11 @@ async function insertExpirationNotifications(
   componentId: number,
   toolId: number
 ): Promise<void> {
-  if (!userIds.length) return;
+  const recipients = await filterUserIds(userIds, "maintenance.component_expired", "platform");
+  if (!recipients.length) return;
 
   await prisma.notification.createMany({
-    data: userIds.map((userId) => ({
+    data: recipients.map((userId) => ({
       fk_user_id: userId,
       notification_title: title,
       notification_message: message,
@@ -75,10 +79,14 @@ export async function sendExpirationNotifications(
   if (!expiredComponents.length) return;
 
   const alreadyNotified = await getAlreadyNotifiedTodayForExpiry(ownerId);
-  const toNotify = expiredComponents.filter(
+  const candidates = expiredComponents.filter(
     (item) => !alreadyNotified.has(item.tool_component_id)
   );
+  if (!candidates.length) return;
 
+  // Today's in-app rows are not enough to detect a previous send: users may have turned them off.
+  const claimed = await claimDaily(ownerId, candidates.map((i) => `component_expired:${i.tool_component_id}`));
+  const toNotify = candidates.filter((i) => claimed.has(`component_expired:${i.tool_component_id}`));
   if (!toNotify.length) return;
 
   const managers = await prisma.public_users.findMany({
@@ -105,5 +113,14 @@ export async function sendExpirationNotifications(
       item.tool_component_id,
       item.tool_id
     );
+    await sendEventEmail({
+      ownerId,
+      userIds: managerIds,
+      eventKey: 'maintenance.component_expired',
+      title,
+      message,
+      notificationType: 'SYSTEM',
+      actionUrl: '/systems/manage',
+    });
   }
 }

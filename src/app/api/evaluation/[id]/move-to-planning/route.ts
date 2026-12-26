@@ -1,5 +1,5 @@
 import { moveEvaluationToPlanning } from '@/backend/services/planning/evaluation-detail';
-import { requirePermission } from '@/lib/auth/api-auth';
+import { requireFeatureAccess } from '@/lib/auth/api-auth';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { zDateString } from '@/lib/zod-date';
@@ -22,7 +22,7 @@ export async function POST(
     { params }: { params: Promise<{ id: string }> },
 ) {
     try {
-        const { session, error } = await requirePermission('view_planning_advanced');
+        const { session, error } = await requireFeatureAccess('planning_evaluation', 'edit');
         if (error) return error;
         const { id } = evaluationIdParamSchema.parse(await params);
 

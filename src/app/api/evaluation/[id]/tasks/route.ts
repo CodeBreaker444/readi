@@ -1,5 +1,5 @@
 import { getEvaluationTasks, updateEvaluationTask } from '@/backend/services/planning/evaluation-detail';
-import { requirePermission } from '@/lib/auth/api-auth';
+import { requireFeatureAccess, requireFeatureView } from '@/lib/auth/api-auth';
 import { NextRequest, NextResponse } from 'next/server';
 import z from 'zod';
 
@@ -19,7 +19,7 @@ export async function GET(
     { params }: { params: Promise<{ id: string }> },
 ) {
     try {
-        const { session, error } = await requirePermission('view_planning_advanced');
+        const { session, error } = await requireFeatureView('planning_evaluation');
         if (error) return error;
         const { id } = evaluationIdParamSchema.parse(await params);
 
@@ -44,7 +44,7 @@ export async function PUT(
     { params }: { params: Promise<{ id: string }> },
 ) {
     try {
-        const { session, error } = await requirePermission('view_planning_advanced');
+        const { session, error } = await requireFeatureAccess('planning_evaluation', 'edit');
         if (error) return error;
         const { id } = evaluationIdParamSchema.parse(await params);
 

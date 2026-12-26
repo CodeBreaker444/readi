@@ -463,8 +463,8 @@ export function FlytbaseFlights({ isActive = true, selectedOrganization, listCon
     <>
       <div className="h-full flex flex-col overflow-hidden animate-in fade-in duration-700">
         {/* Toolbar */}
-        <div className="flex items-center justify-between mb-4 flex-shrink-0">
-          <div className="flex items-center gap-1">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between mb-4 flex-shrink-0">
+          <div className="flex flex-wrap items-center gap-1">
             {WINDOWS.map((w) => (
               <button
                 key={w.value}
@@ -487,7 +487,7 @@ export function FlytbaseFlights({ isActive = true, selectedOrganization, listCon
               {t('flytbase.flights.latest20')}
             </button>
           </div>
-          <div className="flex items-start gap-2">
+          <div className="flex flex-wrap items-start gap-2">
             <Button
               variant="outline"
               size="sm"
@@ -497,7 +497,7 @@ export function FlytbaseFlights({ isActive = true, selectedOrganization, listCon
               <HiRefresh className="h-3.5 w-3.5" />
               {t('flytbase.flights.refresh')}
             </Button>
-            <div className="flex flex-col items-end gap-1">
+            <div className="flex flex-col items-start lg:items-end gap-1">
               <Button
                 variant="outline"
                 size="sm"

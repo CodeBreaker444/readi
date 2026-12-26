@@ -265,7 +265,11 @@ export function OperationBoard() {
         const { missionId, sourceColumn } = meta;
         dragMeta.current = null;
 
-        const target = targetColumn as ColumnId;
+        await moveMission(missionId, sourceColumn, targetColumn as ColumnId);
+    };
+
+    /** Shared by drag-and-drop and the touch-friendly Start/Complete buttons. */
+    const moveMission = async (missionId: number, sourceColumn: ColumnId, target: ColumnId) => {
         if (sourceColumn === target) return;
 
         const allowed = VALID_TRANSITIONS[sourceColumn] ?? [];
@@ -351,6 +355,10 @@ export function OperationBoard() {
                             columnId={col.id}
                             onDragStart={handleDragStart}
                             onDrop={handleDrop}
+                            onAdvance={(m) => {
+                                const next = VALID_TRANSITIONS[col.id]?.[0];
+                                if (next) void moveMission(m.mission_id, col.id, next);
+                            }}
                             onViewDetails={(m) => setSelectedMission(m)}
                             onUpdateMaintenance={userCanUpdateMaintenance ? (m) => setMaintenanceMission(m) : undefined}
                             onOpenLuc={(m) => setLucMission(m)}

@@ -1,0 +1,90 @@
+---
+title: "Stato delle integrazioni"
+description: "Stato in tempo reale delle integrazioni FlytBase, D-Flight e FlytRelay, con controlli pianificati e avvisi email."
+---
+
+**Stato delle integrazioni** mostra se i servizi da cui dipende Readi funzionano in questo momento. Si trova nella barra laterale sotto **System Status** ed è disponibile solo ai **Super Admin**.
+
+La pagina si aggiorna da sola ogni minuto.
+
+---
+
+## Come leggere la pagina
+
+| Area | Cosa mostra |
+|---|---|
+| **Intestazione** | Quando la pagina è stata aggiornata, l'interruttore **Monitoraggio**, **Aggiorna** ed **Esegui controlli ora** |
+| **Banner generale** | *Tutti i sistemi operativi*, quanti controlli non funzionano, oppure *Nessun controllo ancora eseguito* |
+| **Riquadri di riepilogo** | Servizi attivi, controlli superati, risposta media e disponibilità nelle ultime 24 ore |
+| **Tabella dei controlli** | Ogni controllo con stato, tempo di risposta, ultimo controllo, risultati recenti e disponibilità 24h |
+| **Destinatari degli avvisi** | Chi riceve un'email quando un'integrazione smette di funzionare o torna attiva |
+| **Come funziona il monitoraggio** | La pianificazione, riassunta nella pagina |
+
+---
+
+## Servizi e controlli
+
+I controlli sono raggruppati per servizio:
+
+| Servizio | Controlli |
+|---|---|
+| **FlytBase** | Autenticazione, elenco log di volo, recupero di un log di volo, API info utente |
+| **D-Flight (certificato)** | Autenticazione con l'account a certificato |
+| **D-Flight (password)** | Autenticazione con l'account a password |
+| **FlytRelay** | Stato del servizio di log di volo e telemetria |
+
+Ogni controllo ha uno di questi stati:
+
+| Stato | Significato |
+|---|---|
+| **Attivo** | Il controllo è stato eseguito e il servizio ha risposto correttamente |
+| **Non attivo** | Il controllo è stato eseguito e non è riuscito. I destinatari degli avvisi ricevono un'email |
+| **N/D** | Il controllo non ha potuto essere eseguito, ad esempio credenziali mancanti, nessun log di volo da recuperare o un controllo precedente non riuscito. Non invia avvisi e non incide sulla disponibilità. Passa il mouse per vedere il motivo |
+| **In attesa** | Il controllo non è ancora stato eseguito |
+| **In pausa** | Il monitoraggio è disattivato per questo servizio. I controlli vengono saltati, non inviano avvisi e non incidono sulla disponibilità |
+
+---
+
+## Pianificazione e avvisi
+
+- Finché tutti i controlli sono superati, vengono eseguiti **ogni ora**.
+- Finché un controllo non funziona, vengono eseguiti **ogni 10 minuti** fino al ripristino.
+- Viene inviata un'email di avviso **una volta quando un controllo smette di funzionare** e **una volta quando torna attivo**.
+
+**Esegui controlli ora** esegue subito tutto. Funziona anche quando il monitoraggio è disattivato, ma non invia email.
+
+### Interruttore Monitoraggio
+
+L'interruttore **Monitoraggio** nell'intestazione attiva o disattiva i controlli pianificati e gli avvisi email per l'intero ambiente. Usalo, ad esempio, su un ambiente di prova da cui non vuoi ricevere avvisi. Quando è disattivato, la pagina mostra *Il monitoraggio è disattivato* e nessun controllo è pianificato.
+
+### Mettere in pausa un servizio
+
+Usa il controllo di pausa sulla riga di un servizio per interrompere il monitoraggio solo di quel servizio, ad esempio durante una manutenzione programmata di D-Flight. Riprendilo dallo stesso punto e verrà controllato alla prossima esecuzione.
+
+---
+
+## Credenziali usate dal monitor
+
+Di default il monitor usa un'integrazione aziendale esistente. Ogni riga di servizio ha un pulsante **Credenziali** per dare al monitor un account proprio:
+
+- **FlytBase:** ID dell'organizzazione e token API.
+- **D-Flight (certificato):** URL di base, nome utente, client ID, il certificato `.pfx` e la sua password.
+- **D-Flight (password):** i dati dell'account a password.
+
+Lascia un campo vuoto per mantenere il valore attuale. Un servizio con credenziali proprie è contrassegnato come **Personalizzato**. Un servizio che usa le impostazioni dell'ambiente è contrassegnato come **Ambiente**. Usa l'opzione di ripristino sulla riga (*Rimuovi le credenziali personalizzate e usa un'integrazione aziendale esistente*) per tornare al valore predefinito.
+
+---
+
+## Destinatari degli avvisi
+
+Aggiungi gli indirizzi email da avvisare quando un'integrazione smette di funzionare o torna attiva. Puoi cercare nell'elenco, rimuovere un indirizzo e cliccare **Invia prova** per verificare che le email arrivino. Gli indirizzi duplicati vengono saltati e c'è un limite al numero di destinatari. Se l'elenco è vuoto, **nessuno viene avvisato**.
+
+Le modifiche vengono salvate quando salvi l'elenco. La pagina ti avvisa se ci sono modifiche non salvate.
+
+---
+
+## Vedi anche
+
+- [Control Center](/docs/modules/flytbase)
+- [Integrazione D-Flight](/docs/business-logic/dflight-integration)
+- [Cron Jobs](/docs/business-logic/cron-jobs)

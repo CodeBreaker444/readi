@@ -1,5 +1,5 @@
 import { saveChecklistResult } from '@/backend/services/organization/checklist-service';
-import { requirePermission } from '@/lib/auth/api-auth';
+import { requireAnyFeatureAccess } from '@/lib/auth/api-auth';
 import { internalError, zodError } from '@/lib/api-error';
 import { E } from '@/lib/error-codes';
 import { NextRequest, NextResponse } from 'next/server';
@@ -14,7 +14,9 @@ const postSchema = z.object({
 
 export async function POST(req: NextRequest) {
   try {
-    const { session: _session, error } = await requirePermission('view_config');
+    // Saves an evaluation task's checklist result, so it follows the evaluation
+    // matrix permission (PIC etc.) as well as checklist configuration access.
+    const { session, error } = await requireAnyFeatureAccess(['planning_evaluation', 'org_checklist'], 'edit');
     if (error) return error;
 
     const body = await req.json();
@@ -26,7 +28,10 @@ export async function POST(req: NextRequest) {
 
     const { checklist_data, evaluation_id, task_id } = parsed.data;
 
-    await saveChecklistResult(evaluation_id, task_id, checklist_data);
+    const { updated } = await saveChecklistResult(session!.user.ownerId, evaluation_id, task_id, checklist_data);
+    if (!updated) {
+      return NextResponse.json({ code: 0, message: 'Checklist task not found' }, { status: 404 });
+    }
 
     return NextResponse.json({ code: 1, message: 'Checklist result saved' });
   } catch (err) {

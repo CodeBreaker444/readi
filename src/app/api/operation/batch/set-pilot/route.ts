@@ -1,10 +1,13 @@
 import { logEvent } from '@/backend/services/auditLog/audit-log';
 import { batchSetPilot } from '@/backend/services/operation/operation-service';
 import { notifyPilotAssignment } from '@/backend/services/notification/notification-service';
+import { sendMissionAssignedModuleEmail } from '@/backend/services/settings/module-email-notification-service';
 import { apiError, internalError } from '@/lib/api-error';
 import { requirePermission } from '@/lib/auth/api-auth';
 import { canChangePilot, isSelfAssignOnly } from '@/lib/auth/pilot-assignment';
 import { E } from '@/lib/error-codes';
+import { logPilotRuleRejected } from '@/backend/services/operation/pilot-rule-audit';
+import { getUserName } from '@/backend/services/shared/entity-names';
 import { NextRequest, NextResponse } from 'next/server';
 import { z, ZodError } from 'zod';
 
@@ -22,9 +25,15 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { mission_ids, pilot_id } = schema.parse(body);
 
-    // A PIC (who is not an OPM-like manager) may only add themselves to missions that have no pilot yet.
+    // A PIC (managers included) may only add themselves to missions that have no pilot yet.
     const restricted = isSelfAssignOnly(session!.user);
     if (restricted && !canChangePilot(session!.user, pilot_id, null)) {
+      const target = await getUserName(pilot_id);
+      logPilotRuleRejected(session!.user, {
+        code: 'PX007',
+        description: `Refused batch set pilot '${target ?? `user #${pilot_id}`}' on ${mission_ids.length} operation(s)`,
+        metadata: { requestedPilotId: pilot_id, mission_ids },
+      });
       return apiError(E.PX007, 403);
     }
 
@@ -40,12 +49,21 @@ export async function POST(req: NextRequest) {
           fromUserId:  session!.user.userId,
         })),
       );
+      sendMissionAssignedModuleEmail(ownerId, {
+        missionCode: result.updatedMissions.map((m) => m.code).join(', '),
+        missionType: 'Mission',
+        assignedBy: session!.user.fullname,
+        assignedTo: result.pilotName,
+        role: 'Pilot',
+      }, [pilot_id]).catch((err) => console.error('[batch/set-pilot] assigned email failed:', err));
     }
 
     logEvent({
       eventType: 'UPDATE',
       entityType: 'operation',
-      description: `Batch set pilot '${result.pilotName}' on ${result.updated.length} operation(s)`,
+      description: `Batch set pilot '${result.pilotName}' on ${result.updated.length} operation(s)`
+        + (result.updatedMissions.length ? `: ${result.updatedMissions.map((m) => m.code).join(', ')}` : '')
+        + (result.skipped.length ? ` (${result.skipped.length} skipped)` : ''),
       userId: session!.user.userId,
       userName: session!.user.fullname,
       userEmail: session!.user.email,

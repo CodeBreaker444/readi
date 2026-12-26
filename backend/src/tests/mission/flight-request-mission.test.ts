@@ -43,7 +43,8 @@ import {
   unlinkFlightRequestsForMission,
 } from '@/backend/services/mission/flight-request-mission-service';
 import { isRequestCoveredByTool, pickOperationalSystem, readWaypointLatLng } from '@/backend/services/mission/flight-request-zone-service';
-import { assignFlightRequest } from '@/backend/services/mission/flight-request-service';
+import { assignFlightRequest, denyFlightRequest, findScopedFlightRequest } from '@/backend/services/mission/flight-request-service';
+import { logEvent } from '@/backend/services/auditLog/audit-log';
 import type { OperationZones } from '@/lib/operation-zones';
 
 const OWNER = 7;
@@ -311,6 +312,7 @@ describe('syncFlightRequestsForMission', () => {
 
 describe('unlinkFlightRequestsForMission', () => {
   it('sends unfinished requests back to ACKNOWLEDGED', async () => {
+    prismaMock.flight_requests.findMany.mockResolvedValue([{ request_id: 5, fk_owner_id: OWNER, external_mission_id: 'EXT-5', dcc_status: 'ASSIGNED' }]);
     await unlinkFlightRequestsForMission(77);
     expect(prismaMock.flight_requests.updateMany).toHaveBeenCalledWith(expect.objectContaining({
       where: { fk_pilot_mission_id: 77, dcc_status: { in: ['ASSIGNED', 'IN_PROGRESS'] } },
@@ -374,5 +376,73 @@ describe('does not auto-approve outside the zones', () => {
     prismaMock.flight_requests.findFirst.mockResolvedValue({ request_id: 7, zone_validated: null, waypoint: wp(45.4601, 9.1901), fk_client_id: CLIENT });
     prismaMock.tool.findFirst.mockResolvedValue({ tool_metadata: { operationZones: greenZones(45.46, 9.19) } });
     await expect(requestSkipsOpmApproval(7, OWNER, 9)).resolves.toBe(false);
+  });
+});
+
+describe('audit log of automatic flight request changes', () => {
+  it('writes a flight_request audit entry for every status the mission sync moves', async () => {
+    prismaMock.pilot_mission.findUnique.mockResolvedValue({ status_name: 'IN_PROGRESS', fk_owner_id: OWNER, abort_reason: null, mission_code: 'M-77' });
+    prismaMock.flight_requests.findMany.mockResolvedValue([{ request_id: 5, external_mission_id: 'EXT-5', fk_client_id: CLIENT, dcc_status: 'ASSIGNED' }]);
+    await syncFlightRequestsForMission(77);
+    expect(logEvent).toHaveBeenCalledWith(expect.objectContaining({
+      entityType: 'flight_request',
+      entityId: 5,
+      ownerId: OWNER,
+      metadata: expect.objectContaining({ previous_status: 'ASSIGNED', status: 'IN_PROGRESS', mission_id: 77 }),
+    }));
+  });
+
+  it('does not audit a request somebody else moved meanwhile', async () => {
+    prismaMock.pilot_mission.findUnique.mockResolvedValue({ status_name: 'IN_PROGRESS', fk_owner_id: OWNER, abort_reason: null, mission_code: 'M-77' });
+    prismaMock.flight_requests.findMany.mockResolvedValue([{ request_id: 5, external_mission_id: 'EXT-5', fk_client_id: CLIENT, dcc_status: 'ASSIGNED' }]);
+    prismaMock.flight_requests.updateMany.mockResolvedValue({ count: 0 });
+    await syncFlightRequestsForMission(77);
+    expect(logEvent).not.toHaveBeenCalled();
+  });
+
+  it('audits each request unlinked when its mission is deleted', async () => {
+    prismaMock.flight_requests.findMany.mockResolvedValue([
+      { request_id: 5, fk_owner_id: OWNER, external_mission_id: 'EXT-5', dcc_status: 'ASSIGNED' },
+      { request_id: 6, fk_owner_id: OWNER, external_mission_id: 'EXT-6', dcc_status: 'COMPLETED' },
+    ]);
+    await unlinkFlightRequestsForMission(77);
+    expect(logEvent).toHaveBeenCalledTimes(2);
+    expect(logEvent).toHaveBeenCalledWith(expect.objectContaining({ entityId: 5, metadata: expect.objectContaining({ status: 'ACKNOWLEDGED' }) }));
+    expect(logEvent).toHaveBeenCalledWith(expect.objectContaining({ entityId: 6, metadata: { mission_id: 77, previous_status: 'COMPLETED' } }));
+  });
+
+  it('skips the unlink when no request is linked to the mission', async () => {
+    prismaMock.flight_requests.findMany.mockResolvedValue([]);
+    await unlinkFlightRequestsForMission(77);
+    expect(prismaMock.flight_requests.updateMany).not.toHaveBeenCalled();
+  });
+});
+
+describe('denyFlightRequest', () => {
+  it('only denies NEW or ACKNOWLEDGED requests, in one statement', async () => {
+    prismaMock.flight_requests.updateMany.mockResolvedValue({ count: 0 });
+    await expect(denyFlightRequest(5, OWNER, 'No pilots')).resolves.toBe(false);
+    expect(prismaMock.flight_requests.updateMany).toHaveBeenCalledWith({
+      where: { request_id: 5, fk_owner_id: OWNER, dcc_status: { in: ['NEW', 'ACKNOWLEDGED'] } },
+      data: expect.objectContaining({ dcc_status: 'REJECTED', deny_note: 'No pilots' }),
+    });
+  });
+});
+
+describe('findScopedFlightRequest', () => {
+  it("limits a user attached to a client to that client's requests", async () => {
+    prismaMock.flight_requests.findFirst.mockResolvedValue(null);
+    await expect(findScopedFlightRequest(5, OWNER, CLIENT)).resolves.toBeNull();
+    expect(prismaMock.flight_requests.findFirst).toHaveBeenCalledWith(expect.objectContaining({
+      where: { request_id: 5, fk_owner_id: OWNER, fk_client_id: CLIENT },
+    }));
+  });
+
+  it('has no client limit for an unscoped user', async () => {
+    prismaMock.flight_requests.findFirst.mockResolvedValue({ request_id: 5 });
+    await findScopedFlightRequest(5, OWNER, null);
+    expect(prismaMock.flight_requests.findFirst).toHaveBeenCalledWith(expect.objectContaining({
+      where: { request_id: 5, fk_owner_id: OWNER },
+    }));
   });
 });

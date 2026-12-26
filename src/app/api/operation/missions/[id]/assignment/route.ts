@@ -1,3 +1,5 @@
+import { filterUserIds } from '@/backend/services/notification/notification-preference-service';
+import { sendEventEmail } from '@/backend/services/notification/notification-service';
 import { prisma } from '@/lib/prisma';
 import { internalError } from '@/lib/api-error';
 import { requirePermission } from '@/lib/auth/api-auth';
@@ -65,7 +67,7 @@ export async function POST(req: NextRequest, { params }: Params) {
       },
     });
 
-    await prisma.notification.create({
+    if ((await filterUserIds([body.to_user_id], 'planning.assignment', 'platform')).length) await prisma.notification.create({
       data: {
         fk_user_id:           body.to_user_id,
         notification_type:    'assignment',
@@ -78,6 +80,16 @@ export async function POST(req: NextRequest, { params }: Params) {
         },
         priority: 'normal',
       },
+    });
+
+    void sendEventEmail({
+      ownerId,
+      userIds: [body.to_user_id],
+      eventKey: 'planning.assignment',
+      title: subject,
+      message: body.message,
+      notificationType: 'assignment',
+      actionUrl: '/operations/table',
     });
 
     return NextResponse.json({ code: 1, message: 'Assignment sent' });

@@ -16,8 +16,11 @@ import { planSkipsOpmApproval } from '@/backend/services/mission/mission-plan-zo
 import { assertToolNotInMaintenance, assertToolNotNonOperational } from '@/backend/services/system/maintenance-ticket-guards';
 import { CreateOperationSchema, DFLIGHT_CIRCLE_MAX_RADIUS_M, ListOperationsQuerySchema } from '@/config/types/operation';
 import { apiError, internalError } from '@/lib/api-error';
-import { requirePermission } from '@/lib/auth/api-auth';
+import { requireFeatureAccess, requirePermission } from '@/lib/auth/api-auth';
+import { flightRequestClientScope } from '@/backend/services/mission/flight-request-pic-service';
+import { findScopedFlightRequest } from '@/backend/services/mission/flight-request-service';
 import { canChangePilot } from '@/lib/auth/pilot-assignment';
+import { logPilotRuleRejected } from '@/backend/services/operation/pilot-rule-audit';
 import { getUserSession } from '@/lib/auth/server-session';
 import { E } from '@/lib/error-codes';
 import { prisma } from '@/lib/prisma';
@@ -100,7 +103,12 @@ export async function GET(req: NextRequest) {
       group_label: searchParams.get('group_label') ?? undefined,
     });
 
-    const result = await listOperations(query as ListOperationsQuerySchema, ownerId);
+    const result = await listOperations(
+      query as ListOperationsQuerySchema,
+      ownerId,
+      // Every PIC (managers included) sees only their own missions.
+      session!.user.role === 'PIC' ? session!.user.userId : undefined,
+    );
     return NextResponse.json(result);
   } catch (err) {
     if (err instanceof ZodError) {
@@ -127,6 +135,12 @@ export async function POST(req: NextRequest) {
     const rawFlightRequestId = Number(body?.flight_request_id);
     const flightRequestId = Number.isInteger(rawFlightRequestId) && rawFlightRequestId > 0 ? rawFlightRequestId : null;
     if (flightRequestId) {
+      // Same rights as "Link to Mission": edit access to flight requests, and only the user's own client's requests.
+      const { error: featureError } = await requireFeatureAccess('operation_flight_requests', 'edit');
+      if (featureError) return featureError;
+      if (!(await findScopedFlightRequest(flightRequestId, ownerId, flightRequestClientScope(session.user)))) {
+        return apiError(E.NF021, 404);
+      }
       try {
         const request = await assertRequestLinkable(flightRequestId, ownerId);
         // Refuse before anything is created, so a failed link never leaves an orphan mission.
@@ -139,11 +153,14 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    // A PIC (managers included) can only create missions they fly themselves; other PICs join as visual observers.
     if (!canChangePilot(session.user, validated.fk_pilot_user_id, null)) {
-      return apiError(E.PX007, 403);
-    }
-    // A mission for a flight request: a PIC (managers included) can only be its pilot themselves.
-    if (flightRequestId && session.user.role === 'PIC' && validated.fk_pilot_user_id !== session.user.userId) {
+      const target = await getUserName(validated.fk_pilot_user_id);
+      logPilotRuleRejected(session.user, {
+        code: 'PX007',
+        description: `Refused creating operation '${validated.mission_code}' with pilot ${target ?? `user #${validated.fk_pilot_user_id}`}`,
+        metadata: { requestedPilotId: validated.fk_pilot_user_id },
+      });
       return apiError(E.PX007, 403);
     }
 
@@ -302,16 +319,18 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const [systemName, pilotName] = await Promise.all([
+    const [systemName, pilotName, observerNames] = await Promise.all([
       validated.fk_tool_id ? getToolName(validated.fk_tool_id) : Promise.resolve(null),
       validated.fk_pilot_user_id ? getUserName(validated.fk_pilot_user_id) : Promise.resolve(null),
+      Promise.all((((validated as any).visual_observer_ids ?? []) as number[]).map((uid) => getUserName(uid))),
     ]);
 
     // Log creation of all missions (especially for recurrent missions)
     const missionCount = allOperations.length;
+    const details = `status: ${validated.status_name}${systemName ? `, system: ${systemName}` : ''}${pilotName ? `, pilot: ${pilotName}` : ''}${observerNames.length ? `, observers: ${observerNames.join(', ')}` : ''}`;
     const description = missionCount > 1
-      ? `Created ${missionCount} recurrent operations '${validated.mission_code}'${validated.mission_name ? ` — ${validated.mission_name}` : ''} (status: ${validated.status_name}${systemName ? `, system: ${systemName}` : ''}${pilotName ? `, pilot: ${pilotName}` : ''})`
-      : `Created operation '${validated.mission_code}'${validated.mission_name ? ` — ${validated.mission_name}` : ''} (status: ${validated.status_name}${systemName ? `, system: ${systemName}` : ''}${pilotName ? `, pilot: ${pilotName}` : ''})`;
+      ? `Created ${missionCount} recurrent operations '${validated.mission_code}'${validated.mission_name ? ` — ${validated.mission_name}` : ''} (${details})`
+      : `Created operation '${validated.mission_code}'${validated.mission_name ? ` — ${validated.mission_name}` : ''} (${details})`;
 
     logEvent({
       eventType: 'CREATE',

@@ -1,13 +1,13 @@
 
 import { getEvaluationList } from '@/backend/services/planning/evaluation-service';
 import { internalError } from '@/lib/api-error';
-import { requirePermission } from '@/lib/auth/api-auth';
+import { requireFeatureView } from '@/lib/auth/api-auth';
 import { E } from '@/lib/error-codes';
 import { NextRequest, NextResponse } from 'next/server';
 
 export async function GET(req: NextRequest) {
   try {
-    const { session, error } = await requirePermission('view_planning_advanced');
+    const { session, error } = await requireFeatureView('planning_evaluation');
     if (error) return error;
 
     const evaluations = await getEvaluationList(session!.user.ownerId);

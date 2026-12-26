@@ -20,15 +20,62 @@ Può rispondere su missioni, flotta, avvisi, conformità, manutenzione e altro. 
 
 ---
 
+## Da dove arrivano le risposte
+
+L'assistente capisce cosa chiedi e cerca nel posto giusto:
+
+| La tua domanda riguarda | Dove cerca |
+|---|---|
+| I tuoi dati: missioni, strumenti, avvisi, ticket | I tuoi dati in Readi |
+| Regole, manuali, checklist, audit e conformità | Le procedure aziendali caricate nella [Knowledge Base](/docs/configuration/knowledge-base) |
+| Regole o notizie esterne, come EASA o FAA | Una ricerca sul web, con le fonti indicate |
+| Componenti scaduti o fuori servizio | I dati di scadenza dei componenti. Un componente scaduto rende il suo sistema non operativo |
+
+Alcune domande usano più fonti. Una domanda su conformità, audit, violazioni o sulla sicurezza del volo controlla sia i tuoi dati sia le procedure aziendali.
+
+Le domande "come si fa" e sulle procedure ricevono risposta **solo** dalla Knowledge Base. Se non è stato caricato nulla di pertinente, l'assistente risponde "I don't have a documented procedure for that. Please ask your OPM or check the Readi documentation." e non inventa passaggi. Se ricevi spesso questa risposta, chiedi a un amministratore di caricare le tue procedure nella Knowledge Base.
+
+Dopo ogni risposta propone tre brevi domande di approfondimento. Fai clic su una per porla.
+
+---
+
+## Consigli per risposte migliori
+
+- Sii specifico: "Mostra le missioni annullate questo mese" funziona meglio di "missioni".
+- Indica il periodo: oggi, questa settimana, questo mese, il mese scorso o quest'anno.
+- Per l'ultimo o il primo elemento, scrivi "ultima" o "prima". Ad esempio, "Qual è stata la mia ultima missione?" restituisce un solo risultato.
+- Gli elenchi mostrano fino a 15 righe per impostazione predefinita. Chiedi un conteggio se ti serve solo il numero.
+- Costi e prezzi non vengono mai mostrati, né password o chiavi di accesso.
+
+---
+
 ## Cosa può vedere
 
 L'assistente mostra solo ciò che il tuo ruolo può vedere. Un pilota, ad esempio, vede solo le proprie missioni, e un utente non vede mai i dati di un'altra azienda.
+
+Non copre lo stato del sistema. Per verificare se FlytBase, D-Flight o FlytRelay funzionano, apri invece [Stato delle integrazioni](/docs/modules/integration-status).
+
+Le domande suggerite e i dati raggiungibili dipendono dal tuo ruolo:
+
+| Ruolo | Argomenti principali |
+|---|---|
+| **Pilota (PIC)** | Proprie missioni, piani di volo, dichiarazioni, notifiche, file |
+| **OPM** | Missioni, piani, turni, checklist, documenti LUC, utenti, strumenti, manutenzione, audit, conformità, sicurezza, avvisi, formazione, clienti |
+| **Safety Manager** | Rapporti e azioni di sicurezza, KPI, avvisi, formazione |
+| **Accountable Manager** | Missioni, piani, strumenti, documenti LUC, audit, conformità |
+| **Compliance Monitoring Manager** | Audit, rilievi, requisiti ed evidenze di conformità, KPI |
+| **Maintenance Manager** | Strumenti, componenti, ticket di manutenzione, avvisi |
+| **Training Manager** | Formazione, presenze, KPI, utenti e profili |
+| **Amministratore** | Deve chattare come OPM (vedi sotto) |
+| **Super Admin** | Non può usare l'assistente |
+
+Se chiedi qualcosa che il tuo ruolo non può vedere, l'assistente non può rispondere con i dati. Rivolgiti a chi ha il ruolo giusto.
 
 ---
 
 ## Agire come OPM (amministratori)
 
-Un amministratore può vedere le risposte che otterrebbe un OPM:
+Un amministratore non può fare domande a proprio nome: deve chattare **come utente OPM**. Senza, l'assistente risponde "Select an OPM user to chat as." Le risposte sono quelle che otterrebbe quell'OPM, e viene usata la quota di utilizzo dell'OPM.
 
 1. Scegli **Agisci come utente OPM** e seleziona la persona.
 2. Il banner mostra "Agisci come (nome) (OPM)" e il segnaposto indica "Chiedi come (nome)…".
@@ -38,7 +85,16 @@ Un amministratore può vedere le risposte che otterrebbe un OPM:
 
 ## Limite di utilizzo
 
-L'assistente ha una quota di utilizzo. Quando sta per esaurirsi, vedi un avviso come "Rimane solo il 10%".
+L'assistente ha limiti giornalieri di token:
+
+| Limite | Valore |
+|---|---|
+| Per utente, al giorno | 25.000 token |
+| Intera piattaforma, al giorno | 500.000 token (condivisi da tutte le aziende) |
+
+Quando la tua quota sta per esaurirsi, vedi un avviso come "Rimane solo il 10%". Quando la raggiungi, vedi "Your daily token limit has been reached. Please try again tomorrow." Se si raggiunge prima il limite condiviso della piattaforma, il messaggio è "Platform daily token limit reached. Please try again tomorrow." Attendi il giorno successivo.
+
+Se l'assistente è occupato o non disponibile, vedi un messaggio che lo indica. Riprova tra un momento.
 
 <Note>
 L'assistente è un aiuto, non un registro. Per qualsiasi cosa ufficiale, come un audit, controlla la pagina in cui si trovano i dati.

@@ -3,55 +3,106 @@ title: "Mission Status Gates"
 description: "All conditions that block a mission status change on the Operations Board."
 ---
 
-Changing a mission status (e.g. PLANNED → IN_PROGRESS) is gated by several independent checks. All must pass before the update proceeds.
+Board moves are **Scheduled → In Progress** (start), **In Progress → Done** (complete) and **Revert** (back to In Progress). A mission can also be **Aborted**. Each move is gated by several independent checks. All must pass before the update proceeds.
+
+Some checks run in the browser before the request is sent, the others on the server. Either way, a blocked move leaves the card where it was.
 
 ---
 
 ## Gate 1 — Authorization PIN
 
-The acting user must have an Authorization PIN configured.
+Every move (start, complete, revert) opens the **Authorization PIN** window first. The PIN signs the action, then the move is sent.
 
-- **Block:** No Authorization PIN has been set up for this user
-- **Error:** "Authorization PIN not set up"
-- **Fix:** User configures PIN in Settings → Security
+- **Block:** You have not set up a PIN. The window shows "You have not set up your authorization PIN yet", and the move is not sent. If the signing step itself runs without a PIN, the server answers "Authorization PIN not set up"
+- **Wrong PIN:** "Incorrect PIN. Please try again."
+- **Fix:** Set the PIN in **Settings → Security**
 
----
-
-## Gate 2 — Pilot Daily Declaration
-
-The pilot assigned to the mission must have filed a declaration today.
-
-- **Block:** The pilot has not filed a pre-flight declaration since the start of today (00:00)
-- **Fix:** Pilot files their pre-flight declaration for the day
+The status route itself does not check the PIN. The signing request does. See [Authorization Code (PIN)](/docs/platform-rules/authorization-code).
 
 ---
 
-## Gate 3 — System Operational Status
+## Gate 2 — Daily Declaration
 
-The drone must be `OPERATIONAL`.
+Checked **only on start**.
 
-- **Block conditions:**
-  - Active component with `expiration_date <= today` → `NOT_OPERATIONAL`
-  - Open maintenance ticket (`ticket_status != CLOSED`) → `MAINTENANCE`
-- **Fix:** Replace/deactivate the expired component, or close the maintenance ticket
+- **Who:** The user performing the move (the logged-in user), not the pilot assigned to the mission
+- **Which day:** Today's date in **UTC**. The declaration must be completed (checklist ticked)
+- **Block:** No completed declaration for you today. Error "Daily declaration not found"
+- **Fix:** The declaration window opens. Complete it and the move is retried
 
 ---
 
-## Gate 4 — Final Status Lock
+## Gate 3 — Drone Maintenance
 
-Terminal statuses cannot transition further.
+Checked **only on start**, when the mission has a drone.
 
-- **Finals:** `COMPLETED`, `CANCELLED`, `FAILED` (`is_final_status = true`)
-- **Effect:** Mission card is non-draggable on the board
+- **Block:** The drone has an open maintenance ticket. The board shows "Drone in maintenance" and the server answers 409 "Drone is currently in maintenance. Close the maintenance ticket before starting this mission."
+- **Fix:** Close the maintenance ticket
+
+Expired components are **not** checked by the board move itself. They make the system `NOT_OPERATIONAL`, which keeps it out of the drone list when you plan a mission and shows on the Calendar. A system set `NOT_OPERATIONAL` by **Report Issue** has an open ticket, so it is blocked here.
+
+---
+
+## Gate 4 — Mission Aborted
+
+An aborted mission is a closed record.
+
+- **Block:** Status is `ABORTED`. Message: "This mission has been aborted and can no longer be edited."
+- **Fix:** None. Plan a new mission if you still need to fly
+
+---
+
+## Gate 5 — OPM Approval
+
+Applies to every move (start, complete, revert).
+
+- **Block:** The mission needs OPM approval and is still pending, or an OPM denied it
+- **Messages:**
+  - "This mission is waiting for OPM approval — it cannot be started or moved until it is approved."
+  - "An OPM denied this mission — it cannot be started or moved on the daily board."
+- **Fix:** An OPM approves it. See [Mission Approval (OPM)](/docs/business-logic/mission-approval)
+
+Missions with no approval requirement (created by an OPM or manager, imported) are not affected.
+
+---
+
+## Gate 6 — D-Flight
+
+Applies only when the mission has a D-Flight request and **Skip D-Flight authorization** was not chosen.
+
+**On start**, D-Flight must have **accepted** the flight authorization.
+
+- **Message:** "This mission has not been authorized by D-Flight yet — it cannot be started until authorization is accepted."
+
+**On start, complete and revert**, the mission must not be stopped by D-Flight:
+
+| D-Flight field | Stopping values |
+|---|---|
+| Mission status | `ABORT`, `ABORTED`, `ABORTING`, `CANCELLED`, `WITHDRAWN` |
+| Flight authorization | `REJECTED`, `REVOKED`, `WITHDRAWN` |
+| Flight clearance | `CLEARANCE_REJECTED`, `CLEARANCE_REJECTED_BY_SYSTEM` |
+
+- **Messages:** "D-Flight has marked this mission as … — it can no longer proceed on the daily board.", "D-Flight has … this mission's flight authorization — …", "D-Flight has rejected this mission's flight clearance — …"
+- **Fix:** Resolve it in D-Flight. See [D-Flight Mission Authorization](/docs/business-logic/dflight-authorization)
+
+---
+
+## Gate 7 — Valid Move
+
+The board only allows **Scheduled → In Progress** and **In Progress → Done**. Any other drop shows "Invalid move". Cards in **Done** cannot be dragged. To go back, use Revert (closing **Mission Complete** before recording maintenance asks for the PIN, then returns the mission to In Progress).
+
+Terminal status: `ABORTED`. There is no Failed or Cancelled move on the board.
 
 ---
 
 ## Summary
 
-| Gate | Block condition | Resolution |
+| Gate | Applies to | Block condition |
 |---|---|---|
-| Authorization PIN | No Authorization PIN set up | Configure PIN in Settings → Security |
-| Daily declaration | No declaration filed today | Pilot files pre-flight declaration |
-| NOT_OPERATIONAL | Expired component | Replace or deactivate component |
-| MAINTENANCE | Open maintenance ticket | Close the ticket |
-| Final status lock | Already COMPLETED / CANCELLED / FAILED | N/A — terminal |
+| Authorization PIN | Start, complete, revert | PIN missing or wrong |
+| Daily declaration | Start | Acting user has no completed declaration today (UTC) |
+| Drone maintenance | Start | Open maintenance ticket |
+| Mission aborted | All moves | Status `ABORTED` |
+| OPM approval | All moves | Approval pending or denied |
+| D-Flight accepted | Start | Not `ACCEPTED` yet |
+| D-Flight stopped | Start, complete, revert | Aborted, cancelled, withdrawn, rejected or revoked |

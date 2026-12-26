@@ -121,19 +121,19 @@ export default function EventLogbookPage() {
     <div className={cn('min-h-screen font-sans transition-colors', isDark ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-gray-900')}>
       <div
         className={cn(
-          'px-6 py-4 backdrop-blur-md',
+          'px-4 py-4 backdrop-blur-md sm:px-6',
           isDark ? 'border-b border-slate-800 bg-[#0c0f1a]' : 'border-b border-slate-200 bg-white/80',
         )}
       >
-        <div className="mx-auto flex max-w-[1800px] flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-3">
-            <div className="h-6 w-1 rounded-full bg-violet-600" />
-            <div>
+        <div className="mx-auto flex max-w-[1800px] flex-col items-start justify-between gap-3 lg:flex-row lg:items-center">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="h-6 w-1 shrink-0 rounded-full bg-violet-600" />
+            <div className="min-w-0">
               <h1 className="text-base font-semibold tracking-tight">{e('title')}</h1>
               <p className={cn('text-xs', ui.faint)}>{e('subtitle')}</p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex max-w-full flex-wrap items-center gap-2">
             {!optionsLoaded && (
               <>
                 <Skeleton className="h-8 w-8" />
@@ -226,7 +226,7 @@ export default function EventLogbookPage() {
         </div>
       </div>
 
-      <div className="mx-auto max-w-[1800px] space-y-4 px-6 py-5">
+      <div className="mx-auto max-w-[1800px] space-y-4 px-4 py-5 sm:px-6">
         {!optionsLoaded && (
           <div className={cn('flex gap-1 border-b pb-2', ui.divider)}>
             <Skeleton className="h-6 w-24" />
@@ -234,14 +234,14 @@ export default function EventLogbookPage() {
           </div>
         )}
         {optionsLoaded && canConfigure && (
-          <div className={cn('flex gap-1 border-b', ui.divider)}>
+          <div className={cn('flex gap-1 overflow-x-auto border-b', ui.divider)}>
             {(['pilot', 'ai'] as const).map((v) => (
               <button
                 key={v}
                 type="button"
                 onClick={() => setView(v)}
                 className={cn(
-                  '-mb-px inline-flex items-center gap-1.5 border-b-2 px-3 py-2 text-xs font-medium transition-colors',
+                  '-mb-px inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2 text-xs font-medium transition-colors',
                   view === v ? 'border-violet-600 text-violet-600' : cn('border-transparent', ui.muted),
                 )}
               >

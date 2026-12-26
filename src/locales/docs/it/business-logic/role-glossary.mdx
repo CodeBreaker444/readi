@@ -10,19 +10,19 @@ description: "Tutti i ruoli della piattaforma, i loro nomi completi e le respons
 | **SM** | Safety Manager (responsabile sicurezza) | Monitorare segnalazioni di sicurezza, KPI e allarmi; indagare sugli incidenti |
 | **AM** | Accountable Manager (dirigente responsabile) | Responsabilità normativa; supervisiona audit e conformità |
 | **CMM** | Compliance Monitoring Manager (responsabile monitoraggio conformità) | Gestione degli audit e monitoraggio della conformità |
-| **MM** | Maintenance Manager (responsabile manutenzione) | Manutenzione di droni e attrezzature; ciclo di vita dei ticket |
+| **MM** | Mission Manager | Lavora su operazioni, registri di bordo, pianificazione, Drone ATC, documenti e configurazione |
 | **TM** | Training Manager (responsabile formazione) | Corsi di formazione, presenze, certificazioni |
 | **DC** | Data Controller (titolare dei dati) | Gestione utenti, permessi, governance dei dati |
 | **SLA** | SLA Manager | Monitoraggio dei livelli di servizio, metriche di performance dei clienti |
-| **RM** | Responsible Manager (responsabile) | Supervisiona operazioni, registri e registri di bordo, e piani di emergenza. Può chiudere i ticket di manutenzione e gestire il sotto-ruolo pilota-tecnico. Segue regole integrate, quindi il suo accesso non può essere modificato |
-| **OM** | Vedi nota sotto | Lavora su pianificazione, operazioni, registri di bordo, documenti, configurazione dell'organizzazione e definizioni delle missioni, e può gestire gli utenti e il Control Center |
-| **VM** | Vedi nota sotto | Vista di sola lettura di dashboard e Drone ATC, più notifiche, Repository documenti e chiavi API |
+| **RM** | Responsabile Manutenzione | Supervisiona operazioni, registri e registri di bordo, e piani di emergenza. Insieme ad ADMIN e SUPERADMIN è l'unico ruolo che può chiudere i ticket di manutenzione e può gestire il sotto-ruolo pilota-tecnico. Il suo accesso può essere modificato nell'editor dei permessi dei ruoli |
+| **OM** | Operations Manager | Lavora su pianificazione, operazioni, registri di bordo, documenti, configurazione dell'organizzazione e definizioni delle missioni, e può gestire gli utenti e il Control Center |
+| **VM** | Viewer Manager | Vista di sola lettura di dashboard e Drone ATC, più notifiche, Repository documenti e chiavi API |
 | **CLIENT** | Cliente | Un cliente esterno. Vede solo il Portale cliente e solo le missioni della propria azienda. Non può essere personalizzato |
 | **ADMIN** | Amministratore della piattaforma | Accesso completo; impersona l'OPM per le query dell'agente AI |
 | **SUPERADMIN** | Interno | Completamente bloccato per l'agente AI |
 
 <Note>
-I nomi completi di **OM** e **VM** non sono definiti nell'app, quindi qui sono indicati con il codice. L'accesso elencato per questi ruoli è quello che l'app assegna loro oggi. **RM** è chiamato Responsible Manager nei Piani di risposta alle emergenze.
+**OPM** (Operation Manager) e **OM** (Operations Manager) sono due ruoli diversi. **RM** è chiamato Responsible Manager nei Piani di risposta alle emergenze. L'unico sotto-ruolo è **PIC_TECHNICIAN**, un pilota che è anche tecnico; appartiene al ruolo PIC.
 </Note>
 
 Per sapere cosa può leggere, modificare ed eliminare ogni ruolo in ogni modulo, consulta [Permessi dei ruoli](/docs/business-logic/role-permissions).

@@ -90,7 +90,7 @@ For each component with a maintenance cycle defined:
 
 **Priority:** DUE > ALERT > OK (worst status wins)
 
-**Threshold:** ALERT triggers at 80% (configurable)
+**Threshold:** ALERT triggers at a fixed 80% (constant `MAINTENANCE_ALERT_THRESHOLD_PERCENT`). The cron job and notifications always use 80%. Only the Maintenance Dashboard view has a threshold slider, and it changes what is shown on screen, not when alerts are sent.
 
 **Battery Cycle Ratio Impact:** Flight count is multiplied by battery_cycle_ratio before comparing to flight limit.
 
@@ -117,6 +117,8 @@ Notifications are sent when:
 1. Component status is ALERT or DUE
 2. Component has not been notified today (deduplication)
 3. Recipients are active users with roles: OPM, RM, ADMIN
+
+In-app alerts always go to OPM, RM and ADMIN users. Emails are separate: they follow the `maintenance_alert` / `maintenance_due` event configuration (roles and users chosen there) and the email checks below.
 
 ### Deduplication Logic
 
@@ -182,6 +184,8 @@ The type is kept on the ticket and on the maintenance record created when the ti
 | ticket_closed | Ticket closed/resolved |
 | intervention_started | Maintenance intervention begins |
 | intervention_ended | Maintenance intervention ends |
+| maintenance_alert | Component approaching its maintenance limit (ALERT) |
+| maintenance_due | Component reached its maintenance limit (DUE) |
 
 ### Email Enablement
 
@@ -189,6 +193,19 @@ Emails are sent only when:
 1. Company-level system email is enabled
 2. Module-level email notification is enabled for the specific event
 3. Daily email limit has not been reached
+
+---
+
+## Pilot "Report Issue" Flow
+
+From an operation, a pilot can report an issue on the mission's system. This:
+
+1. Rejects the request if the system already has an open ticket, or a selected component cannot be ticketed
+2. Creates a maintenance ticket of type **STANDARD** for the system, with the selected components
+3. Sets the system and the selected components to **NOT_OPERATIONAL**
+4. Sends an in-app notification to the company's ADMIN and OPM users and records the event in the audit log
+
+The ticket then follows the normal ticket flow described above.
 
 ---
 
@@ -234,7 +251,7 @@ Emails are sent only when:
 
 ## Key Business Rules
 
-1. **Threshold-Based Alerts:** ALERT at 80%, DUE at 100% of maintenance limits (Maintenance Hours/Flights vs model limits)
+1. **Threshold-Based Alerts:** ALERT at a fixed 80%, DUE at 100% of maintenance limits (Maintenance Hours/Flights vs model limits)
 2. **Worst Status Wins:** System status = worst component status (NOT_OPERATIONAL > MAINTENANCE > OPERATIONAL)
 3. **Ticket Override:** Open maintenance ticket forces system to MAINTENANCE status
 4. **Daily Deduplication:** Each component notified once per day per status

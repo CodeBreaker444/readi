@@ -403,10 +403,10 @@ export default function RequirementsEvidencesPage() {
   return (
     <div className={`min-h-screen ${bg}`}>
       <div className={`backdrop-blur-xl border-b ${isDark ? 'bg-[#0a0e1a]/90 border-slate-800' : 'bg-white/80 border-black/6 shadow-[0_1px_2px_rgba(0,0,0,0.04)]'}`}>
-        <div className="mx-auto px-6 py-3.5 flex items-center justify-between">
-          <div className="flex items-center gap-3.5">
-            <div className="w-1 h-6 rounded-full bg-violet-600" />
-            <div>
+        <div className="mx-auto px-4 sm:px-6 py-3.5 flex flex-col items-start gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex min-w-0 items-center gap-3.5">
+            <div className="w-1 h-6 shrink-0 rounded-full bg-violet-600" />
+            <div className="min-w-0">
               <h1 className={`text-[15px] font-semibold tracking-[-0.01em] ${textPrimary}`}>
                 {t('compliance.requirementsEvidences.title')}
               </h1>
@@ -415,7 +415,7 @@ export default function RequirementsEvidencesPage() {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex max-w-full flex-wrap items-center gap-2">
             <Button
               variant="outline"
               size="sm"
@@ -458,7 +458,7 @@ export default function RequirementsEvidencesPage() {
         </div>
       </div>
 
-      <div className="mx-auto px-6 py-6 space-y-5">
+      <div className="mx-auto px-4 sm:px-6 py-6 space-y-5">
 
         {filterOpen && (
           <div className={`rounded-xl border p-4 flex flex-wrap gap-3 items-center ${cardBg}`}>
@@ -469,7 +469,7 @@ export default function RequirementsEvidencesPage() {
               className={`h-8 flex-1 min-w-48 text-xs ${inputCls}`}
             />
             <Select value={filterArea || 'all'} onValueChange={(v) => setFilterArea(v === 'all' ? '' : v)}>
-              <SelectTrigger className={`h-8 w-44 text-xs ${selectTrigger}`}>
+              <SelectTrigger className={`h-8 w-full sm:w-44 text-xs ${selectTrigger}`}>
                 <SelectValue placeholder={t('compliance.requirementsEvidences.filters.areaAll')} />
               </SelectTrigger>
               <SelectContent>
@@ -478,7 +478,7 @@ export default function RequirementsEvidencesPage() {
               </SelectContent>
             </Select>
             <Select value={filterStatus || 'all'} onValueChange={(v) => setFilterStatus(v === 'all' ? '' : v)}>
-              <SelectTrigger className={`h-8 w-44 text-xs ${selectTrigger}`}>
+              <SelectTrigger className={`h-8 w-full sm:w-44 text-xs ${selectTrigger}`}>
                 <SelectValue placeholder={t('compliance.requirementsEvidences.filters.statusAll')} />
               </SelectTrigger>
               <SelectContent>

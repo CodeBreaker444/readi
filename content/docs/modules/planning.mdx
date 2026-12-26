@@ -11,7 +11,7 @@ The usual path is:
 New Evaluation Request → Evaluation → Planning → Mission plan → Mission
 ```
 
-A planning must end with a **positive result** before a mission that needs a plan (PDRA) can be created.
+A mission that needs a plan (PDRA) must be linked to an **active** planning of the same client. A positive result is the intended goal of a planning, but the app does not require it to create a mission.
 
 ---
 
@@ -30,16 +30,32 @@ Lists your evaluation requests with their status. Open one to follow its progres
 
 ---
 
-## Planning statuses
+## Statuses
+
+**Evaluation requests** (status of the request):
 
 | Status | Meaning |
 |---|---|
-| New Task / New Planning | Just created |
-| Processing / In Progress | Being worked on |
+| New Task | Just created |
+| In Progress | Being worked on |
 | Feedback Request | Waiting for someone's answer |
-| Suspended / On Hold | Paused |
-| Completed Positive (✓ Positive) | Approved: missions can be created |
-| Completed Refused (✗ Refused) | Not approved |
+| Suspended | Paused |
+| Done | Completed. Also set when the evaluation is moved to planning |
+
+An evaluation also has a result: Processing, ✓ Positive or ✗ Refused.
+
+**Plannings:**
+
+| Status | Meaning |
+|---|---|
+| New Planning | Just created. Only a planning in this status can be deleted (missions linked to it are unlinked, not deleted) |
+| Processing | Being worked on |
+| Feedback Request | Waiting for someone's answer |
+| Testing | In the test phase |
+| ✓ Positive | Approved |
+| ✗ Refused | Not approved; revise it and set it back to Processing |
+
+The order above is the recommended flow; the app does not force it. Moving an evaluation to planning creates a New planning and marks the evaluation Done in one step, without checking that the evaluation work is complete.
 
 ---
 

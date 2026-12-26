@@ -5,9 +5,10 @@ import {
   updateFlightRequestStatus,
   upsertFlightRequestByExternalId,
 } from '@/backend/services/mission/flight-request-service';
+import { actorFromApiKey, logFlightRequestEvent } from '@/backend/services/mission/flight-request-audit';
 import { internalError, zodError } from '@/lib/api-error';
 import { zDateString } from '@/lib/zod-date';
-import { requireApiKey } from '@/lib/auth/api-key-auth';
+import { requireApiKey, type ApiKeySession } from '@/lib/auth/api-key-auth';
 import { E } from '@/lib/error-codes';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
@@ -60,6 +61,29 @@ const SingleMissionSchema = z.object({
 });
 
 
+/** Audit entry for a request a client's DCC sent (new, or re-sent and updated). */
+function auditInbound(
+  session: ApiKeySession,
+  missionId: string,
+  result: { request_id: number; created: boolean; dcc_status: string },
+): void {
+  logFlightRequestEvent({
+    eventType: result.created ? 'CREATE' : 'UPDATE',
+    requestId: result.request_id,
+    ownerId: session.owner_id,
+    description: result.created
+      ? `Flight request ${missionId} received from the client's Control Center (status ${result.dcc_status})`
+      : `Flight request ${missionId} re-sent by the client's Control Center and updated (status ${result.dcc_status})`,
+    actor: actorFromApiKey(session),
+    metadata: {
+      api_key_id: session.api_key_id,
+      client_id: session.client_id,
+      status: result.dcc_status,
+      ...(session.proxy ? { proxy_source: session.proxy.source, proxy_event_id: session.proxy.eventId } : {}),
+    },
+  });
+}
+
 export async function POST(req: NextRequest) {
   try {
     const { session, error } = await requireApiKey(req);
@@ -83,6 +107,7 @@ export async function POST(req: NextRequest) {
 
       const created: Array<{ missionId: string; dcc_status: string; reason?: string }> = [];
       const createdIds: number[] = [];
+      const results: Array<{ missionId: string; result: { request_id: number; created: boolean; dcc_status: string } }> = [];
 
       for (const item of missionItems) {
         try {
@@ -102,6 +127,7 @@ export async function POST(req: NextRequest) {
             ...proxyMeta,
           });
           if (result.created) createdIds.push(result.request_id);
+          results.push({ missionId: item.missionId, result });
           // REJECTED = waypoint outside the operation zones of every system assigned to this client.
           created.push({ missionId: item.missionId, dcc_status: result.dcc_status, ...(result.reason ? { reason: result.reason } : {}) });
         } catch (err: any) {
@@ -118,6 +144,8 @@ export async function POST(req: NextRequest) {
           );
         }
       }
+
+      for (const r of results) auditInbound(session!, r.missionId, r.result);
 
       return NextResponse.json({
         code:      1,
@@ -156,6 +184,7 @@ export async function POST(req: NextRequest) {
       operator,
       ...proxyMeta,
     });
+    auditInbound(session!, missionId, result);
 
     return NextResponse.json({
       code:       1,
@@ -251,6 +280,23 @@ export async function DELETE(req: NextRequest) {
         session!.owner_id,
         { proxy_source: session!.proxy.source, proxy_event_id: session!.proxy.eventId },
       ).catch((err) => console.error('[DELETE /api/missions] storing proxy headers failed:', err));
+    }
+
+    for (const c of cancelled) {
+      const record = records.find(r => r.request_id === c.request_id)!;
+      logFlightRequestEvent({
+        eventType: 'UPDATE',
+        requestId: c.request_id,
+        ownerId: session!.owner_id,
+        description: `Flight request ${record.external_mission_id} cancelled by the client's Control Center (was ${c.previousStatus})`,
+        actor: actorFromApiKey(session!),
+        metadata: {
+          api_key_id: session!.api_key_id,
+          client_id: session!.client_id,
+          previous_status: c.previousStatus,
+          ...(session!.proxy ? { proxy_source: session!.proxy.source, proxy_event_id: session!.proxy.eventId } : {}),
+        },
+      });
     }
 
     return NextResponse.json({

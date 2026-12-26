@@ -2,6 +2,7 @@
 
 import { useAuthorization } from '@/components/authorization/AuthorizationProvider';
 import { usePermissions } from '@/components/permissions/PermissionsProvider';
+import { ClientPicDialog } from '@/components/operation/flight-requests/ClientPicDialog';
 import { FlightRequestDetailModal } from '@/components/operation/flight-requests/FlightRequestDetailModal';
 import { FlightRequestsHeader } from '@/components/operation/flight-requests/FlightRequestsHeader';
 import { FlightRequestsLogModal } from '@/components/operation/flight-requests/FlightRequestsLogModal';
@@ -64,6 +65,7 @@ export default function FlightRequestsTable() {
   const [pushingLog, setPushingLog] = useState(false);
 
   const [filterClient, setFilterClient] = useState('ALL');
+  const [clientPicOpen, setClientPicOpen] = useState(false);
   // Request picked for "Link to Mission".
   const [linkTarget, setLinkTarget] = useState<FlightRequest | null>(null);
   const statusOptions = ['ALL', 'NEW', 'ACKNOWLEDGED', 'ASSIGNED', 'IN_PROGRESS', 'COMPLETED', 'ISSUE', 'REJECTED', 'CANCELLED'];
@@ -289,7 +291,9 @@ export default function FlightRequestsTable() {
         showInternal={canSeeInternal}
         onFilterChange={tab === 'internal' ? setInternalFilter : setFilterStatus}
         onRefresh={tab === 'internal' ? () => setInternalRefresh((n) => n + 1) : load}
+        onAssignClients={canSeeInternal ? () => setClientPicOpen(true) : undefined}
       />
+      <ClientPicDialog open={clientPicOpen} isDark={isDark} onClose={() => setClientPicOpen(false)} onSaved={load} />
 
       {tab === 'internal' ? (
         <InternalFlightRequests

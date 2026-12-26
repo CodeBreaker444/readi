@@ -23,7 +23,9 @@ Each page works the same way. It shows how many items you have, with a list you 
 3. Fill in the fields. All of them are required.
 4. Click **Add**. To change one later, use its edit button and **Save Changes**.
 
-Deleting asks you to confirm.
+Deleting asks you to confirm. A deleted item is **deactivated**, not erased: it disappears from the lists and from new missions, but missions that used it keep it.
+
+**Codes must be unique in your company.** If you reuse a code that is active you get "Status code already exists", "Category code already exists", "Mission type code already exists" or "Result code already exists". Delete (deactivate) the old item first, or choose another code.
 
 <Warning>
 Missions that already use a value keep it. Think before you rename or delete something that is in use, because it changes how past missions read.
@@ -37,6 +39,10 @@ Statuses are the most important set because they drive the Daily Board and the m
 
 - **Order:** the position of the status in the workflow, from first to last.
 - **Final Status:** tick it for a status that ends a mission, such as Completed or Cancelled. The page shows how many statuses are active and how many are final.
+
+<Warning>
+The Daily Board finds your **start** and **complete** statuses by their **code**, ignoring upper and lower case. Start looks for `IN_PROGRESS`, `IN_FLIGHT` or `IN ESECUZIONE`; complete looks for `COMPLETED` or `COMPLETATA`. Only active statuses are matched. If you rename the code or delete (deactivate) these statuses, starting and completing a mission from the Daily Board may fall back to fixed built-in status IDs and put the mission in the wrong status. Keep one active status with one of these codes for each step.
+</Warning>
 
 Changing the built-in statuses can affect which moves are allowed. See [Mission Status Gates](/docs/platform-rules/mission-status-gates) and [Mission Lifecycle](/docs/business-logic/mission-lifecycle) first.
 

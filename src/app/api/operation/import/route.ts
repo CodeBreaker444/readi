@@ -5,8 +5,11 @@ import { getOrganizationCredentials } from '@/backend/services/integrations/flyt
 import { logEvent } from '@/backend/services/auditLog/audit-log';
 import { requirePermission } from '@/lib/auth/api-auth';
 import { apiError, internalError } from '@/lib/api-error';
-import { canChangePilot } from '@/lib/auth/pilot-assignment';
+import { resolveNewMissionPilot } from '@/lib/auth/pilot-assignment';
+import { logPilotRuleRejected } from '@/backend/services/operation/pilot-rule-audit';
+import { getUserName } from '@/backend/services/shared/entity-names';
 import { E } from '@/lib/error-codes';
+import { prisma } from '@/lib/prisma';
 import { NextRequest, NextResponse } from 'next/server';
 
 const GUTMA_DOWNLOAD_MAX_ATTEMPTS = 5;
@@ -123,18 +126,40 @@ export async function POST(req: NextRequest) {
       recurrentDaysOfWeek: formData.getAll('recurrent_days_of_week').map((d) => Number(d)).filter((d) => !isNaN(d)),
     };
 
-    if (params.pilotId && !canChangePilot(session!.user, params.pilotId, null)) {
+    // A PIC (managers included) only imports missions they flew: no pilot means themselves, another pilot is refused.
+    const pilot = resolveNewMissionPilot(session!.user, params.pilotId);
+    if (!pilot.ok) {
+      const target = await getUserName(params.pilotId);
+      logPilotRuleRejected(session!.user, {
+        code: 'PX007',
+        description: `Refused importing a mission from flight log '${file.name}' with pilot ${target ?? `user #${params.pilotId}`}`,
+        metadata: { requestedPilotId: params.pilotId, source_file: file.name },
+      });
       return apiError(E.PX007, 403);
     }
+    // An imported mission was already flown, so it needs a real pilot of this company.
+    // (Previously a missing pilot silently became user #1, who may belong to another company.)
+    if (!pilot.pilotId) {
+      return NextResponse.json({ code: 0, error: 'A pilot is required to import a mission' }, { status: 400 });
+    }
+    const pilotUser = await prisma.public_users.findFirst({
+      where: { user_id: pilot.pilotId, fk_owner_id: ownerId },
+      select: { user_id: true },
+    });
+    if (!pilotUser) {
+      return NextResponse.json({ code: 0, error: 'The selected pilot does not belong to your company' }, { status: 400 });
+    }
+    params.pilotId = pilot.pilotId;
 
     const result = await importMissionFromLog(file, params, flytbaseFlightId || null);
 
+    const pilotName = params.pilotId ? await getUserName(params.pilotId) : null;
     for (const op of result.operations) {
       logEvent({
         eventType: 'CREATE',
         entityType: 'operation',
         entityId: op.pilot_mission_id,
-        description: `Imported mission ${op.mission_code ?? `#${op.mission_code}`} from flight log on Operations table`,
+        description: `Imported mission ${op.mission_code ?? `#${op.pilot_mission_id}`} from flight log on Operations table${pilotName ? ` (pilot: ${pilotName})` : ''}`,
         userId: session!.user.userId,
         userName: session!.user.fullname,
         userEmail: session!.user.email,

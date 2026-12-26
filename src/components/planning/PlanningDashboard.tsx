@@ -182,7 +182,7 @@ export default function PlanningDashboard({ isDark, userCanEdit, userCanDelete }
         ]}
       />
 
-      <div className="mx-auto max-w-[1800px] px-6 py-6 space-y-6">
+      <div className="mx-auto max-w-[1800px] px-3 sm:px-6 py-6 space-y-6">
         <PlanningTableCard
           data={planningData}
           columns={columns}

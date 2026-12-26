@@ -14,6 +14,7 @@
 import { prisma } from "@/lib/prisma";
 import { getDailyEmailStats, incrementDailyEmailCount } from "@/backend/services/email/email-limit-service";
 import { claimEmailLimitNotification, notifyAdminsOnEmailLimitReached } from "@/backend/services/email/admin-notification-service";
+import { filterEmailRecipients } from "@/backend/services/notification/notification-preference-service";
 import {
   getActiveUserEmails,
   getEnabledModuleEmailConfig,
@@ -74,6 +75,8 @@ export async function dispatchModuleEmail(
     if (options.extraRecipientEmails) {
       emails = await options.extraRecipientEmails(emails);
     }
+    // Drop users who turned this email off in their profile notification settings.
+    emails = await filterEmailRecipients(emails, `${moduleName}.${eventType}`);
     if (emails.length === 0) return;
 
     // Also covers "owner not found" (null) by not sending.

@@ -1,5 +1,5 @@
-ALTER TABLE public.integration_status_config
-  ADD COLUMN IF NOT EXISTS dflight_pw_base_url  VARCHAR(255),
-  ADD COLUMN IF NOT EXISTS dflight_pw_username  VARCHAR(255),
-  ADD COLUMN IF NOT EXISTS dflight_pw_password  TEXT,
-  ADD COLUMN IF NOT EXISTS dflight_pw_client_id VARCHAR(255);
+update public.module_email_notification_config
+   set notification_roles = (select array_agg(distinct r order by r)
+                               from unnest(array_replace(notification_roles, 'PILOT', 'PIC')) r),
+       updated_at = now()
+ where 'PILOT' = any(notification_roles);

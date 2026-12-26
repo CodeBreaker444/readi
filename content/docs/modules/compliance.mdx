@@ -31,8 +31,8 @@ Day-to-day management of the same requirements.
 
 - **Change Status:** pick the new status and add a comment. The change is kept in the requirement's history.
 - **Manage Evidence:** attach proof to a requirement. Choose a type (such as a document), add a description, a file link and notes.
-- **Update KPI:** updates the compliance indicators.
-- Edit or delete requirements. Deleting is permanent.
+- **Update KPI:** fetches the current compliance totals (compliant, partial, non-compliant and total requirements) and shows them in a message. It does not change any indicator.
+- Edit or delete requirements. Deleting is permanent and also deletes the requirement's evidence and status history.
 
 ---
 
@@ -47,8 +47,10 @@ Shows due and review dates, colored by status (Compliant, Partial, Non-Compliant
 Suggests new targets for your safety indicators.
 
 1. Choose **Analyse last** 3, 6 or 12 months.
-2. Click **Generate**. Readi compares each indicator's current target with its recent results and proposes a new one, showing the difference.
-3. For each proposal choose **Approve** (the active target is updated) or **Reject** (the current target stays). You can add a note.
+2. Click **Generate**. For each **Active** indicator, Readi proposes a new target equal to the **average of the actual values** measured in the chosen window, and shows the difference from the current target. If an indicator has no measurements in the window, the proposal keeps its current target.
+3. For each proposal choose **Approve** (the indicator's target is changed, and applies to future measurements) or **Reject** (the current target stays). You can add a note.
+
+Generate skips indicators that already have a pending proposal for the current month, so clicking it again does not create duplicates. Only pending proposals can be approved or rejected.
 
 The page counts the indicators, and the proposals pending, approved and rejected.
 

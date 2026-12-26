@@ -17,12 +17,11 @@ The operations module manages the entire mission lifecycle from creation to comp
 Planning Approved
   → Mission Created (PLANNED status)
   → Pilot & Drone Assigned
-  → Pre-Flight Check Completed
+  → OPM Approval (pilot-created missions) and D-Flight Authorization (if enabled)
+  → Daily Declaration Completed, Authorization PIN Entered
   → Mission Started (IN_PROGRESS status)
-  → Authorization PIN Entered
   → Telemetry Recording (FlytBase integration)
   → Mission Completed (COMPLETED status)
-  → Post-Flight Check Completed
   → Flight Log Attached
   → Maintenance Cycle Updated
   → Email Notifications Sent
@@ -53,9 +52,7 @@ Planning Approved
 | Max Altitude | `max_altitude` | Peak altitude in metres (>120m = compliance flag) |
 | Location | `location` | Flight location |
 | Notes | `notes` | Mission notes |
-| Status | `status_name` | Mission status (PLANNED, IN_PROGRESS, COMPLETED, CANCELLED, FAILED) |
-| Pre-Flight Check OK | `pre_flight_check_ok` | Pre-flight checklist signed off |
-| Post-Flight Check OK | `post_flight_check_ok` | Post-flight checklist signed off |
+| Status | `status_name` | Mission status (PLANNED, IN_PROGRESS, COMPLETED, CANCELLED, ABORTED) |
 | Incident Flag | `incident_flag` | Safety incident occurred |
 | Unplanned RTH | `rth_unplanned` | Unplanned return-to-home |
 | Link Loss | `link_loss` | Communication link lost |
@@ -67,17 +64,21 @@ Planning Approved
 
 | Status | Allowed Transitions | Business Logic |
 |---|---|---|
-| PLANNED | IN_PROGRESS, CANCELLED | Initial state, awaiting execution |
-| IN_PROGRESS | COMPLETED, FAILED | Drone airborne, telemetry active |
+| PLANNED | IN_PROGRESS, CANCELLED, ABORTED | Initial state, awaiting execution |
+| IN_PROGRESS | COMPLETED, ABORTED | Drone airborne, telemetry active |
 | COMPLETED | None | Successful flight completion |
 | CANCELLED | None | Called off before takeoff |
-| FAILED | None | Started but did not complete normally |
+| ABORTED | None | Closed record: aborted by a person or automatically. It can no longer be edited |
 
 **Status Transitions:**
-- PLANNED → IN_PROGRESS: Requires pre-flight check OK, system OPERATIONAL
-- IN_PROGRESS → COMPLETED: Requires post-flight check OK, actual_end recorded
-- IN_PROGRESS → FAILED: Incident flags set, safety report may be filed
+- PLANNED → IN_PROGRESS: must pass the start gates below (daily declaration, no open maintenance ticket, OPM approval, D-Flight authorization, not aborted)
+- IN_PROGRESS → COMPLETED: actual_end recorded. OPM approval, D-Flight stop status and the aborted lock still apply
+- PLANNED or IN_PROGRESS → ABORTED: aborted from the Daily Board with an optional reason, or automatically (see below)
 - PLANNED → CANCELLED: actual_start remains NULL
+
+**Automatic abort:** a mission still PLANNED, with no actual start or end recorded, is set to ABORTED 25 hours after its scheduled start. The check runs when the Daily Board is loaded. A mission already IN_PROGRESS is never auto-aborted.
+
+For the full list of checks on a board move, see [Mission Status Gates](/docs/platform-rules/mission-status-gates).
 
 ---
 
@@ -124,13 +125,26 @@ If operation type is PDRA and mission is created more than 1 hour after flight c
 ### Pilot Assignment
 
 **Who can assign:**
-- OPM, admins and managers can assign or change any pilot.
-- A PIC who is not a manager can only add themselves to a PLANNED mission that has no pilot yet. Changing an existing pilot, or adding another user, is rejected with error `PX007` (HTTP 403). This applies to Batch Set pilot, editing a mission and creating a mission.
+- OPM, admins and other non-PIC managers can assign or change any pilot.
+- A PIC (including a PIC who is also a manager) can only be the pilot in command **themselves**. Setting any other pilot is rejected with error `PX007` (HTTP 403): "A PIC can only be the pilot in command themselves; add other pilots as visual observers." This applies to Batch Set pilot, editing a mission, creating a mission, importing a mission, calendar create and create-and-attach from a flight log. If no pilot is sent when creating, the PIC becomes the pilot.
+- A PIC can add themselves to a PLANNED mission that has no pilot yet (the Batch **Set pilot** list shows only the PIC). They can never change a mission's pilot to someone else.
+- Other PICs and pilots **can** be added as visual observers.
+
+**Missions a PIC only observes:**
+- A mission where the PIC is a visual observer is read-only to them. The API rejects edit and delete of another pilot's mission with error `PX009` (HTTP 403): "You can only edit or delete your own missions; missions you observe are read-only."
+- Deleting a mission only works on missions of the user's own company.
+
+**Mission Table visibility for a PIC:** a PIC sees only missions where they are the pilot in command, missions with no pilot yet (so they can pick them up) and missions where they are a visual observer. Missions of other pilots are hidden. Other roles see every mission as before.
+
+**Audit trail (entity type "operation"):**
+- Create: the log includes status, system, pilot and the visual observers ("observers: A, B"). Missions created from the calendar and via create-and-attach from a flight log are logged as CREATE too. Imported missions include the pilot name.
+- Edit: the log names the mission by its code and records pilot changes ("pilot: Old → New") and visual observer changes ("observers added: …; observers removed: …"), with the ids in the metadata.
+- Batch set pilot: the log lists the mission codes updated and how many were skipped.
+- Refused attempts are logged with event type `REJECTED` and the error code (`PX007` or `PX009`) in the description and metadata. See [Audit Logs](/docs/records/audit-logs).
 
 **Validation:**
 - Pilot must have role of PIC or PILOT
 - Pilot must be active
-- Pilot availability checked (no concurrent missions in IN_PROGRESS)
 - Pilot certification checked (if required by mission type)
 
 ### Drone Assignment
@@ -138,20 +152,23 @@ If operation type is PDRA and mission is created more than 1 hour after flight c
 **Validation:**
 - System must be OPERATIONAL (not MAINTENANCE or NOT_OPERATIONAL)
 - System must be active
-- System availability checked (no concurrent missions in IN_PROGRESS)
 - System maintenance status checked
 - System location checked (if mission has specific location requirement)
 
 ---
 
-## Pre-Flight Check Logic
+## Start Gates
 
-**Logic:**
-1. Load checklist items from LUC procedure
-2. Pilot must complete all required checklist items
-3. Each item must have evidence (photo, document, or signature)
-4. System validates all items before allowing mission start
-5. System must be OPERATIONAL for flight
+Starting a mission on the Daily Board is blocked unless all of these pass:
+
+1. **Authorization PIN** entered
+2. **Daily declaration** completed by the user starting the mission
+3. **No open maintenance ticket** on the drone
+4. **OPM approval**, for missions created by pilots (not pending or denied). See [Mission Approval (OPM)](/docs/business-logic/mission-approval)
+5. **D-Flight authorization accepted**, when the mission has a D-Flight request. See [D-Flight Mission Authorization](/docs/business-logic/dflight-authorization)
+6. The mission is **not aborted**
+
+The pre-flight checklist signed on the mission is not checked by the board. See [Mission Status Gates](/docs/platform-rules/mission-status-gates) for messages and fixes.
 
 ---
 
@@ -285,16 +302,14 @@ ACKNOWLEDGED ──link to mission──▶ ASSIGNED ──▶ IN_PROGRESS ─�
 
 ---
 
-## Mission Lock Logic
+## Aborted Mission Lock
 
-### Concurrent Mission Prevention
-
-**Purpose:** Prevent same pilot/drone from being in multiple missions
+**Purpose:** An aborted mission is a closed record.
 
 **Logic:**
-- Check for active missions for pilot/drone
-- If active mission exists, throw error
-- Applied to pilot assignments, drone assignments, and mission start authorization
+- Once a mission is ABORTED (manually or automatically), no further edits or board moves are accepted
+- The message is *This mission has been aborted and can no longer be edited.*
+- The system does **not** stop a pilot or a drone from being assigned to several missions at the same time
 
 ---
 
@@ -319,8 +334,8 @@ ACKNOWLEDGED ──link to mission──▶ ASSIGNED ──▶ IN_PROGRESS ─�
 
 ### Direct Dependencies
 
-- Actual Start (actual_start) depends on: Pre-Flight Check OK (pre_flight_check_ok), System OPERATIONAL (tool_status), authorization PIN
-- Actual End (actual_end) depends on: Post-Flight Check OK (post_flight_check_ok), authorization PIN
+- Actual Start (actual_start) depends on: the start gates (daily declaration, no open maintenance ticket, OPM approval, D-Flight), authorization PIN
+- Actual End (actual_end) depends on: authorization PIN
 - Flight Duration (flight_duration) depends on: Actual Start (actual_start), Actual End (actual_end) - calculated
 - Max Altitude (max_altitude) depends on: FlytBase telemetry
 - Distance Flown (distance_flown) depends on: FlytBase telemetry (GPS track)
@@ -343,15 +358,15 @@ ACKNOWLEDGED ──link to mission──▶ ASSIGNED ──▶ IN_PROGRESS ─�
 
 ## Key Business Rules
 
-1. **Status Flow:** PLANNED → IN_PROGRESS → COMPLETED (or FAILED/CANCELLED)
-2. **Pre-Flight Required:** System must be OPERATIONAL (tool_status), checklist completed
+1. **Status Flow:** PLANNED → IN_PROGRESS → COMPLETED (or CANCELLED/ABORTED)
+2. **Start Gates:** daily declaration, no open maintenance ticket, OPM approval, D-Flight authorization, not aborted
 3. **Authorization Required:** PIN required for start and end
 4. **One Log Per Mission:** Flight log attachment is unique per mission
 5. **Maintenance Update:** **YES** - Component Maintenance Hours/Flights updated automatically on completion (actual_end, flight_duration)
-6. **Concurrent Prevention:** Pilot/drone cannot be in multiple active missions
+6. **Aborted Lock:** An ABORTED mission can no longer be edited or moved
 7. **Email Notifications:** Sent on creation, assignment, start, completion
 8. **PDRA Compliance:** Mission creation >1h after flight flagged
 9. **Altitude Flag:** >120m flagged for compliance review
 10. **Direct Assignment:** Emails can be sent directly to assigned users
-11. **Maintenance Block:** Missions cannot start if drone has open maintenance tickets (system in MAINTENANCE status)
+11. **Maintenance Block:** Missions cannot start if the drone has an open maintenance ticket
 12. **Battery Ratio Impact:** Flight count multiplied by Battery Cycle Ratio (battery_cycle_ratio) for maintenance calculations

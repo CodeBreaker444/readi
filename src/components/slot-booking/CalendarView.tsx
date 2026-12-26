@@ -316,7 +316,7 @@ export function CalendarView({ isDark }: { isDark: boolean }) {
 
   const seg = (on: boolean) =>
     cn(
-      'cursor-pointer h-8 px-3 text-xs font-medium transition-colors',
+      'cursor-pointer h-8 px-3 text-xs font-medium transition-colors flex-1 min-[480px]:flex-none',
       on ? 'bg-violet-600 text-white' : isDark ? 'text-gray-300 hover:bg-white/[0.06]' : 'text-gray-600 hover:bg-gray-100',
     );
 
@@ -334,12 +334,12 @@ export function CalendarView({ isDark }: { isDark: boolean }) {
           <input type="date" className={cn(inputCls(isDark), 'w-40')} value={start} onChange={(e) => e.target.value && setStart(e.target.value)} aria-label={t('slotBooking.dayPreview.date')} />
           <span className={cn('text-sm font-semibold', heading(isDark))}>{s.date(start)} → {s.date(addDaysIso(start, 6))}</span>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative">
+        <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
+          <div className="relative w-full min-[480px]:w-auto">
             <Search size={13} className={cn('absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none', muted(isDark))} />
-            <input className={cn(inputCls(isDark), 'pl-8 w-52')} value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('slotBooking.calendar.search')} />
+            <input className={cn(inputCls(isDark), 'pl-8 w-full min-[480px]:w-52')} value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('slotBooking.calendar.search')} />
           </div>
-          <div className={cn('inline-flex rounded-lg border overflow-hidden', isDark ? 'border-white/[0.1]' : 'border-gray-200')}>
+          <div className={cn('flex w-full min-[480px]:w-auto rounded-lg border overflow-hidden', isDark ? 'border-white/[0.1]' : 'border-gray-200')}>
             {(['all', 'unassigned', 'assigned'] as const).map((k) => (
               <button key={k} type="button" className={seg(status === k)} onClick={() => setStatus(k)}>
                 {k === 'all' ? t('slotBooking.calendar.filterAll') : k === 'unassigned' ? t('slotBooking.dayPreview.unassigned') : t('slotBooking.calendar.legendAssigned')}

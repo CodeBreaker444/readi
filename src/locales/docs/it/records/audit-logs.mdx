@@ -18,12 +18,14 @@ Un registro cronologico di ciò che le persone hanno fatto in Readi.
 - Cambi di stato di conformità
 - Caricamenti di documenti
 - Modifiche a sistemi e componenti
+- Missioni (tipo di entità `operation`): creazione, modifica, eliminazione e impostazione pilota multipla, inclusi i cambi di pilota e di osservatori visivi
+- Azioni rifiutate, registrate come `REJECTED` (vedi sotto)
 
 ### Campi per ogni voce
 
 | Campo | Significato |
 |---|---|
-| `event_type` | CREATE, UPDATE, DELETE |
+| `event_type` | CREATE, UPDATE, DELETE, REJECTED |
 | `entity_type` | Cosa è stato modificato |
 | `entity_id` | ID del record modificato |
 | `description` | Riepilogo leggibile |
@@ -31,6 +33,13 @@ Un registro cronologico di ciò che le persone hanno fatto in Readi.
 | `created_at` | Quando è avvenuta |
 
 Usa i filtri (azienda, utente, evento, sezione) e la casella di ricerca per restringere l'elenco.
+
+### Voci delle missioni (operation)
+
+- **Creazione:** stato, sistema, pilota e osservatori visivi ("observers: A, B"). Vengono registrate anche le missioni create dal calendario, tramite create-and-attach da un log di volo e quelle importate (le importazioni includono il nome del pilota).
+- **Modifica:** la missione è indicata con il suo codice. I cambi di pilota appaiono come "pilot: Vecchio → Nuovo" e quelli degli osservatori visivi come "observers added: …; observers removed: …". Gli ID sono conservati nei metadati.
+- **Imposta pilota multiplo:** elenca i codici delle missioni aggiornate e quante sono state saltate.
+- **Tentativi rifiutati (`REJECTED`):** quando un PIC tenta qualcosa che le [regole per i PIC](/docs/business-logic/operations-module#assegnazione-del-pilota) vietano, il tentativo viene registrato con il codice errore nella descrizione e nei metadati. Esempi: "Refused setting pilot of operation 'M-12' to Jane Doe [PX007]", "Refused edit of operation 'M-12': it is flown by another pilot [PX009]", "Refused deletion of operation … [PX009]".
 
 ---
 

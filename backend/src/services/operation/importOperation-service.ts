@@ -265,7 +265,8 @@ async function processGutmaBuffer(
     data: {
       fk_owner_id: params.ownerId,
       fk_client_id: params.clientId || null,
-      fk_pilot_user_id: params.pilotId || 1,
+      // The route guarantees a pilot of this company; never fall back to an arbitrary user.
+      fk_pilot_user_id: params.pilotId,
       fk_tool_id: params.vehicleId || null,
       fk_planning_id: params.planId || null,
       fk_mission_planning_id: params.missionPlanningId || null,

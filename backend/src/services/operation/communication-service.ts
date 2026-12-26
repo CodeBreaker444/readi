@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma';
-import { sendNotificationEmail } from '../../../../lib/resend/mail';
+import { filterUserIds } from '@/backend/services/notification/notification-preference-service';
+import { sendEventEmail } from '@/backend/services/notification/notification-service';
 import { buildS3Url, uploadFileToS3 } from '@/lib/s3Client';
 import { logEvent } from '@/backend/services/auditLog/audit-log';
 
@@ -105,8 +106,9 @@ export async function sendGeneralCommunication(
   });
 
   if (params.communicationTo.length > 0) {
-    await prisma.notification.createMany({
-      data: params.communicationTo.map((recipientId) => ({
+    const platformRecipients = await filterUserIds(params.communicationTo, 'communication.message', 'platform');
+    if (platformRecipients.length) await prisma.notification.createMany({
+      data: platformRecipients.map((recipientId) => ({
         fk_user_id: recipientId,
         notification_type: 'COMMUNICATION',
         notification_title: `New ${params.procedureName.replace(/_/g, ' ')} message`,
@@ -125,23 +127,15 @@ export async function sendGeneralCommunication(
       })),
     });
 
-    const ownerRow = await prisma.owner.findUnique({
-      where: { owner_id: params.ownerId },
-      select: { email_notifications_enabled: true },
+    // Company email switch, user opt-outs, daily limit and counter.
+    void sendEventEmail({
+      ownerId: params.ownerId,
+      userIds: params.communicationTo,
+      eventKey: 'communication.message',
+      title: `New ${params.procedureName.replace(/_/g, ' ')} message`,
+      message: params.communicationMessage,
+      notificationType: params.procedureName.toUpperCase(),
     });
-
-    if (ownerRow?.email_notifications_enabled) {
-      const recipientUsers = await prisma.public_users.findMany({
-        where: { user_id: { in: params.communicationTo }, user_active: 'Y' },
-        select: { email: true },
-      });
-
-      const emails = recipientUsers.map((u) => u.email).filter(Boolean) as string[];
-      if (emails.length) {
-        const emailTitle = `New ${params.procedureName.replace(/_/g, ' ')} message`;
-        sendNotificationEmail(emails, emailTitle, params.communicationMessage, params.procedureName.toUpperCase(), null);
-      }
-    }
 
     if (params.communicationTo.length > 0) {
       await prisma.communication.createMany({

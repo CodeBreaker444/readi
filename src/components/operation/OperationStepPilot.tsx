@@ -47,7 +47,8 @@ interface Props {
     /** Pilots offered as visual observers; defaults to `pilots`. */
     observerOptions?: PilotOption[]
     pilotId: string
-    onPilotChange: (id: string) => void
+    /** Return false to reject the selection (observers are then left untouched). */
+    onPilotChange: (id: string) => void | boolean
     visualObserverIds?: string[]
     onVisualObserverChange?: (ids: string[]) => void
     loadingOptions?: boolean
@@ -94,7 +95,7 @@ export function OperationStepPilot({ pilots, observerOptions, pilotId, onPilotCh
                     <Skeleton className="h-9 w-full rounded-md" />
                 ) : (
                     <div className="flex items-center gap-1.5">
-                        <Select value={pilotId} onValueChange={id => { onPilotChange(id); onVisualObserverChange?.(visualObserverIds.filter(v => v !== id)) }}>
+                        <Select value={pilotId} onValueChange={id => { if (onPilotChange(id) === false) return; onVisualObserverChange?.(visualObserverIds.filter(v => v !== id)) }}>
                             <SelectTrigger className={cn(inputCls(isDark), 'flex-1')}><SelectValue placeholder={t('operations.newOperation.pilot.selectPilot')} /></SelectTrigger>
                             <SelectContent className={scCls(isDark)} position="popper" align="start" sideOffset={4}>
                                 {pilotsPaging.paged.map(p => (

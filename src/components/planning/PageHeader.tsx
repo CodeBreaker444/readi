@@ -22,7 +22,7 @@ export default function PageHeader({
   return (
     <div
       className={cn(
-        "top-0 z-10 backdrop-blur-md transition-colors px-6 py-4",
+        "top-0 z-10 backdrop-blur-md transition-colors px-4 sm:px-6 py-4",
         isDark
           ? "bg-[#0c0f1a] border-b border-slate-800 text-slate-100"
           : "bg-white border-b border-slate-200 text-slate-900 shadow-[0_1px_3px_rgba(0,0,0,0.06)]"
@@ -46,11 +46,11 @@ export default function PageHeader({
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3 min-w-0 max-w-full">
           {selectedLabel && (
             <span
               className={cn(
-                "text-xs font-medium px-3 py-1.5 rounded-full border max-w-xs truncate",
+                "text-xs font-medium px-3 py-1.5 rounded-full border max-w-full sm:max-w-xs truncate",
                 isDark
                   ? "border-violet-700 text-violet-300 bg-violet-900/30"
                   : "border-violet-200 text-violet-700 bg-violet-50"
