@@ -42,6 +42,7 @@ Scegliere chi vola e con cosa:
 - **Menu a tendina del drone:** ogni drone è mostrato come codice del sistema, poi il codice del componente drone e il suo numero di serie, ad esempio `LITO-01 – DRN-01 – SN12345`. Così è facile distinguere droni simili.
 - **Pilota:** l'elenco mostra il **reparto** di ciascun pilota accanto al nome, così puoi scegliere qualcuno del team giusto. Usa **Qualifiche** accanto al pilota per controllare licenze e formazione prima di assegnarlo.
 - **Osservatori visivi (facoltativo):** scegli prima un pilota, poi seleziona uno o più osservatori. Il pilota scelto sta già volando la missione, quindi appare in grigio ("PIC, già assegnato") e non può essere scelto anche come osservatore. Se cambi il pilota, viene rimosso automaticamente dagli osservatori.
+- **Pilota per un PIC:** se sei un PIC, sei preselezionato come Pilot in Command e puoi creare missioni solo con te stesso in quel ruolo. Se scegli un altro pilota, un messaggio (toast) indica "As a PIC you can only create missions with yourself as Pilot in Command. Add other pilots as visual observers." e la scelta non viene applicata. Vale per ogni PIC, anche per i PIC che sono anche responsabili. Altri PIC e piloti possono comunque essere aggiunti come **osservatori visivi**.
 
 ### Nome del luogo e gruppo di missioni
 
@@ -158,7 +159,7 @@ Nel dettaglio della missione (Tabella missione) usa **Segnala problema** per seg
 
 ## Importare una missione già volata
 
-Usa **Importa missione** per aggiungere un volo già effettuato. Richiede quattro passaggi: **Cliente**, **File di log** (carica un file .gutma o .zip, oppure scegli un volo da Control Center), **Dati della missione** e **Pilota**. In questi passaggi puoi anche impostare un'**Etichetta del gruppo** e scegliere gli **Osservatori visivi**, come per una nuova missione.
+Usa **Importa missione** per aggiungere un volo già effettuato. Richiede quattro passaggi: **Cliente**, **File di log** (carica un file .gutma o .zip, oppure scegli un volo da Control Center), **Dati della missione** e **Pilota**. In questi passaggi puoi anche impostare un'**Etichetta del gruppo** e scegliere gli **Osservatori visivi**, come per una nuova missione. Se sei un PIC, sei preselezionato come pilota e non puoi sceglierne un altro; aggiungi invece gli altri piloti come osservatori visivi.
 
 ---
 
@@ -365,11 +366,21 @@ Un PIC vede **Richieste di volo** nel menu e può lavorare nella scheda **Estern
 
 - **Sola lettura (R):** il PIC vede le richieste ma non ha pulsanti di azione.
 - **Lettura e scrittura (R · W):** il PIC può **Riconoscere** una nuova richiesta, **Collegarla a una missione** (crearne o collegarne una) e inviare il log del Centro di controllo. Lo stato della richiesta segue poi la missione sulla Bacheca giornaliera.
-- **Solo le proprie missioni:** quando un PIC crea una missione da una richiesta di volo, l'elenco dei piloti mostra solo quel PIC, già selezionato. Vale per ogni PIC, anche per i PIC che sono anche responsabili. Il server rifiuta qualsiasi altro pilota per tale missione. Gli **osservatori visivi** possono invece essere qualsiasi pilota, qui e nella Tabella missione.
+- **Solo le proprie missioni:** un PIC può creare una missione solo con se stesso come Pilot in Command, sia che la crei da una richiesta di volo, dal Calendario, dalla Tabella missione, importando una missione già volata o da un log di volo. Vale per ogni PIC, anche per i PIC che sono anche responsabili. Nei moduli il PIC è già selezionato. Il server rifiuta qualsiasi altro pilota (errore `PX007`, HTTP 403). Gli **osservatori visivi** possono invece essere qualsiasi pilota, qui e nella Tabella missione.
 - **Il rifiuto non è disponibile per un PIC.** Solo i ruoli di livello OPM possono rifiutare una richiesta e il pulsante Rifiuta è nascosto per il PIC.
 - La scheda **Interne** (approvazioni) resta agli OPM e agli admin. Un PIC segue l'approvazione delle proprie missioni dalla Tabella missione.
 
-Nella **Tabella missione**, un PIC che non è responsabile può solo **aggiungere se stesso** come pilota di una missione PLANNED che non ha ancora un pilota. Un PIC non può assegnare un altro pilota e non può cambiare il pilota di una missione quando ne ha già uno (l'elenco **Imposta pilota** multiplo mostra solo il PIC). Responsabili, OPM e admin mantengono il pieno controllo. Il messaggio è mostrato nella lingua selezionata nell'app.
+Nella **Tabella missione**, un PIC (anche se è anche responsabile) vede solo:
+
+- le missioni in cui è **pilota in comando**,
+- le missioni **senza pilota**, così può prenderle in carico, e
+- le missioni in cui è **osservatore visivo**.
+
+Le missioni di altri piloti sono nascoste e il filtro **Pilota** non viene mostrato al PIC. Gli altri ruoli vedono tutte le missioni come prima. Un PIC può **aggiungere se stesso** come pilota di una missione PLANNED che non ha ancora un pilota. Non può assegnare un altro pilota né cambiare il pilota di una missione con un'altra persona (errore `PX007`); l'elenco **Imposta pilota** multiplo mostra solo il PIC.
+
+Le missioni che un PIC **osserva** soltanto sono di sola lettura: nessun pulsante **Modifica**, **Elimina** o di invio a D-Flight, la casella di selezione della riga è disabilitata (non si può selezionare per le azioni multiple) e la scheda di dettaglio non ha **Modifica**. Anche il server rifiuta di modificare o eliminare la missione di un altro pilota (errore `PX009`, HTTP 403). OPM e admin mantengono il pieno controllo. I messaggi sono mostrati nella lingua selezionata nell'app.
+
+Il filtro **intervallo di date** della Tabella missione ora applica insieme sia la data di inizio sia quella di fine.
 
 ---
 

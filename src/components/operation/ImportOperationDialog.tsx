@@ -9,6 +9,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { useTheme } from '@/components/useTheme';
+import { usePermissions } from '@/components/permissions/PermissionsProvider';
 import { cn } from '@/lib/utils';
 import { Operation } from '@/config/types/operation';
 import { serialInList } from '@/lib/serial-number';
@@ -115,6 +116,7 @@ export default function ImportOperationDialog({ open, onClose, onSaved }: Import
     const [groupLabel,  setGroupLabel]  = useState('');
     const [notes,       setNotes]       = useState('');
     const [pilotId,     setPilotId]     = useState('');
+    const { role: currentRole, userId: currentUserId } = usePermissions();
     const [visualObserverIds, setVisualObserverIds] = useState<string[]>([]);
     const [missionStartDate, setMissionStartDate] = useState('');
     const [isRecurrent, setIsRecurrent] = useState(false);
@@ -528,11 +530,26 @@ export default function ImportOperationDialog({ open, onClose, onSaved }: Import
             console.error('Error:', e);
             console.error('Error response:', e?.response?.data);
             console.error('Error message:', e?.message);
-            toast.error(e?.response?.data?.message ?? t(ns + '.toast.importFailed'));
+            toast.error(e?.response?.data?.message ?? e?.response?.data?.error ?? t(ns + '.toast.importFailed'));
         } finally {
             setSubmitting(false);
         }
     }
+
+    // A PIC (managers included) can only import missions they flew; other PICs go in visual observers (API: PX007).
+    const isPic = currentRole === 'PIC';
+    function handlePilotChange(id: string) {
+        if (isPic && id && id !== String(currentUserId)) {
+            toast.error(t('operations.newOperation.toast.picSelfOnly'));
+            return;
+        }
+        setPilotId(id);
+        setVisualObserverIds(prev => prev.filter(v => v !== id));
+    }
+    useEffect(() => {
+        if (!open || !isPic || pilotId || !currentUserId) return;
+        if (pilots.some(p => p.user_id === currentUserId)) setPilotId(String(currentUserId));
+    }, [open, isPic, pilotId, currentUserId, pilots]);
 
     const serialNotDetected = !loadingSerialNumber && !logSerialNumber;
     const serialNoMatch     = !loadingSerialNumber && !loadingDrones && !!logSerialNumber && !matchingDrone;
@@ -661,7 +678,7 @@ export default function ImportOperationDialog({ open, onClose, onSaved }: Import
                                 t={t}
                                 ns={ns}
                                 pilotId={pilotId}
-                                setPilotId={setPilotId}
+                                setPilotId={handlePilotChange}
                                 loadingPilots={loadingPilots}
                                 pilots={pilots}
                                 setQualTarget={setQualTarget}

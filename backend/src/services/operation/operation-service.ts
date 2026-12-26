@@ -50,15 +50,29 @@ function getRecurringDates(anchor: Date, endDate: string, daysOfWeek: number[]):
 
 export async function listOperations(
   params: ListOperationsQuerySchema,
-  ownerId: number
+  ownerId: number,
+  restrictToPilotId?: number
 ): Promise<OperationsListResponse> {
   const { page, pageSize, status, search, pilot_id, tool_id, client_id, date_start, date_end, group_label } = params;
   const skip = (page - 1) * pageSize;
 
   const where: any = {
     fk_owner_id: ownerId,
-    ...(date_start && { scheduled_start: { gte: new Date(date_start) } }),
-    ...(date_end && { scheduled_start: { lte: new Date(date_end + 'T23:59:59') } }),
+    ...(restrictToPilotId && {
+      AND: [{
+        OR: [
+          { fk_pilot_user_id: restrictToPilotId },
+          { fk_pilot_user_id: null },
+          { mission_metadata: { path: ['visual_observers'], array_contains: [{ user_id: restrictToPilotId }] } },
+        ],
+      }],
+    }),
+    ...((date_start || date_end) && {
+      scheduled_start: {
+        ...(date_start && { gte: new Date(date_start) }),
+        ...(date_end && { lte: new Date(date_end + 'T23:59:59') }),
+      },
+    }),
     ...(status && { status_name: status }),
     ...(pilot_id && { fk_pilot_user_id: pilot_id }),
     ...(tool_id && { fk_tool_id: tool_id }),

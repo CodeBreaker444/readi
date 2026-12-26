@@ -1,5 +1,6 @@
 import { logEvent } from "@/backend/services/auditLog/audit-log";
 import { notifyClientMissionStatus } from "@/backend/services/mission/dcc-client-status-service";
+import { syncFlightRequestsForMission } from "@/backend/services/mission/flight-request-mission-service";
 import { prisma } from "@/lib/prisma";
 import { internalError } from "@/lib/api-error";
 import { requireFeatureAccess, requirePermission } from "@/lib/auth/api-auth";
@@ -72,6 +73,9 @@ export async function POST(req: NextRequest) {
       userRole: session!.user.role,
       ownerId,
     });
+
+    // Flight requests linked to this mission move to ISSUE (and the client DCC gets a failed termination).
+    await syncFlightRequestsForMission(mission_id);
 
     void notifyClientMissionStatus(mission_id, "ABORTED", reason || null);
 

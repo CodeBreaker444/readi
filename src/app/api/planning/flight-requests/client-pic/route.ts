@@ -45,6 +45,8 @@ export async function POST(req: NextRequest) {
     const u = session!.user;
     const result = await setClientDefaultPic(u.ownerId, parsed.data.client_id, parsed.data.pic_id, {
       userId: u.userId,
+      name: u.fullname,
+      email: u.email,
       role: u.role,
       clientId: flightRequestClientScope(u),
     });

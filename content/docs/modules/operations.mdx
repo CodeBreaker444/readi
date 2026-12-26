@@ -42,6 +42,7 @@ Choosing who flies and with what:
 - **Drone dropdown:** each drone is shown as the system code, then the drone component's code and its serial number, for example `LITO-01 – DRN-01 – SN12345`. This makes it easy to tell similar drones apart.
 - **Pilot:** the list shows each pilot's **department** beside their name, so you can pick someone from the right team. Use **Qualifications** next to the pilot to check their licences and training before you assign them.
 - **Visual Observers (optional):** pick a pilot first, then tick one or more observers. The pilot you chose is already flying the mission, so they appear greyed out ("PIC, already assigned") and cannot be picked as an observer too. If you change the pilot, they are removed from the observers automatically.
+- **Pilot for a PIC:** if you are a PIC, you are pre-selected as Pilot in Command and can only create missions with yourself in that role. If you pick another pilot, a toast says "As a PIC you can only create missions with yourself as Pilot in Command. Add other pilots as visual observers." and the choice is not applied. This applies to every PIC, including PICs who are also managers. Other PICs and pilots can still be added as **visual observers**.
 
 ### Location name and mission group
 
@@ -158,7 +159,7 @@ In the mission detail (Mission Table) use **Report Issue** to flag a problem wit
 
 ## Importing a flown mission
 
-Use **Import mission** to add a flight that was already flown. It takes four steps: **Client**, **Log File** (upload a .gutma or .zip file, or pick a flight from Control Center), **Mission Data** and **Pilot**. In these steps you can also set a **Group Label** and choose **Visual Observers**, the same way as for a new mission.
+Use **Import mission** to add a flight that was already flown. It takes four steps: **Client**, **Log File** (upload a .gutma or .zip file, or pick a flight from Control Center), **Mission Data** and **Pilot**. In these steps you can also set a **Group Label** and choose **Visual Observers**, the same way as for a new mission. If you are a PIC, you are pre-selected as the pilot and cannot choose another one; add other pilots as visual observers instead.
 
 ---
 
@@ -365,11 +366,21 @@ A PIC sees **Flight Requests** in the menu and can work on the **External** tab,
 
 - **Read-only (R):** the PIC can see the requests but has no action buttons.
 - **Read and write (R · W):** the PIC can **Acknowledge** a new request, **Link to Mission** (create or link a mission), and push the Control Center log. The request status then follows the mission on the Daily Board.
-- **Own missions only:** when a PIC creates a mission from a flight request, the pilot list shows only that PIC, who is selected already. This applies to every PIC, including PICs who are also managers. The server refuses any other pilot for such a mission. **Visual observers** can still be any pilot, here and on the Mission Table.
+- **Own missions only:** a PIC can only create a mission with themselves as Pilot in Command, whether it is created from a flight request, from the Calendar, from the Mission Table, by importing a flown mission or from a flight log. This applies to every PIC, including PICs who are also managers. In the forms, the PIC is selected already. The server refuses any other pilot (error `PX007`, HTTP 403). **Visual observers** can still be any pilot, here and on the Mission Table.
 - **Deny is not available to a PIC.** Only OPM-level roles can deny a request, and the Deny button is hidden for a PIC.
 - The **Internal** tab (approvals) stays with OPMs and admins. A PIC follows the approval of their own missions on the Mission Table.
 
-On the **Mission Table**, a PIC who is not a manager can only **add themselves** as the pilot of a PLANNED mission that has no pilot yet. A PIC cannot assign another pilot, and cannot change a mission's pilot once one is set (the batch **Set pilot** list shows only the PIC). Managers, OPMs and admins keep full control. The message is shown in the language selected in the app.
+On the **Mission Table**, a PIC (including a PIC who is also a manager) sees only:
+
+- missions where they are the **pilot in command**,
+- missions with **no pilot yet**, so they can pick them up, and
+- missions where they are a **visual observer**.
+
+Missions of other pilots are hidden, and the **Pilot** filter is not shown to a PIC. Other roles see every mission as before. A PIC can **add themselves** as the pilot of a PLANNED mission that has no pilot yet. A PIC cannot assign another pilot, and can never change a mission's pilot to someone else (error `PX007`); the batch **Set pilot** list shows only the PIC.
+
+Missions a PIC only **observes** are read-only for them: no **Edit**, **Delete** or D-Flight submit buttons, the row checkbox is disabled (so it cannot be picked for batch actions), and the detail sheet has no **Edit**. The server also refuses to edit or delete another pilot's mission (error `PX009`, HTTP 403). OPMs and admins keep full control. The messages are shown in the language selected in the app.
+
+The **date range** filter on the Mission Table now applies both the start and the end date together.
 
 ---
 

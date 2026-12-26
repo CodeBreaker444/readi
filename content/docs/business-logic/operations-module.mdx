@@ -125,8 +125,22 @@ If operation type is PDRA and mission is created more than 1 hour after flight c
 ### Pilot Assignment
 
 **Who can assign:**
-- OPM, admins and managers can assign or change any pilot.
-- A PIC who is not a manager can only add themselves to a PLANNED mission that has no pilot yet. Changing an existing pilot, or adding another user, is rejected with error `PX007` (HTTP 403). This applies to Batch Set pilot, editing a mission and creating a mission.
+- OPM, admins and other non-PIC managers can assign or change any pilot.
+- A PIC (including a PIC who is also a manager) can only be the pilot in command **themselves**. Setting any other pilot is rejected with error `PX007` (HTTP 403): "A PIC can only be the pilot in command themselves; add other pilots as visual observers." This applies to Batch Set pilot, editing a mission, creating a mission, importing a mission, calendar create and create-and-attach from a flight log. If no pilot is sent when creating, the PIC becomes the pilot.
+- A PIC can add themselves to a PLANNED mission that has no pilot yet (the Batch **Set pilot** list shows only the PIC). They can never change a mission's pilot to someone else.
+- Other PICs and pilots **can** be added as visual observers.
+
+**Missions a PIC only observes:**
+- A mission where the PIC is a visual observer is read-only to them. The API rejects edit and delete of another pilot's mission with error `PX009` (HTTP 403): "You can only edit or delete your own missions; missions you observe are read-only."
+- Deleting a mission only works on missions of the user's own company.
+
+**Mission Table visibility for a PIC:** a PIC sees only missions where they are the pilot in command, missions with no pilot yet (so they can pick them up) and missions where they are a visual observer. Missions of other pilots are hidden. Other roles see every mission as before.
+
+**Audit trail (entity type "operation"):**
+- Create: the log includes status, system, pilot and the visual observers ("observers: A, B"). Missions created from the calendar and via create-and-attach from a flight log are logged as CREATE too. Imported missions include the pilot name.
+- Edit: the log names the mission by its code and records pilot changes ("pilot: Old → New") and visual observer changes ("observers added: …; observers removed: …"), with the ids in the metadata.
+- Batch set pilot: the log lists the mission codes updated and how many were skipped.
+- Refused attempts are logged with event type `REJECTED` and the error code (`PX007` or `PX009`) in the description and metadata. See [Audit Logs](/docs/records/audit-logs).
 
 **Validation:**
 - Pilot must have role of PIC or PILOT

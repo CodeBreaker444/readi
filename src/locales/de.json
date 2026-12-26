@@ -2706,6 +2706,7 @@
         "updateError": "Vorgang konnte nicht aktualisiert werden",
         "createSuccess": "Vorgang erfolgreich erstellt",
         "createError": "Vorgang konnte nicht erstellt werden",
+        "picSelfOnly": "Als PIC können Sie Missionen nur mit sich selbst als Pilot in Command erstellen. Fügen Sie andere Piloten als visuelle Beobachter hinzu.",
         "dflightAuthError": "D-Flight-Autorisierung für {{missionCode}} fehlgeschlagen",
         "postFlightSuccess": "Nach-Flug-Daten erfolgreich gespeichert",
         "postFlightError": "Nach-Flug-Daten konnten nicht gespeichert werden"

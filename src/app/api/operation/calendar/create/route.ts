@@ -4,7 +4,10 @@ import { notifyPilotAssignment } from '@/backend/services/notification/notificat
 import { sendCalendarEventCreatedModuleEmail, sendMissionAssignedModuleEmail } from '@/backend/services/settings/module-email-notification-service'
 import { createOperationCalendarEntry, deleteOperationCalendarEntry } from '@/backend/services/operation/operation-calendar-service'
 import { apiError, internalError } from '@/lib/api-error'
-import { canChangePilot } from '@/lib/auth/pilot-assignment'
+import { resolveNewMissionPilot } from '@/lib/auth/pilot-assignment'
+import { logEvent } from '@/backend/services/auditLog/audit-log'
+import { logPilotRuleRejected } from '@/backend/services/operation/pilot-rule-audit'
+import { getUserName } from '@/backend/services/shared/entity-names'
 import { requireFeatureAccess, requirePermission } from '@/lib/auth/api-auth'
 import { E } from '@/lib/error-codes'
 import { NextRequest, NextResponse } from 'next/server'
@@ -18,10 +21,34 @@ export async function POST(req: NextRequest) {
     if (featureError) return featureError
 
     const body = await req.json()
-    if (body.fk_pilot_user_id && !canChangePilot(session!.user, Number(body.fk_pilot_user_id), null)) {
+    // A PIC (managers included) only creates missions they fly: no pilot means themselves, another pilot is refused.
+    const pilot = resolveNewMissionPilot(session!.user, body.fk_pilot_user_id ? Number(body.fk_pilot_user_id) : null)
+    if (!pilot.ok) {
+      const target = await getUserName(Number(body.fk_pilot_user_id))
+      logPilotRuleRejected(session!.user, {
+        code: 'PX007',
+        description: `Refused creating calendar mission${body.mission_name ? ` '${body.mission_name}'` : ''} with pilot ${target ?? `user #${body.fk_pilot_user_id}`}`,
+        metadata: { requestedPilotId: Number(body.fk_pilot_user_id) },
+      })
       return apiError(E.PX007, 403)
     }
+    body.fk_pilot_user_id = pilot.pilotId
     const result = await createOperationCalendarEntry(body, session!.user.ownerId)
+
+    const pilotName = body.fk_pilot_user_id ? await getUserName(Number(body.fk_pilot_user_id)) : null
+    for (const m of result.missions) {
+      logEvent({
+        eventType: 'CREATE',
+        entityType: 'operation',
+        entityId: m.pilotMissionId,
+        description: `Created operation '${m.dccMissionId}'${body.mission_name ? ` — ${body.mission_name}` : ''} from the calendar${pilotName ? ` (pilot: ${pilotName})` : ''}`,
+        userId: session!.user.userId,
+        userName: session!.user.fullname,
+        userEmail: session!.user.email,
+        userRole: session!.user.role,
+        ownerId: session!.user.ownerId,
+      })
+    }
 
     const dcc = await notifyDccMissionCreation(session!.user.ownerId, {
       type: 'ON-DEMAND',

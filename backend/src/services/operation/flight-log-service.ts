@@ -291,6 +291,10 @@ async function markMissionCompleted(missionId: number): Promise<string | null> {
     data: { status_name: 'COMPLETED', fk_mission_status_id: completedStatusId },
     select: { mission_code: true },
   });
+  // Flight requests linked to the mission follow it to COMPLETED (and the client's DCC gets the termination).
+  // Loaded lazily to keep this module out of the flight request service's import graph. Never throws.
+  const { syncFlightRequestsForMission } = await import('@/backend/services/mission/flight-request-mission-service');
+  await syncFlightRequestsForMission(missionId);
   return updated.mission_code ?? null;
 }
 
