@@ -131,7 +131,7 @@ const ClientLayoutWrapper: React.FC<ClientLayoutWrapperProps> = ({
             <TopBar isDark={isDark} toggleTheme={toggleTheme} userData={userData} loading={loading} />
 
             <main
-              className={`relative flex-1 overflow-y-auto ${
+              className={`relative isolate flex-1 overflow-y-auto ${
                 isDark ? 'bg-slate-900' : 'bg-gray-50'
               }`}
             >

@@ -227,19 +227,6 @@ export async function getActiveUserEmails(ownerId: number, userIds: number[]): P
 }
 
 /**
- * Get recipient email addresses for a module event based on configuration
- */
-export async function getRecipientEmails(
-  ownerId: number,
-  moduleName: string,
-  eventType: string
-): Promise<string[]> {
-  const config = await getModuleEmailConfig(ownerId, moduleName, eventType);
-  if (!config || !config.is_enabled) return [];
-  return resolveConfiguredRecipientEmails(ownerId, config);
-}
-
-/**
  * Resolve recipients for an already-loaded config row: users with the configured roles
  * plus the specifically selected users, all restricted to this company's active users.
  */

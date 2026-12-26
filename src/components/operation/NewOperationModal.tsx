@@ -89,6 +89,8 @@ export interface FlightRequestMissionContext {
     zoned_tool_ids?: number[]
     /** Systems whose zones cover the request location (no OPM approval needed). */
     covering_tool_ids?: number[]
+    /** PIC the request (or its client) is mapped to. */
+    assigned_pic_id?: number | null
 }
 
 export interface NewOperationModalProps {
@@ -368,11 +370,18 @@ export function NewOperationModal({ open, onClose, onSuccess, isDark, editOperat
     // OPM approval may depend on the system (zone-validated flight requests skip it).
     useEffect(() => { setApproval(null) }, [droneId, missionPlanningId])
 
-    // Pre-select the PIC themselves (they are the only pilot they can choose).
+    // Pre-select the PIC themselves on every new mission (they are the only pilot in command they can choose).
     useEffect(() => {
-        if (!open || isEdit || !fr || currentUser?.role !== 'PIC' || pilotId) return
+        if (!open || isEdit || currentUser?.role !== 'PIC' || pilotId) return
         if (pilots.some(p => p.user_id === currentUser.id)) setPilotId(String(currentUser.id))
-    }, [open, isEdit, fr?.request_id, currentUser, pilots, pilotId])
+    }, [open, isEdit, currentUser, pilots, pilotId])
+
+    // Pre-select the PIC the request's client is mapped to (a PIC creating the mission is always themselves).
+    useEffect(() => {
+        // Wait for the current user: a PIC must not get the mapped pilot before their own self-selection runs.
+        if (!open || isEdit || !fr?.assigned_pic_id || !currentUser || currentUser.role === 'PIC' || pilotId) return
+        if (pilots.some(p => p.user_id === fr.assigned_pic_id)) setPilotId(String(fr.assigned_pic_id))
+    }, [open, isEdit, fr?.request_id, fr?.assigned_pic_id, currentUser, pilots, pilotId])
 
     // Prefill from the flight request: client, start time, location and target.
     useEffect(() => {
@@ -663,6 +672,10 @@ export function NewOperationModal({ open, onClose, onSuccess, isDark, editOperat
 
     async function handleSubmit() {
         if (!canNext() || !pilotId) return
+        if (currentUser?.role === 'PIC' && pilotId !== String(currentUser.id)) {
+            toast.error(t('operations.newOperation.toast.picSelfOnly'))
+            return
+        }
         setIsSubmitting(true)
         try {
             if (isEdit && editOperation) {
@@ -837,6 +850,16 @@ export function NewOperationModal({ open, onClose, onSuccess, isDark, editOperat
     // A PIC creating a mission for a flight request can only fly it themselves (managers included).
     const pilotSelfOnly = !!fr && currentUser?.role === 'PIC'
     const pilotOptions = pilotSelfOnly ? pilots.filter(p => p.user_id === currentUser!.id) : pilots
+    // A PIC (managers included) must be the Pilot in Command, when creating and when editing;
+    // other PICs go in visual observers. The API refuses anything else (PX007).
+    const picMustSelfPilot = currentUser?.role === 'PIC'
+    function handlePilotChange(id: string) {
+        if (picMustSelfPilot && id && id !== String(currentUser!.id)) {
+            toast.error(t('operations.newOperation.toast.picSelfOnly'))
+            return false
+        }
+        setPilotId(id)
+    }
     const selectedPilot = pilots.find(p => String(p.user_id) === pilotId)
     const selectedLuc = lucProcedures.find(p => String(p.id) === schedulerForm.lucId)
 
@@ -1041,7 +1064,7 @@ export function NewOperationModal({ open, onClose, onSuccess, isDark, editOperat
                             pilots={pilotOptions}
                             observerOptions={pilots}
                             pilotId={pilotId}
-                            onPilotChange={setPilotId}
+                            onPilotChange={handlePilotChange}
                             visualObserverIds={visualObserverIds}
                             onVisualObserverChange={setVisualObserverIds}
                             loadingOptions={loadingOptions}

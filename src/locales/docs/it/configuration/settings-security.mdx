@@ -66,6 +66,8 @@ Il tuo PIN protegge quella chiave e non lascia mai il tuo browser. La pagina mos
 
 Se provi a confermare un'azione senza un PIN vedrai "PIN di autorizzazione non impostato".
 
+**Hai dimenticato il PIN?** Puoi impostarne uno nuovo da solo in **Impostazioni → Sicurezza** (**Cambia PIN**). Non esiste un reset da parte dell'amministratore. Vedi [Codice di autorizzazione (PIN)](/docs/platform-rules/authorization-code).
+
 ### Cambiare il PIN
 Usa **Cambia PIN**. Viene creata una nuova chiave di firma. I record che hai firmato in precedenza restano validi e possono ancora essere verificati.
 
@@ -83,6 +85,30 @@ Le chiavi API permettono a un altro programma, ad esempio un'app di volo esterna
 4. **Copia subito la chiave.** Viene mostrata una sola volta.
 
 L'altro programma la invia nell'header `X-API-KEY` quando inoltra una missione. Se per la tua azienda è attivo il [proxy VPN](/docs/business-logic/dcc-integration#proxy-vpn), la richiesta deve contenere anche l'header `X-Proxy-Key`, altrimenti viene rifiutata con 403. La tabella elenca ogni chiave con il suo nome, l'inizio della chiave, il suo stato, l'ultimo utilizzo e la scadenza.
+
+### Collegare una chiave a un cliente
+
+Quando crei una chiave puoi scegliere facoltativamente un **Cliente**. L'impostazione predefinita è "Nessun cliente (a livello di organizzazione)".
+
+- Una chiave collegata a un cliente segna ogni missione che invia come proveniente da quel cliente. Il primo waypoint di ogni missione viene confrontato con le zone operative dei sistemi assegnati a quel cliente. Se è fuori da tali zone, la richiesta viene **RIFIUTATA** (REJECTED) automaticamente e il motivo viene restituito nella risposta.
+- Una chiave senza cliente salta questo controllo delle zone. Nemmeno un cliente senza sistemi con zone operative viene rifiutato; semplicemente il controllo non può validarlo.
+
+### Cosa accetta la chiave
+
+- Fino a **10 missioni per richiesta**. Una richiesta più grande riceve "Maximum 10 missions can be created per request", un elenco vuoto "missions array must not be empty".
+- Le coordinate seguono l'ordine GeoJSON: `[longitudine, latitudine]`, con un'altitudine facoltativa come terzo valore. La longitudine deve essere tra -180 e 180 e la latitudine tra -90 e 90. Scambiarle è un errore comune.
+- Se una missione di una richiesta fallisce, le missioni create prima nella stessa richiesta vengono annullate e ricevi "Failed to create mission '…'".
+
+### Errori della chiave API
+
+| Errore | Causa e soluzione |
+|---|---|
+| Missing X-API-KEY header | Il programma non ha inviato la chiave. |
+| Invalid API key | La chiave è sbagliata o è stata eliminata. |
+| This API key has been revoked | Crea una nuova chiave in Impostazioni → Sicurezza. |
+| This API key expired on … | Crea una nuova chiave. |
+| Missing X-Proxy-Key header / Invalid X-Proxy-Key header | La tua azienda usa il proxy VPN. Invia la richiesta attraverso di esso con il `X-Proxy-Key` corretto. |
+| The VPN proxy is not configured correctly for this company | Contatta l'amministratore. |
 
 - **Revoca** impedisce a una chiave di funzionare ma la mantiene nell'elenco.
 - **Elimina** la rimuove completamente.

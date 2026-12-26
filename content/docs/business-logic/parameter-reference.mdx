@@ -135,7 +135,8 @@ This document provides a master index of all business logic parameters across th
 | Email Notifications Enabled | `email_notifications_enabled` | boolean | false | boolean | General email master switch |
 | Operations Email Enabled | `operation_email_enabled` | boolean | false | boolean | Operations email master switch |
 | System Email Enabled | `system_email_enabled` | boolean | false | boolean | **YES** - Maintenance email master switch |
-| Daily Email Limit | `daily_email_limit` | number | 1000 | > 0 | Email throttling |
+| Training Email Enabled | `training_email_enabled` | boolean | false | boolean | Training email master switch |
+| Daily Email Limit | `daily_email_limit` | number | 100 | > 0 | Email throttling |
 | Daily Email Count | `daily_email_count` | number | 0 | >= 0 | Current count |
 | Daily Email Count Reset Date | `daily_email_count_reset_date` | date | today | Valid date | Counter reset |
 
@@ -143,7 +144,7 @@ This document provides a master index of all business logic parameters across th
 
 | Frontend Label | Parameter | Type | Default | Validation | Maintenance Impact |
 |---|---|---|---|---|---|
-| Module Name | `module_name` | string | Required | Enum: 'maintenance', 'operations', 'planning' | Module scoping |
+| Module Name | `module_name` | string | Required | Enum: 'maintenance', 'operations', 'training' | Module scoping |
 | Event Type | `event_type` | string | Required | Enum per module | Event scoping |
 | Is Enabled | `is_enabled` | boolean | false | boolean | **YES** - Per-event enablement for maintenance alerts |
 | Notification Roles | `notification_roles` | string[] | [] | Array of valid roles | Recipient selection |
@@ -161,7 +162,7 @@ This document provides a master index of all business logic parameters across th
 |---|---|---|---|---|---|
 | Client | `client_id` | number | Required | FK | Client association |
 | LUC Procedure | `fk_luc_procedure_id` | number | Required | FK | Procedure linkage |
-| Status | `evaluation_status` | string | 'NEW' | Enum: 'NEW', 'PROCESSING', 'DONE' | Lifecycle |
+| Status | `evaluation_status` | string | 'NEW' | Enum: 'NEW', 'PROGRESS', 'REVIEW', 'SUSPENDED', 'DONE' | Lifecycle |
 | Request Date | `evaluation_request_date` | date | today | Valid date | Scheduling |
 | Year Reference | `evaluation_year` | number | Current year | Valid year | Reporting |
 | Description | `evaluation_description` | string | null | Required | Display |
@@ -239,8 +240,8 @@ This document provides a master index of all business logic parameters across th
 
 | Maintenance Parameter | Operations Parameter | Dependency Logic |
 |---|---|---|
-| System Status (tool_status) | Drone Assignment (fk_tool_id) | Only OPERATIONAL systems can be assigned to missions |
-| Component Status (component_status) | Mission Status (status_name) | System must be OPERATIONAL for mission start |
+| System Status (tool_status) | Drone Assignment (fk_tool_id) | Systems that are non-operational because of an expired component, or in maintenance (open ticket), are flagged and cannot be selected in the mission form |
+| Component Status (component_status) | Mission Status (status_name) | Mission start is blocked while the system has an open maintenance ticket |
 | Maintenance Hours (initial_maintenance_hours) | Flight Duration (flight_duration) | Mission duration updates component hours |
 | Maintenance Flights (initial_maintenance_flights) | Mission Completion | Each mission increments component flights (multiplied by battery_cycle_ratio) |
 | Open Maintenance Ticket | Mission Start | Open tickets prevent mission start (system in MAINTENANCE status) |
@@ -258,7 +259,7 @@ This document provides a master index of all business logic parameters across th
 
 | Planning Parameter | Operations Parameter | Dependency Logic |
 |---|---|---|
-| Planning Status (planning_status) | Mission Planning Link (fk_planning_id) | Only POSITIVE_RESULT planning allows mission creation |
+| Planning Status (planning_status) | Mission Planning Link (fk_planning_id) | A PDRA mission needs an active planning (`planning_active` = 'Y'); the planning status is not checked |
 | Evaluation LUC Procedure (fk_luc_procedure_id) | Mission LUC Procedure (fk_luc_procedure_id) | LUC procedure from evaluation linked to mission |
 | Assigned To PIC (assigned_to_user_id) | Pilot Assignment (fk_pilot_user_id) | PIC from planning can be assigned to mission |
 
@@ -361,7 +362,7 @@ This document provides a master index of all business logic parameters across th
 - `daily_email_limit`: Must be > 0
 - `notification_roles`: Must be valid user roles
 - `notification_user_ids`: Must be valid user IDs
-- `module_name`: Must be 'maintenance', 'operations', or 'planning'
+- `module_name`: Must be 'maintenance', 'operations', or 'training'
 
 #### Planning Module
 - `planning_status`: Only 'NEW' can be deleted
@@ -392,9 +393,9 @@ IN_MAINTENANCE → OK (ticket closed)
 ### Mission Status Transitions
 
 ```
-PLANNED → IN_PROGRESS (pre-flight check OK, system OPERATIONAL)
+PLANNED → IN_PROGRESS (pre-flight check OK, no open maintenance ticket on the system)
 IN_PROGRESS → COMPLETED (post-flight check OK)
-IN_PROGRESS → FAILED (incident flags)
+IN_PROGRESS → ABORTED (abort action)
 PLANNED → CANCELLED (user action)
 ```
 
@@ -414,8 +415,13 @@ TESTING → NEGATIVE_RESULT (testing failed)
 ### Evaluation Status Transitions
 
 ```
-NEW → PROCESSING (assessment started)
-PROCESSING → DONE (assessment complete)
+NEW → PROGRESS (assessment started)
+PROGRESS → REVIEW (awaiting feedback)
+REVIEW → DONE (assessment complete)
+PROGRESS / REVIEW → SUSPENDED (paused)
+Any → DONE (also set when the evaluation is moved to planning)
+
+These are the recommended flows. The server accepts any valid status and does not enforce the order.
 ```
 
 ---

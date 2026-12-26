@@ -135,7 +135,8 @@ Questo documento offre un indice generale di tutti i parametri della logica di b
 | Notifiche e-mail abilitate | `email_notifications_enabled` | boolean | false | boolean | Interruttore generale delle e-mail |
 | E-mail operative abilitate | `operation_email_enabled` | boolean | false | boolean | Interruttore generale delle e-mail operative |
 | E-mail di sistema abilitate | `system_email_enabled` | boolean | false | boolean | **SÌ** - Interruttore generale delle e-mail di manutenzione |
-| Limite giornaliero e-mail | `daily_email_limit` | number | 1000 | > 0 | Limitazione degli invii |
+| E-mail formazione abilitate | `training_email_enabled` | boolean | false | boolean | Interruttore generale delle e-mail di formazione |
+| Limite giornaliero e-mail | `daily_email_limit` | number | 100 | > 0 | Limitazione degli invii |
 | Conteggio giornaliero e-mail | `daily_email_count` | number | 0 | >= 0 | Conteggio corrente |
 | Data di azzeramento del conteggio giornaliero e-mail | `daily_email_count_reset_date` | date | oggi | Data valida | Azzeramento del contatore |
 
@@ -143,7 +144,7 @@ Questo documento offre un indice generale di tutti i parametri della logica di b
 
 | Etichetta frontend | Parametro | Tipo | Predefinito | Validazione | Impatto sulla manutenzione |
 |---|---|---|---|---|---|
-| Nome modulo | `module_name` | string | Obbligatorio | Enum: 'maintenance', 'operations', 'planning' | Ambito del modulo |
+| Nome modulo | `module_name` | string | Obbligatorio | Enum: 'maintenance', 'operations', 'training' | Ambito del modulo |
 | Tipo di evento | `event_type` | string | Obbligatorio | Enum per modulo | Ambito dell'evento |
 | Abilitato | `is_enabled` | boolean | false | boolean | **SÌ** - Abilitazione per singolo evento degli avvisi di manutenzione |
 | Ruoli di notifica | `notification_roles` | string[] | [] | Array di ruoli validi | Selezione dei destinatari |
@@ -161,7 +162,7 @@ Questo documento offre un indice generale di tutti i parametri della logica di b
 |---|---|---|---|---|---|
 | Cliente | `client_id` | number | Obbligatorio | FK | Associazione al cliente |
 | Procedura LUC | `fk_luc_procedure_id` | number | Obbligatorio | FK | Collegamento alla procedura |
-| Stato | `evaluation_status` | string | 'NEW' | Enum: 'NEW', 'PROCESSING', 'DONE' | Ciclo di vita |
+| Stato | `evaluation_status` | string | 'NEW' | Enum: 'NEW', 'PROGRESS', 'REVIEW', 'SUSPENDED', 'DONE' | Ciclo di vita |
 | Data della richiesta | `evaluation_request_date` | date | oggi | Data valida | Programmazione |
 | Anno di riferimento | `evaluation_year` | number | Anno corrente | Anno valido | Reportistica |
 | Descrizione | `evaluation_description` | string | null | Obbligatorio | Visualizzazione |
@@ -239,8 +240,8 @@ Questo documento offre un indice generale di tutti i parametri della logica di b
 
 | Parametro di manutenzione | Parametro di operazioni | Logica di dipendenza |
 |---|---|---|
-| Stato del sistema (tool_status) | Assegnazione del drone (fk_tool_id) | Solo i sistemi OPERATIONAL possono essere assegnati alle missioni |
-| Stato del componente (component_status) | Stato della missione (status_name) | Il sistema deve essere OPERATIONAL per avviare la missione |
+| Stato del sistema (tool_status) | Assegnazione del drone (fk_tool_id) | I sistemi non operativi per un componente scaduto, o in manutenzione (ticket aperto), vengono segnalati e non possono essere selezionati nel modulo della missione |
+| Stato del componente (component_status) | Stato della missione (status_name) | L'avvio della missione è bloccato finché il sistema ha un ticket di manutenzione aperto |
 | Ore di manutenzione (initial_maintenance_hours) | Durata del volo (flight_duration) | La durata della missione aggiorna le ore del componente |
 | Voli di manutenzione (initial_maintenance_flights) | Completamento della missione | Ogni missione incrementa i voli del componente (moltiplicati per battery_cycle_ratio) |
 | Ticket di manutenzione aperto | Avvio della missione | I ticket aperti impediscono l'avvio della missione (sistema in stato MAINTENANCE) |
@@ -258,7 +259,7 @@ Questo documento offre un indice generale di tutti i parametri della logica di b
 
 | Parametro di pianificazione | Parametro di operazioni | Logica di dipendenza |
 |---|---|---|
-| Stato della pianificazione (planning_status) | Collegamento alla pianificazione della missione (fk_planning_id) | Solo una pianificazione POSITIVE_RESULT consente la creazione di missioni |
+| Stato della pianificazione (planning_status) | Collegamento alla pianificazione della missione (fk_planning_id) | Una missione PDRA richiede una pianificazione attiva (`planning_active` = 'Y'); lo stato della pianificazione non viene controllato |
 | Procedura LUC della valutazione (fk_luc_procedure_id) | Procedura LUC della missione (fk_luc_procedure_id) | La procedura LUC della valutazione viene collegata alla missione |
 | Assegnato al PIC (assigned_to_user_id) | Assegnazione del pilota (fk_pilot_user_id) | Il PIC della pianificazione può essere assegnato alla missione |
 
@@ -361,7 +362,7 @@ Questo documento offre un indice generale di tutti i parametri della logica di b
 - `daily_email_limit`: Deve essere > 0
 - `notification_roles`: Devono essere ruoli utente validi
 - `notification_user_ids`: Devono essere ID utente validi
-- `module_name`: Deve essere 'maintenance', 'operations' o 'planning'
+- `module_name`: Deve essere 'maintenance', 'operations' o 'training'
 
 #### Modulo Pianificazione
 - `planning_status`: Solo 'NEW' può essere eliminato
@@ -392,9 +393,9 @@ IN_MAINTENANCE → OK (ticket chiuso)
 ### Transizioni di stato della missione
 
 ```
-PLANNED → IN_PROGRESS (controllo pre-volo OK, sistema OPERATIONAL)
+PLANNED → IN_PROGRESS (controllo pre-volo OK, nessun ticket di manutenzione aperto sul sistema)
 IN_PROGRESS → COMPLETED (controllo post-volo OK)
-IN_PROGRESS → FAILED (flag di incidente)
+IN_PROGRESS → ABORTED (azione di interruzione)
 PLANNED → CANCELLED (azione dell'utente)
 ```
 
@@ -414,8 +415,13 @@ TESTING → NEGATIVE_RESULT (test falliti)
 ### Transizioni di stato della valutazione
 
 ```
-NEW → PROCESSING (valutazione avviata)
-PROCESSING → DONE (valutazione completata)
+NEW → PROGRESS (valutazione avviata)
+PROGRESS → REVIEW (in attesa di feedback)
+REVIEW → DONE (valutazione completata)
+PROGRESS / REVIEW → SUSPENDED (in pausa)
+Qualsiasi → DONE (impostato anche quando la valutazione viene spostata in pianificazione)
+
+Questi sono i flussi consigliati. Il server accetta qualsiasi stato valido e non applica l'ordine.
 ```
 
 ---

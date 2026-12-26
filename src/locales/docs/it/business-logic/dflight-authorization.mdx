@@ -14,7 +14,7 @@ La richiesta è **non bloccante**: se non può essere inviata, la missione viene
 | Missione creata da | Richiesta inviata |
 |---|---|
 | OPM, manager, Admin, Super Admin | Immediatamente alla creazione |
-| Pilota (non manager) | Dopo che un OPM approva la missione. Vedi [Approvazione missioni (OPM)](/docs/business-logic/mission-approval) |
+| Pilota (PIC) | Dopo che un OPM approva la missione, a meno che non si applichi un'[esenzione](/docs/business-logic/mission-approval#come-una-missione-salta-lapprovazione-manuale) (in tal caso subito). Vedi [Approvazione missioni (OPM)](/docs/business-logic/mission-approval) |
 | Missioni ricorrenti (calendario) | Alla creazione, per ogni missione |
 
 Fino ad allora la Tabella missione mostra **"D-Flight: In attesa di approvazione OPM"**, oppure **"D-Flight: Non inviata"** se la richiesta è fallita dopo l'approvazione e può essere ritentata.
@@ -42,7 +42,7 @@ Se manca la 1 la richiesta viene saltata in silenzio; se manca la 2, la 3 o la 4
 
 | Tipo di operazione | Origine dell'area di volo |
 |---|---|
-| **OPEN, STS-01, STS-02** | Un **cerchio** disegnato sulla mappa durante la creazione della missione. I cerchi oltre il raggio massimo non vengono inviati |
+| **OPEN, STS-01, STS-02, NO-STD** | Un **cerchio** disegnato sulla mappa durante la creazione della missione. Il raggio è limitato a **250 m**: i cerchi più grandi non vengono inviati |
 | **PDRA** | I **waypoint** del piano di missione selezionato per la missione (in mancanza, si usa un altro piano della stessa valutazione che ha waypoint) |
 | Altri tipi | Nessuna traiettoria: non inviata |
 
@@ -77,7 +77,9 @@ La Bacheca giornaliera e i dettagli della missione mostrano lo stato dell'autori
 | Autorizzazione REJECTED, REVOKED, WITHDRAWN | La missione non può procedere |
 | Clearance rifiutata | La missione non può procedere |
 
-Le aziende che usano D-Flight vedono una missione nella Bacheca giornaliera solo dopo che D-Flight l'ha accettata. Le missioni senza richiesta D-Flight (D-Flight disattivato, o mai creata) non sono soggette a questo vincolo.
+Quando l'azienda ha D-Flight abilitato, la Bacheca giornaliera nasconde le missioni **PLANNED** finché D-Flight non le ha accettate. L'unica eccezione è una missione con **Salta l'autorizzazione D-Flight** spuntato. Una missione la cui richiesta non è mai stata inviata o accettata resta quindi fuori dalla bacheca.
+
+Se D-Flight è disattivato per l'azienda, non viene nascosto nulla. Il vincolo di avvio ("Autorizzazione non ancora ACCEPTED") vale solo per le missioni che hanno un record D-Flight.
 
 ### Notifiche al pilota
 
@@ -92,7 +94,7 @@ Una notifica ad alta priorità viene inviata al pilota assegnato quando:
 
 Quando una richiesta fallisce, o viene saltata per un motivo che l'utente può correggere (ad esempio, nessun drone registrato in D-Flight assegnato), un toast di **errore D-Flight** ne spiega la causa e suggerisce una soluzione. Questo vale per le missioni PDRA, OPEN, STS-01 e STS-02.
 
-Una richiesta può essere reinviata dalla Tabella missione (missioni contrassegnate come "Non inviata") dopo aver corretto la causa.
+Una richiesta può essere reinviata dalla Tabella missione dopo aver corretto la causa. Vedi [Reinviare una richiesta](#reinviare-una-richiesta).
 
 ---
 

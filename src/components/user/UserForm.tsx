@@ -24,6 +24,7 @@ import {
 import axios from 'axios';
 import { Award, ArrowLeft, Briefcase, Building2, CheckCircle, ChevronDown, ChevronRight, Eye, EyeOff, House, Link2, Link2Off, Loader2, Pencil, Plus, ShieldCheck, Trash2, User, UserCog, X, XCircle } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
 const DEFAULT_TIMEZONE = 'Europe/Berlin';
@@ -175,6 +176,9 @@ export function UserForm({
   sessionRole,
 }: UserFormProps) {
   const { requireAuthorization } = useAuthorization();
+  const { t } = useTranslation();
+  // Client users only need Account Details and Qualifications
+  const isClientUser = mode === 'edit' && userData?.user_role === 'CLIENT';
   const [formData, setFormData] = useState(() => {
     const defaults = {
       username: '',
@@ -534,13 +538,14 @@ export function UserForm({
 
   const handleSubmit = (e: React.SyntheticEvent) => {
     e.preventDefault();
+    if (isClientUser) return;
 
     const errors: Record<string, string> = {};
 
     if (isSuperAdmin && mode === 'add' && (!formData.owner_id || formData.owner_id === 0)) {
       errors.owner_id = 'Please assign a company to the user';
     }
-    if (!formData.fk_user_profile_id || formData.fk_user_profile_id === 0) {
+    if (!isClientUser && (!formData.fk_user_profile_id || formData.fk_user_profile_id === 0)) {
       errors.fk_user_profile_id = 'Please select a role for the user';
     }
     if (mode === 'add' && usernameStatus === 'taken') {
@@ -706,6 +711,7 @@ export function UserForm({
             </div>
           </SectionCard>
 
+          {!isClientUser && (<>
           <SectionCard
             title="Assignment"
             description="Which company, client and department this user belongs to"
@@ -1193,6 +1199,7 @@ export function UserForm({
               )}
             </div>
           )}
+          </>)}
 
           {/* Qualifications section */}
           <div className={`rounded-lg border ${isDark ? 'border-slate-600 bg-slate-900/40' : 'border-slate-200 bg-slate-50'}`}>
@@ -1374,13 +1381,17 @@ export function UserForm({
               )}
             </div>
 
+          {isClientUser && (
+            <p className={`text-sm mt-6 ${isDark ? 'text-amber-300' : 'text-amber-700'}`}>{t('team.editClientUserHint')}</p>
+          )}
+
           <div className="flex justify-end gap-3 mt-6">
             <Button type="button" variant="outline" onClick={onCancel}>
               Cancel
             </Button>
             <Button
               type="submit"
-              disabled={isSubmitting || (mode === 'add' && usernameStatus === 'taken')}
+              disabled={isClientUser || isSubmitting || (mode === 'add' && usernameStatus === 'taken')}
               className="flex items-center gap-2 bg-violet-600 hover:bg-violet-700 text-white cursor-pointer"
             >
               {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}

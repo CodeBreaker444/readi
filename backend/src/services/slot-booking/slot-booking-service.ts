@@ -41,6 +41,7 @@ import {
 import { Prisma } from '@prisma/client';
 import tzlookup from 'tz-lookup';
 import { sendNotificationEmailWithAttachments } from '../../../../lib/resend/mail';
+import { filterRecipients } from '@/backend/services/notification/notification-preference-service';
 import { incrementDailyEmailCount, isDailyEmailLimitReached } from '../email/email-limit-service';
 import { logEvent, type AuditEventType } from '../auditLog/audit-log';
 import { isPublished, isWeekend, modificationLock, scheduleError } from '@/lib/slot-booking-logic';
@@ -249,34 +250,40 @@ export async function notify(
   title: string,
   message: string,
   opts: {
+    /** Profile notification setting (config/notification-preferences.ts) the targets can opt out of. */
+    event: string;
     attachment?: { fileKey: string; fileName: string } | null;
     /** Shown as a warning (amber, high priority) in the bell, the top-right popup and the Notifications page. */
     warning?: boolean;
     data?: Record<string, unknown>;
     skipEmail?: boolean;
-  } = {},
+    actionUrl?: string;
+  },
 ): Promise<void> {
-  const { attachment, warning = false, data, skipEmail = false } = opts;
+  const { event, attachment, warning = false, data, skipEmail = false } = opts;
+  const actionUrl = opts.actionUrl ?? ACTION_URL;
   const type = warning ? NOTIFICATION_TYPE_WARNING : NOTIFICATION_TYPE;
   try {
     if (!targets.length) return;
     const notificationData = { ...(data ?? {}), ...(attachment ? { attachment: attachment.fileName } : {}) };
-    await prisma.notification.createMany({
-      data: targets.map((t) => ({
+    const platformTargets = await filterRecipients(targets, (t) => t.userId, event, 'platform');
+    if (platformTargets.length) await prisma.notification.createMany({
+      data: platformTargets.map((t) => ({
         fk_user_id: t.userId,
         notification_type: type,
         notification_title: title,
         notification_message: message,
         priority: warning ? 'high' : 'normal',
         is_read: false,
-        action_url: ACTION_URL,
+        action_url: actionUrl,
         created_at: new Date(),
         ...(Object.keys(notificationData).length ? { notification_data: notificationData } : {}),
       })),
     });
 
     if (skipEmail) return;
-    const emails = [...new Set(targets.map((t) => t.email).filter((e): e is string => !!e))];
+    const emailTargets = await filterRecipients(targets, (t) => t.userId, event, 'email');
+    const emails = [...new Set(emailTargets.map((t) => t.email).filter((e): e is string => !!e))];
     if (!emails.length) return;
     if (await isDailyEmailLimitReached(ownerId)) {
       console.log('[slot-booking] daily email limit reached for owner', ownerId);
@@ -297,7 +304,7 @@ export async function notify(
       title,
       message,
       type,
-      `${env.APP_URL ?? ''}${ACTION_URL}`,
+      `${env.APP_URL ?? ''}${actionUrl}`,
       attachments,
     );
     if (sent) await incrementDailyEmailCount(ownerId);
@@ -758,7 +765,7 @@ export async function createGroup(user: SessionUser, input: NewSlotGroupInput): 
 
   for (const pilotId of [...new Set(cancelled.map((c) => c.pilotId))]) {
     const labels = cancelled.filter((c) => c.pilotId === pilotId).map((c) => c.label).join(', ');
-    void notify(user.ownerId, await pilotTarget(pilotId), 'Slot booking cancelled', `Your booking (${labels}) was cancelled because the OPM replaced the slots on that date.`, { warning: true });
+    void notify(user.ownerId, await pilotTarget(pilotId), 'Slot booking cancelled', `Your booking (${labels}) was cancelled because the OPM replaced the slots on that date.`, { event: 'slot.changed', warning: true });
   }
 
   return result;
@@ -794,7 +801,7 @@ export async function deleteGroup(user: SessionUser, groupId: number): Promise<v
       await pilotTarget(pilotId),
       'Slot group deleted',
       `The slot group “${g.name}” was deleted by the OPM. Your ${mine.length} slot request${mine.length === 1 ? '' : 's'} in it ${mine.length === 1 ? 'was' : 'were'} cancelled: ${listed}.`,
-      { warning: true, data: { group_name: g.name, cancelled_slots: mine.length } },
+      { event: 'slot.changed', warning: true, data: { group_name: g.name, cancelled_slots: mine.length } },
     );
   }
 }
@@ -893,7 +900,7 @@ export async function editSlot(
       closing
         ? `The slot on ${prettyDate(date)} ${slotLabel({ start: slot.start_time, end: slot.end_time })} was closed. Your ${wasAssigned ? 'assignment' : 'request'} was cancelled. Reason: ${reason.trim()}`
         : `The slot on ${prettyDate(date)} you requested was changed (${changes.join(', ')}). Reason: ${reason.trim()}`,
-      { warning: closing && wasAssigned });
+      { event: 'slot.changed', warning: closing && wasAssigned });
   }
 }
 
@@ -933,9 +940,9 @@ export async function requestBooking(user: SessionUser, slotId: number): Promise
     `${user.fullname} requested ${label} in “${slot.slot_group.name}”`,
     { group_id: slot.fk_slot_group_id, group_name: slot.slot_group.name, slot_id: slotId, booking_id: booking.booking_id, date, pilot_id: user.userId });
 
-  void notify(user.ownerId, await managerTargets(user.ownerId), 'New slot request', `${user.fullname} requested ${label} in “${slot.slot_group.name}”.`);
+  void notify(user.ownerId, await managerTargets(user.ownerId), 'New slot request', `${user.fullname} requested ${label} in “${slot.slot_group.name}”.`, { event: 'slot.request_submitted' });
   void notify(user.ownerId, [{ userId: user.userId, email: user.email }], 'Booking requested — pending approval',
-    `Your request for ${label} is pending OPM approval. Scheduled review day: ${reviewDay}.`);
+    `Your request for ${label} is pending OPM approval. Scheduled review day: ${reviewDay}.`, { event: 'slot.request_confirmation' });
 
   return { reviewDay };
 }
@@ -994,7 +1001,7 @@ export async function moveBooking(user: SessionUser, bookingId: number, newSlotI
   audit(user, 'UPDATE', 'slot_booking', bookingId,
     `${user.fullname} moved the request from ${from} to ${to} in “${target.slot_group.name}”`,
     { group_id: b.fk_slot_group_id, group_name: target.slot_group.name, booking_id: bookingId, from_slot_id: b.fk_slot_id, slot_id: newSlotId, date: targetDate, pilot_id: user.userId });
-  void notify(user.ownerId, await managerTargets(user.ownerId), 'Slot request moved', `${user.fullname} moved a request from ${from} to ${to} in “${target.slot_group.name}”.`);
+  void notify(user.ownerId, await managerTargets(user.ownerId), 'Slot request moved', `${user.fullname} moved a request from ${from} to ${to} in “${target.slot_group.name}”.`, { event: 'slot.request_submitted' });
 }
 
 export async function cancelBooking(user: SessionUser, bookingId: number): Promise<void> {
@@ -1095,10 +1102,10 @@ export async function approveBooking(
     });
 
   void notify(user.ownerId, await pilotTarget(b.fk_pilot_user_id), 'Slot approved',
-    `Your request for ${label} in “${b.slot.slot_group.name}” was approved.${pdf ? ' The approval document is attached.' : ''}`, { attachment: pdf });
+    `Your request for ${label} in “${b.slot.slot_group.name}” was approved.${pdf ? ' The approval document is attached.' : ''}`, { event: 'slot.approved', attachment: pdf });
   for (const d of declined) {
     void notify(user.ownerId, await pilotTarget(d.fk_pilot_user_id), 'Slot completed',
-      `The slot ${label} in “${b.slot.slot_group.name}” has been completed and assigned to another pilot, so your request was not selected.`, { skipEmail: true });
+      `The slot ${label} in “${b.slot.slot_group.name}” has been completed and assigned to another pilot, so your request was not selected.`, { event: 'slot.rejected', skipEmail: true });
   }
 }
 
@@ -1126,7 +1133,7 @@ export async function rejectBooking(user: SessionUser, bookingId: number, note?:
     });
 
   void notify(user.ownerId, await pilotTarget(b.fk_pilot_user_id), 'Slot request rejected',
-    `Your request for ${label} in “${b.slot.slot_group.name}” was rejected.${note?.trim() ? ` Reason: ${note.trim()}` : ''}`);
+    `Your request for ${label} in “${b.slot.slot_group.name}” was rejected.${note?.trim() ? ` Reason: ${note.trim()}` : ''}`, { event: 'slot.rejected' });
 }
 
 // ───────────────────────── PDF upload / download ─────────────────────────
@@ -1305,7 +1312,7 @@ export async function sendApprovalDayReminders(now = new Date()): Promise<number
     const total = items.reduce((n, i) => n + i.count, 0);
     const detail = items.map((i) => `${i.name} (${i.count})`).join(', ');
     await notify(ownerId, await managerTargets(ownerId), 'Slot approval day reminder',
-      `Today is an approval day. ${total} slot request${total === 1 ? '' : 's'} awaiting your decision: ${detail}.`);
+      `Today is an approval day. ${total} slot request${total === 1 ? '' : 's'} awaiting your decision: ${detail}.`, { event: 'slot.approval_reminder' });
     sent++;
   }
   return sent;
@@ -1362,6 +1369,7 @@ export async function sendPublishNotifications(now = new Date()): Promise<number
       pilots.map((p) => ({ userId: p.user_id, email: p.email })),
       'Slot group open for requests',
       `The slot group “${g.name}” is now open. You can request your slots.`,
+      { event: 'slot.group_published' },
     );
     sent++;
   }

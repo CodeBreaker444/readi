@@ -259,7 +259,7 @@ export default function ClientDashboardPage() {
                   {/* Donut chart */}
                   {pieData.length > 0 ? (
                     <div className="shrink-0">
-                      <ResponsiveContainer width={160} height={160}>
+                      <ResponsiveContainer width={160} height={160} minWidth={0} initialDimension={{ width: 160, height: 160 }}>
                         <PieChart>
                           <Pie
                             data={pieData}

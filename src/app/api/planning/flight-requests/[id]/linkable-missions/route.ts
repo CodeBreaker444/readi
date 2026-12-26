@@ -1,4 +1,6 @@
 import { FlightRequestLinkError, listLinkableMissions } from '@/backend/services/mission/flight-request-mission-service';
+import { flightRequestClientScope } from '@/backend/services/mission/flight-request-pic-service';
+import { findScopedFlightRequest } from '@/backend/services/mission/flight-request-service';
 import { apiError, internalError } from '@/lib/api-error';
 import { requireFeatureView } from '@/lib/auth/api-auth';
 import { E } from '@/lib/error-codes';
@@ -11,6 +13,7 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ id: stri
 
     const id = Number((await props.params).id);
     if (!Number.isInteger(id) || id <= 0) return apiError(E.VL001, 400);
+    if (!(await findScopedFlightRequest(id, session!.user.ownerId, flightRequestClientScope(session!.user)))) return apiError(E.NF021, 404);
 
     const items = await listLinkableMissions(id, session!.user.ownerId);
     return NextResponse.json({ code: 1, items });

@@ -33,7 +33,8 @@ import {
   useReactTable,
 } from '@tanstack/react-table';
 import axios from 'axios';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { canModifyMission } from '@/lib/auth/pilot-assignment';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
@@ -125,7 +126,12 @@ export default function OperationsPage() {
   const { timezone } = useTimezone();
   const { t } = useTranslation();
   const { requireAuthorization } = useAuthorization();
-  const { role: currentRole, userId: currentUserId, isManager: currentIsManager } = usePermissions();
+  const { role: currentRole, userId: currentUserId } = usePermissions();
+  // A PIC sees missions they only observe, but may not edit, delete or batch-change them (the API refuses with PX009).
+  const canModifyOp = useCallback(
+    (op: Operation) => canModifyMission({ role: currentRole, userId: currentUserId ?? -1 }, op.fk_pilot_user_id),
+    [currentRole, currentUserId],
+  );
 
   const [operations, setOperations] = useState<Operation[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -270,18 +276,21 @@ const tableMeta = useMemo<OperationTableMeta>(
     },
     submittingDFlightAuthId,
     dFlightEnabled,
+    canModify: canModifyOp,
   }),
-  [timezone, t, submittingDFlightAuthId, dFlightEnabled]
+  [timezone, t, submittingDFlightAuthId, dFlightEnabled, canModifyOp]
 );
 
 const table = useReactTable({
   data: operations,
-  columns: columns, 
+  columns: columns,
   state: { sorting, rowSelection },
   initialState: { pagination: { pageSize: 8 } },
   onSortingChange: setSorting,
   onRowSelectionChange: setRowSelection,
-  enableRowSelection: true,
+  // Missions a PIC only observes can't be picked for batch actions.
+  enableRowSelection: (row) => canModifyOp(row.original),
+  autoResetPageIndex: false,
   getCoreRowModel: getCoreRowModel(),
   getSortedRowModel: getSortedRowModel(),
   getPaginationRowModel: getPaginationRowModel(),
@@ -289,9 +298,13 @@ const table = useReactTable({
   meta: tableMeta,
 });
 
+  useEffect(() => {
+    table.setPageIndex(0);
+  }, [filters, sorting]);
+
   const selectedRows = table.getSelectedRowModel().rows.map((r) => r.original);
-  // A PIC (non-manager) can only assign themselves; the API enforces the same rule.
-  const batchPilots = currentRole === 'PIC' && !currentIsManager
+  // A PIC (managers included) can only assign themselves; the API enforces the same rule.
+  const batchPilots = currentRole === 'PIC'
     ? pilots.filter((p) => p.user_id === currentUserId)
     : pilots;
 
@@ -499,6 +512,7 @@ const table = useReactTable({
           operationsCount={operations.length}
           onFilterChange={setFilters}
           onReset={() => setFilters(DEFAULT_FILTERS)}
+          showPilotFilter={currentRole !== 'PIC'}
         />
 
         {selectedRows.length > 0 && (
@@ -531,7 +545,9 @@ const table = useReactTable({
         isDark={isDark}
         operation={detailTarget}
         onClose={() => setDetailTarget(null)}
-        onEdit={(op) => { setDetailTarget(null); setEditTarget(op); }}
+        onEdit={detailTarget && canModifyOp(detailTarget)
+          ? (op) => { setDetailTarget(null); setEditTarget(op); }
+          : undefined}
       />
 
       <NewOperationModal

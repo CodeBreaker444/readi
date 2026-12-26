@@ -145,10 +145,10 @@ export async function assignPilot(user: SessionUser, slotId: number, pilotId: nu
       decision: 'APPROVED', assigned_directly: created, pilot_id: pilotId, pilot_name: pilotName, auto_declined: declined.map((d) => d.fk_pilot_user_id),
     });
 
-  void notify(user.ownerId, await pilotTarget(pilotId), 'Slot assigned', `You were assigned ${slotText(slot)} in “${slot.slot_group.name}”.`);
+  void notify(user.ownerId, await pilotTarget(pilotId), 'Slot assigned', `You were assigned ${slotText(slot)} in “${slot.slot_group.name}”.`, { event: 'slot.assigned' });
   for (const d of declined) {
     void notify(user.ownerId, await pilotTarget(d.fk_pilot_user_id), 'Slot completed',
-      `The slot ${slotText(slot)} in “${slot.slot_group.name}” has been completed and assigned to another pilot, so your request was not selected.`, { skipEmail: true });
+      `The slot ${slotText(slot)} in “${slot.slot_group.name}” has been completed and assigned to another pilot, so your request was not selected.`, { event: 'slot.rejected', skipEmail: true });
   }
   return { bookingId };
 }
@@ -171,7 +171,7 @@ export async function unassignPilot(user: SessionUser, slotId: number): Promise<
     `Unassigned ${pilotName} from ${prettyDate(date)} ${slotLabel({ start: slot.start_time, end: slot.end_time })} in “${slot.slot_group.name}”`,
     { group_id: slot.fk_slot_group_id, group_name: slot.slot_group.name, slot_id: slotId, booking_id: booking.booking_id, date, decision: 'UNASSIGNED', pilot_id: booking.fk_pilot_user_id, pilot_name: pilotName });
   void notify(user.ownerId, await pilotTarget(booking.fk_pilot_user_id), 'Slot assignment removed',
-    `Your assignment for ${slotText(slot)} in “${slot.slot_group.name}” was removed by the OPM.`, { warning: true });
+    `Your assignment for ${slotText(slot)} in “${slot.slot_group.name}” was removed by the OPM.`, { event: 'slot.changed', warning: true });
 }
 
 /**

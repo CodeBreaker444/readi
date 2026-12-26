@@ -346,6 +346,7 @@
     },
     "addUser": "Benutzer hinzufügen",
     "editUser": "Benutzer bearbeiten",
+    "editClientUserHint": "Client-Benutzer können hier nicht aktualisiert werden. Aktualisieren Sie sie auf der Seite „Kunden“.",
     "deleteUser": "Benutzer löschen",
     "resendInvite": "Einladung erneut senden",
     "sending": "Senden…",
@@ -517,6 +518,7 @@
     "companyDirectory": "Unternehmensverzeichnis",
     "systemStatus": "Integrationsstatus",
     "releaseLogs": "Release-Protokolle",
+    "notificationSettings": "Benachrichtigungen",
     "securityApiKeys": "Sicherheit und API-Schlussel",
     "securityEmailConfig": "E-Mail-Konfiguration",
     "integrations": "Integrationen",
@@ -652,6 +654,25 @@
     "actions": {
       "update": "Profil aktualisieren",
       "updating": "Aktualisierung..."
+    },
+    "notifications": {
+      "title": "Benachrichtigungseinstellungen",
+      "subtitle": "Wählen Sie, welche Benachrichtigungen Sie in der Plattform und per E-Mail erhalten. E-Mails werden nur gesendet, wenn Ihr Unternehmen sie aktiviert hat.",
+      "platform": "Plattform",
+      "email": "E-Mail",
+      "reset": "Auf Standard zurücksetzen",
+      "resetDone": "Benachrichtigungseinstellungen zurückgesetzt",
+      "locked": "Immer aktiv",
+      "notAvailable": "Wird über diesen Kanal nicht gesendet",
+      "allPlatform": "alle Plattform-Benachrichtigungen",
+      "empty": "Für die Seiten, auf die Sie Zugriff haben, gibt es keine Benachrichtigungseinstellungen.",
+      "emailOffByCompany": "E-Mails für diese Benachrichtigung sind von Ihrem Unternehmen deaktiviert",
+      "pageSubtitle": "Wählen Sie, welche Benachrichtigungen Sie in der Plattform und per E-Mail erhalten.",
+      "allEmail": "alle E-Mails",
+      "errors": {
+        "load": "Benachrichtigungseinstellungen konnten nicht geladen werden",
+        "save": "Benachrichtigungseinstellungen konnten nicht gespeichert werden"
+      }
     },
     "curriculum": {
       "title": "Schulungscurriculum",
@@ -1963,6 +1984,8 @@
         "lucAllCompleted": "Alle Aufgaben abgeschlossen",
         "lucProcedureTasks": "Verfahrensaufgaben",
         "completeLucTasks": "Aufgaben abschließen",
+        "startMission": "Mission starten",
+        "completeMission": "Mission abschließen",
         "completeTasks": "Aufgaben abschließen",
         "updateMaintenance": "Wartung aktualisieren",
         "updateMaintenanceCycle": "Wartungszyklus aktualisieren",
@@ -2683,6 +2706,7 @@
         "updateError": "Vorgang konnte nicht aktualisiert werden",
         "createSuccess": "Vorgang erfolgreich erstellt",
         "createError": "Vorgang konnte nicht erstellt werden",
+        "picSelfOnly": "Als PIC können Sie Missionen nur mit sich selbst als Pilot in Command erstellen. Fügen Sie andere Piloten als visuelle Beobachter hinzu.",
         "dflightAuthError": "D-Flight-Autorisierung für {{missionCode}} fehlgeschlagen",
         "postFlightSuccess": "Nach-Flug-Daten erfolgreich gespeichert",
         "postFlightError": "Nach-Flug-Daten konnten nicht gespeichert werden"

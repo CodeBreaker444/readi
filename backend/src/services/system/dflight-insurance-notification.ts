@@ -1,3 +1,5 @@
+import { filterEmailRecipients, filterUserIds } from '@/backend/services/notification/notification-preference-service';
+import { claimDaily } from '@/backend/services/notification/daily-claim';
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
 import { sendInsuranceExpiryEmail } from "../../../../lib/resend/mail";
@@ -61,8 +63,9 @@ async function insertInsuranceNotifications(
 ): Promise<void> {
   if (!userIds.length) return;
 
-  await prisma.notification.createMany({
-    data: userIds.map((userId) => ({
+  const platformRecipients = await filterUserIds(userIds, "maintenance.insurance_expiring", "platform");
+  if (platformRecipients.length) await prisma.notification.createMany({
+    data: platformRecipients.map((userId) => ({
       fk_user_id: userId,
       notification_title: title,
       notification_message: message,
@@ -82,7 +85,8 @@ async function insertInsuranceNotifications(
     })),
   });
 
-  if (!item.alert_recipients.length) return;
+  const emailRecipients = await filterEmailRecipients(item.alert_recipients, "maintenance.insurance_expiring");
+  if (!emailRecipients.length) return;
 
   const limitReached = await isDailyEmailLimitReached(ownerId);
   if (limitReached) {
@@ -91,7 +95,7 @@ async function insertInsuranceNotifications(
   }
 
   await sendInsuranceExpiryEmail(
-    item.alert_recipients,
+    emailRecipients,
     item.component_name,
     item.tool_code,
     item.expiry_date,
@@ -107,7 +111,12 @@ export async function sendInsuranceExpiryNotifications(
   if (!expiringInsurances.length) return;
 
   const alreadyNotified = await getAlreadyNotifiedTodayForInsurance(ownerId);
-  const toNotify = expiringInsurances.filter((item) => !alreadyNotified.has(item.insurance_id));
+  const candidates = expiringInsurances.filter((item) => !alreadyNotified.has(item.insurance_id));
+  if (!candidates.length) return;
+
+  // Today's in-app rows are not enough to detect a previous send: users may have turned them off.
+  const claimed = await claimDaily(ownerId, candidates.map((i) => `insurance_expiring:${i.insurance_id}`));
+  const toNotify = candidates.filter((i) => claimed.has(`insurance_expiring:${i.insurance_id}`));
   if (!toNotify.length) return;
 
   const managers = await prisma.public_users.findMany({

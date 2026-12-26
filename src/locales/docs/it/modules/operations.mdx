@@ -42,6 +42,7 @@ Scegliere chi vola e con cosa:
 - **Menu a tendina del drone:** ogni drone è mostrato come codice del sistema, poi il codice del componente drone e il suo numero di serie, ad esempio `LITO-01 – DRN-01 – SN12345`. Così è facile distinguere droni simili.
 - **Pilota:** l'elenco mostra il **reparto** di ciascun pilota accanto al nome, così puoi scegliere qualcuno del team giusto. Usa **Qualifiche** accanto al pilota per controllare licenze e formazione prima di assegnarlo.
 - **Osservatori visivi (facoltativo):** scegli prima un pilota, poi seleziona uno o più osservatori. Il pilota scelto sta già volando la missione, quindi appare in grigio ("PIC, già assegnato") e non può essere scelto anche come osservatore. Se cambi il pilota, viene rimosso automaticamente dagli osservatori.
+- **Pilota per un PIC:** se sei un PIC, sei preselezionato come Pilot in Command e puoi creare missioni solo con te stesso in quel ruolo. Se scegli un altro pilota, un messaggio (toast) indica "As a PIC you can only create missions with yourself as Pilot in Command. Add other pilots as visual observers." e la scelta non viene applicata. Vale per ogni PIC, anche per i PIC che sono anche responsabili. Altri PIC e piloti possono comunque essere aggiunti come **osservatori visivi**.
 
 ### Nome del luogo e gruppo di missioni
 
@@ -90,20 +91,30 @@ Per le missioni Open, STS-01, STS-02 e PDRA disegni anche l'area di volo sulla m
 
 La missione di un pilota va agli OPM del suo reparto per l'approvazione prima di comparire sulla Bacheca giornaliera. Vedi [Approvazione missioni (OPM)](/docs/business-logic/mission-approval).
 
+### Questa missione richiede l'approvazione dell'OPM?
+
+Non sempre. La missione di un pilota salta l'approvazione manuale quando si verifica una di queste condizioni:
+
+- Il **piano della missione è dentro il geofence** del sistema selezionato
+- **Auto Auth** è attivo per un OPM dello **stesso reparto** del pilota
+- La missione deriva da una **richiesta di volo con zona verificata**
+
+Vedi [Come una missione salta l'approvazione manuale](/docs/business-logic/mission-approval#come-una-missione-salta-lapprovazione-manuale) per le condizioni esatte.
+
 ---
 
 ## Bacheca giornaliera
 
 Ogni missione è una scheda in una di tre colonne: **Programmata**, **In corso** o **Completata**. Trascina una scheda nella colonna successiva per avviare o terminare la missione.
 
-**Oggi** sulla bacheca è il tuo giorno di calendario nel fuso orario del tuo profilo (UTC se non è impostato), quindi una missione pianificata alle 03:00 in India compare in quel giorno. Una missione ancora **Programmata** viene contrassegnata automaticamente come **Annullata** solo quando sono passate più di 25 ore dall'inizio previsto senza che sia mai stata avviata, un limite che è superato in qualsiasi fuso orario. Una missione annullata è un record chiuso e non può essere modificata né ripristinata.
+**Oggi** sulla bacheca è il tuo giorno di calendario nel fuso orario del tuo profilo (UTC se non è impostato), quindi una missione pianificata alle 03:00 in India compare in quel giorno. Una missione ancora **Programmata** viene contrassegnata automaticamente come **Annullata** solo quando non ha né inizio né fine effettivi e sono passate più di 25 ore dall'inizio previsto, un limite che è superato in qualsiasi fuso orario. Una missione già **In corso** non viene mai annullata automaticamente. Una missione annullata è un record chiuso e non può essere modificata né ripristinata.
 
 Le schede mostrano il pilota, il sistema e il suo stato di manutenzione (**Manutenzione OK**, **Allerta**, **In scadenza** o **In manutenzione**). Apri una scheda per vedere la cronologia (pianificato, inizio e fine ufficiali, inizio e fine effettivi), persone e attrezzature, e i risultati del volo.
 
 Prima che una scheda possa essere spostata, Readi verifica che:
 
 - Il sistema sia Operativo e non in manutenzione
-- Il pilota abbia presentato la dichiarazione di oggi (vedi sotto)
+- Tu abbia presentato la dichiarazione di oggi (vedi sotto). Viene controllata solo all'avvio
 - La missione abbia l'approvazione dell'OPM, se necessaria
 - D-Flight l'abbia accettata, se la tua azienda usa D-Flight
 - Tu abbia impostato un **PIN di autorizzazione**, che inserisci per confermare lo spostamento
@@ -112,7 +123,7 @@ Vedi [Controlli di stato della missione](/docs/platform-rules/mission-status-gat
 
 ### Dichiarazione giornaliera del pilota
 
-Ogni giorno, prima di avviare una missione, il pilota deve confermare di:
+Ogni giorno, prima di avviare una missione, chi la avvia (l'utente connesso, non necessariamente il pilota assegnato) deve confermare di:
 
 - essere riposato e non affaticato
 - essere in forma fisica e mentale
@@ -120,7 +131,7 @@ Ogni giorno, prima di avviare una missione, il pilota deve confermare di:
 - aver esaminato il piano e l'area della missione
 - aver ispezionato le attrezzature e i sistemi del drone
 
-Tutte le voci devono essere selezionate prima dell'invio.
+Tutte le voci devono essere selezionate prima dell'invio. La dichiarazione vale per il giorno corrente in **UTC**. Se manca quando avvii una missione, si apre la finestra della dichiarazione e l'avvio prosegue dopo l'invio.
 
 ### Attività della procedura
 
@@ -140,11 +151,15 @@ Quando una missione è terminata, **Missione Completata** ha tre schede:
 
 Un componente che raggiunge il suo limite di manutenzione mostra "Manutenzione scaduta". Vedi il [Modulo Manutenzione](/docs/business-logic/maintenance-module).
 
+### Segnala problema
+
+Nel dettaglio della missione (Tabella missione) usa **Segnala problema** per segnalare un problema al drone. Scegli i componenti interessati e descrivi il problema. Readi crea un **ticket di manutenzione** e imposta il sistema e i componenti selezionati su **Non operativo**. Le missioni su quel sistema non possono essere avviate finché il ticket non viene chiuso.
+
 ---
 
 ## Importare una missione già volata
 
-Usa **Importa missione** per aggiungere un volo già effettuato. Richiede quattro passaggi: **Cliente**, **File di log** (carica un file .gutma o .zip, oppure scegli un volo da Control Center), **Dati della missione** e **Pilota**. In questi passaggi puoi anche impostare un'**Etichetta del gruppo** e scegliere gli **Osservatori visivi**, come per una nuova missione.
+Usa **Importa missione** per aggiungere un volo già effettuato. Richiede quattro passaggi: **Cliente**, **File di log** (carica un file .gutma o .zip, oppure scegli un volo da Control Center), **Dati della missione** e **Pilota**. In questi passaggi puoi anche impostare un'**Etichetta del gruppo** e scegliere gli **Osservatori visivi**, come per una nuova missione. Se sei un PIC, sei preselezionato come pilota e non puoi sceglierne un altro; aggiungi invece gli altri piloti come osservatori visivi.
 
 ---
 
@@ -260,6 +275,69 @@ Quando una richiesta è **Riconosciuta**, la scheda **Azione** mostra **Collega 
 
 Quando la richiesta viene collegata, il suo stato diventa **Assegnata** e il DCC del cliente riceve *Accettata* con il drone del sistema della missione.
 
+### Notifiche per le richieste esterne
+
+Le richieste esterne (dal DCC di un cliente, dall'API o dal Portale clienti) notificano le persone che devono occuparsene. **Le richieste interne non sono interessate.**
+
+| Quando | Chi viene notificato | Cosa dice |
+|---|---|---|
+| Arriva una nuova richiesta esterna che supera la [verifica della zona](#verifica-della-zona-allarrivo) | Gli **OPM associati al cliente della richiesta** (impostato in **Team → Personale**). Se al cliente non è associato alcun OPM, **tutti gli OPM** dell'azienda | *Nuova richiesta di volo*: ID della richiesta e cliente, con l'invito ad assegnare un pilota |
+| L'OPM crea o collega una missione e sceglie il pilota | Il pilota | La consueta notifica *Nuova assegnazione* per la missione |
+| Arriva la richiesta e il suo cliente è [associato a un PIC](#assegnare-le-richieste-di-un-cliente-a-un-pilota) | Il PIC associato e gli OPM del cliente | PIC: *Richiesta di volo assegnata a te*. OPM: *Richiesta di volo assegnata a un pilota*, con il **nome del pilota** |
+| Un OPM associa un cliente a un PIC | Il PIC e gli OPM del cliente | PIC: *Richieste di volo assegnate a te*. OPM: *Cliente associato a un pilota*, con il nome del pilota e quante richieste aperte sono state assegnate |
+| Un OPM passa un cliente a un altro PIC, o ne rimuove il PIC | Il PIC associato in precedenza | *Richieste di volo non più assegnate a te*, con il nome del nuovo pilota se c'è |
+
+Da sapere:
+
+- Ogni notifica arriva nella **campanella** e per **email**. Ogni utente può disattivare l'una o l'altra in **Profilo → Impostazioni notifiche → External flight requests** (vedi [Impostazioni notifiche](/docs/modules/notification-settings)). Gli interruttori email dell'azienda non si applicano a queste email.
+- Una richiesta **rifiutata dalla verifica della zona** non notifica nessuno: il DCC del cliente riceve subito il rifiuto.
+- Una richiesta **inviata di nuovo** con lo stesso ID missione aggiorna solo la richiesta esistente e non notifica di nuovo.
+- Le notifiche aprono la pagina **Richieste di volo**.
+
+### Assegnare le richieste di un cliente a un pilota
+
+Un OPM può associare **tutte le richieste esterne di un cliente a un unico PIC**, così nessuno deve assegnare ogni richiesta a mano.
+
+1. Apri **Richieste di volo → Esterne** e fai clic su **Assign clients to PIC**. Il pulsante è mostrato a OPM, Admin e Superadmin.
+2. Ogni cliente attivo è elencato con un selettore del pilota. Scegli un PIC, oppure **No fixed pilot**, e fai clic su **Save**.
+
+Cosa succede quando salvi un PIC:
+
+- Ogni richiesta **aperta** del cliente (**Nuova** o **Riconosciuta**) viene assegnata subito a quel pilota. Il messaggio indica quante.
+- Ogni **nuova** richiesta del cliente viene assegnata al pilota appena arriva.
+- Il PIC e gli OPM del cliente vengono notificati (vedi la tabella sopra). Salvare di nuovo lo stesso PIC non notifica di nuovo.
+- La modifica viene scritta nel registro di audit.
+
+Quali richieste esistenti sono interessate quando salvi:
+
+| Stato della richiesta | Assegnata al PIC? |
+|---|---|
+| Nuova | Sì |
+| Riconosciuta | Sì |
+| Assegnata (collegata a una missione, non ancora avviata) | No: la missione ha già il suo pilota |
+| In corso (avviata) | No |
+| Completata | No |
+| Problema (missione interrotta o annullata) | No |
+| Rifiutata / Annullata | No |
+
+Associare un cliente a un PIC **non cambia mai il pilota di una missione esistente**. Interessa solo le richieste che non hanno ancora una missione, così il PIC viene preselezionato quando la missione viene creata. Il conteggio nel messaggio e nelle notifiche include solo le richieste Nuove e Riconosciute. La finestra mostra questo promemoria sopra l'elenco dei clienti.
+
+Scegliendo **No fixed pilot** l'associazione viene rimossa. Le richieste aperte (Nuove o Riconosciute) tornano non assegnate; le altre restano come sono. Le nuove richieste notificano gli OPM perché assegnino un pilota. Per una rimozione non viene notificato nessuno.
+
+Regole:
+
+- Solo i **clienti attivi** possono essere associati e solo i **PIC attivi** della tua azienda possono essere scelti. I clienti inattivi non sono elencati e il server li rifiuta.
+- Se un PIC associato diventa inattivo, il cliente appare come *No fixed pilot* e le nuove richieste vanno agli OPM, come se non ci fosse alcuna associazione.
+- Solo i ruoli di livello OPM (OPM, Admin, Superadmin) con accesso in modifica a **Operazioni → Richieste di volo** possono cambiare l'associazione. Gli altri ruoli ricevono un errore di permesso.
+- Un OPM associato a un cliente (**Team → Personale**) vede e associa **solo quel cliente**. Admin e Superadmin possono associare tutti i clienti.
+- L'associazione vale solo per le richieste **esterne**.
+
+Quando l'OPM fa poi clic su **Collega a missione → Crea una nuova missione** per una richiesta di un cliente associato, il modulo preseleziona il **cliente**, il **sistema** (quello associato) e il **pilota** (il PIC associato). L'OPM può comunque scegliere un altro pilota. Un PIC che crea la missione è sempre selezionato come pilota, come descritto più avanti.
+
+### Cosa vedono gli utenti cliente
+
+Un utente associato a un cliente (**Team → Personale**) vede solo le richieste di volo **di quel cliente**, non quelle degli altri clienti. Gli utenti senza cliente vedono tutte le richieste. **Admin e Superadmin** vedono sempre le richieste di tutti i clienti, anche quando sono associati a un cliente.
+
 ### Lo stato segue la missione
 
 Lo stato di una richiesta collegata **non si cambia più a mano**. I pulsanti In corso, Completata e Problema sono stati rimossi. Lo stato segue la missione collegata sulla **Bacheca giornaliera** (e nella Tabella missione):
@@ -288,11 +366,21 @@ Un PIC vede **Richieste di volo** nel menu e può lavorare nella scheda **Estern
 
 - **Sola lettura (R):** il PIC vede le richieste ma non ha pulsanti di azione.
 - **Lettura e scrittura (R · W):** il PIC può **Riconoscere** una nuova richiesta, **Collegarla a una missione** (crearne o collegarne una) e inviare il log del Centro di controllo. Lo stato della richiesta segue poi la missione sulla Bacheca giornaliera.
-- **Solo le proprie missioni:** quando un PIC crea una missione da una richiesta di volo, l'elenco dei piloti mostra solo quel PIC, già selezionato. Vale per ogni PIC, anche per i PIC che sono anche responsabili. Il server rifiuta qualsiasi altro pilota per tale missione. Gli **osservatori visivi** possono invece essere qualsiasi pilota, qui e nella Tabella missione.
+- **Solo le proprie missioni:** un PIC può creare una missione solo con se stesso come Pilot in Command, sia che la crei da una richiesta di volo, dal Calendario, dalla Tabella missione, importando una missione già volata o da un log di volo. Vale per ogni PIC, anche per i PIC che sono anche responsabili. Nei moduli il PIC è già selezionato. Il server rifiuta qualsiasi altro pilota (errore `PX007`, HTTP 403). Gli **osservatori visivi** possono invece essere qualsiasi pilota, qui e nella Tabella missione.
 - **Il rifiuto non è disponibile per un PIC.** Solo i ruoli di livello OPM possono rifiutare una richiesta e il pulsante Rifiuta è nascosto per il PIC.
 - La scheda **Interne** (approvazioni) resta agli OPM e agli admin. Un PIC segue l'approvazione delle proprie missioni dalla Tabella missione.
 
-Nella **Tabella missione**, un PIC che non è responsabile può solo **aggiungere se stesso** come pilota di una missione PLANNED che non ha ancora un pilota. Un PIC non può assegnare un altro pilota e non può cambiare il pilota di una missione quando ne ha già uno (l'elenco **Imposta pilota** multiplo mostra solo il PIC). Responsabili, OPM e admin mantengono il pieno controllo. Il messaggio è mostrato nella lingua selezionata nell'app.
+Nella **Tabella missione**, un PIC (anche se è anche responsabile) vede solo:
+
+- le missioni in cui è **pilota in comando**,
+- le missioni **senza pilota**, così può prenderle in carico, e
+- le missioni in cui è **osservatore visivo**.
+
+Le missioni di altri piloti sono nascoste e il filtro **Pilota** non viene mostrato al PIC. Gli altri ruoli vedono tutte le missioni come prima. Un PIC può **aggiungere se stesso** come pilota di una missione PLANNED che non ha ancora un pilota. Non può assegnare un altro pilota né cambiare il pilota di una missione con un'altra persona (errore `PX007`); l'elenco **Imposta pilota** multiplo mostra solo il PIC.
+
+Le missioni che un PIC **osserva** soltanto sono di sola lettura: nessun pulsante **Modifica**, **Elimina** o di invio a D-Flight, la casella di selezione della riga è disabilitata (non si può selezionare per le azioni multiple) e la scheda di dettaglio non ha **Modifica**. Anche il server rifiuta di modificare o eliminare la missione di un altro pilota (errore `PX009`, HTTP 403). OPM e admin mantengono il pieno controllo. I messaggi sono mostrati nella lingua selezionata nell'app.
+
+Il filtro **intervallo di date** della Tabella missione ora applica insieme sia la data di inizio sia quella di fine.
 
 ---
 

@@ -11,23 +11,27 @@ La Dashboard è la prima pagina dopo il login. Ha due viste, **Dashboard** e **I
 
 ### Totali
 
-Le schede in alto mostrano i totali del periodo selezionato (**Quest'anno**, **Questo mese** o **Questa settimana**):
+Le schede in alto mostrano i totali dell'**anno solare in corso**. Non c'è un selettore del periodo: una missione appartiene a un anno in base alla sua **data di inizio programmata**.
 
 | Scheda | Significato |
 |---|---|
-| Missioni totali | Missioni nel periodo |
-| Droni registrati | Droni che hanno volato |
-| Ore volate | Tempo di volo totale |
-| Km volati | Distanza totale |
-| Clienti serviti | Clienti con almeno una missione |
+| Missioni totali | Tutte le missioni programmate quest'anno, qualunque sia il loro stato (pianificate, in corso, completate o annullate) |
+| Droni registrati | Droni distinti assegnati a quelle missioni |
+| Ore volate | Tempo di volo totale di quelle missioni, in ore intere |
+| Km volati | Distanza totale di quelle missioni, in chilometri |
+| Clienti serviti | Clienti distinti raggiunti tramite la pianificazione delle missioni (le missioni senza collegamento a una pianificazione non vengono contate) |
+
+<Note>
+I piloti (ruolo PIC) vedono solo le proprie missioni nelle schede, nei grafici e negli elenchi. Gli altri ruoli vedono l'intera azienda.
+</Note>
 
 ### Risultati missione
 
-Un grafico suddivide le missioni in **Completate**, **In corso** e **Fallite**, così puoi individuare subito i problemi.
+Un grafico raggruppa le missioni di quest'anno in base al tipo di risultato registrato. Le missioni che non hanno ancora un risultato compaiono come **In attesa**, così puoi individuare subito i problemi.
 
 ### Missioni passate e prossime
 
-Due elenchi mostrano cosa è stato volato di recente e cosa è in programma. Ogni riga riporta l'ID della missione, il pilota, la data e lo stato. Usa **Cerca** e **Filtra** per restringere l'elenco. Le missioni senza pilota mostrano "Non assegnato".
+Due elenchi mostrano cosa è stato volato di recente e cosa è in programma. Sono divisi solo in base all'inizio programmato della missione (inizio nel passato = elenco passato, successivo = elenco prossime) — non in base allo stato — e ogni elenco mostra al massimo 50 missioni. Ogni riga riporta l'ID della missione, il pilota, la data e lo stato. Usa **Cerca** e **Filtra** per restringere l'elenco. Le missioni senza pilota mostrano "Non assegnato".
 
 <Warning>
 Le missioni in attesa dell'approvazione di un OPM e le aziende che usano D-Flight con autorizzazione non ancora accettata non compaiono come pronte al volo. Vedi [Approvazione missioni (OPM)](/docs/business-logic/mission-approval).
@@ -48,7 +52,7 @@ La pagina **Indice SHI e KPI** trasforma i tuoi indicatori di sicurezza in un un
 La pagina mostra:
 
 - **Punteggio complessivo** e il suo stato
-- **Punteggio di sicurezza per area** (Conformità, Formazione, Operazioni, Manutenzione), ciascuna con il proprio numero di indicatori
+- **Punteggio di sicurezza per area** (Operazioni, Manutenzione, Formazione, SMS, Conformità, ICT e Altro per gli indicatori senza area), ciascuna con il proprio numero di indicatori
 - **Andamento mensile:** punteggio attuale, medio e massimo e variazione rispetto al mese precedente
 - **Schede degli indicatori:** il valore di ogni indicatore rispetto al suo obiettivo, contrassegnato come Buono, Marginale o Allerta
 - **Andamento dell'indicatore:** seleziona un indicatore per vedere il suo storico e quanto è vicino all'obiettivo
@@ -65,9 +69,15 @@ Ogni indicatore ottiene punti in base al suo stato:
 
 | Stato dell'indicatore | Punti |
 |---|---|
-| Verde (in linea o meglio dell'obiettivo) | 1 |
-| Giallo (obiettivo parzialmente raggiunto) | 0,5 |
-| Rosso (obiettivo non raggiunto) | 0 |
+| Verde | 1 |
+| Giallo | 0,5 |
+| Rosso | 0 |
+
+Il colore deriva dal testo di stato salvato con ogni misurazione:
+
+- **Verde:** lo stato indica *sopra l'obiettivo* (above target), *excellent* o *success* (oppure è "green").
+- **Giallo:** lo stato indica *on target* o *normal* (oppure è "yellow"). Anche uno stato non riconosciuto da Readi conta come giallo.
+- **Rosso:** lo stato indica *below target*, *poor*, *error* o *fail* (oppure è "red").
 
 **Punteggio complessivo** = (punti totali ÷ numero di indicatori) × 100. I **punteggi per area** sono calcolati allo stesso modo, usando solo gli indicatori di quell'area.
 

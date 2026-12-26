@@ -1,0 +1,154 @@
+---
+title: "Impostazioni notifiche"
+description: "Scegli, per ogni notifica, se riceverla in Readi, via email o in entrambi i modi."
+---
+
+Ogni utente può scegliere quali notifiche ricevere e come. Nella barra laterale, apri **Impostazioni → Notifiche**. La pagina è disponibile per tutti i ruoli tranne gli utenti del portale clienti.
+
+Ogni notifica può arrivare su due canali:
+
+| Canale | Dove la vedi |
+|---|---|
+| **Piattaforma** | La campanella, il pop-up nell'angolo in alto a destra e la pagina [Notifiche](/docs/modules/notifications) |
+| **Email** | Un'email all'indirizzo del tuo profilo |
+
+Per impostazione predefinita è tutto **attivo**. Devi cambiare solo ciò che non vuoi ricevere.
+
+---
+
+## Usare gli interruttori
+
+- Ogni notifica ha un interruttore **Piattaforma** e uno **Email**. Disattivane uno per fermare solo quel canale.
+- L'intestazione di ogni sezione ha un interruttore per canale che attiva o disattiva tutta la sezione in un colpo solo.
+- Le modifiche vengono salvate appena sposti un interruttore. Se il salvataggio non riesce, l'interruttore torna com'era e compare un messaggio di errore.
+- Fai clic sulla freccia accanto a una sezione per comprimerla o espanderla.
+- **Ripristina predefiniti** riattiva tutto.
+
+I nomi delle notifiche compaiono in inglese, come nell'applicazione.
+
+---
+
+## Sezioni
+
+La scheda mostra solo le notifiche che ti riguardano. Vedi [Cosa vedi](#cosa-vedi).
+
+### Missions (Missioni)
+
+| Notifica | Quando viene inviata | Mostrata a |
+|---|---|---|
+| **Mission assigned to you** | Vieni assegnato come pilota o osservatore visivo di una missione | PIC |
+| **Mission approval requested** | Un pilota invia una missione che richiede approvazione | OPM, Admin, Superadmin e responsabili di reparto |
+| **Mission approved or denied** | Un OPM approva o rifiuta una missione che hai inviato | PIC |
+| **Mission auto-approved for you** | Una missione viene approvata a tuo nome perché per te è attivo Auto Auth | OPM |
+| **D-Flight abort or withdrawal** 🔒 | D-Flight annulla una missione che piloti, o ne ritira l'autorizzazione mentre sei in volo. Sempre attiva: non può essere disattivata | PIC |
+| **Mission created / started / completed** | Una missione viene creata, avviata o completata | Utenti con accesso alla tabella delle missioni |
+
+### External flight requests (Richieste di volo esterne)
+
+| Notifica | Quando viene inviata | Mostrata a |
+|---|---|---|
+| **New external flight request** | Un cliente invia una richiesta di volo che richiede un pilota | OPM, Admin, Superadmin |
+| **Client requests mapped to a pilot** | Una richiesta di volo di un cliente viene affidata a un pilota, o un cliente viene associato a un unico pilota | OPM, Admin, Superadmin |
+| **Flight requests assigned to you** | Una richiesta di volo di un cliente viene assegnata a te, oppure un cliente associato a te passa a un altro pilota o non è più associato | PIC |
+
+### Slot booking (Prenotazione slot)
+
+| Notifica | Quando viene inviata | Mostrata a |
+|---|---|---|
+| **New or moved slot request** | Un pilota richiede uno slot o sposta una richiesta | OPM, Admin |
+| **Approval day reminder** | Nei giorni di approvazione, con le richieste in attesa di decisione | OPM, Admin |
+| **Slot group open for requests** | Un gruppo di slot si apre alle richieste | PIC |
+| **Request received** | La tua richiesta di slot è in attesa di approvazione | PIC |
+| **Slot approved** | La tua richiesta di slot viene approvata | PIC |
+| **Slot assigned to you** | L'OPM ti assegna direttamente uno slot | PIC |
+| **Slot request rejected or not selected** | La tua richiesta viene rifiutata, o lo slot va a un altro pilota | PIC |
+| **Slot changed or cancelled** | Uno slot che hai richiesto o che ti è assegnato viene modificato, chiuso, rimosso o eliminato | PIC |
+
+### Tasks & communications (Attività e comunicazioni)
+
+| Notifica | Quando viene inviata | Mostrata a |
+|---|---|---|
+| **Task assigned to you** | Ti viene assegnata un'attività di pianificazione, valutazione o procedura di missione | Tutti |
+| **New communication** | Qualcuno ti invia una comunicazione di missione, pianificazione o valutazione | Tutti |
+
+### Calendar (Calendario)
+
+| Notifica | Quando viene inviata | Mostrata a |
+|---|---|---|
+| **Calendar event created** | Una missione viene aggiunta dal calendario delle operazioni | Utenti con accesso al calendario |
+| **Calendar event updated** | Cambiano il nome, l'orario di inizio o il luogo di una missione | Utenti con accesso al calendario |
+
+### Systems & maintenance (Sistemi e manutenzione)
+
+| Notifica | Quando viene inviata | Mostrata a |
+|---|---|---|
+| **Ticket created or issue reported** | Viene aperto un ticket di manutenzione o segnalato un problema | Utenti con accesso ai ticket di manutenzione |
+| **Ticket assigned** | Un ticket viene assegnato a te o a un tecnico | Utenti con accesso ai ticket di manutenzione |
+| **Ticket closed** | Un ticket viene chiuso e il sistema torna operativo | Utenti con accesso ai ticket di manutenzione |
+| **Intervention started / ended** | Un intervento di manutenzione inizia o termina | Utenti con accesso ai ticket di manutenzione |
+| **Maintenance alert** | Un componente si avvicina al suo limite di manutenzione | Utenti con accesso alla dashboard di manutenzione |
+| **Maintenance due** | Un componente raggiunge il suo limite di manutenzione | Utenti con accesso alla dashboard di manutenzione |
+| **Component expired** | Un componente scade e il suo sistema diventa non operativo | OPM, RM, Admin |
+| **Insurance expiring** | Un'assicurazione D-Flight sta per scadere | Utenti con accesso a Sistemi |
+
+### Training (Formazione)
+
+| Notifica | Quando viene inviata | Mostrata a |
+|---|---|---|
+| **Training created / updated / deleted** | Un record di formazione cambia | Utenti con accesso alla formazione |
+| **Certification expiring** | Una certificazione sta per scadere | Utenti con accesso alla formazione |
+
+---
+
+## Cosa vedi
+
+Una notifica compare nella tua scheda quando sono vere **tutte** queste condizioni:
+
+1. **Il tuo ruolo** la riceve, come indicato nelle tabelle sopra.
+2. **Puoi aprire la pagina** a cui si riferisce. Ad esempio, se il tuo ruolo non può aprire Prenotazione slot, le notifiche degli slot sono nascoste. Questo segue i permessi dei ruoli della tua azienda e gli eventuali permessi personalizzati del tuo account.
+
+Una notifica viene mostrata anche **ogni volta che la ricevi davvero**, anche se il tuo ruolo o i tuoi accessi la nasconderebbero, così puoi sempre disattivarla. Ad esempio:
+
+- La tua azienda ha impostato te, o il tuo ruolo, come destinatario di un'email di modulo in Impostazioni → Notifiche email.
+- Sei il responsabile di un corso di formazione, quindi vedi le notifiche **Training**.
+- Fai parte di un gruppo di piloti, quindi vedi le notifiche **Slot booking** per i piloti.
+
+Se nessuna notifica ti riguarda, la scheda lo indica.
+
+---
+
+## Interruttori email disattivati
+
+Un interruttore **Email** appare grigio e spento quando la tua azienda ha disattivato quell'email. Passaci sopra con il mouse per vedere **Le email per questa notifica sono disattivate dalla tua azienda**.
+
+| Notifica | La sua email può essere inviata quando |
+|---|---|
+| Missione creata, avviata, completata, assegnata ed eventi del calendario | **Email operazioni abilitate** è attivo e l'evento è abilitato in Impostazioni → Notifiche email |
+| Ticket, interventi, avviso e scadenza di manutenzione | **Email sistemi abilitate** è attivo e l'evento è abilitato |
+| Notifiche di formazione | **Email formazione abilitate** è attivo e l'evento è abilitato |
+| Approvazioni, comunicazioni, attività e componente scaduto | **Notifiche email abilitate** è attivo |
+| Prenotazione slot, richieste di volo esterne e assicurazione in scadenza | Sempre: queste email non hanno un interruttore aziendale |
+
+La tua scelta precedente viene conservata. Quando la tua azienda riattiva l'email, l'interruttore mostra l'ultima scelta che avevi fatto.
+
+Gli interruttori aziendali controllano solo le **email**. Le notifiche in piattaforma degli eventi di modulo (missione creata, avviata e completata, calendario e formazione) vengono inviate anche quando la loro email è disattivata: arrivano ai ruoli e agli utenti impostati per l'evento in Impostazioni → Notifiche email, o ai suoi ruoli predefiniti se non ne è impostato nessuno, e il tuo interruttore **Piattaforma** decide se riceverle.
+
+---
+
+## Da sapere
+
+- **Decide prima la tua azienda.** Attivare un interruttore non può far inviare a Readi qualcosa che la tua azienda ha disattivato. Disattivarlo invece lo ferma sempre per te.
+- **Il limite giornaliero di email resta valido.** Ogni email inviata conta per il limite giornaliero della tua azienda: un invio a più persone conta una volta sola. Raggiunto il limite, le altre email di quel giorno vengono saltate, mentre le notifiche in piattaforma arrivano comunque. Vedi [Notifiche email](/docs/business-logic/email-notifications).
+- **Ogni avviso viene inviato una volta al giorno.** Gli avvisi di componente scaduto, avviso/scadenza di manutenzione e assicurazione in scadenza vengono inviati al massimo una volta al giorno per elemento. Disattivare la notifica in piattaforma non fa ripetere l'email.
+- **Le impostazioni nascoste restano valide.** Se hai disattivato qualcosa e poi perdi l'accesso alla sua pagina, resta disattivato. **Ripristina predefiniti** lo annulla.
+
+### Sempre inviato
+
+L'avviso **D-Flight abort or withdrawal** non è nella scheda. Quando D-Flight annulla una missione, o ne ritira l'autorizzazione durante il volo, il pilota lo riceve sempre in Readi e via email. L'email viene inviata anche quando il limite giornaliero è raggiunto. Viene saltata solo quando **Notifiche email abilitate** è disattivato per l'azienda.
+
+---
+
+## Correlati
+
+- [Notifiche](/docs/modules/notifications)
+- [Notifiche email](/docs/business-logic/email-notifications)

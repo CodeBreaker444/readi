@@ -55,6 +55,8 @@ interface OperationsFiltersProps {
   operationsCount: number;
   onFilterChange: (filters: FilterState) => void;
   onReset: () => void;
+  /** Hidden for PICs, who only see their own missions. */
+  showPilotFilter?: boolean;
 }
 
 export function OperationsFilters({
@@ -68,6 +70,7 @@ export function OperationsFilters({
   operationsCount,
   onFilterChange,
   onReset,
+  showPilotFilter = true,
 }: OperationsFiltersProps) {
   const { t } = useTranslation();
   const ctl = isDark
@@ -110,22 +113,24 @@ export function OperationsFilters({
             </SelectContent>
           </Select>
 
-          <Select
-            value={filters.pilotFilter}
-            onValueChange={(v) => onFilterChange({ ...filters, pilotFilter: v })}
-          >
-            <SelectTrigger className={`w-44 cursor-pointer ${ctl}`}>
-              <SelectValue placeholder={t('operations.table.filters.allPilots')} />
-            </SelectTrigger>
-            <SelectContent className={menu}>
-              <SelectItem value="ALL">{t('operations.table.filters.allPilots')}</SelectItem>
-              {pilots.map((p) => (
-                <SelectItem key={p.user_id} value={p.user_id.toString()}>
-                  {p.first_name} {p.last_name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          {showPilotFilter && (
+            <Select
+              value={filters.pilotFilter}
+              onValueChange={(v) => onFilterChange({ ...filters, pilotFilter: v })}
+            >
+              <SelectTrigger className={`w-44 cursor-pointer ${ctl}`}>
+                <SelectValue placeholder={t('operations.table.filters.allPilots')} />
+              </SelectTrigger>
+              <SelectContent className={menu}>
+                <SelectItem value="ALL">{t('operations.table.filters.allPilots')}</SelectItem>
+                {pilots.map((p) => (
+                  <SelectItem key={p.user_id} value={p.user_id.toString()}>
+                    {p.first_name} {p.last_name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
 
           <Select
             value={filters.droneFilter}

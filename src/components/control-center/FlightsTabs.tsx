@@ -80,11 +80,11 @@ export function FlightsTabs({ flytrelayAccess }: { flytrelayAccess: boolean }) {
   };
 
   return (
-    <div className={`h-screen flex flex-col transition-colors duration-300 ${bg}`}>
+    <div className={`min-h-screen lg:h-screen flex flex-col transition-colors duration-300 ${bg}`}>
       {/* Header */}
       <div className={`border-b ${card}`}>
-        <div className="mx-auto max-w-[1800px] px-6 py-4">
-          <div className="flex items-center justify-between">
+        <div className="mx-auto max-w-[1800px] px-4 sm:px-6 py-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h1 className={`font-semibold text-base tracking-tight ${textPrimary}`}>
                 Flights
@@ -125,9 +125,9 @@ export function FlightsTabs({ flytrelayAccess }: { flytrelayAccess: boolean }) {
         </div>
       </div>
 
-      <div className="flex-1 overflow-hidden px-6 pb-6 pt-4">
-        <div className="mx-auto max-w-[1800px] h-full flex gap-4">
-          <div className={`rounded-xl border flex-shrink-0 w-56 flex flex-col h-full overflow-hidden ${card}`}>
+      <div className="flex-1 lg:overflow-hidden px-4 sm:px-6 pb-6 pt-4">
+        <div className="mx-auto max-w-[1800px] lg:h-full flex flex-col lg:flex-row gap-4">
+          <div className={`rounded-xl border flex-shrink-0 w-full lg:w-56 h-72 lg:h-full flex flex-col overflow-hidden ${card}`}>
             <div className={`flex items-center justify-between px-4 py-3 border-b flex-shrink-0 ${isDark ? 'border-slate-800' : 'border-slate-200'}`}>
               {view === 'flights' ? (
                 <button
@@ -223,7 +223,7 @@ export function FlightsTabs({ flytrelayAccess }: { flytrelayAccess: boolean }) {
             </div>
           </div>
 
-          <div className="flex-1 min-w-0 h-full">
+          <div className="flex-1 min-w-0 h-[calc(100vh-8rem)] min-h-[28rem] lg:min-h-0 lg:h-full">
             {activeTab === 'flytbase' && (
               <FlytbaseFlights
                 isActive={true}

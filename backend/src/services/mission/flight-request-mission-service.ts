@@ -15,6 +15,7 @@ import {
 } from '@/backend/services/mission/flight-request-zone-service';
 import { authorizeMissionWithDFlight } from '@/backend/services/integrations/dflight-mission-authorization-service';
 import { logEvent } from '@/backend/services/auditLog/audit-log';
+import { logFlightRequestEvent } from '@/backend/services/mission/flight-request-audit';
 import { listClientSystemZones } from '@/backend/services/system/system-service';
 import { boundsOf } from '@/lib/operation-zones';
 import { flightRequestAutoApprovalNote } from '@/lib/opm-auto-approval';
@@ -128,6 +129,7 @@ async function loadRequest(requestId: number, ownerId: number) {
       external_mission_id: true,
       dcc_status: true,
       fk_client_id: true,
+      fk_assigned_pic_id: true,
       fk_pilot_mission_id: true,
       waypoint: true,
       zone_validated: true,
@@ -386,7 +388,7 @@ export async function syncFlightRequestsForMission(missionId: number): Promise<v
   try {
     const mission = await prisma.pilot_mission.findUnique({
       where: { pilot_mission_id: missionId },
-      select: { status_name: true, fk_owner_id: true, abort_reason: true },
+      select: { status_name: true, fk_owner_id: true, abort_reason: true, mission_code: true },
     });
     if (!mission) return;
     const target = requestStatusForMission(mission.status_name);
@@ -405,6 +407,14 @@ export async function syncFlightRequestsForMission(missionId: number): Promise<v
         data: { dcc_status: target, updated_at: new Date() },
       });
       if (moved.count === 0) continue;
+
+      logFlightRequestEvent({
+        eventType: 'UPDATE',
+        requestId: r.request_id,
+        ownerId: mission.fk_owner_id,
+        description: `Flight request ${r.external_mission_id} moved from ${r.dcc_status} to ${target} — linked mission ${mission.mission_code ?? `#${missionId}`} is ${mission.status_name}`,
+        metadata: { mission_id: missionId, previous_status: r.dcc_status, status: target, mission_status: mission.status_name },
+      });
 
       if (target === 'IN_PROGRESS') {
         await notifyDccExecutionForRequest(mission.fk_owner_id, r.external_mission_id, r.fk_client_id);
@@ -427,6 +437,12 @@ export async function syncFlightRequestsForMission(missionId: number): Promise<v
  * back to ACKNOWLEDGED so they can be linked again.
  */
 export async function unlinkFlightRequestsForMission(missionId: number): Promise<void> {
+  const linked = await prisma.flight_requests.findMany({
+    where: { fk_pilot_mission_id: missionId },
+    select: { request_id: true, fk_owner_id: true, external_mission_id: true, dcc_status: true },
+  });
+  if (linked.length === 0) return;
+
   await prisma.flight_requests.updateMany({
     where: { fk_pilot_mission_id: missionId, dcc_status: { in: SYNCED_REQUEST_STATUSES } },
     data: { fk_pilot_mission_id: null, dcc_status: 'ACKNOWLEDGED', assigned_at: null, assigned_by_user_id: null, updated_at: new Date() },
@@ -435,6 +451,19 @@ export async function unlinkFlightRequestsForMission(missionId: number): Promise
     where: { fk_pilot_mission_id: missionId },
     data: { fk_pilot_mission_id: null, updated_at: new Date() },
   });
+
+  for (const r of linked) {
+    const reopened = SYNCED_REQUEST_STATUSES.includes(r.dcc_status);
+    logFlightRequestEvent({
+      eventType: 'UPDATE',
+      requestId: r.request_id,
+      ownerId: r.fk_owner_id,
+      description: reopened
+        ? `Flight request ${r.external_mission_id} unlinked from deleted mission #${missionId} and moved back to ACKNOWLEDGED`
+        : `Flight request ${r.external_mission_id} unlinked from deleted mission #${missionId}`,
+      metadata: { mission_id: missionId, previous_status: r.dcc_status, ...(reopened ? { status: 'ACKNOWLEDGED' } : {}) },
+    });
+  }
 }
 
 // ── Context for the New Mission modal ───────────────────────────────────────
@@ -462,13 +491,15 @@ export interface FlightRequestMissionContext {
   zoned_tool_ids: number[];
   /** Of those, the systems whose zones cover the request location (no OPM approval needed). */
   covering_tool_ids: number[];
+  /** PIC the request (or its client) is mapped to; pre-selected as the mission's pilot. */
+  assigned_pic_id: number | null;
 }
 
 export async function getFlightRequestMissionContext(requestId: number, ownerId: number): Promise<FlightRequestMissionContext> {
   const request = await assertRequestLinkable(requestId, ownerId);
   const [client, tool] = await Promise.all([
     request.fk_client_id
-      ? prisma.client.findFirst({ where: { client_id: request.fk_client_id, fk_owner_id: ownerId }, select: { client_name: true } })
+      ? prisma.client.findFirst({ where: { client_id: request.fk_client_id, fk_owner_id: ownerId }, select: { client_name: true, fk_default_pic_id: true } })
       : null,
     request.fk_matched_tool_id
       ? prisma.tool.findFirst({ where: { tool_id: request.fk_matched_tool_id, fk_owner_id: ownerId }, select: { tool_code: true } })
@@ -477,6 +508,14 @@ export async function getFlightRequestMissionContext(requestId: number, ownerId:
   const point = readWaypointLatLng(request.waypoint);
   const check = request.zone_check as Partial<FlightRequestZoneCheck> | null;
   const zoned = await clientZonedTools(ownerId, request.fk_client_id, point);
+  // Pre-select the mapped pilot only while they are still an active PIC of the company.
+  const candidatePicId = request.fk_assigned_pic_id ?? client?.fk_default_pic_id ?? null;
+  const activePic = candidatePicId
+    ? await prisma.public_users.findFirst({
+        where: { user_id: candidatePicId, fk_owner_id: ownerId, user_active: 'Y', user_role: 'PIC' },
+        select: { user_id: true },
+      })
+    : null;
   return {
     request_id: request.request_id,
     external_mission_id: request.external_mission_id,
@@ -498,5 +537,6 @@ export async function getFlightRequestMissionContext(requestId: number, ownerId:
     distance_m: check?.distanceM ?? null,
     zoned_tool_ids: zoned.ids,
     covering_tool_ids: request.zone_validated === true ? zoned.covering : [],
+    assigned_pic_id: activePic?.user_id ?? null,
   };
 }

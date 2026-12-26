@@ -513,7 +513,7 @@ export default function DashboardClient({ ownerId, userProfileCode, userId, init
           </div>
           <div className="p-5 flex flex-col gap-4">
             <div className="h-44">
-              <ResponsiveContainer width="100%" height="100%">
+              <ResponsiveContainer width="100%" height="100%" minWidth={0} initialDimension={{ width: 300, height: 176 }}>
                 <PieChart>
                   <Pie data={pieData} cx="50%" cy="50%" innerRadius={52} outerRadius={70}
                     paddingAngle={4} dataKey="value" strokeWidth={0}>

@@ -9,6 +9,7 @@ import { prisma } from '@/lib/prisma';
 import { hasZones, readOperationZones } from '@/lib/operation-zones';
 import { buildS3Url, deleteFileFromS3, getPresignedDownloadUrl, REGION, uploadFileToS3 } from '@/lib/s3Client';
 import { sendMissionCreatedModuleEmail, sendMissionAssignedModuleEmail } from '../settings/module-email-notification-service';
+import { notifyPilotAssignment } from '@/backend/services/notification/notification-service';
 import { dateConversionUtcToLocal } from '@/backend/utils/date-utils';
 import { GEOFENCE_AUTO_APPROVAL_NOTE, parseAutoApproval } from '@/lib/opm-auto-approval';
 
@@ -49,15 +50,29 @@ function getRecurringDates(anchor: Date, endDate: string, daysOfWeek: number[]):
 
 export async function listOperations(
   params: ListOperationsQuerySchema,
-  ownerId: number
+  ownerId: number,
+  restrictToPilotId?: number
 ): Promise<OperationsListResponse> {
   const { page, pageSize, status, search, pilot_id, tool_id, client_id, date_start, date_end, group_label } = params;
   const skip = (page - 1) * pageSize;
 
   const where: any = {
     fk_owner_id: ownerId,
-    ...(date_start && { scheduled_start: { gte: new Date(date_start) } }),
-    ...(date_end && { scheduled_start: { lte: new Date(date_end + 'T23:59:59') } }),
+    ...(restrictToPilotId && {
+      AND: [{
+        OR: [
+          { fk_pilot_user_id: restrictToPilotId },
+          { fk_pilot_user_id: null },
+          { mission_metadata: { path: ['visual_observers'], array_contains: [{ user_id: restrictToPilotId }] } },
+        ],
+      }],
+    }),
+    ...((date_start || date_end) && {
+      scheduled_start: {
+        ...(date_start && { gte: new Date(date_start) }),
+        ...(date_end && { lte: new Date(date_end + 'T23:59:59') }),
+      },
+    }),
     ...(status && { status_name: status }),
     ...(pilot_id && { fk_pilot_user_id: pilot_id }),
     ...(tool_id && { fk_tool_id: tool_id }),
@@ -531,6 +546,17 @@ export async function createOperation(
     // Don't fail the operation creation if email fails
   }
 
+  // In-app notification for visual observers (the pilot's is sent by the calling route).
+  if (visualObservers?.length) {
+    await notifyPilotAssignment(visualObservers.map((o) => ({
+      pilotUserId: o.user_id,
+      missionId: firstInsertedId,
+      missionCode: codeToChild || `#${firstInsertedId}`,
+      fromUserId: creatorUserId ?? 0,
+      role: 'Observer' as const,
+    })));
+  }
+
   const full = await getOperation(firstInsertedId);
   if (!full) throw new Error('Failed to fetch created operation');
   return full;
@@ -754,6 +780,21 @@ export async function updateOperation(id: number, input: UpdateOperationSchema, 
     } catch (emailError) {
       console.error('[updateOperation] Failed to send mission assignment email:', emailError);
       // Don't fail the operation update if email fails
+    }
+  }
+
+  // In-app notification for newly added visual observers (the pilot's is sent by the calling route).
+  if (observersProvided && visualObservers?.length) {
+    const previousIds = new Set(((current?.mission_metadata as any)?.visual_observers ?? []).map((o: any) => o.user_id));
+    const added = visualObservers.filter((o) => !previousIds.has(o.user_id));
+    if (added.length) {
+      await notifyPilotAssignment(added.map((o) => ({
+        pilotUserId: o.user_id,
+        missionId: id,
+        missionCode: current?.mission_code || `#${id}`,
+        fromUserId: creatorUserId ?? 0,
+        role: 'Observer' as const,
+      })));
     }
   }
 

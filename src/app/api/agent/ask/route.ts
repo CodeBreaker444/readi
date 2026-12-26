@@ -76,6 +76,7 @@ async function handleClassifier(groq: any, question: string, acc: TokenAccumulat
                                 - OTHER: Greeting/General.
 
                                 Rule: If the question asks about "compliance", "audit", "violation", "safe to fly", or "alerts", you MUST include BOTH [DATABASE, PROCEDURE].
+                                Rule: If the question asks "how to", "how do I", steps, process or procedure for doing something in the platform or operations, you MUST include [PROCEDURE].
                                 Rule: If the question asks about external regulations, news, or industry standards, include [WEB_SEARCH].
                                 Rule: If the question asks about "decommissioned", "expired components", "non-operational", "out of service", "which systems are down", or "component expiry", you MUST include [DECOMMISSIONED].
 
@@ -373,6 +374,11 @@ export async function POST(req: NextRequest) {
                                     2. If max_altitude > 120m, flag it.
                                     3. If a drone has an open high-priority maintenance ticket, flag it.
                                     4. Quote specific mission IDs (e.g. MISSION-WIND-AUDIT).
+
+                                    GROUNDING RULES:
+                                    1. For "how to" / process / procedure questions, answer ONLY from COMPANY PROCEDURES above. Never invent steps, screens, buttons, limits or settings from general knowledge.
+                                    2. If COMPANY PROCEDURES says no procedures were found for such a question, reply exactly: "I don't have a documented procedure for that. Please ask your OPM or check the Readi documentation."
+                                    3. Only state platform facts that appear in PLATFORM DATA, COMPANY PROCEDURES or WEB SEARCH RESULTS.
 
                                     DECOMMISSIONED RULES:
                                     1. A component is decommissioned when its expiration_date is on or before today's date.

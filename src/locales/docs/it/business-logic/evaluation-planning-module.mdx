@@ -18,13 +18,13 @@ Richiesta del cliente
   → Valutazione creata (stato NEW)
   → Procedura LUC assegnata
   → Attività di valutazione create (voci della checklist)
-  → Stato della valutazione aggiornato (PROCESSING → DONE)
-  → Pianificazione creata (collegata alla valutazione)
+  → Stato della valutazione aggiornato (NEW → PROGRESS → REVIEW → DONE)
+  → Pianificazione creata (collegata alla valutazione; spostarla in pianificazione imposta anche la valutazione su DONE)
   → Flusso di stato della pianificazione (NEW → PROCESSING → REQ_FEEDBACK → POSITIVE_RESULT/NEGATIVE_RESULT)
   → Registro missione aggiunto
   → Registro di prova aggiunto
   → Pianificazione approvata (POSITIVE_RESULT)
-  → Creazione della missione sbloccata
+  → Le missioni possono essere collegate alla pianificazione (le missioni PDRA richiedono una pianificazione attiva)
 ```
 
 ---
@@ -37,7 +37,8 @@ Richiesta del cliente
 |---|---|---|
 | Cliente | `client_id` | Associazione al cliente |
 | Procedura LUC | `fk_luc_procedure_id` | Riferimento alla procedura LUC per la conformità |
-| Stato | `evaluation_status` | Stato: NEW, PROCESSING, DONE |
+| Stato | `evaluation_status` | Stato: NEW, PROGRESS, REVIEW, SUSPENDED, DONE |
+| Esito | `evaluation_result` | Esito: PROCESSING, RESULT_POSITIVE, RESULT_NEGATIVE |
 | Data richiesta | `evaluation_request_date` | Data di completamento prevista |
 | Anno di riferimento | `evaluation_year` | Anno di riferimento per la rendicontazione |
 | Descrizione | `evaluation_description` | Descrizione della valutazione |
@@ -46,13 +47,17 @@ Richiesta del cliente
 
 ### Logica degli stati della valutazione
 
-| Stato | Transizioni consentite | Logica di business |
+| Stato | Prossimo consigliato | Logica di business |
 |---|---|---|
-| NEW | PROCESSING, DONE | Stato iniziale, può essere eliminata |
-| PROCESSING | DONE | In revisione, attività in corso |
-| DONE | Nessuna | Completata, sblocca la pianificazione |
+| NEW | PROGRESS, DONE | Stato iniziale, può essere eliminata |
+| PROGRESS | REVIEW, SUSPENDED, DONE | Attività in corso |
+| REVIEW | PROGRESS, SUSPENDED, DONE | In attesa di feedback |
+| SUSPENDED | PROGRESS | In pausa |
+| DONE | Nessuna | Completata. Impostata anche automaticamente quando la valutazione viene spostata in pianificazione |
 
-**Regola di eliminazione:** solo le valutazioni con stato NEW possono essere eliminate. Una volta in PROCESSING o DONE, l'eliminazione è bloccata.
+La colonna del prossimo stato indica il flusso consigliato. Il server accetta qualsiasi valore di stato valido e non applica queste transizioni.
+
+**Regola di eliminazione:** solo le valutazioni con stato NEW possono essere eliminate. In qualsiasi altro stato, l'eliminazione è bloccata.
 
 ---
 
@@ -74,16 +79,30 @@ Richiesta del cliente
 
 ### Logica degli stati della pianificazione
 
-| Stato | Transizioni consentite | Logica di business |
+| Stato | Prossimo consigliato | Logica di business |
 |---|---|---|
 | NEW | PROCESSING, TESTING | Stato iniziale, può essere eliminata |
 | PROCESSING | REQ_FEEDBACK, POSITIVE_RESULT, NEGATIVE_RESULT, TESTING | In revisione interna |
 | REQ_FEEDBACK | PROCESSING, POSITIVE_RESULT, NEGATIVE_RESULT, TESTING | In attesa di approvazione |
-| POSITIVE_RESULT | Nessuna | Approvata - pronta per la creazione della missione |
+| POSITIVE_RESULT | Nessuna | Approvata |
 | NEGATIVE_RESULT | PROCESSING | Rifiutata - deve essere rivista |
 | TESTING | POSITIVE_RESULT, NEGATIVE_RESULT | In fase di test |
 
-**Regola di eliminazione:** solo le pianificazioni con stato NEW possono essere eliminate. Una volta in PROCESSING o oltre, l'eliminazione è bloccata.
+La colonna del prossimo stato indica il flusso consigliato. Il server (`/api/evaluation/planning`) non applica queste transizioni: verifica solo che lo stato sia uno dei valori consentiti.
+
+**Regola di eliminazione:** solo le pianificazioni con stato NEW possono essere eliminate. Una volta in PROCESSING o oltre, l'eliminazione è bloccata. Eliminare una pianificazione scollega le missioni che la referenziano (il loro collegamento alla pianificazione viene azzerato); le missioni restano.
+
+---
+
+## Spostare una valutazione in pianificazione
+
+**Logica:**
+1. Recupera la valutazione per ID e proprietario
+2. Crea una pianificazione (stato NEW) collegata alla valutazione e al cliente, con nome, descrizione, tipo e data pianificata forniti
+3. Imposta lo stato della valutazione su DONE nello stesso passaggio
+4. Registra l'evento nel registro di audit
+
+**Nessun controllo di completezza:** nulla verifica che le attività della valutazione siano completate o che la valutazione fosse in REVIEW prima dello spostamento. La valutazione diventa DONE non appena viene spostata.
 
 ---
 
@@ -187,8 +206,7 @@ Richiesta del cliente
 1. Recupera la pianificazione per ID e proprietario
 2. Controlla lo stato
 3. Se lo stato != NEW → genera un errore
-4. Se lo stato == NEW → elimina la pianificazione
-5. Elimina a cascata le voci del registro di bordo correlate
+4. Se lo stato == NEW → azzera il collegamento alla pianificazione sulle missioni che la referenziano, poi elimina la pianificazione
 
 **Errore:** "Only planning with status NEW can be deleted"
 
@@ -331,7 +349,7 @@ Richiesta del cliente
 
 ### Dipendenze tra moduli
 
-- **Modulo Operazioni:** una pianificazione con stato POSITIVE_RESULT sblocca la creazione della missione
+- **Modulo Operazioni:** una missione PDRA è collegata a una pianificazione dello stesso cliente. Nel modulo di nuova missione la pianificazione deve essere selezionata e attiva (`planning_active` = 'Y'). Lo stato della pianificazione (POSITIVE_RESULT o altro) non viene controllato, e né il modulo né l'API lato server richiedono POSITIVE_RESULT
 - **Modulo Manutenzione:** l'assegnazione dello strumento nel registro di bordo richiede un sistema operativo (System Status = OPERATIONAL)
 - **Modulo Utenti:** l'assegnazione del PIC richiede un utente attivo con il ruolo appropriato
 - **Modulo Clienti:** l'associazione al cliente è richiesta per fatturazione e rendicontazione
@@ -343,7 +361,7 @@ Richiesta del cliente
 
 ## Regole di business principali
 
-1. **Flusso degli stati:** Valutazione (NEW → PROCESSING → DONE) → Pianificazione (NEW → PROCESSING → REQ_FEEDBACK → POSITIVE_RESULT)
+1. **Flusso degli stati (consigliato):** Valutazione (NEW → PROGRESS → REVIEW → DONE) → Pianificazione (NEW → PROCESSING → REQ_FEEDBACK → POSITIVE_RESULT). Le transizioni non sono applicate dal server
 2. **Restrizione di eliminazione:** solo lo stato NEW può essere eliminato (sia valutazione sia pianificazione)
 3. **Integrazione delle procedure:** la procedura LUC (fk_luc_procedure_id) fornisce i modelli di attività
 4. **Gestione delle attività:** le attività sono memorizzate nel JSON della pianificazione, supportano le checklist
@@ -353,5 +371,5 @@ Richiesta del cliente
 8. **Tracciamento delle assegnazioni:** sia il creatore (created_by_user_id) sia il PIC (assigned_to_user_id) sono tracciati per l'audit
 9. **Fase di test:** la pianificazione può passare a TESTING prima dell'approvazione finale
 10. **Collegamento al cliente:** sia la valutazione sia la pianificazione sono collegate al cliente per la fatturazione
-11. **Sblocco della missione:** solo una pianificazione con stato POSITIVE_RESULT consente la creazione della missione
+11. **Collegamento della pianificazione PDRA:** una missione PDRA richiede una pianificazione attiva (`planning_active` = 'Y'); POSITIVE_RESULT non è richiesto
 12. **Requisito di sistema:** l'assegnazione dello strumento nel registro di bordo richiede un sistema operativo (System Status = OPERATIONAL)

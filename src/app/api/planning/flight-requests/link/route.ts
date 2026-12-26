@@ -1,5 +1,7 @@
 import { FlightRequestLinkError, linkFlightRequestToMission } from '@/backend/services/mission/flight-request-mission-service';
-import { internalError, zodError } from '@/lib/api-error';
+import { flightRequestClientScope } from '@/backend/services/mission/flight-request-pic-service';
+import { findScopedFlightRequest } from '@/backend/services/mission/flight-request-service';
+import { apiError, internalError, zodError } from '@/lib/api-error';
 import { requireFeatureAccess } from '@/lib/auth/api-auth';
 import { E } from '@/lib/error-codes';
 import { NextRequest, NextResponse } from 'next/server';
@@ -20,6 +22,8 @@ export async function POST(req: NextRequest) {
     if (!parsed.success) return zodError(E.VL001, parsed.error);
 
     const user = session!.user;
+    // A user attached to a client acts only on that client's requests (as the list shows).
+    if (!(await findScopedFlightRequest(parsed.data.request_id, user.ownerId, flightRequestClientScope(user)))) return apiError(E.NF021, 404);
     const result = await linkFlightRequestToMission({
       requestId: parsed.data.request_id,
       missionId: parsed.data.mission_id,

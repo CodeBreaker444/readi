@@ -6,44 +6,83 @@ description: "Sequenza passo dopo passo quando una scheda missione viene trascin
 ## Sequenza completa del trascinamento
 
 ```
-1. L'utente trascina la scheda della missione dalla colonna A alla colonna B
-2. targetStatus determinato dal nome della colonna B
-3. Controlli preliminari: sistema operativo? transizione di stato valida?
-4. Viene attivato il controllo di autorizzazione
+1. L'utente trascina la scheda dalla colonna A alla colonna B (o preme Avvia / Completa)
+2. Controlli nel browser: spostamento valido? drone non in manutenzione?
+3. Viene attivato il controllo di autorizzazione
    → Si apre la finestra di autorizzazione
    → L'utente inserisce il PIN
    → JWT firmato, POST /api/authorization/transaction-sign
    → transaction_sign_id restituito
+4. La scheda passa alla nuova colonna (aggiornamento ottimistico)
 5. POST /api/operation/board/status
-   { missionId, targetStatus, transactionSignId }
+   { mission_id, vehicle_id, status_id, workflow_mission_status, pilot_id }
+   workflow_mission_status: _START | _END | _REVERT
 6. Controlli del server:
-   a. Verifica del permesso di visualizzazione delle Operazioni
-   b. Verifica della dichiarazione giornaliera
-   c. Verifica dello stato operativo del sistema
-   d. Stato della missione aggiornato nel database
-7. pilot_mission.fk_mission_status_id aggiornato
-8. La scheda appare nella nuova colonna, vengono create notifica e voce nel registro di audit
+   a. Permesso di visualizzazione Operazioni e accesso in modifica alla bacheca
+   b. Dichiarazione giornaliera (solo all'avvio)
+   c. Ticket di manutenzione aperto (solo all'avvio)
+   d. Missione non annullata, approvazione OPM, stato D-Flight
+   e. Stato della missione aggiornato nel database
+7. Registro di audit scritto, effetti collaterali eseguiti (vedi sotto)
+8. Se un controllo fallisce, la scheda torna indietro e viene mostrato il messaggio
 ```
+
+Vedi [Vincoli di stato della missione](/docs/platform-rules/mission-status-gates) per ogni controllo e messaggio.
 
 ---
 
 ## Transizioni di stato
 
-| Da | A | `action_type` |
-|---|---|---|
-| `PLANNED` | `IN_PROGRESS` | `mission_start` |
-| `IN_PROGRESS` | `COMPLETED` | `mission_complete` |
-| Qualsiasi non finale | `CANCELLED` | `mission_cancel` |
-| `IN_PROGRESS` | `PLANNED` | `mission_revert` |
+| Spostamento | Da | A | `action_type` |
+|---|---|---|---|
+| Avvio | `PLANNED` | `IN_PROGRESS` | `mission_start` |
+| Completamento | `IN_PROGRESS` | `COMPLETED` | `mission_complete` |
+| Ripristino | `COMPLETED` | `IN_PROGRESS` | `mission_revert` |
+| Annullamento | `PLANNED` o `IN_PROGRESS` | `ABORTED` | — (nessun PIN) |
+
+---
+
+## Ripristino
+
+Chiudere **Missione completata** prima di registrare la manutenzione propone di riportare indietro la missione. Dopo il PIN, la missione torna **In corso** e la fine effettiva viene cancellata. Valgono gli stessi vincoli (annullata, approvazione OPM, D-Flight fermata).
+
+---
+
+## Annullamento
+
+**Annulla missione** su una scheda in **Programmata** o **In corso** chiede un motivo facoltativo e imposta la missione su `ABORTED`. Non richiede il PIN.
+
+- Una missione già `ABORTED` o `COMPLETED` non può essere annullata
+- Il motivo viene salvato e l'URL di stato del cliente viene notificato
+- Una missione annullata esce dalla bacheca ed è un record chiuso
+
+### Annullamento automatico
+
+Una missione ancora `PLANNED` viene impostata su `ABORTED` automaticamente quando:
+
+- non ha **né inizio effettivo né fine effettiva**, e
+- il suo inizio previsto è passato da **più di 25 ore**
+
+Il controllo viene eseguito ogni volta che si carica la bacheca giornaliera. Una missione **In corso** non viene mai annullata automaticamente, per quanto duri.
+
+---
+
+## Effetti collaterali dopo un cambio di stato
+
+Dopo uno spostamento riuscito:
+
+- Le richieste di volo collegate alla missione vengono sincronizzate con il suo stato
+- L'URL di stato del cliente viene notificato (In corso, oppure Completata alla fine)
+- Le email `mission_started` / `mission_completed` vengono inviate in background, secondo le impostazioni delle email del modulo. Un errore di invio non blocca mai lo spostamento
 
 ---
 
 ## Cosa viene registrato
 
-Ogni trascinamento riuscito crea due record:
+Ogni spostamento riuscito crea due record:
 
 1. **`transaction_signs`**: record firmato di chi ha autorizzato la modifica
-2. **Registro di audit**: in testo semplice: "Mission status changed from X to Y by [user]"
+2. **Registro di audit**: voce in testo semplice, ad es. "Mission M-102 started — Drone A, pilot: Nome"
 
 ---
 
@@ -51,8 +90,9 @@ Ogni trascinamento riuscito crea due record:
 
 | Errore | Causa | Risultato |
 |---|---|---|
-| PIN non configurato | Nessuna voce `user_authorization_keys` | Finestra: "Authorization PIN not set up. Go to Settings → Security." |
+| PIN non configurato | Nessuna voce `user_authorization_keys` | Finestra: "You have not set up your authorization PIN yet…" |
 | PIN errato | La decifratura lato client fallisce | Finestra: "Incorrect PIN. Please try again." |
-| Nessuna dichiarazione giornaliera | Nessuna dichiarazione presentata oggi | Azione sulla bacheca bloccata |
-| Sistema non operativo | NOT_OPERATIONAL o MAINTENANCE | Azione sulla bacheca bloccata |
+| Nessuna dichiarazione giornaliera | L'utente che agisce non ne ha una per oggi (UTC) | Si apre la finestra della dichiarazione |
+| Drone in manutenzione | Ticket di manutenzione aperto | Errore a comparsa, la scheda resta |
+| Blocco per annullata, OPM o D-Flight | Vedi la pagina dei vincoli | Messaggio del server, la scheda torna indietro |
 | Errore di rete | La chiamata API fallisce | La scheda torna alla colonna di partenza |

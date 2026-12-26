@@ -1,4 +1,7 @@
 import { prisma } from '@/lib/prisma';
+import { env } from '@/backend/config/env';
+import { incrementDailyEmailCount } from '@/backend/services/email/email-limit-service';
+import { sendNotificationEmail } from '../../../../../../lib/resend/mail';
 import { internalError, zodError } from '@/lib/api-error';
 import { verifyFlytrelayJwt } from '@/lib/drone-atc-jwt';
 import { E } from '@/lib/error-codes';
@@ -21,6 +24,21 @@ const WebhookSchema = z.object({
   flight_clearance_status: z.string().optional(),
   detectedAt: z.string().optional(),
 });
+
+async function emailPilotAlert(ownerId: number, pilotUserId: number, title: string, message: string) {
+  try {
+    const [owner, pilot] = await Promise.all([
+      prisma.owner.findUnique({ where: { owner_id: ownerId }, select: { email_notifications_enabled: true } }),
+      prisma.public_users.findUnique({ where: { user_id: pilotUserId }, select: { email: true, user_active: true } }),
+    ]);
+    if (owner?.email_notifications_enabled !== true || !pilot?.email || pilot.user_active !== 'Y') return;
+    const url = env.APP_URL ? `${env.APP_URL.replace(/\/$/, '')}/operations/table` : null;
+    await sendNotificationEmail([pilot.email], title, message, 'dflight_authorization', url);
+    await incrementDailyEmailCount(ownerId);
+  } catch (err) {
+    console.error('[dflight webhook] pilot email failed:', err);
+  }
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -111,6 +129,10 @@ export async function POST(req: NextRequest) {
           created_at: new Date(),
         },
       }).catch((err) => console.error('[dflight webhook] notification insert failed:', err));
+
+      // Safety-critical: emailed to the pilot whatever their profile notification settings, and not held
+      // back by the daily email limit. Only the company's email switch applies.
+      void emailPilotAlert(mission.fk_owner_id, mission.fk_pilot_user_id, title, message);
     }
 
     return NextResponse.json({ ok: true });

@@ -18,6 +18,9 @@ interface MissionCardProps {
   mission: Mission;
   draggable?: boolean;
   onDragStart?: (e: React.DragEvent, missionId: number) => void;
+  /** Touch alternative to dragging: shown only on coarse-pointer devices. */
+  onAdvance?: () => void;
+  advanceLabel?: string;
   onViewDetails?: (mission: Mission) => void;
   onOpenTasks?: (mission: Mission) => void;
   onOpenLuc?: (mission: Mission) => void;
@@ -162,7 +165,7 @@ const MAINTENANCE_LABEL_KEY: Record<string, string> = {
   IN_MAINTENANCE: "operations.board.card.maintenanceStatus.inMaintenance",
 };
 
-export function MissionCard({ mission, draggable, onDragStart, onViewDetails, onOpenTasks, onOpenLuc, onUpdateMaintenance, onAbort, onViewZones, isDark}: MissionCardProps) {
+export function MissionCard({ mission, draggable, onDragStart, onAdvance, advanceLabel, onViewDetails, onOpenTasks, onOpenLuc, onUpdateMaintenance, onAbort, onViewZones, isDark}: MissionCardProps) {
   const { t } = useTranslation();
   const { timezone } = useTimezone();
 
@@ -447,6 +450,16 @@ export function MissionCard({ mission, draggable, onDragStart, onViewDetails, on
               )}
             </div>
           </div>
+        )}
+        {onAdvance && advanceLabel && (
+          <Button
+            type="button"
+            size="sm"
+            onClick={onAdvance}
+            className="mt-3 hidden h-9 w-full pointer-coarse:flex bg-violet-600 text-xs font-semibold text-white hover:bg-violet-700"
+          >
+            {advanceLabel}
+          </Button>
         )}
       </CardContent>
 

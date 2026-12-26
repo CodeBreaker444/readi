@@ -346,6 +346,7 @@
     },
     "addUser": "Add User",
     "editUser": "Edit User",
+    "editClientUserHint": "Client users cannot be updated here. Update them from the Clients page.",
     "deleteUser": "Delete User",
     "resendInvite": "Resend invite",
     "sending": "Sending…",
@@ -517,6 +518,7 @@
     "companyDirectory": "Company Directory",
     "systemStatus": "Integration Status",
     "releaseLogs": "Release Logs",
+    "notificationSettings": "Notifications",
     "securityApiKeys": "Security & API Keys",
     "securityEmailConfig": "Email Configuration",
     "integrations": "Integrations",
@@ -652,6 +654,25 @@
     "actions": {
       "update": "Update Profile",
       "updating": "Updating..."
+    },
+    "notifications": {
+      "title": "Notification settings",
+      "subtitle": "Choose which notifications you receive in the platform and by email. Emails are only sent when your company has them enabled.",
+      "platform": "Platform",
+      "email": "Email",
+      "reset": "Reset to defaults",
+      "resetDone": "Notification settings reset to defaults",
+      "locked": "Always on",
+      "notAvailable": "Not sent on this channel",
+      "allPlatform": "all platform notifications",
+      "empty": "There are no notification settings for the pages you can access.",
+      "emailOffByCompany": "Email for this notification is turned off by your company",
+      "pageSubtitle": "Choose which notifications you receive in the platform and by email.",
+      "allEmail": "all emails",
+      "errors": {
+        "load": "Could not load notification settings",
+        "save": "Could not save notification settings"
+      }
     },
     "curriculum": {
       "title": "Training Curriculum",
@@ -1970,6 +1991,8 @@
         "lucAllCompleted": "All tasks completed",
         "lucProcedureTasks": "Procedure tasks",
         "completeLucTasks": "Complete Procedure tasks",
+        "startMission": "Start mission",
+        "completeMission": "Complete mission",
         "completeTasks": "Complete Tasks",
         "updateMaintenance": "Update Maintenance",
         "updateMaintenanceCycle": "Update maintenance cycle",
@@ -2693,6 +2716,7 @@
         "createSuccess": "Operation created successfully",
         "createRecurrentSuccess": "{{count}} recurrent missions created successfully",
         "createError": "Failed to create operation",
+        "picSelfOnly": "As a PIC you can only create missions with yourself as Pilot in Command. Add other pilots as visual observers.",
         "dflightAuthError": "D-Flight authorization failed for {{missionCode}}",
         "postFlightSuccess": "Post-flight data saved successfully",
         "postFlightError": "Failed to save post-flight data"

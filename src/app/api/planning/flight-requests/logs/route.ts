@@ -1,11 +1,14 @@
 import { env } from '@/backend/config/env';
 import { notifyDccLogging } from '@/backend/services/mission/dcc-callback-service';
 import {
+  findScopedFlightRequest,
   getFlightRequestById,
   getLatestFlightLogForMission,
   resolveMissionIdForRequest,
 } from '@/backend/services/mission/flight-request-service';
 import { attachFlytbaseFlightLog } from '@/backend/services/operation/flight-log-service';
+import { actorFromUser, logFlightRequestEvent } from '@/backend/services/mission/flight-request-audit';
+import { flightRequestClientScope } from '@/backend/services/mission/flight-request-pic-service';
 import { apiError, internalError, zodError } from '@/lib/api-error';
 import { requireFeatureAccess } from '@/lib/auth/api-auth';
 import { E } from '@/lib/error-codes';
@@ -30,14 +33,15 @@ export async function POST(req: NextRequest) {
     const { session, error } = await requireFeatureAccess('operation_flight_requests', 'edit');
     if (error) return error;
 
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
     const parsed = Schema.safeParse(body);
     if (!parsed.success) {
       return zodError(E.VL001, parsed.error);
     }
 
-    // Resolve flight_request to planning_id to pilot_mission_id
-    const fr = await getFlightRequestById(parsed.data.request_id, session!.user.ownerId);
+    const user = session!.user;
+    const scoped = await findScopedFlightRequest(parsed.data.request_id, user.ownerId, flightRequestClientScope(user));
+    const fr = scoped ? await getFlightRequestById(parsed.data.request_id, user.ownerId) : null;
 
     if (!fr) return apiError(E.NF021, 404);
     if (!fr.fk_pilot_mission_id && !fr.fk_planning_id) return apiError(E.BL003, 422);
@@ -48,7 +52,15 @@ export async function POST(req: NextRequest) {
 
     // LINK: archive GUTMA to S3, record in mission_flight_logs
     if (parsed.data.action === 'link') {
-      await attachFlytbaseFlightLog(missionId, session!.user.userId, session!.user.ownerId, parsed.data.flight_id);
+      await attachFlytbaseFlightLog(missionId, user.userId, user.ownerId, parsed.data.flight_id);
+      logFlightRequestEvent({
+        eventType: 'UPDATE',
+        requestId: parsed.data.request_id,
+        ownerId: user.ownerId,
+        description: `Flight request ${scoped!.external_mission_id}: FlytBase flight log archived for mission #${missionId}`,
+        actor: actorFromUser(user),
+        metadata: { mission_id: missionId, flight_id: parsed.data.flight_id },
+      });
       return NextResponse.json({ code: 1, message: 'Flight log archived to S3' });
     }
 
@@ -63,7 +75,16 @@ export async function POST(req: NextRequest) {
     }
 
     const logUri = `${env.FLYTBASE_URL ?? ''}/v2/flight/report/download/gutma?flightIds=${encodeURIComponent(storedLog.flytbase_flight_id)}`;
-    const dcc = await notifyDccLogging(session!.user.ownerId, missionId, logUri);
+    const dcc = await notifyDccLogging(user.ownerId, missionId, logUri);
+
+    logFlightRequestEvent({
+      eventType: 'UPDATE',
+      requestId: parsed.data.request_id,
+      ownerId: user.ownerId,
+      description: `Flight request ${scoped!.external_mission_id}: flight log pushed to the client's Control Center (${dcc?.outcome ?? 'unknown'})`,
+      actor: actorFromUser(user),
+      metadata: { mission_id: missionId, flight_id: storedLog.flytbase_flight_id, dcc_outcome: dcc?.outcome ?? null },
+    });
 
     return NextResponse.json({ code: 1, message: 'Flight log pushed to DCC', dcc });
   } catch (err: any) {

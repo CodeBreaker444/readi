@@ -167,31 +167,36 @@ const TopBar: React.FC<TopBarProps> = ({ isDark, toggleTheme, userData, loading 
     setChatMessages([]);
   };
 
+  const ownerBrand = loading ? (
+    <Skeleton className={`h-5 w-24 md:w-36 rounded ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
+  ) : userData?.ownerName ? (
+    <>
+      {userData.ownerLogoUrl && (
+        <img
+          src={userData.ownerLogoUrl}
+          alt=""
+          className="h-6 w-6 md:h-7 md:w-7 shrink-0 rounded-sm object-contain"
+        />
+      )}
+      <span className={`text-sm md:text-base font-semibold tracking-tight truncate ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>
+        {userData.ownerName}
+      </span>
+    </>
+  ) : null;
+
   return (
     <>
-      <div className={`hidden md:flex fixed top-0 left-1/2 -translate-x-1/2 h-[69px] items-center gap-2 pointer-events-none select-none z-10 max-w-[calc(100vw-20rem)] lg:max-w-none overflow-hidden px-2`}>
-        {loading ? (
-          <Skeleton className={`h-5 w-24 md:w-36 rounded ${isDark ? 'bg-slate-700' : 'bg-gray-200'}`} />
-        ) : userData?.ownerName ? (
-          <>
-            {userData.ownerLogoUrl && (
-              <img
-                src={userData.ownerLogoUrl}
-                alt=""
-                className="h-6 w-6 md:h-7 md:w-7 shrink-0 rounded-sm object-contain"
-              />
-            )}
-            <span className={`text-sm md:text-base font-semibold tracking-tight truncate ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>
-              {userData.ownerName}
-            </span>
-          </>
-        ) : null}
+      <div className="hidden 2xl:flex fixed top-0 left-1/2 -translate-x-1/2 h-[69px] items-center gap-2 pointer-events-none select-none z-10 max-w-[40vw] overflow-hidden px-2">
+        {ownerBrand}
       </div>
 
-      <div className={`h-[69px] ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200'} border-b flex items-center justify-between px-3 sm:px-6`}>
-        <div />
+      <div className={`h-[69px] ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200'} border-b flex items-center justify-between gap-3 px-3 sm:px-6`}>
+        <div className="hidden md:flex 2xl:hidden items-center gap-2 min-w-0 flex-1 select-none pl-12 lg:pl-0">
+          {ownerBrand}
+        </div>
+        <div className="md:hidden 2xl:block" />
 
-        <div className="flex items-center gap-2 sm:gap-4">
+        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
           <button
             type="button"
             onClick={() => { if (!isChatRestricted) setShowSearch(true); }}
@@ -253,7 +258,7 @@ const TopBar: React.FC<TopBarProps> = ({ isDark, toggleTheme, userData, loading 
 
           <button
             type="button"
-            onClick={() => router.push('/docs/introduction')}
+            onClick={() => window.open('/docs/introduction', '_blank', 'noopener,noreferrer')}
             className={`cursor-pointer p-2 rounded-lg transition-colors ${isDark ? 'hover:bg-slate-700 text-gray-300' : 'hover:bg-gray-100 text-gray-600'}`}
             aria-label="Documentation"
             title="Documentation"

@@ -200,7 +200,7 @@ const handleSave = async (payload: any) => {
   return (
     <div className={`min-h-screen ${isDark ? 'bg-[#0a0e1a]' : 'bg-[#f4f6f9]'}`}>
       <div className={`top-0 z-20 backdrop-blur-xl border-b transition-colors ${isDark ? 'bg-[#0a0e1a]/90 border-slate-800' : 'bg-white/80 border-black/[0.06] shadow-[0_1px_2px_rgba(0,0,0,0.04)]'}`}>
-        <div className="mx-auto max-w-[1600px] px-6 py-3.5 flex items-center justify-between">
+        <div className="mx-auto max-w-[1600px] pr-6 py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-3.5">
             <div className="w-1 h-6 rounded-full bg-violet-600" />
             <div>
@@ -208,7 +208,7 @@ const handleSave = async (payload: any) => {
                 {t('safety.spiKpi.pageTitle')}
               </h1>
               <p className={`text-[11px] mt-0.5 tracking-wide ${isDark ? 'text-gray-500' : 'text-gray-400'}`}>
-                {t('safety.spiKpi.stats.totalIndicators')}: {data.length} · {t('safety.spiKpi.stats.activeMonitors')}: {activeCount}
+                {t('safety.spiKpi.pageSubtitle')}
               </p>
             </div>
           </div>

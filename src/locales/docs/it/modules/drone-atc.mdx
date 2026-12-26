@@ -5,13 +5,17 @@ description: "Una mappa in tempo reale dei tuoi droni e dello spazio aereo circo
 
 **Drone ATC** (Air Traffic Control) mostra la tua flotta su una mappa in tempo reale, insieme agli aeromobili vicini, alle zone di spazio aereo e al meteo.
 
-È disponibile dal menu **Control Center** per gli utenti con accesso a Drone ATC (Admin, OPM e diversi altri ruoli di gestione).
+È disponibile dal menu **Control Center** per Super Admin, Admin, OPM e piloti (PIC) delle aziende che hanno Drone ATC abilitato.
 
 ---
 
 ## Prima di iniziare
 
-Drone ATC richiede che il tuo account Control Center sia collegato (vedi [Control Center](/docs/modules/flytbase)). Senza di esso vedi "No Control Center API key configured", con un link per configurarlo.
+Prima che la pagina si apra devono essere soddisfatte tre condizioni:
+
+1. **Drone ATC è abilitato per la tua azienda.** Altrimenti la pagina mostra "Drone ATC Not Enabled". Chiedilo al tuo amministratore.
+2. **La tua azienda ha un codice operatore EASA.** Altrimenti la pagina mostra "EASA Operator Code Not Configured". Il codice viene impostato nel profilo aziendale dal team Readi, quindi contattalo.
+3. **Hai almeno un'organizzazione Control Center assegnata** (vedi [Control Center](/docs/modules/flytbase), Configurazione C2). Senza di essa vedi "Nessuna chiave API Control Center configurata" e l'indicatore di connessione mostra **Nessuna chiave API**. Contatta il tuo amministratore.
 
 L'indicatore di connessione in alto mostra **Live**, **Connessione in corso**, **Errore** o **Nessuna chiave API**. Usa **Riprova** se la connessione non riesce.
 
@@ -36,7 +40,7 @@ Seleziona un drone per seguirlo e apri il suo feed live o il video, se disponibi
 
 Attiva o disattiva i livelli dal pannello **Livelli**:
 
-- **Traffico:** i tuoi droni e gli altri aeromobili vicini
+- **Traffico:** i tuoi droni e gli altri aeromobili vicini. Il traffico viene richiesto solo all'interno di un'area di copertura fissa (circa latitudine da 35,5° a 47,5° N e longitudine da 9,5° O a 18,6° E, cioè Europa meridionale e centrale e Mediterraneo). Gli aeromobili fuori da quest'area non vengono mostrati, anche se sposti la mappa lì.
 - **Spazio aereo:** zone per classe (A, B, C, D), con i relativi limiti di altezza
 - **Meteo:** vento (animato), temperatura, nuvole, pioggia e neve e pressione atmosferica
 

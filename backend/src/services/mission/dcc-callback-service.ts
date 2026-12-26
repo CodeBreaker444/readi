@@ -333,23 +333,24 @@ export async function notifyDccAcceptanceForMission(
     return { path, outcome: 'skipped', message: 'Flight request has no external mission id' };
   }
   try {
-    const droneId = toolId ? await getDccDroneIdForTool(toolId) : null;
+    const [droneId, mission] = await Promise.all([
+      toolId ? getDccDroneIdForTool(toolId) : null,
+      pilotMissionId
+        ? prisma.pilot_mission.findFirst({
+            where: { pilot_mission_id: pilotMissionId, fk_owner_id: ownerId },
+            select: {
+              mission_code: true,
+              mission_name: true,
+              status_name: true,
+              scheduled_start: true,
+              tool: { select: { tool_code: true, tool_name: true } },
+            },
+          })
+        : null,
+    ]);
     if (toolId && !droneId) {
       console.warn(`[DCC] acceptance for request ${requestId}: no dcc_drone_id on the DRONE component of tool ${toolId}; sending without droneId`);
     }
-
-    const mission = pilotMissionId
-      ? await prisma.pilot_mission.findFirst({
-          where: { pilot_mission_id: pilotMissionId, fk_owner_id: ownerId },
-          select: {
-            mission_code: true,
-            mission_name: true,
-            status_name: true,
-            scheduled_start: true,
-            tool: { select: { tool_code: true, tool_name: true } },
-          },
-        })
-      : null;
 
     const body = {
       ...(droneId ? { droneId } : {}),

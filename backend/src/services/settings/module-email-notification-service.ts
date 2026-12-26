@@ -14,9 +14,16 @@ import {
   sendTrainingUpdatedEmail as sendTrainingUpdatedEmailTemplate,
   sendTrainingDeletedEmail as sendTrainingDeletedEmailTemplate,
   sendTrainingCertificationExpiringEmail as sendTrainingCertificationExpiringEmailTemplate,
+  sendCalendarEventCreatedEmail,
+  sendCalendarEventUpdatedEmail,
 } from "../../../../lib/resend/mail";
 import { getActiveUserEmails } from "./module-email-config";
 import { dispatchModuleEmail, EmailTemplateFn } from "./module-email-dispatch";
+import { dispatchModulePlatformNotification } from "./module-platform-notification";
+
+const MISSIONS_URL = '/operations/table';
+const CALENDAR_URL = '/operations/calendar';
+const TRAINING_URL = '/training/courses';
 
 /**
  * Typed module email senders (maintenance / operations / training).
@@ -258,6 +265,12 @@ export async function sendMissionCreatedModuleEmail(
   ownerId: number,
   data: MissionEmailData
 ): Promise<void> {
+  await dispatchModulePlatformNotification(ownerId, 'operations', 'mission_created', {
+    title: `Mission created — ${data.missionCode}`,
+    message: `${data.createdBy || 'Someone'} created mission ${data.missionCode}${data.scheduledDate ? ` scheduled for ${data.scheduledDate}` : ''}.`,
+    actionUrl: MISSIONS_URL,
+    data: { task_code: data.missionCode },
+  });
   await sendOperationsModuleEmail(
     ownerId,
     'mission_created',
@@ -305,6 +318,12 @@ export async function sendMissionStartedModuleEmail(
   ownerId: number,
   data: MissionEmailData
 ): Promise<void> {
+  await dispatchModulePlatformNotification(ownerId, 'operations', 'mission_started', {
+    title: `Mission started — ${data.missionCode}`,
+    message: `Mission ${data.missionCode} has started${data.pilot ? ` (pilot: ${data.pilot})` : ''}.`,
+    actionUrl: MISSIONS_URL,
+    data: { task_code: data.missionCode },
+  });
   await sendOperationsModuleEmail(
     ownerId,
     'mission_started',
@@ -324,6 +343,12 @@ export async function sendMissionCompletedModuleEmail(
   ownerId: number,
   data: MissionEmailData
 ): Promise<void> {
+  await dispatchModulePlatformNotification(ownerId, 'operations', 'mission_completed', {
+    title: `Mission completed — ${data.missionCode}`,
+    message: `Mission ${data.missionCode} was completed${data.completedBy ? ` by ${data.completedBy}` : ''}.`,
+    actionUrl: MISSIONS_URL,
+    data: { task_code: data.missionCode },
+  });
   await sendOperationsModuleEmail(
     ownerId,
     'mission_completed',
@@ -347,6 +372,23 @@ async function sendTrainingModuleEmail(
   emailFn: EmailTemplateFn,
   ...emailArgs: any[]
 ): Promise<void> {
+  const [name] = emailArgs as [string];
+  const platform: Record<string, { title: string; message: string }> = {
+    training_created: { title: `Training created — ${name}`, message: `The training “${name}” was created.` },
+    training_updated: { title: `Training updated — ${name}`, message: `The training “${name}” was updated.` },
+    training_deleted: { title: `Training deleted — ${name}`, message: `The training “${name}” was deleted.` },
+    training_certification_expiring: {
+      title: `Certification expiring — ${name}`,
+      message: `The certification for “${name}”${emailArgs[3] ? ` of ${emailArgs[3]}` : ''} expires in ${emailArgs[2]} day(s)${emailArgs[1] ? ` (${emailArgs[1]})` : ''}.`,
+    },
+  };
+  if (platform[eventType]) {
+    await dispatchModulePlatformNotification(ownerId, 'training', eventType, {
+      ...platform[eventType],
+      actionUrl: TRAINING_URL,
+      extraUserIds: [courseOwnerUserId],
+    });
+  }
   await dispatchModuleEmail(ownerId, 'training', eventType, emailFn, emailArgs, {
     // Course owner (training.trainer_user_id) is always notified for enabled
     // training events, independent of the configured roles/user list.
@@ -436,5 +478,64 @@ export async function sendTrainingCertificationExpiringModuleEmail(
     data.expiryDate || '',
     data.daysRemaining || 0,
     data.userName
+  );
+}
+
+export interface CalendarEventData {
+  title: string;
+  missionCode?: string | null;
+  eventType?: string;
+  /** Who created / changed it. */
+  by: string;
+  startDate?: string | null;
+  endDate?: string | null;
+  location?: string | null;
+  description?: string | null;
+  /** What changed (updates only). */
+  changes?: string[];
+}
+
+/** A mission was added to the operations calendar: platform notification + email. */
+export async function sendCalendarEventCreatedModuleEmail(ownerId: number, data: CalendarEventData): Promise<void> {
+  await dispatchModulePlatformNotification(ownerId, 'operations', 'calendar_event_created', {
+    title: `Calendar event created — ${data.title}`,
+    message: `${data.by} added “${data.title}” to the calendar${data.startDate ? ` on ${data.startDate}` : ''}.`,
+    actionUrl: CALENDAR_URL,
+    data: { task_code: data.missionCode ?? null },
+  });
+  await sendOperationsModuleEmail(
+    ownerId,
+    'calendar_event_created',
+    sendCalendarEventCreatedEmail,
+    data.title,
+    data.eventType || 'Mission',
+    data.by,
+    data.startDate || '',
+    data.endDate || undefined,
+    data.location || undefined,
+    data.description || undefined
+  );
+}
+
+/** A mission on the operations calendar was changed: platform notification + email. */
+export async function sendCalendarEventUpdatedModuleEmail(ownerId: number, data: CalendarEventData): Promise<void> {
+  const changes = data.changes ?? [];
+  await dispatchModulePlatformNotification(ownerId, 'operations', 'calendar_event_updated', {
+    title: `Calendar event updated — ${data.title}`,
+    message: `${data.by} updated “${data.title}”${changes.length ? ` (${changes.join(', ')})` : ''}.`,
+    actionUrl: CALENDAR_URL,
+    data: { task_code: data.missionCode ?? null },
+  });
+  await sendOperationsModuleEmail(
+    ownerId,
+    'calendar_event_updated',
+    sendCalendarEventUpdatedEmail,
+    data.title,
+    data.eventType || 'Mission',
+    data.by,
+    changes,
+    data.startDate || undefined,
+    data.endDate || undefined,
+    data.location || undefined
   );
 }

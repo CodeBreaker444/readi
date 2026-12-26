@@ -6,44 +6,83 @@ description: "Step-by-step sequence when a mission card is dragged on the Operat
 ## Full Drag Sequence
 
 ```
-1. User drags mission card from column A to column B
-2. targetStatus determined from column B name
-3. Pre-checks: system operational? status transition valid?
-4. Authorization check triggered
+1. User drags mission card from column A to column B (or presses Start / Complete)
+2. Browser checks: move valid? drone not in maintenance?
+3. Authorization check triggered
    → Authorization modal opens
    → User enters PIN
    → JWT signed, POST /api/authorization/transaction-sign
    → transaction_sign_id returned
+4. Card moves to the new column (optimistic)
 5. POST /api/operation/board/status
-   { missionId, targetStatus, transactionSignId }
+   { mission_id, vehicle_id, status_id, workflow_mission_status, pilot_id }
+   workflow_mission_status: _START | _END | _REVERT
 6. Server checks:
-   a. Operations view permission check
-   b. Daily declaration check
-   c. System operational status check
-   d. Mission status updated in database
-7. pilot_mission.fk_mission_status_id updated
-8. Card renders in new column, notification + audit log created
+   a. Operations view permission and board edit access
+   b. Daily declaration (start only)
+   c. Open maintenance ticket (start only)
+   d. Mission not aborted, OPM approval, D-Flight status
+   e. Mission status updated in database
+7. Audit log written, side effects run (below)
+8. If any check fails, the card snaps back and the message is shown
 ```
+
+See [Mission Status Gates](/docs/platform-rules/mission-status-gates) for every check and message.
 
 ---
 
 ## Status Transitions
 
-| From | To | `action_type` |
-|---|---|---|
-| `PLANNED` | `IN_PROGRESS` | `mission_start` |
-| `IN_PROGRESS` | `COMPLETED` | `mission_complete` |
-| Any non-final | `CANCELLED` | `mission_cancel` |
-| `IN_PROGRESS` | `PLANNED` | `mission_revert` |
+| Move | From | To | `action_type` |
+|---|---|---|---|
+| Start | `PLANNED` | `IN_PROGRESS` | `mission_start` |
+| Complete | `IN_PROGRESS` | `COMPLETED` | `mission_complete` |
+| Revert | `COMPLETED` | `IN_PROGRESS` | `mission_revert` |
+| Abort | `PLANNED` or `IN_PROGRESS` | `ABORTED` | — (no PIN) |
+
+---
+
+## Revert
+
+Closing **Mission Complete** before recording maintenance offers to move the mission back. After the PIN, the mission returns to **In Progress** and its actual end is cleared. The same gates apply (aborted, OPM approval, D-Flight stopped).
+
+---
+
+## Abort
+
+**Abort** on a card in **Scheduled** or **In Progress** asks for an optional reason and sets the mission to `ABORTED`. It needs no PIN.
+
+- A mission already `ABORTED` or `COMPLETED` cannot be aborted
+- The reason is saved and the client status URL is notified
+- An aborted mission leaves the board and is a closed record
+
+### Auto-abort
+
+A mission still `PLANNED` is set to `ABORTED` automatically when:
+
+- it has **no actual start and no actual end**, and
+- its scheduled start is **more than 25 hours** in the past
+
+The check runs whenever the daily board is loaded. A mission in **In Progress** is never auto-aborted, however long it runs.
+
+---
+
+## Side Effects After a Status Change
+
+After a successful move:
+
+- Flight requests linked to the mission are synced to its status
+- The client's status URL is notified (In Progress, or Completed on end)
+- `mission_started` / `mission_completed` emails are sent in the background, according to the module email settings. A mail failure never blocks the move
 
 ---
 
 ## What Gets Recorded
 
-Every successful drag creates two records:
+Every successful move creates two records:
 
 1. **`transaction_signs`** — signed record of who authorised the change
-2. **Audit log** — plain-text: "Mission status changed from X to Y by [user]"
+2. **Audit log** — plain-text entry, e.g. "Mission M-102 started — Drone A, pilot: Name"
 
 ---
 
@@ -51,8 +90,9 @@ Every successful drag creates two records:
 
 | Error | Cause | Result |
 |---|---|---|
-| PIN not set up | No `user_authorization_keys` entry | Modal: "Authorization PIN not set up. Go to Settings → Security." |
+| PIN not set up | No `user_authorization_keys` entry | Modal: "You have not set up your authorization PIN yet…" |
 | Wrong PIN | Client-side decryption fails | Modal: "Incorrect PIN. Please try again." |
-| No daily declaration | No declaration filed today | Board action blocked |
-| System not operational | NOT_OPERATIONAL or MAINTENANCE | Board action blocked |
+| No daily declaration | Acting user has none for today (UTC) | Declaration window opens |
+| Drone in maintenance | Open maintenance ticket | Toast error, card stays |
+| Aborted, OPM or D-Flight block | See gates page | Toast with the server message, card snaps back |
 | Network error | API call fails | Card snaps back to original column |

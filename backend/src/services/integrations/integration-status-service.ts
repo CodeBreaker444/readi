@@ -19,10 +19,9 @@ import { sendNotificationEmailWithResult } from '../../../../lib/resend/mail';
 
 export type CheckStatus = 'UP' | 'DOWN' | 'NOT_CONFIGURED' | 'PAUSED';
 export type ServiceKey = 'flytbase' | 'dflight' | 'dflight_pw' | 'flytrelay';
-export const SERVICE_KEYS: ServiceKey[] = ['flytbase', 'dflight', 'dflight_pw', 'flytrelay'];
 
-export const HEALTHY_INTERVAL_MS = 60 * 60 * 1000;
-export const DEGRADED_INTERVAL_MS = 10 * 60 * 1000;
+const HEALTHY_INTERVAL_MS = 60 * 60 * 1000;
+const DEGRADED_INTERVAL_MS = 10 * 60 * 1000;
 const SCHEDULE_SLACK_MS = 60 * 1000;
 const HISTORY_RETENTION_DAYS = 30;
 const CHECK_TIMEOUT_MS = 30_000;
@@ -70,11 +69,12 @@ function mask(value: string | null): string | null {
 // ─── Config ──────────────────────────────────────────────────────────────────
 
 async function getConfigRow() {
-  return prisma.integration_status_config.upsert({
-    where: { id: 1 },
-    create: { id: 1 },
-    update: {},
-  });
+  // A plain read in the common case; the upsert (a write) only runs if the row was never seeded.
+  const row = await prisma.integration_status_config.findUnique({ where: { id: 1 } });
+  return (
+    row ??
+    prisma.integration_status_config.upsert({ where: { id: 1 }, create: { id: 1 }, update: {} })
+  );
 }
 
 interface FlytbaseCreds {
@@ -595,6 +595,8 @@ export async function runIntegrationStatusChecks({ force }: { force: boolean }):
       latencyMs: null,
       message: 'Monitoring paused for this service',
     }));
+  // Same order as the promises below, so a rejection can be mapped back to its service.
+  const groupServices: ServiceKey[] = ['flytbase', 'dflight', 'dflight_pw', 'flytrelay'];
   const groups = await Promise.allSettled([
     paused.has('flytbase') ? pausedResults('flytbase') : runFlytbaseChecks(fb),
     paused.has('dflight') ? pausedResults('dflight') : runDFlightChecks(df),
@@ -603,7 +605,7 @@ export async function runIntegrationStatusChecks({ force }: { force: boolean }):
   ]);
   const rawResults: CheckResult[] = groups.flatMap((g, i) => {
     if (g.status === 'fulfilled') return g.value;
-    const service = (['flytbase', 'dflight', 'dflight_pw', 'flytrelay'] as const)[i];
+    const service = groupServices[i];
     return CHECK_DEFINITIONS.filter((d) => d.service === service).map((d) => ({
       key: d.key,
       service,

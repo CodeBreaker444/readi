@@ -101,11 +101,14 @@ export const E = {
   /** requireFeatureAccess: effective feature access is not sufficient for the requested mutation. */
   PX006: { code: 'PX006', category: 'Permission', message: 'You do not have permission to perform this action', detail: 'requireFeatureAccess: resolved feature access is "R" (or delete attempted without Manager flag).' },
 
-  /** A PIC (non-manager) tried to change a mission's pilot, or to add someone other than themselves. */
-  PX007: { code: 'PX007', category: 'Permission', message: "Pilots can only add themselves to a mission that has no pilot; they cannot change a mission's pilot.", detail: 'pilot-assignment.ts: canChangePilot() denied a self-assign-only PIC (set-pilot, operation PUT/POST).' },
+  /** A PIC (managers included) tried to change a mission's pilot, or to set someone other than themselves as pilot. */
+  PX007: { code: 'PX007', category: 'Permission', message: 'A PIC can only be the pilot in command themselves; add other pilots as visual observers.', detail: 'pilot-assignment.ts: canChangePilot() denied a PIC (operation POST/PUT, batch set-pilot, calendar create, create-and-attach, import).' },
 
   /** A user tried to delete their own account from Team › Personnel. */
   PX008: { code: 'PX008', category: 'Permission', message: 'You cannot delete your own account', detail: 'team/user/delete: parsed user_id equals session.user.userId.' },
+
+  /** A PIC tried to edit or delete a mission flown by another pilot (e.g. one they only observe). */
+  PX009: { code: 'PX009', category: 'Permission', message: 'You can only edit or delete your own missions; missions you observe are read-only.', detail: "pilot-assignment.ts: canModifyMission() denied a PIC on another pilot's mission (operation PUT/DELETE)." },
 
   // ── Validation (VL) ──────────────────────────────────────────────────────
 

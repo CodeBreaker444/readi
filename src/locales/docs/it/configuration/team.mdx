@@ -6,15 +6,39 @@ description: "Account utente, ruoli, reparti, qualifiche e profili del personale
 ## Funzionalità principali
 
 - Creare e gestire gli account utente (nome, email, ruolo, fuso orario)
-- Assegnazione dei ruoli: PIC, OPM, SM, AM, CMM, MM, TM, DC, SLA, ADMIN
+- Assegnazione del ruolo tra 13 ruoli (vedi [Ruoli](#ruoli))
 - Flag Viewer e Manager per livelli di permesso aggiuntivi
 - Reparti e qualifiche per ogni persona
-- Assegnazione dell'unità territoriale
 - Reinvio degli inviti di attivazione agli utenti in attesa
 
 ## Flusso di attivazione dell'utente
 
 I nuovi utenti ricevono un'email di attivazione con un link monouso. Finché non attivano l'account, risultano **In attesa**. Usa "Reinvia invito" se l'email non è stata ricevuta.
+
+---
+
+## Ruoli
+
+| Codice | Ruolo |
+|---|---|
+| **PIC** | Pilot in Command |
+| **OPM** | Operation Manager |
+| **SM** | Safety Manager |
+| **AM** | Accountable Manager |
+| **CMM** | Compliance Monitoring Manager |
+| **RM** | Responsabile Manutenzione |
+| **TM** | Training Manager |
+| **DC** | Data Controller |
+| **SLA** | SLA Manager |
+| **ADMIN** | Amministratore |
+| **OM** | Operations Manager |
+| **MM** | Mission Manager |
+| **VM** | Viewer Manager |
+
+- **Il ruolo non può essere modificato dopo la creazione dell'utente.** In modifica il campo **Ruolo** è disabilitato. Per dare a qualcuno un ruolo diverso, crea un nuovo utente.
+- Scegliere un ruolo imposta i flag **Viewer** e **Manager** sui valori predefiniti di quel ruolo (PIC, SM, AM e VM partono come Viewer; tutti gli altri ruoli partono come Manager). Puoi regolare i flag in seguito.
+
+Vedi il [Glossario dei ruoli](/docs/business-logic/role-glossary) per cosa fa ogni ruolo.
 
 ---
 
@@ -25,6 +49,16 @@ I reparti raggruppano le persone, ad esempio "Operazioni di volo" o "Manutenzion
 - **Assegnare un reparto:** scegline uno nel campo **Reparto** quando crei o modifichi un utente.
 - **Creare o gestire i reparti:** accanto a quel campo, clicca su **Gestisci** per aggiungere un nuovo reparto o rimuoverne uno, senza uscire dal modulo.
 - **Filtrare:** nella pagina Team, usa **Tutti i reparti** per vedere un solo reparto.
+
+Regole:
+
+- Il nome di un reparto deve essere **univoco nella tua azienda**. Maiuscole e minuscole vengono ignorate, quindi "Flight Ops" e "flight ops" contano come lo stesso nome.
+- **Rinominare** un reparto lo rinomina su tutti gli utenti che lo hanno.
+- **Non puoi eliminare** un reparto finché ci sono utenti assegnati. Sposta prima quegli utenti in un altro reparto.
+
+<Warning>
+L'instradamento delle approvazioni delle missioni e l'[Auto Auth](#auto-auth-dellopm) confrontano il **testo** del reparto in modo esatto. Assicurati che il reparto del pilota e quello dell'OPM coincidano e fai attenzione quando rinomini. Vedi [Come una missione salta l'approvazione manuale](/docs/business-logic/mission-approval#come-una-missione-salta-lapprovazione-manuale).
+</Warning>
 
 ---
 
@@ -115,7 +149,7 @@ La pagina **Ruoli e permessi** mostra cosa può fare ogni ruolo per impostazione
 
 - Clicca su una cella per passare tra **Sola lettura** e **Accesso completo**.
 - Clicca su **Salva** sotto un ruolo per memorizzarne le modifiche.
-- **OPM** e **Admin** hanno sempre accesso completo e non possono essere modificati.
+- **OPM** e **Admin** hanno sempre accesso completo e non possono essere modificati. Tutti gli altri ruoli sono modificabili.
 - Un utente senza una personalizzazione individuale segue questa tabella.
 
 Vedi [Permessi dei ruoli](/docs/business-logic/role-permissions) per il significato di ogni ruolo.

@@ -42,6 +42,7 @@ Choosing who flies and with what:
 - **Drone dropdown:** each drone is shown as the system code, then the drone component's code and its serial number, for example `LITO-01 – DRN-01 – SN12345`. This makes it easy to tell similar drones apart.
 - **Pilot:** the list shows each pilot's **department** beside their name, so you can pick someone from the right team. Use **Qualifications** next to the pilot to check their licences and training before you assign them.
 - **Visual Observers (optional):** pick a pilot first, then tick one or more observers. The pilot you chose is already flying the mission, so they appear greyed out ("PIC, already assigned") and cannot be picked as an observer too. If you change the pilot, they are removed from the observers automatically.
+- **Pilot for a PIC:** if you are a PIC, you are pre-selected as Pilot in Command and can only create missions with yourself in that role. If you pick another pilot, a toast says "As a PIC you can only create missions with yourself as Pilot in Command. Add other pilots as visual observers." and the choice is not applied. This applies to every PIC, including PICs who are also managers. Other PICs and pilots can still be added as **visual observers**.
 
 ### Location name and mission group
 
@@ -90,20 +91,30 @@ For Open, STS-01, STS-02 and PDRA missions you also draw the flight area on the 
 
 A pilot's mission goes to the OPMs of their department for approval before it appears on the Daily Board. See [Mission Approval (OPM)](/docs/business-logic/mission-approval).
 
+### Does this mission need OPM approval?
+
+Not always. A pilot's mission skips manual approval when any one of these applies:
+
+- The mission **plan is inside the geofence** of the selected system
+- **Auto Auth** is on for an OPM of the **same department** as the pilot
+- The mission comes from a **zone-validated flight request**
+
+See [Ways a mission skips manual approval](/docs/business-logic/mission-approval#ways-a-mission-skips-manual-approval) for the exact conditions.
+
 ---
 
 ## Daily Board
 
 Each mission is a card in one of three columns: **Scheduled**, **In Progress** or **Done**. Drag a card to the next column to start or finish the mission.
 
-**Today** on the board is your own calendar day in the time zone of your profile (UTC if none is set), so a mission planned for 03:00 in India shows on that day. A mission still **Scheduled** is marked **Aborted** automatically only once it is more than 25 hours past its scheduled start without ever being started, which is over in every time zone. An aborted mission is a closed record and cannot be edited or restored.
+**Today** on the board is your own calendar day in the time zone of your profile (UTC if none is set), so a mission planned for 03:00 in India shows on that day. A mission still **Scheduled** is marked **Aborted** automatically only when it has no actual start and no actual end and is more than 25 hours past its scheduled start, which is over in every time zone. A mission already **In Progress** is never aborted automatically. An aborted mission is a closed record and cannot be edited or restored.
 
 Cards show the pilot, the system, and its maintenance state (**Maintenance OK**, **Alert**, **Due** or **In Maintenance**). Open a card for the timeline (planned, official start and end, actual start and end), people and equipment, and flight results.
 
 Before a card can move, Readi checks that:
 
 - The system is Operational and not in maintenance
-- The pilot has filed today's declaration (below)
+- You have filed today's declaration (below). It is checked on start only
 - The mission has OPM approval, if it needed it
 - D-Flight has accepted it, if your company uses D-Flight
 - You have set an **Authorization PIN**, which you enter to confirm the move
@@ -112,7 +123,7 @@ See [Mission Status Gates](/docs/platform-rules/mission-status-gates) and [Autho
 
 ### Daily Pilot Declaration
 
-Each day a pilot must confirm, before starting a mission, that they:
+Each day, before starting a mission, the person who starts it (the logged-in user, not necessarily the assigned pilot) must confirm that they:
 
 - are rested and not fatigued
 - are physically and mentally fit
@@ -120,7 +131,7 @@ Each day a pilot must confirm, before starting a mission, that they:
 - have reviewed the mission plan and area
 - have inspected the equipment and drone systems
 
-All items must be ticked before submitting.
+All items must be ticked before submitting. The declaration counts for the current day in **UTC**. If it is missing when you start a mission, the declaration window opens and the start continues once you submit it.
 
 ### Procedure tasks
 
@@ -140,11 +151,15 @@ When a mission is finished, **Mission Complete** has three tabs:
 
 A component that reaches its maintenance limit shows "Maintenance is overdue". See the [Maintenance Module](/docs/business-logic/maintenance-module).
 
+### Report Issue
+
+In the mission detail (Mission Table) use **Report Issue** to flag a problem with the drone. Pick the affected components and describe the issue. Readi creates a **maintenance ticket** and sets the system and the selected components to **Not Operational**. Missions on that system cannot be started until the ticket is closed.
+
 ---
 
 ## Importing a flown mission
 
-Use **Import mission** to add a flight that was already flown. It takes four steps: **Client**, **Log File** (upload a .gutma or .zip file, or pick a flight from Control Center), **Mission Data** and **Pilot**. In these steps you can also set a **Group Label** and choose **Visual Observers**, the same way as for a new mission.
+Use **Import mission** to add a flight that was already flown. It takes four steps: **Client**, **Log File** (upload a .gutma or .zip file, or pick a flight from Control Center), **Mission Data** and **Pilot**. In these steps you can also set a **Group Label** and choose **Visual Observers**, the same way as for a new mission. If you are a PIC, you are pre-selected as the pilot and cannot choose another one; add other pilots as visual observers instead.
 
 ---
 
@@ -260,6 +275,69 @@ Once a request is **Acknowledged**, the **Action** tab shows **Link to Mission**
 
 When the request is linked, its status becomes **Assigned**, and the client's DCC receives *Accepted* with the drone of the mission's system.
 
+### Notifications for external requests
+
+External requests (from a client's DCC, the API or the Client Portal) notify the people who have to act on them. **Internal requests are not affected.**
+
+| When | Who is notified | What it says |
+|---|---|---|
+| A new external request arrives and passes the [zone check](#zone-check-on-arrival) | The **OPMs attached to the request's client** (set in **Team → Personnel**). If the client has no OPM attached, **all OPMs** of the company | *New flight request*: the request ID and client, with the instruction to assign a pilot |
+| The OPM creates or links a mission and chooses the pilot | The pilot | The usual *New Assignment* notification for the mission |
+| The request arrives and its client is [mapped to a PIC](#assign-a-clients-requests-to-a-pilot) | The mapped PIC, and the client's OPMs | PIC: *Flight request assigned to you*. OPMs: *Flight request assigned to a pilot*, with the **pilot's name** |
+| An OPM maps a client to a PIC | The PIC, and the client's OPMs | PIC: *Flight requests assigned to you*. OPMs: *Client mapped to a pilot*, with the pilot's name and how many open requests were assigned |
+| An OPM moves a client to another PIC, or removes its PIC | The previously mapped PIC | *Flight requests no longer assigned to you*, with the new pilot's name when there is one |
+
+Good to know:
+
+- Each notification is sent to the **bell** and by **email**. Every user can turn either off in **Profile → Notification settings → External flight requests** (see [Notification Settings](/docs/modules/notification-settings)). The company email switches do not apply to these emails.
+- A request **rejected by the zone check** notifies nobody: the client's DCC receives the denial straight away.
+- A request that is **sent again** with the same mission ID only updates the existing request. It does not notify again.
+- Notifications open the **Flight Requests** page.
+
+### Assign a client's requests to a pilot
+
+An OPM can map **all the external requests of a client to a single PIC**, so nobody has to assign each request by hand.
+
+1. Open **Flight Requests → External** and click **Assign clients to PIC**. The button is shown to OPM, Admin and Superadmin.
+2. Each active client is listed with a pilot selector. Choose a PIC, or **No fixed pilot**, and click **Save**.
+
+What happens when you save a PIC:
+
+- Every **open** request of the client (**New** or **Acknowledged**) is assigned to that pilot now. The message tells you how many.
+- Every **new** request of the client is assigned to the pilot as soon as it arrives.
+- The PIC and the client's OPMs are notified (see the table above). Saving the same PIC again does not notify again.
+- The change is written to the audit log.
+
+Which existing requests are affected when you save:
+
+| Request status | Assigned to the PIC? |
+|---|---|
+| New | Yes |
+| Acknowledged | Yes |
+| Assigned (linked to a mission, not started yet) | No: the mission already has its pilot |
+| In Progress (started) | No |
+| Completed | No |
+| Issue (mission aborted or cancelled) | No |
+| Rejected / Cancelled | No |
+
+Mapping a client to a PIC **never changes the pilot of an existing mission**. It only affects requests that have no mission yet, so the PIC is pre-selected when the mission is created. The count in the message and in the notifications includes only the New and Acknowledged requests. The dialog shows this reminder above the client list.
+
+Choosing **No fixed pilot** removes the mapping. Open requests (New or Acknowledged) go back to being unassigned; the others are left as they are. New requests notify the OPMs to assign a pilot. Nobody is notified for a removal.
+
+Rules:
+
+- Only **active clients** can be mapped, and only **active PICs** of your company can be chosen. Inactive clients are not listed, and the server refuses them.
+- If a mapped PIC later becomes inactive, the client shows as *No fixed pilot* and new requests go to the OPMs, as if nothing were mapped.
+- Only OPM-level roles (OPM, Admin, Superadmin) with edit access to **Operation → Flight Requests** can change the mapping. Other roles get a permission error.
+- An OPM attached to a client (**Team → Personnel**) sees and maps **only that client**. Admins and Superadmins can map every client.
+- The mapping applies to **external** requests only.
+
+When the OPM then clicks **Link to Mission → Create a new mission** for a request of a mapped client, the form pre-selects the **client**, the **system** (the matched one) and the **pilot** (the mapped PIC). The OPM can still pick another pilot. A PIC creating the mission is always selected as the pilot, as described below.
+
+### What client users see
+
+A user who is attached to a client (**Team → Personnel**) only sees the flight requests **of that client**, not those of other clients. Users with no client see all requests. **Admins and Superadmins** always see the requests of every client, even when a client is attached to them.
+
 ### Status follows the mission
 
 The status of a linked request is **not changed by hand** any more. The In Progress, Completed and Issue buttons are gone. It follows the linked mission on the **Daily Board** (and in the Mission Table):
@@ -288,11 +366,21 @@ A PIC sees **Flight Requests** in the menu and can work on the **External** tab,
 
 - **Read-only (R):** the PIC can see the requests but has no action buttons.
 - **Read and write (R · W):** the PIC can **Acknowledge** a new request, **Link to Mission** (create or link a mission), and push the Control Center log. The request status then follows the mission on the Daily Board.
-- **Own missions only:** when a PIC creates a mission from a flight request, the pilot list shows only that PIC, who is selected already. This applies to every PIC, including PICs who are also managers. The server refuses any other pilot for such a mission. **Visual observers** can still be any pilot, here and on the Mission Table.
+- **Own missions only:** a PIC can only create a mission with themselves as Pilot in Command, whether it is created from a flight request, from the Calendar, from the Mission Table, by importing a flown mission or from a flight log. This applies to every PIC, including PICs who are also managers. In the forms, the PIC is selected already. The server refuses any other pilot (error `PX007`, HTTP 403). **Visual observers** can still be any pilot, here and on the Mission Table.
 - **Deny is not available to a PIC.** Only OPM-level roles can deny a request, and the Deny button is hidden for a PIC.
 - The **Internal** tab (approvals) stays with OPMs and admins. A PIC follows the approval of their own missions on the Mission Table.
 
-On the **Mission Table**, a PIC who is not a manager can only **add themselves** as the pilot of a PLANNED mission that has no pilot yet. A PIC cannot assign another pilot, and cannot change a mission's pilot once one is set (the batch **Set pilot** list shows only the PIC). Managers, OPMs and admins keep full control. The message is shown in the language selected in the app.
+On the **Mission Table**, a PIC (including a PIC who is also a manager) sees only:
+
+- missions where they are the **pilot in command**,
+- missions with **no pilot yet**, so they can pick them up, and
+- missions where they are a **visual observer**.
+
+Missions of other pilots are hidden, and the **Pilot** filter is not shown to a PIC. Other roles see every mission as before. A PIC can **add themselves** as the pilot of a PLANNED mission that has no pilot yet. A PIC cannot assign another pilot, and can never change a mission's pilot to someone else (error `PX007`); the batch **Set pilot** list shows only the PIC.
+
+Missions a PIC only **observes** are read-only for them: no **Edit**, **Delete** or D-Flight submit buttons, the row checkbox is disabled (so it cannot be picked for batch actions), and the detail sheet has no **Edit**. The server also refuses to edit or delete another pilot's mission (error `PX009`, HTTP 403). OPMs and admins keep full control. The messages are shown in the language selected in the app.
+
+The **date range** filter on the Mission Table now applies both the start and the end date together.
 
 ---
 

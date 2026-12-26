@@ -810,6 +810,8 @@ model client {
   created_at            DateTime?               @default(now()) @db.Timestamp(6)
   updated_at            DateTime?               @default(now()) @db.Timestamp(6)
   username              String?                 @db.VarChar(100)
+  /// PIC every external flight request of this client is mapped to (set by an OPM)
+  fk_default_pic_id     Int?
   ai_stream_mapping     ai_stream_mapping[]
   calendar_shift        calendar_shift[]
   countries             countries?              @relation(fields: [fk_country_id], references: [country_id], onDelete: NoAction, onUpdate: NoAction)
@@ -1456,6 +1458,8 @@ model flight_requests {
   zone_validated      Boolean?
   fk_matched_tool_id  Int?
   zone_check          Json?
+  /// PIC the request is mapped to (client default PIC)
+  fk_assigned_pic_id  Int?
   /// X-Proxy-Source sent by the VPN proxy with the request
   proxy_source        String?        @db.VarChar(100)
   /// X-Proxy-Event-Id sent by the VPN proxy with the request
@@ -2009,6 +2013,7 @@ model owner {
   luc_procedure                      luc_procedure[]
   maintenance_ticket                 maintenance_ticket[]
   module_email_notification_config   module_email_notification_config[]
+  notification_daily_claim           notification_daily_claim[]
   countries                          countries?                         @relation(fields: [fk_country_id], references: [country_id], onDelete: NoAction, onUpdate: NoAction)
   owner_territorial_unit             owner_territorial_unit[]
   payload                            payload[]
@@ -2201,6 +2206,35 @@ model pilot_group {
   pilot_group_member     pilot_group_member[]
   slot_group_pilot_group slot_group_pilot_group[]
 
+  @@schema("public")
+}
+
+/// Once-a-day marker so a cron alert is sent at most once per day, whatever the recipients' settings.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model notification_daily_claim {
+  fk_owner_id Int
+  claim_key   String   @db.VarChar(150)
+  claim_day   DateTime @db.Date
+  created_at  DateTime @default(now()) @db.Timestamp(6)
+  owner       owner    @relation(fields: [fk_owner_id], references: [owner_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([fk_owner_id, claim_key, claim_day])
+  @@index([claim_day], map: "idx_ndc_claim_day")
+  @@schema("public")
+}
+
+/// Per-user notification preference. No row = defaults (platform and email on).
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model user_notification_preference {
+  fk_user_id       Int
+  event_key        String       @db.VarChar(100)
+  platform_enabled Boolean      @default(true)
+  email_enabled    Boolean      @default(true)
+  updated_at       DateTime     @default(now()) @db.Timestamp(6)
+  users            public_users @relation(fields: [fk_user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([fk_user_id, event_key])
+  @@index([event_key], map: "idx_unp_event_key")
   @@schema("public")
 }
 
@@ -3526,6 +3560,7 @@ model public_users {
   pilot_event                                                                pilot_event[]
   pilot_group                                                                pilot_group[]
   pilot_group_member                                                         pilot_group_member[]
+  user_notification_preference                                               user_notification_preference[]
   pilot_mission                                                              pilot_mission[]
   pilot_mission_planned_template_logbook                                     pilot_mission_planned_template_logbook[]
   planning_planning_assigned_to_user_idTousers                               planning[]                               @relation("planning_assigned_to_user_idTousers")
