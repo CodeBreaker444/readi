@@ -51,8 +51,8 @@ export default function OperationLogbookPage() {
     missionPlans: [],
     missionGroupLabels: [],
   });
-  const [loading, setLoading] = useState(false);
-  const [filtersLoading, setFiltersLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [filtersLoading, setFiltersLoading] = useState(true);
 
 
   const fetchFilters =  useCallback(async () => {

@@ -4,13 +4,15 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { SessionUser } from '@/lib/auth/server-session';
 import { AlertTriangle, Check, ChevronDown, FileText, Globe, Moon, Search, Send, Settings, Sparkles, Sun, User, UserCog, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { LanguageSelect } from './LanguageSelect';
 import NotificationDropdown from './NotificationDropdown';
 import { useTimezone } from './TimezoneProvider';
+
+const subscribeNoop = () => () => {};
 
 interface ChatMessage {
   role: 'user' | 'assistant';
@@ -59,7 +61,12 @@ const TopBar: React.FC<TopBarProps> = ({ isDark, toggleTheme, userData, loading 
   const chatInputRef = useRef<HTMLInputElement>(null);
   const chatBottomRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
-  const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/.test(navigator.userAgent);
+  // The server cannot know the OS: render "Ctrl K" there and during hydration, then switch to ⌘K on Apple devices.
+  const isMac = useSyncExternalStore(
+    subscribeNoop,
+    () => /Mac|iPhone|iPad|iPod/.test(navigator.userAgent),
+    () => false,
+  );
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {

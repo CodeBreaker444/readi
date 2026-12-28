@@ -42,11 +42,16 @@ export interface EvaluationFormData {
 }
 
 interface EvaluationFormProps {
-  onSubmit: (data: EvaluationFormData) => void;
+  onSubmit: (data: EvaluationFormData) => void | Promise<void>;
   isDark?: boolean;
+  /** Rendered between the fields and the submit button (e.g. file attachments). */
+  children?: React.ReactNode;
+  /** Disables the evaluation fields (children stay editable). */
+  locked?: boolean;
+  submitLabel?: string;
 }
 
-const EvaluationForm: React.FC<EvaluationFormProps> = ({ onSubmit, isDark }) => {
+const EvaluationForm: React.FC<EvaluationFormProps> = ({ onSubmit, isDark, children, locked = false, submitLabel }) => {
   const { t } = useTranslation();
   const currentYear = new Date().getFullYear();
 
@@ -134,6 +139,7 @@ const EvaluationForm: React.FC<EvaluationFormProps> = ({ onSubmit, isDark }) => 
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
+      <fieldset disabled={locked} className="space-y-5 min-w-0 border-0 p-0 m-0">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-1.5">
           <Label className={labelClass}>
@@ -274,6 +280,9 @@ const EvaluationForm: React.FC<EvaluationFormProps> = ({ onSubmit, isDark }) => 
           />
         </div>
       </div>
+      </fieldset>
+
+      {children && <div className="mt-3">{children}</div>}
 
       <div className="pt-1">
         <Button
@@ -289,11 +298,11 @@ const EvaluationForm: React.FC<EvaluationFormProps> = ({ onSubmit, isDark }) => 
               </svg>
               {t('planning.actions.adding')}
             </span>
-          ) : t('planning.actions.addNewEvaluation')}
+          ) : (submitLabel ?? t('planning.actions.addNewEvaluation'))}
         </Button>
       </div>
     </form>
   );
 };
 
-export default EvaluationForm;
+export default EvaluationForm;

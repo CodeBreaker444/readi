@@ -1127,11 +1127,15 @@
       "formTitle": "Nuova Richiesta di Valutazione",
       "formSubtitle": "Compila il modulo per aggiungere una nuova richiesta di valutazione",
       "filesTitle": "File di Valutazione",
-      "filesSubtitle": "Carica documenti di supporto per questa valutazione",
+      "filesSubtitle": "Documenti di supporto facoltativi — caricati all'invio",
       "drawAreaError": "Disegna almeno un'area operativa sulla mappa",
-      "createSuccess": "Richiesta di valutazione creata — ora puoi caricare i file",
+      "createSuccess": "Richiesta di valutazione creata con successo",
       "createFailed": "Creazione valutazione fallita",
-      "createError": "Errore nella creazione della richiesta di valutazione"
+      "createError": "Errore nella creazione della richiesta di valutazione",
+      "filesIncomplete": "Ogni file richiede una descrizione, una versione numerica e un file selezionato (oppure rimuovi la riga vuota)",
+      "uploadPartial": "Valutazione creata, ma il caricamento di {{count}} file non è riuscito. Premi il pulsante per riprovare.",
+      "retryUpload": "Riprova caricamento file",
+      "retryNotice": "La richiesta di valutazione è già stata creata. Restano da caricare solo i file qui sotto."
     },
     "form": {
       "client": "Cliente",
@@ -4638,8 +4642,7 @@
     "usernameTaken": "Il nome utente è già in uso",
     "usernameInvalid": "Il nome utente deve contenere almeno 3 caratteri (solo minuscole, numeri e trattini bassi)",
     "emailInvalid": "Inserisci un indirizzo email valido",
-    "contractDatesInvalid": "La data di fine contratto deve essere successiva alla data di inizio"
-,
+    "contractDatesInvalid": "La data di fine contratto deve essere successiva alla data di inizio",
     "websiteInvalid": "Inserisci un URL del sito web valido (es. https://example.com)",
     "phoneInvalid": "Inserisci un numero di telefono valido (6–15 cifre; sono ammessi +, spazi, trattini e parentesi)",
     "postalCodeInvalid": "Il codice postale può contenere solo lettere, numeri, spazi e trattini",
@@ -5234,12 +5237,12 @@
           "closing": "Chiusura…",
           "closeTicket": "Chiudi Ticket",
           "expiryRenewal": {
-              "title": "Rinnovo della scadenza",
-              "hint": "Questo ticket riguarda componenti scaduti. Alla chiusura la loro scadenza viene rinnovata come indicato. Potrai modificare i nuovi valori in seguito in Modifica componente.",
-              "date": "Data di scadenza: {{from}} → {{to}}",
-              "flights": "Limite voli: {{from}} → {{to}} voli",
-              "flightHours": "Limite ore di volo: {{from}} → {{to}} h"
-            }
+            "title": "Rinnovo della scadenza",
+            "hint": "Questo ticket riguarda componenti scaduti. Alla chiusura la loro scadenza viene rinnovata come indicato. Potrai modificare i nuovi valori in seguito in Modifica componente.",
+            "date": "Data di scadenza: {{from}} → {{to}}",
+            "flights": "Limite voli: {{from}} → {{to}} voli",
+            "flightHours": "Limite ore di volo: {{from}} → {{to}} h"
+          }
         },
         "assignTicket": {
           "title": "Assegna Ticket",
@@ -5756,19 +5759,19 @@
         }
       },
       "expiryError": {
-          "and": " e ",
-          "reason": {
-            "date": "la data di scadenza ({{date}}) è trascorsa",
-            "flights": "ha raggiunto il limite di voli ({{current}} di {{limit}} voli)",
-            "hours": "ha raggiunto il limite di ore di volo ({{current}} di {{limit}} h)",
-            "generic": "ha raggiunto il limite di scadenza"
-          },
-          "expiryModeLocked": "Questo componente è scaduto: {{reason}}. L'impostazione «Scadenza permanente» non può essere modificata finché è scaduto.",
-          "expiredPermanentNoRenew": "Questo componente è scaduto: {{reason}}. La scadenza è permanente e non può essere annullata modificando i limiti. Rimuovilo dal sistema o spostalo in magazzino.",
-          "expiredPermanentStatus": "Questo componente è scaduto: {{reason}}. La scadenza è permanente, quindi non può essere impostato su {{status}}. Rimuovilo dal sistema o spostalo in magazzino.",
-          "expiredRenewNoOperational": "Questo componente è Non operativo: {{reason}}. Crea un ticket di manutenzione e chiudilo per rinnovare la scadenza, oppure impostalo su Dismesso.",
-          "expiredRenewViaTicket": "Questo componente è scaduto: {{reason}}. La sua scadenza non può essere modificata direttamente. Crea un ticket di manutenzione e chiudilo: la scadenza viene rinnovata alla chiusura del ticket."
+        "and": " e ",
+        "reason": {
+          "date": "la data di scadenza ({{date}}) è trascorsa",
+          "flights": "ha raggiunto il limite di voli ({{current}} di {{limit}} voli)",
+          "hours": "ha raggiunto il limite di ore di volo ({{current}} di {{limit}} h)",
+          "generic": "ha raggiunto il limite di scadenza"
         },
+        "expiryModeLocked": "Questo componente è scaduto: {{reason}}. L'impostazione «Scadenza permanente» non può essere modificata finché è scaduto.",
+        "expiredPermanentNoRenew": "Questo componente è scaduto: {{reason}}. La scadenza è permanente e non può essere annullata modificando i limiti. Rimuovilo dal sistema o spostalo in magazzino.",
+        "expiredPermanentStatus": "Questo componente è scaduto: {{reason}}. La scadenza è permanente, quindi non può essere impostato su {{status}}. Rimuovilo dal sistema o spostalo in magazzino.",
+        "expiredRenewNoOperational": "Questo componente è Non operativo: {{reason}}. Crea un ticket di manutenzione e chiudilo per rinnovare la scadenza, oppure impostalo su Dismesso.",
+        "expiredRenewViaTicket": "Questo componente è scaduto: {{reason}}. La sua scadenza non può essere modificata direttamente. Crea un ticket di manutenzione e chiudilo: la scadenza viene rinnovata alla chiusura del ticket."
+      },
       "editComponent": {
         "title": "Modifica Componente",
         "fields": {

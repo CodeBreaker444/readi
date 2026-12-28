@@ -3,7 +3,9 @@
 import { useTheme } from '@/components/useTheme';
 import {
   createContext,
+  useCallback,
   useContext,
+  useMemo,
   useRef,
   useState,
 } from 'react';
@@ -24,13 +26,14 @@ export function AuthorizationProvider({ children }: { children: React.ReactNode 
     reject: (err: Error) => void;
   } | null>(null);
 
-  const requireAuthorization = (context: AuthContext): Promise<string> => {
+  const requireAuthorization = useCallback((context: AuthContext): Promise<string> => {
     setCtx(context);
     setOpen(true);
     return new Promise((resolve, reject) => {
       promiseRef.current = { resolve, reject };
     });
-  };
+  }, []);
+  const value = useMemo(() => ({ requireAuthorization }), [requireAuthorization]);
 
   const handleSuccess = (transactionSignId: string) => {
     promiseRef.current?.resolve(transactionSignId);
@@ -47,7 +50,7 @@ export function AuthorizationProvider({ children }: { children: React.ReactNode 
   };
 
   return (
-    <AuthorizationContext.Provider value={{ requireAuthorization }}>
+    <AuthorizationContext.Provider value={value}>
       {children}
       {ctx && (
         <AuthorizationModal

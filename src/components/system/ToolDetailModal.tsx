@@ -212,7 +212,6 @@ const tabs = [
                     <div className={`mt-2 grid grid-cols-3 gap-2 text-sm ${muteText}`}>
                       <div><span className={`font-medium ${isDark ? "text-slate-400" : "text-gray-700"}`}>{t('systems.map.toolDetail.fields.code')}</span> {comp.component_code ?? comp.factory_serie ?? "—"}</div>
                       <div><span className={`font-medium ${isDark ? "text-slate-400" : "text-gray-700"}`}>{t('systems.map.toolDetail.fields.sn')}</span> {comp.component_sn ?? "—"}</div>
-                      <div><span className={`font-medium ${isDark ? "text-slate-400" : "text-gray-700"}`}>{t('systems.map.toolDetail.fields.usage')}</span> {comp.component_cycles ?? 0} / {comp.component_total_cycles ?? "—"} hrs</div>
                       {comp.cc_platform && (
                         <div><span className={`font-medium ${isDark ? "text-slate-400" : "text-gray-700"}`}>{t('systems.map.toolDetail.fields.c2Platform')}:</span> {comp.cc_platform.replace('_', '')}</div>
                       )}

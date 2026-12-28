@@ -2,7 +2,7 @@
 
 import { AccessLevel, FeatureKey, canCreateFeature, canDeleteFeature, canEditFeature } from '@/lib/auth/feature-permissions-types';
 import axios from 'axios';
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 
 interface PermissionsContextValue {
   loading: boolean;
@@ -61,7 +61,8 @@ export function PermissionsProvider({ children, enabled = true }: PermissionsPro
     return () => { cancelled = true; };
   }, [enabled]);
 
-  const value: PermissionsContextValue = {
+  // Memoized so a layout re-render (theme, sidebar toggle) does not re-render every consumer.
+  const value = useMemo<PermissionsContextValue>(() => ({
     loading,
     isManager,
     role,
@@ -70,7 +71,7 @@ export function PermissionsProvider({ children, enabled = true }: PermissionsPro
     canEdit: (feature) => canEditFeature(permissions[feature]),
     canDelete: (feature) => canDeleteFeature(permissions[feature], isManager),
     canCreate: (feature) => canCreateFeature(permissions[feature]),
-  };
+  }), [loading, isManager, role, userId, permissions]);
 
   return <PermissionsContext.Provider value={value}>{children}</PermissionsContext.Provider>;
 }

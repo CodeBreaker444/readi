@@ -1130,11 +1130,15 @@
       "formTitle": "New Evaluation Request",
       "formSubtitle": "Fill the form to add a new evaluation request",
       "filesTitle": "Evaluation Files",
-      "filesSubtitle": "Upload supporting documents for this evaluation",
+      "filesSubtitle": "Optional supporting documents — uploaded when you submit",
       "drawAreaError": "Please draw at least one operation area on the map",
-      "createSuccess": "Evaluation request created — you can now upload files",
+      "createSuccess": "Evaluation request created successfully",
       "createFailed": "Evaluation creation failed",
-      "createError": "Error creating evaluation request"
+      "createError": "Error creating evaluation request",
+      "filesIncomplete": "Each file needs a description, a numeric version and a selected file (or remove the empty row)",
+      "uploadPartial": "Evaluation created, but {{count}} file(s) failed to upload. Press the button to retry.",
+      "retryUpload": "Retry file upload",
+      "retryNotice": "The evaluation request was already created. Only the files below still need to be uploaded."
     },
     "form": {
       "client": "Client",
@@ -4643,8 +4647,7 @@
     "usernameTaken": "Username is already taken",
     "usernameInvalid": "Username must be at least 3 characters (lowercase, numbers, underscores only)",
     "emailInvalid": "Please enter a valid email address",
-    "contractDatesInvalid": "Contract end date must be after start date"
-,
+    "contractDatesInvalid": "Contract end date must be after start date",
     "websiteInvalid": "Please enter a valid website URL (e.g. https://example.com)",
     "phoneInvalid": "Please enter a valid phone number (6–15 digits; +, spaces, dashes and brackets allowed)",
     "postalCodeInvalid": "Postal code may only contain letters, numbers, spaces and dashes",
@@ -5240,12 +5243,12 @@
           "closing": "Closing…",
           "closeTicket": "Close Ticket",
           "expiryRenewal": {
-              "title": "Expiry renewal",
-              "hint": "This ticket covers expired components. Closing it renews their expiry as shown. You can change the new values afterwards in Edit Component.",
-              "date": "Expiry date: {{from}} → {{to}}",
-              "flights": "Flight limit: {{from}} → {{to}} flights",
-              "flightHours": "Flight-hour limit: {{from}} → {{to}} h"
-            }
+            "title": "Expiry renewal",
+            "hint": "This ticket covers expired components. Closing it renews their expiry as shown. You can change the new values afterwards in Edit Component.",
+            "date": "Expiry date: {{from}} → {{to}}",
+            "flights": "Flight limit: {{from}} → {{to}} flights",
+            "flightHours": "Flight-hour limit: {{from}} → {{to}} h"
+          }
         },
         "assignTicket": {
           "title": "Assign Ticket",
@@ -5764,19 +5767,19 @@
         }
       },
       "expiryError": {
-          "and": " and ",
-          "reason": {
-            "date": "its expiry date ({{date}}) has passed",
-            "flights": "it reached its flight limit ({{current}} of {{limit}} flights)",
-            "hours": "it reached its flight-hour limit ({{current}} of {{limit}} h)",
-            "generic": "it reached its expiry limit"
-          },
-          "expiryModeLocked": "This component has expired: {{reason}}. The permanent-expiry setting cannot be changed while it is expired.",
-          "expiredPermanentNoRenew": "This component has expired: {{reason}}. Expiry is permanent and cannot be reversed by changing its limits. Remove it from the system or move it to the warehouse.",
-          "expiredPermanentStatus": "This component has expired: {{reason}}. Expiry is permanent, so it cannot be set to {{status}}. Remove it from the system or move it to the warehouse.",
-          "expiredRenewNoOperational": "This component is Not Operational: {{reason}}. Create a maintenance ticket for it and close it to renew its expiry, or set it to Decommissioned.",
-          "expiredRenewViaTicket": "This component has expired: {{reason}}. Its expiry cannot be edited directly. Create a maintenance ticket for it and close the ticket: the expiry is renewed when the ticket is closed."
+        "and": " and ",
+        "reason": {
+          "date": "its expiry date ({{date}}) has passed",
+          "flights": "it reached its flight limit ({{current}} of {{limit}} flights)",
+          "hours": "it reached its flight-hour limit ({{current}} of {{limit}} h)",
+          "generic": "it reached its expiry limit"
         },
+        "expiryModeLocked": "This component has expired: {{reason}}. The permanent-expiry setting cannot be changed while it is expired.",
+        "expiredPermanentNoRenew": "This component has expired: {{reason}}. Expiry is permanent and cannot be reversed by changing its limits. Remove it from the system or move it to the warehouse.",
+        "expiredPermanentStatus": "This component has expired: {{reason}}. Expiry is permanent, so it cannot be set to {{status}}. Remove it from the system or move it to the warehouse.",
+        "expiredRenewNoOperational": "This component is Not Operational: {{reason}}. Create a maintenance ticket for it and close it to renew its expiry, or set it to Decommissioned.",
+        "expiredRenewViaTicket": "This component has expired: {{reason}}. Its expiry cannot be edited directly. Create a maintenance ticket for it and close the ticket: the expiry is renewed when the ticket is closed."
+      },
       "editComponent": {
         "title": "Edit Component",
         "fields": {

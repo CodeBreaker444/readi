@@ -34,6 +34,7 @@ import {
 } from '@tanstack/react-table';
 import axios from 'axios';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useDebouncedValue } from '@/components/useDebouncedValue';
 import { canModifyMission } from '@/lib/auth/pilot-assignment';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -198,12 +199,19 @@ export default function OperationsPage() {
       .catch(() => setDFlightEnabled(false));
   }, []);
 
+  const debouncedSearch = useDebouncedValue(filters.search, 300);
+  const effectiveSearch = filters.search === '' ? '' : debouncedSearch;
+  const { search: _search, ...nonSearchFilters } = filters;
+  const nonSearchFiltersKey = JSON.stringify(nonSearchFilters);
+
   useEffect(() => {
+    // Ignore responses from a request that a newer filter change has superseded.
+    let stale = false;
     const fetchOperations = async () => {
       setLoading(true);
       try {
         const params = new URLSearchParams();
-        if (filters.search) params.set('search', filters.search);
+        if (effectiveSearch) params.set('search', effectiveSearch);
         if (filters.statusFilter !== 'ALL') params.set('status', filters.statusFilter);
         if (filters.pilotFilter !== 'ALL') params.set('pilot_id', filters.pilotFilter);
         if (filters.droneFilter !== 'ALL') params.set('tool_id', filters.droneFilter);
@@ -216,6 +224,7 @@ export default function OperationsPage() {
           axios.get(`/api/operation?${params.toString()}`),
           optionsLoaded ? Promise.resolve(null) : axios.get('/api/operation/options'),
         ]);
+        if (stale) return;
 
         setOperations(opsRes.data.data ?? []);
 
@@ -227,13 +236,14 @@ export default function OperationsPage() {
           setOptionsLoaded(true);
         }
       } catch (e) {
-        toast.error(e instanceof Error ? e.message : t('common.error'));
+        if (!stale) toast.error(e instanceof Error ? e.message : t('common.error'));
       } finally {
-        setLoading(false);
+        if (!stale) setLoading(false);
       }
     };
     fetchOperations();
-  }, [filters, refreshKey]);
+    return () => { stale = true; };
+  }, [nonSearchFiltersKey, effectiveSearch, refreshKey]);
 
 const columns = useMemo(() => getOperationColumns(t, isDark, timezone), [t, isDark, timezone]);
 
