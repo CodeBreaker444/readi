@@ -8,10 +8,12 @@
  */
 
 const prismaMock: Record<string, any> = {
-  flight_requests: { findFirst: jest.fn(), findUnique: jest.fn(), findMany: jest.fn(), update: jest.fn(), updateMany: jest.fn(), groupBy: jest.fn() },
+  flight_requests: { findFirst: jest.fn(), findUnique: jest.fn(), findMany: jest.fn(), update: jest.fn(), updateMany: jest.fn(), count: jest.fn() },
   pilot_mission: { findFirst: jest.fn(), findUnique: jest.fn(), findMany: jest.fn(), updateMany: jest.fn() },
   tool: { findFirst: jest.fn(), findMany: jest.fn() },
   client: { findFirst: jest.fn() },
+  $queryRaw: jest.fn(),
+  $transaction: jest.fn(),
 };
 jest.mock('@/lib/prisma', () => ({ prisma: prismaMock }));
 jest.mock('@/backend/services/mission/dcc-callback-service', () => ({
@@ -42,7 +44,8 @@ import {
   syncFlightRequestsForMission,
   unlinkFlightRequestsForMission,
 } from '@/backend/services/mission/flight-request-mission-service';
-import { isRequestCoveredByTool, pickOperationalSystem, readWaypointLatLng } from '@/backend/services/mission/flight-request-zone-service';
+import { isRequestCoveredByTool, pickOperationalSystem } from '@/backend/services/mission/flight-request-zone-service';
+import { readRequestedLocation } from '@/lib/flight-request-area';
 import { assignFlightRequest, denyFlightRequest, findScopedFlightRequest } from '@/backend/services/mission/flight-request-service';
 import { logEvent } from '@/backend/services/auditLog/audit-log';
 import type { OperationZones } from '@/lib/operation-zones';
@@ -62,15 +65,17 @@ const toolRow = (id: number, code: string, lat: number, lng: number, extra: Reco
   tool_code: code,
   tool_metadata: { clientId: CLIENT, latitude: lat, longitude: lng, operationZones: greenZones(lat, lng), ...extra },
 });
+const at = (lat: number, lng: number) => ({ lat, lng, area: null });
 const wp = (lat: number, lng: number) => ({ type: 'Point', coordinates: [lng, lat, 30] });
 
 beforeEach(() => {
   jest.clearAllMocks();
   prismaMock.flight_requests.update.mockResolvedValue({});
   prismaMock.flight_requests.updateMany.mockResolvedValue({ count: 1 });
+  prismaMock.flight_requests.count.mockResolvedValue(0);
   prismaMock.pilot_mission.updateMany.mockResolvedValue({ count: 1 });
   prismaMock.tool.findMany.mockResolvedValue([]);
-  prismaMock.flight_requests.groupBy.mockResolvedValue([{ fk_pilot_mission_id: 1, _count: { _all: 2 } }]);
+  prismaMock.$transaction.mockImplementation((fn: any) => fn(prismaMock));
 });
 
 describe('pickOperationalSystem', () => {
@@ -79,7 +84,7 @@ describe('pickOperationalSystem', () => {
 
   it('picks the closest system whose zones cover the location', () => {
     // Two overlapping systems; the point is closer to B.
-    const r = pickOperationalSystem(45.4641, 9.1900, [sys(1, 'A', 45.4620, 9.1880), sys(2, 'B', 45.4642, 9.1902)]);
+    const r = pickOperationalSystem(at(45.4641, 9.1900), [sys(1, 'A', 45.4620, 9.1880), sys(2, 'B', 45.4642, 9.1902)]);
     expect(r.validated).toBe(true);
     expect(r.matchedToolId).toBe(2);
     expect(r.matchedToolCode).toBe('B');
@@ -88,12 +93,12 @@ describe('pickOperationalSystem', () => {
   it('ignores a nearer system whose zones do not cover the location', () => {
     const near = { ...sys(1, 'NEAR', 45.47, 9.20), operationZones: greenZones(45.60, 9.40) }; // zones far away
     const far = sys(2, 'FAR', 45.4642, 9.1902);
-    const r = pickOperationalSystem(45.4642, 9.1902, [near, far]);
+    const r = pickOperationalSystem(at(45.4642, 9.1902), [near, far]);
     expect(r.matchedToolCode).toBe('FAR');
   });
 
   it('rejects when no system covers the location and names the nearest', () => {
-    const r = pickOperationalSystem(41.9, 12.5, [sys(1, 'MILAN', 45.46, 9.19)]);
+    const r = pickOperationalSystem(at(41.9, 12.5), [sys(1, 'MILAN', 45.46, 9.19)]);
     expect(r.validated).toBe(false);
     expect(r.nearestToolCode).toBe('MILAN');
     expect(r.reason).toMatch(/outside the operation zones/);
@@ -107,7 +112,7 @@ describe('pickOperationalSystem', () => {
       ],
       perimeter: null,
     };
-    const r = pickOperationalSystem(45.46, 9.19, [{ toolId: 1, toolCode: 'A', latitude: null, longitude: null, operationZones: zones }]);
+    const r = pickOperationalSystem(at(45.46, 9.19), [{ toolId: 1, toolCode: 'A', latitude: null, longitude: null, operationZones: zones }]);
     expect(r.validated).toBe(false);
     // The reason names the red zone instead of saying "outside every system".
     expect(r.reason).toBe('Requested location is inside red (no-fly) zone "R" of system A.');
@@ -118,7 +123,7 @@ describe('pickOperationalSystem', () => {
       zones: [{ id: 'u', name: 'U', kind: 'unsurveyed', shape: 'polygon', points: square(45.46, 9.19, 0.001) }],
       perimeter: { name: 'P', points: square(45.46, 9.19, 0.05) },
     };
-    const r = pickOperationalSystem(45.46, 9.19, [{ toolId: 1, toolCode: 'A', latitude: null, longitude: null, operationZones: zones }]);
+    const r = pickOperationalSystem(at(45.46, 9.19), [{ toolId: 1, toolCode: 'A', latitude: null, longitude: null, operationZones: zones }]);
     expect(r.reason).toBe('Requested location is inside unsurveyed zone "U" of system A.');
   });
 
@@ -127,23 +132,23 @@ describe('pickOperationalSystem', () => {
       zones: [{ id: 'g', name: 'G', kind: 'green', shape: 'polygon', points: square(45.50, 9.25, 0.001) }],
       perimeter: { name: 'P', points: square(45.46, 9.19, 0.1) },
     };
-    const r = pickOperationalSystem(45.46, 9.19, [{ toolId: 1, toolCode: 'A', latitude: null, longitude: null, operationZones: zones }]);
+    const r = pickOperationalSystem(at(45.46, 9.19), [{ toolId: 1, toolCode: 'A', latitude: null, longitude: null, operationZones: zones }]);
     expect(r.reason).toBe('Requested location is inside the perimeter of system A but not in any of its green zones.');
   });
 
   it('does not claim "inside the perimeter" for a system that has none', () => {
-    const r = pickOperationalSystem(41.9, 12.5, [sys(1, 'MILAN', 45.46, 9.19)]);
+    const r = pickOperationalSystem(at(41.9, 12.5), [sys(1, 'MILAN', 45.46, 9.19)]);
     expect(r.reason).toMatch(/^Requested location is outside the operation zones of every system/);
   });
 
   it('leaves the request unchecked when the client has no zoned system', () => {
-    expect(pickOperationalSystem(45.46, 9.19, []).validated).toBeNull();
+    expect(pickOperationalSystem(at(45.46, 9.19), []).validated).toBeNull();
   });
 
   it('reads GeoJSON [lng, lat] waypoints', () => {
-    expect(readWaypointLatLng(wp(45.1, 9.2))).toEqual({ lat: 45.1, lng: 9.2 });
-    expect(readWaypointLatLng({ coordinates: [999, 1] })).toBeNull();
-    expect(readWaypointLatLng(null)).toBeNull();
+    expect(readRequestedLocation(wp(45.1, 9.2))).toEqual({ lat: 45.1, lng: 9.2, area: null });
+    expect(readRequestedLocation({ coordinates: [999, 1] })).toBeNull();
+    expect(readRequestedLocation(null)).toBeNull();
   });
 });
 
@@ -246,10 +251,30 @@ describe('linkFlightRequestToMission', () => {
     prismaMock.tool.findFirst.mockImplementation(({ where }: any) => Promise.resolve({
       tool_metadata: { operationZones: where.tool_id === 9 ? greenZones(45.46, 9.19) : greenZones(41.9, 12.5) },
     }));
+    prismaMock.flight_requests.findMany.mockResolvedValue([]);
     const items = await listLinkableMissions(5, OWNER);
     expect(items.map((m) => [m.mission_code, m.zone_covered])).toEqual([['MILAN', true], ['ROME', false]]);
-    // How many requests are already linked to each mission (shown in the Link to Mission list).
-    expect(items.map((m) => m.linked_request_count)).toEqual([2, 0]);
+    // A mission that already flies a request is not offered again.
+    prismaMock.flight_requests.findMany.mockResolvedValue([{ fk_pilot_mission_id: 1 }]);
+    expect((await listLinkableMissions(5, OWNER)).map((m) => m.mission_code)).toEqual(['ROME']);
+  });
+
+  it('refuses a mission that already has a flight request', async () => {
+    prismaMock.flight_requests.findFirst.mockResolvedValue(request);
+    prismaMock.flight_requests.count.mockResolvedValue(1);
+    prismaMock.pilot_mission.findFirst.mockResolvedValue({ pilot_mission_id: 77, status_name: 'PLANNED', fk_tool_id: 9, opm_approval_status: null });
+    await expect(linkFlightRequestToMission({ requestId: 5, missionId: 77, ownerId: OWNER, userId: 1 }))
+      .rejects.toThrow(/already linked to another flight request/);
+    expect(prismaMock.flight_requests.updateMany).not.toHaveBeenCalled();
+  });
+
+  it('still reports success when a step after saving the link fails', async () => {
+    prismaMock.flight_requests.findFirst.mockResolvedValue(request);
+    prismaMock.pilot_mission.findFirst.mockResolvedValue({ pilot_mission_id: 77, status_name: 'PLANNED', fk_tool_id: 9, opm_approval_status: null });
+    (notifyDccAcceptanceForMission as jest.Mock).mockRejectedValueOnce(new Error('db down'));
+    prismaMock.flight_requests.findUnique.mockRejectedValueOnce(new Error('db down'));
+    await expect(linkFlightRequestToMission({ requestId: 5, missionId: 77, ownerId: OWNER, userId: 1 }))
+      .resolves.toMatchObject({ dcc_status: 'ASSIGNED' });
   });
 
   it('refuses a completed mission', async () => {

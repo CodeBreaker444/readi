@@ -1244,6 +1244,7 @@
       "open": "Open"
     },
     "flightRequests": {
+      "area": "Area {{size}} · {{corners}} corners",
       "zone": {
         "label": "Zone check",
         "validated": "In zone",
@@ -1278,10 +1279,6 @@
       "assigned": "Assigned",
       "noRequests": "No flight requests found.",
       "allClients": "All clients",
-      "linkedRequests_one": "1 request linked",
-      "linkedRequests_other": "{{count}} requests linked",
-      "linkedRequestsTitle_one": "1 flight request is linked to this mission",
-      "linkedRequestsTitle_other": "{{count}} flight requests are linked to this mission",
       "noClientFilter": "No client",
       "deleteTitle": "Delete flight request?",
       "deleteDesc": "This action will permanently remove the request from Readi. It cannot be undone.",
@@ -1356,6 +1353,23 @@
       },
       "actions": {
         "view": "View"
+      },
+      "live": {
+        "newRequest": "New external flight request: {{ids}}",
+        "bellNone": "No new requests",
+        "bellNew": "New requests: {{n}} · click to view",
+        "updated": "Updated {{time}}",
+        "failed": "Update failed · last {{time}}"
+      },
+      "waypoint": {
+        "coordinates": "Coordinates (lat, lng)",
+        "centre": "Area centre (lat, lng)",
+        "altitude": "Altitude",
+        "notProvided": "Not provided",
+        "corners": "{{n}} corners · {{size}}",
+        "copy": "Copy coordinates",
+        "copied": "Coordinates copied",
+        "copyError": "Could not copy the coordinates"
       }
     },
     "flightRequestDetail": {
@@ -2739,6 +2753,7 @@
       }
     },
     "flightRequestMission": {
+      "area": "area {{size}}",
       "header": "Mission for flight request",
       "nearestSystem": "Nearest system",
       "requestedFor": "Requested for",
@@ -4944,7 +4959,9 @@
         "perimeter": "Perimeter (dashed line)",
         "perimeterDesc": "Outer operating boundary of the system. Outside it a location is not covered.",
         "waypoint": "Requested location",
-        "waypointDesc": "The waypoint sent in the flight request."
+        "waypointDesc": "The waypoint sent in the flight request.",
+        "waypointArea": "Requested area",
+        "waypointAreaDesc": "The area sent in the flight request. All of it must be inside the zones."
       },
       "line": "Line",
       "polygon": "Area",
@@ -6191,7 +6208,19 @@
     "waypointSection": "Waypoint",
     "fieldLatitude": "Latitude",
     "fieldLongitude": "Longitude",
-    "fieldAltitude": "Altitude (m)"
+    "fieldAltitude": "Altitude (m)",
+    "waypointPoint": "Point",
+    "waypointArea": "Area",
+    "areaHint": "Click the map to add the corners of the area in order. Drag a corner to move it.",
+    "areaUndo": "Remove last corner",
+    "areaClear": "Clear area",
+    "areaMyLocation": "Go to my location",
+    "areaCorners": "Corners: {{count}}",
+    "areaAddCorner": "Add corner",
+    "areaRemoveCorner": "Remove corner",
+    "areaTooFew": "Add at least 3 corners.",
+    "areaCrossing": "The edges of the area cross or touch each other. Add the corners in order around the area.",
+    "areaEmpty": "The area is too small."
   },
   "settings": {
     "emailNotifications": {

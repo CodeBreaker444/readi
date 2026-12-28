@@ -9,6 +9,7 @@ import { EmergencyResponsePlan } from '@/config/types/erp'
 import { DFLIGHT_CIRCLE_MAX_RADIUS_M } from '@/config/types/operation'
 import { toastWithDcc } from '@/lib/dcc-toast'
 import { showDFlightErrorToast } from '@/lib/dflight-toast'
+import { areaSquareMeters, formatArea } from '@/lib/flight-request-area'
 import { serialInList } from '@/lib/serial-number'
 import { cn, localInputToUtcIso, nowAsLocalInput, utcToLocalInput } from '@/lib/utils'
 import axios from 'axios'
@@ -80,6 +81,8 @@ export interface FlightRequestMissionContext {
     received_at: string
     latitude: number | null
     longitude: number | null
+    /** Corners of the requested area; null when a point was requested. */
+    area?: { lat: number; lng: number }[] | null
     localization: Record<string, any> | null
     zone_validated: boolean | null
     matched_tool_id: number | null
@@ -887,7 +890,7 @@ export function NewOperationModal({ open, onClose, onSuccess, isDark, editOperat
                                 <MapPin className="h-3.5 w-3.5 shrink-0" />
                                 <span className="truncate">
                                     {fr.latitude != null && fr.longitude != null
-                                        ? `${fr.latitude.toFixed(6)}, ${fr.longitude.toFixed(6)}`
+                                        ? `${fr.latitude.toFixed(6)}, ${fr.longitude.toFixed(6)}${fr.area ? ` · ${t('operations.flightRequestMission.area', { size: formatArea(areaSquareMeters(fr.area.map((p) => [p.lat, p.lng]))) })}` : ''}`
                                         : fr.localization?.highway
                                             ? `${fr.localization.highway}${fr.localization.kmStart !== undefined ? ` km ${fr.localization.kmStart}–${fr.localization.kmEnd ?? ''}` : ''}`
                                             : '—'}
@@ -1026,6 +1029,7 @@ export function NewOperationModal({ open, onClose, onSuccess, isDark, editOperat
                         <OperationStepScheduler
                             form={schedulerForm}
                             onChange={handleSchedulerChange}
+                            requestedArea={fr?.area ?? null}
                             isEdit={isEdit}
                             statusName={isEdit
                                 ? (editOperation?.status_name ?? '')

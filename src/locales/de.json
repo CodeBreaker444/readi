@@ -1241,6 +1241,7 @@
       "open": "Öffnen"
     },
     "flightRequests": {
+      "area": "Fläche {{size}} · {{corners}} Ecken",
       "zone": {
         "label": "Zonenprüfung",
         "validated": "In Zone",
@@ -1275,10 +1276,6 @@
       "assigned": "Zugewiesen",
       "noRequests": "Keine Fluganfragen gefunden.",
       "allClients": "Alle Kunden",
-      "linkedRequests_one": "1 Anfrage verknüpft",
-      "linkedRequests_other": "{{count}} Anfragen verknüpft",
-      "linkedRequestsTitle_one": "1 Fluganfrage ist mit dieser Mission verknüpft",
-      "linkedRequestsTitle_other": "{{count}} Fluganfragen sind mit dieser Mission verknüpft",
       "noClientFilter": "Kein Kunde",
       "deleteTitle": "Fluganfrage löschen?",
       "deleteDesc": "Die Anfrage wird dauerhaft aus Readi entfernt. Diese Aktion kann nicht rückgängig gemacht werden.",
@@ -1353,6 +1350,23 @@
       },
       "actions": {
         "view": "Ansehen"
+      },
+      "live": {
+        "newRequest": "Neue externe Fluganfrage: {{ids}}",
+        "bellNone": "Keine neuen Anfragen",
+        "bellNew": "Neue Anfragen: {{n}} · zum Ansehen klicken",
+        "updated": "Aktualisiert {{time}}",
+        "failed": "Aktualisierung fehlgeschlagen · zuletzt {{time}}"
+      },
+      "waypoint": {
+        "coordinates": "Koordinaten (Breite, Länge)",
+        "centre": "Gebietsmitte (Breite, Länge)",
+        "altitude": "Höhe",
+        "notProvided": "Nicht angegeben",
+        "corners": "{{n}} Eckpunkte · {{size}}",
+        "copy": "Koordinaten kopieren",
+        "copied": "Koordinaten kopiert",
+        "copyError": "Koordinaten konnten nicht kopiert werden"
       }
     },
     "flightRequestDetail": {
@@ -2729,6 +2743,7 @@
       }
     },
     "flightRequestMission": {
+      "area": "Fläche {{size}}",
       "header": "Mission für Fluganfrage",
       "nearestSystem": "Nächstes System",
       "requestedFor": "Angefragt für",
@@ -4857,7 +4872,9 @@
         "perimeter": "Perimeter (gestrichelte Linie)",
         "perimeterDesc": "Äußere Einsatzgrenze des Systems. Außerhalb ist ein Standort nicht abgedeckt.",
         "waypoint": "Angefragter Standort",
-        "waypointDesc": "Der in der Fluganfrage gesendete Wegpunkt."
+        "waypointDesc": "Der in der Fluganfrage gesendete Wegpunkt.",
+        "waypointArea": "Angefragtes Gebiet",
+        "waypointAreaDesc": "Das in der Fluganfrage gesendete Gebiet. Es muss vollständig in den Zonen liegen."
       },
       "line": "Linie",
       "polygon": "Fläche",
@@ -6174,7 +6191,19 @@
     "waypointSection": "Wegpunkt",
     "fieldLatitude": "Breitengrad",
     "fieldLongitude": "Längengrad",
-    "fieldAltitude": "Höhe (m)"
+    "fieldAltitude": "Höhe (m)",
+    "waypointPoint": "Punkt",
+    "waypointArea": "Gebiet",
+    "areaHint": "Klicken Sie auf die Karte, um die Ecken des Gebiets der Reihe nach zu setzen. Ziehen Sie eine Ecke, um sie zu verschieben.",
+    "areaUndo": "Letzte Ecke entfernen",
+    "areaClear": "Gebiet löschen",
+    "areaMyLocation": "Zu meinem Standort",
+    "areaCorners": "Ecken: {{count}}",
+    "areaAddCorner": "Ecke hinzufügen",
+    "areaRemoveCorner": "Ecke entfernen",
+    "areaTooFew": "Setzen Sie mindestens 3 Ecken.",
+    "areaCrossing": "Die Kanten des Gebiets kreuzen oder berühren sich. Setzen Sie die Ecken der Reihe nach entlang des Umrisses.",
+    "areaEmpty": "Das Gebiet ist zu klein."
   },
   "settings": {
     "integrations": {

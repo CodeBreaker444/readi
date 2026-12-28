@@ -1,5 +1,6 @@
 import { listClientSystemZones } from '@/backend/services/system/system-service';
-import { boundsOf, checkPointAgainstZones, hasZones, type OperationZones, readOperationZones } from '@/lib/operation-zones';
+import { checkLocationAgainstZones, readRequestedLocation, type RequestedLocation } from '@/lib/flight-request-area';
+import { boundsOf, hasZones, type OperationZones, readOperationZones } from '@/lib/operation-zones';
 import { prisma } from '@/lib/prisma';
 
 /**
@@ -8,7 +9,8 @@ import { prisma } from '@/lib/prisma';
  *
  * A location is "operational" for a system when it is clear of every warning
  * the zone check raises: inside the perimeter, inside a green zone (when the
- * system has green zones) and outside every red / unsurveyed zone.
+ * system has green zones) and outside every red / unsurveyed zone. When the client
+ * requests an area (GeoJSON Polygon), this must hold for the whole area.
  *
  * Of the systems the location is operational for, the closest one is picked
  * (by the system's own coordinates, or the centre of its zones when it has
@@ -39,16 +41,6 @@ export interface FlightRequestZoneCheck {
   checkedAt: string;
 }
 
-/** Waypoint coordinates as sent by clients: GeoJSON Point, [lng, lat, alt?]. */
-export function readWaypointLatLng(waypoint: unknown): { lat: number; lng: number } | null {
-  const coords = (waypoint as { coordinates?: unknown } | null)?.coordinates;
-  if (!Array.isArray(coords) || coords.length < 2) return null;
-  const lng = Number(coords[0]);
-  const lat = Number(coords[1]);
-  if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
-  return { lat, lng };
-}
-
 export function haversineMeters(aLat: number, aLng: number, bLat: number, bLng: number): number {
   const R = 6371000;
   const toRad = (d: number) => (d * Math.PI) / 180;
@@ -66,19 +58,19 @@ function systemLocation(s: ZoneSystemCandidate): { lat: number; lng: number } | 
   return { lat: (b[0][0] + b[1][0]) / 2, lng: (b[0][1] + b[1][1]) / 2 };
 }
 
-/** True when the location is operational for this system's zones. */
-export function isPointOperational(lat: number, lng: number, zones: OperationZones): boolean {
+/** True when the location (for an area: all of it) is operational for this system's zones. */
+export function isLocationOperational(location: RequestedLocation, zones: OperationZones): boolean {
   if (!hasZones(zones)) return false;
-  return checkPointAgainstZones(lat, lng, zones).clear;
+  return checkLocationAgainstZones(location, zones).clear;
 }
 
 /** Pure decision: which system (if any) covers the location. Exported for tests. */
 export function pickOperationalSystem(
-  lat: number,
-  lng: number,
+  location: RequestedLocation,
   systems: ZoneSystemCandidate[],
   now: Date = new Date(),
 ): FlightRequestZoneCheck {
+  const { lat, lng, area } = location;
   const base = { checkedAt: now.toISOString(), systemsChecked: systems.length };
   if (systems.length === 0) {
     return {
@@ -90,10 +82,11 @@ export function pickOperationalSystem(
   const ranked = systems
     .map((s) => {
       const loc = systemLocation(s);
+      const result = hasZones(s.operationZones) ? checkLocationAgainstZones(location, s.operationZones) : null;
       return {
         s,
-        operational: isPointOperational(lat, lng, s.operationZones),
-        warnings: hasZones(s.operationZones) ? checkPointAgainstZones(lat, lng, s.operationZones).warnings : [],
+        operational: result?.clear ?? false,
+        warnings: result?.warnings ?? [],
         distanceM: loc ? Math.round(haversineMeters(lat, lng, loc.lat, loc.lng)) : Number.POSITIVE_INFINITY,
       };
     })
@@ -123,18 +116,24 @@ export function pickOperationalSystem(
     && r.warnings.some((w) => w.type === 'not_in_green'));
   const explained = blocked ?? notGreen ?? ranked[0];
 
+  const inside = area ? 'Requested area overlaps' : 'Requested location is inside';
   let reason: string;
   if (blocked) {
     const w = blocked.warnings.find((x) => x.type === 'red') ?? blocked.warnings.find((x) => x.type === 'unsurveyed')!;
     const zone = w.zoneName ? ` "${w.zoneName}"` : '';
     reason = w.type === 'red'
-      ? `Requested location is inside red (no-fly) zone${zone} of system ${code(blocked)}.`
-      : `Requested location is inside unsurveyed zone${zone} of system ${code(blocked)}.`;
+      ? `${inside} red (no-fly) zone${zone} of system ${code(blocked)}.`
+      : `${inside} unsurveyed zone${zone} of system ${code(blocked)}.`;
   } else if (notGreen) {
-    reason = `Requested location is inside the perimeter of system ${code(notGreen)} but not in any of its green zones.`;
+    reason = area
+      ? `Requested area is inside the perimeter of system ${code(notGreen)} but not entirely inside its green zones.`
+      : `Requested location is inside the perimeter of system ${code(notGreen)} but not in any of its green zones.`;
   } else {
     const km = Number.isFinite(explained.distanceM) ? ` (${(explained.distanceM / 1000).toFixed(1)} km away)` : '';
-    reason = `Requested location is outside the operation zones of every system assigned to the client. Nearest system: ${code(explained)}${km}.`;
+    const outside = area
+      ? 'Requested area is not entirely inside the operation zones of any system assigned to the client.'
+      : 'Requested location is outside the operation zones of every system assigned to the client.';
+    reason = `${outside} Nearest system: ${code(explained)}${km}.`;
   }
 
   return {
@@ -160,13 +159,13 @@ export async function checkFlightRequestLocation(
     reason, systemsChecked: 0, checkedAt: now.toISOString(),
   });
 
-  const point = readWaypointLatLng(waypoint);
-  if (!point) return skipped('No waypoint coordinates in the request');
+  const location = readRequestedLocation(waypoint);
+  if (!location) return skipped('No waypoint coordinates in the request');
   if (!clientId) return skipped('Request is not linked to a client');
 
   try {
     const systems = await listClientSystemZones(ownerId, clientId);
-    return pickOperationalSystem(point.lat, point.lng, systems, now);
+    return pickOperationalSystem(location, systems, now);
   } catch (err) {
     console.error('[flight-request-zone] zone check failed:', err);
     return skipped('Zone check failed');
@@ -193,12 +192,12 @@ export async function isRequestCoveredByTool(
   ownerId: number,
 ): Promise<boolean> {
   if (request.zone_validated !== true || !toolId) return false;
-  const point = readWaypointLatLng(request.waypoint);
-  if (!point) return false;
+  const location = readRequestedLocation(request.waypoint);
+  if (!location) return false;
   const tool = await prisma.tool.findFirst({
     where: { tool_id: toolId, fk_owner_id: ownerId },
     select: { tool_metadata: true },
   });
   if (!tool) return false;
-  return isPointOperational(point.lat, point.lng, readOperationZones(tool.tool_metadata));
+  return isLocationOperational(location, readOperationZones(tool.tool_metadata));
 }

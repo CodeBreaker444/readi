@@ -13,6 +13,8 @@ import { inputCls, labelCls, scCls, SectionTitle, SelectPaginationFooter, siCls,
 import { ConflictEvent, GenericOption, LucOption, SchedulerFormData } from './OperationModalTypes'
 
 interface Props {
+    /** Area requested by the flight request this mission is created for, drawn on the location map. */
+    requestedArea?: { lat: number; lng: number }[] | null
     form: SchedulerFormData
     onChange: <K extends keyof SchedulerFormData>(field: K, value: SchedulerFormData[K]) => void
     isEdit: boolean
@@ -50,7 +52,7 @@ export function OperationStepScheduler({
     recurrentDays = [], onRecurrentDaysChange,
     recurrentEndDate = '', onRecurrentEndDateChange,
     onRecurrentDateErrorChange,
-    toolId, systemLocation,
+    toolId, systemLocation, requestedArea = null,
 }: Props) {
     const { t } = useTranslation()
     const [recurrentDateError, setRecurrentDateError] = useState('')
@@ -323,6 +325,8 @@ export function OperationStepScheduler({
                 <LocationPicker
                     lat={form.locationLat}
                     lng={form.locationLng}
+                    area={requestedArea}
+                    fitArea={!!requestedArea}
                     isDark={isDark}
                     onChange={(lat, lng, label) => {
                         onChange('locationLat', lat)

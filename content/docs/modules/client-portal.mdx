@@ -71,8 +71,17 @@ Clients can ask for a new flight from **Request Flight**. They fill in:
 | Priority | High, Medium or Low |
 | Operator | Company or person responsible for the request |
 | Localization | Position, direction, and starting and ending points |
-| Waypoint | Latitude, longitude and altitude |
+| Waypoint | A **Point** (latitude, longitude and altitude) or an **Area** drawn on the map (see below) |
 | Notes | Special requirements |
+
+### Requesting an area
+
+1. In the **Waypoint** section choose **Area**.
+2. Click the map to add the corners in order around the area. You can also type a latitude and longitude and click **Add corner**, or use **Go to my location** to move the map.
+3. Drag a corner to move it. Use **Remove last corner**, the **×** next to a corner, or **Clear area** to make changes.
+4. Optionally enter the altitude, then submit.
+
+An area needs at least 3 corners, its edges must not cross, and **all of it** must be inside the operation zones of one system.
 
 After sending, Readi checks the waypoint against the operation zones of the systems assigned to the client. If it is inside the zones of at least one system, the client sees a confirmation. The request appears for your team under **Flight Requests → External**, where an OPM links it to a mission or denies it (see [Operations → Flight Requests](/docs/modules/operations#flight-requests)).
 

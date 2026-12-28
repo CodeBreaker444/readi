@@ -1,7 +1,10 @@
 'use client';
 
+import AreaPicker from '@/components/client/AreaPicker';
 import { useTheme } from '@/components/useTheme';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { areaWaypoint, waypointSchema } from '@/lib/flight-request-area';
+import type { LatLngTuple } from '@/lib/operation-zones';
 import { cn } from '@/lib/utils';
 import axios from 'axios';
 import { CheckCircle2, MapPin, Navigation, PlaneTakeoff, Send, User } from 'lucide-react';
@@ -76,6 +79,20 @@ export default function RequestFlightPage() {
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [wpMode, setWpMode] = useState<'point' | 'area'>('point');
+  const [area, setArea] = useState<LatLngTuple[]>([]);
+
+  const areaAltitude = form.wp_alt !== '' ? Number(form.wp_alt) : undefined;
+  // Why the drawn area cannot be sent yet; null when it can.
+  const areaError = (() => {
+    if (area.length < 3) return t('clientPortal.areaTooFew', 'Add at least 3 corners.');
+    const result = waypointSchema.safeParse(areaWaypoint(area, areaAltitude));
+    if (result.success) return null;
+    const message = result.error.issues[0].message;
+    if (message.includes('cross or touch')) return t('clientPortal.areaCrossing', 'The edges of the area cross or touch each other. Add the corners in order around the area.');
+    if (message.includes('no area')) return t('clientPortal.areaEmpty', 'The area is too small.');
+    return message;
+  })();
 
   const inputBase = cn(
     'w-full rounded-lg border px-3 py-2.5 text-sm outline-none transition-colors',
@@ -107,9 +124,17 @@ export default function RequestFlightPage() {
         }
       : undefined;
 
+    // Never send an area request without the area the client chose to draw.
+    if (wpMode === 'area' && areaError) {
+      toast.error(areaError);
+      return;
+    }
+
     // Build waypoint object only if lat/lng are filled
     const hasWp = form.wp_lat !== '' && form.wp_lng !== '';
-    const waypoint = hasWp
+    const waypoint = wpMode === 'area'
+      ? areaWaypoint(area, areaAltitude)
+      : hasWp
       ? {
           coordinates: [
             Number(form.wp_lng),
@@ -141,6 +166,8 @@ export default function RequestFlightPage() {
       }
       setSubmitted(true);
       setForm(EMPTY_FORM);
+      setWpMode('point');
+      setArea([]);
     } catch (err: any) {
       toast.error(err.response?.data?.error ?? t('clientPortal.requestFailed', 'Failed to submit request'));
     } finally {
@@ -412,6 +439,39 @@ export default function RequestFlightPage() {
                 isDark={isDark}
               />
 
+              <div className="flex gap-1.5" role="group" aria-label={t('clientPortal.waypointSection', 'Waypoint')}>
+                {(['point', 'area'] as const).map((mode) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    aria-pressed={wpMode === mode}
+                    onClick={() => setWpMode(mode)}
+                    className={cn(
+                      'cursor-pointer rounded-lg border px-4 py-1.5 text-xs font-medium transition-colors',
+                      wpMode === mode
+                        ? 'bg-violet-600 border-violet-600 text-white'
+                        : isDark ? 'bg-white/5 border-white/10 text-slate-300' : 'bg-white border-slate-200 text-slate-600',
+                    )}
+                  >
+                    {mode === 'point' ? t('clientPortal.waypointPoint', 'Point') : t('clientPortal.waypointArea', 'Area')}
+                  </button>
+                ))}
+              </div>
+
+              {wpMode === 'area' && (
+                <>
+                  <AreaPicker corners={area} onChange={setArea} isDark={isDark} />
+                  <div>
+                    <FieldLabel label={t('clientPortal.fieldAltitude', 'Altitude (m)')} />
+                    <input type="number" step="any" value={form.wp_alt} onChange={set('wp_alt')} placeholder="e.g. 120" className={inputBase} />
+                  </div>
+                  {area.length > 0 && areaError && <p role="alert" className="text-xs text-rose-500">{areaError}</p>}
+                </>
+              )}
+
+              {wpMode === 'point' && (
+              <>
+
               <div className="grid grid-cols-3 gap-3">
                 <div>
                   <FieldLabel label={t('clientPortal.fieldLatitude', 'Latitude')} />
@@ -461,6 +521,8 @@ export default function RequestFlightPage() {
                     {form.wp_alt !== '' ? ` · alt ${form.wp_alt} m` : ''}
                   </span>
                 </div>
+              )}
+              </>
               )}
             </div>
 

@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
-import { RotateCcw, UserCheck } from 'lucide-react';
+import { Bell, RotateCcw, UserCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 interface FlightRequestsHeaderProps {
@@ -23,6 +23,13 @@ interface FlightRequestsHeaderProps {
   showInternal?: boolean;
   onFilterChange: (value: string) => void;
   onRefresh: () => void;
+  /** External requests that arrived while the page was open and have not been seen. */
+  newCount?: number;
+  /** Time of the last successful fetch of the external requests. */
+  lastSync?: Date | null;
+  syncFailed?: boolean;
+  /** Clicking the bell while there are new requests. */
+  onShowNew?: () => void;
   /** Opens the "assign a client's requests to a PIC" dialog (OPM-level roles only). */
   onAssignClients?: () => void;
 }
@@ -44,8 +51,15 @@ export function FlightRequestsHeader({
   onFilterChange,
   onRefresh,
   onAssignClients,
+  newCount = 0,
+  lastSync,
+  syncFailed,
+  onShowNew,
 }: FlightRequestsHeaderProps) {
   const { t } = useTranslation();
+  const bellLabel = newCount > 0
+    ? t('planning.flightRequests.live.bellNew', { n: newCount })
+    : t('planning.flightRequests.live.bellNone');
 
   return (
     <div className={`px-4 sm:px-6 py-3 border-b ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white/80 border-gray-200'}`}>
@@ -122,6 +136,29 @@ export function FlightRequestsHeader({
               className="h-8 gap-1.5 bg-violet-600 text-xs font-medium text-white hover:bg-violet-700 cursor-pointer"
             >
               <UserCheck className="h-3.5 w-3.5" /> {t('planning.flightRequests.clientPic.button', 'Assign clients to PIC')}
+            </Button>
+          )}
+          {tab === 'external' && lastSync && (
+            <span className={cn('flex items-center gap-1.5 text-[11px] tabular-nums', isDark ? 'text-slate-500' : 'text-gray-400')}>
+              <span className={cn('h-1.5 w-1.5 rounded-full', syncFailed ? 'bg-amber-500' : 'bg-emerald-500 animate-pulse')} />
+              {t(syncFailed ? 'planning.flightRequests.live.failed' : 'planning.flightRequests.live.updated', { time: lastSync.toLocaleTimeString() })}
+            </span>
+          )}
+          {tab === 'external' && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={newCount > 0 ? onShowNew : undefined}
+              title={bellLabel}
+              aria-label={bellLabel}
+              className={cn('relative h-8 w-8 p-0', newCount > 0 ? 'cursor-pointer' : 'cursor-default', isDark ? 'border-slate-700 hover:bg-slate-800' : '')}
+            >
+              <Bell className={cn('h-3.5 w-3.5', isDark ? 'text-yellow-200' : 'text-yellow-400')} />
+              {newCount > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-yellow-300 px-1 text-[10px] font-semibold text-yellow-950">
+                  {newCount > 99 ? '99+' : newCount}
+                </span>
+              )}
             </Button>
           )}
           <Button

@@ -26,7 +26,6 @@ interface LinkableMission {
   client_name: string | null;
   opm_approval_status: string | null;
   zone_covered: boolean;
-  linked_request_count: number;
 }
 
 const PAGE_SIZE = 6;
@@ -91,6 +90,11 @@ export function FlightRequestLinkMissionModal({ request, isDark, onClose, onLink
       onClose();
     } catch (err: any) {
       toast.error(err?.response?.data?.error ?? t('planning.flightRequests.link.error'));
+      if (err?.response?.status === 409) {
+        setSelected(null);
+        onLinked();
+        onClose();
+      }
     } finally {
       setLinking(false);
     }
@@ -158,14 +162,6 @@ export function FlightRequestLinkMissionModal({ request, isDark, onClose, onLink
                       {[m.mission_name, m.tool_code, m.scheduled_start ? format(new Date(m.scheduled_start), 'dd MMM yyyy HH:mm') : null].filter(Boolean).join(' · ')}
                     </div>
                     <div className="mt-1 flex flex-wrap gap-1.5">
-                      {m.linked_request_count > 0 && (
-                        <span
-                          title={t('planning.flightRequests.linkedRequestsTitle', { count: m.linked_request_count })}
-                          className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-semibold bg-violet-500/10 text-violet-500"
-                        >
-                          <Link2 className="h-3 w-3" /> {t('planning.flightRequests.linkedRequests', { count: m.linked_request_count })}
-                        </span>
-                      )}
                       {m.zone_covered && (
                         <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold bg-green-500/10 text-green-600">
                           <ShieldCheck className="h-3 w-3" /> {t('planning.flightRequests.link.noOpmNeeded')}

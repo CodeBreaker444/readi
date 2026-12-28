@@ -1241,6 +1241,7 @@
       "open": "Apri"
     },
     "flightRequests": {
+      "area": "Area {{size}} · {{corners}} vertici",
       "zone": {
         "label": "Verifica zona",
         "validated": "In zona",
@@ -1275,10 +1276,6 @@
       "assigned": "Assegnate",
       "noRequests": "Nessuna richiesta di volo trovata.",
       "allClients": "Tutti i clienti",
-      "linkedRequests_one": "1 richiesta collegata",
-      "linkedRequests_other": "{{count}} richieste collegate",
-      "linkedRequestsTitle_one": "1 richiesta di volo è collegata a questa missione",
-      "linkedRequestsTitle_other": "{{count}} richieste di volo sono collegate a questa missione",
       "noClientFilter": "Nessun cliente",
       "deleteTitle": "Eliminare la richiesta di volo?",
       "deleteDesc": "Questa operazione rimuoverà definitivamente la richiesta da Readi. Non può essere annullata.",
@@ -1353,6 +1350,23 @@
       },
       "actions": {
         "view": "Visualizza"
+      },
+      "live": {
+        "newRequest": "Nuova richiesta di volo esterna: {{ids}}",
+        "bellNone": "Nessuna nuova richiesta",
+        "bellNew": "Nuove richieste: {{n}} · clicca per vederle",
+        "updated": "Aggiornato {{time}}",
+        "failed": "Aggiornamento fallito · ultimo {{time}}"
+      },
+      "waypoint": {
+        "coordinates": "Coordinate (lat, lng)",
+        "centre": "Centro area (lat, lng)",
+        "altitude": "Altitudine",
+        "notProvided": "Non indicata",
+        "corners": "{{n}} vertici · {{size}}",
+        "copy": "Copia coordinate",
+        "copied": "Coordinate copiate",
+        "copyError": "Impossibile copiare le coordinate"
       }
     },
     "flightRequestDetail": {
@@ -2733,6 +2747,7 @@
       }
     },
     "flightRequestMission": {
+      "area": "area {{size}}",
       "header": "Missione per richiesta di volo",
       "nearestSystem": "Sistema più vicino",
       "requestedFor": "Richiesta per",
@@ -4939,7 +4954,9 @@
         "perimeter": "Perimetro (linea tratteggiata)",
         "perimeterDesc": "Confine operativo esterno del sistema. Fuori da esso una posizione non è coperta.",
         "waypoint": "Posizione richiesta",
-        "waypointDesc": "Il waypoint inviato nella richiesta di volo."
+        "waypointDesc": "Il waypoint inviato nella richiesta di volo.",
+        "waypointArea": "Area richiesta",
+        "waypointAreaDesc": "L'area inviata nella richiesta di volo. Deve essere tutta dentro le zone."
       },
       "line": "Linea",
       "polygon": "Area",
@@ -6181,7 +6198,19 @@
     "waypointSection": "Waypoint",
     "fieldLatitude": "Latitudine",
     "fieldLongitude": "Longitudine",
-    "fieldAltitude": "Altitudine (m)"
+    "fieldAltitude": "Altitudine (m)",
+    "waypointPoint": "Punto",
+    "waypointArea": "Area",
+    "areaHint": "Clicca sulla mappa per aggiungere in ordine i vertici dell'area. Trascina un vertice per spostarlo.",
+    "areaUndo": "Rimuovi l'ultimo vertice",
+    "areaClear": "Cancella l'area",
+    "areaMyLocation": "Vai alla mia posizione",
+    "areaCorners": "Vertici: {{count}}",
+    "areaAddCorner": "Aggiungi vertice",
+    "areaRemoveCorner": "Rimuovi vertice",
+    "areaTooFew": "Aggiungi almeno 3 vertici.",
+    "areaCrossing": "I lati dell'area si incrociano o si toccano. Aggiungi i vertici in ordine lungo il contorno.",
+    "areaEmpty": "L'area è troppo piccola."
   },
   "settings": {
     "emailNotifications": {
