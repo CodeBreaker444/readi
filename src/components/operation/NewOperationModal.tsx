@@ -621,6 +621,10 @@ export function NewOperationModal({ open, onClose, onSuccess, isDark, editOperat
         setPostFlight(prev => ({ ...prev, [field]: value }))
     }
 
+    // A completed mission has a real end time, so its start can't be moved past it.
+    const maxStart = editOperation?.status_name?.toUpperCase() === 'COMPLETED' ? schedulerForm.scheduledEnd || undefined : undefined
+    const startAfterEnd = !!maxStart && schedulerForm.scheduledStart > maxStart
+
     const canNext = () => {
         if (step === 1) return isEdit || !!clientId
         if (step === 2) {
@@ -637,6 +641,7 @@ export function NewOperationModal({ open, onClose, onSuccess, isDark, editOperat
             return true
         }
         if (step === 3) {
+            if (startAfterEnd) return false
             if (!schedulerForm.missionCode.trim() || !schedulerForm.lucId) return false
             if (!schedulerForm.typeId || !schedulerForm.categoryId) return false
             if (!schedulerForm.scheduledStart) return false
@@ -674,6 +679,7 @@ export function NewOperationModal({ open, onClose, onSuccess, isDark, editOperat
 
 
     async function handleSubmit() {
+        if (startAfterEnd) return
         if (!canNext() || !pilotId) return
         if (currentUser?.role === 'PIC' && pilotId !== String(currentUser.id)) {
             toast.error(t('operations.newOperation.toast.picSelfOnly'))
@@ -1031,6 +1037,7 @@ export function NewOperationModal({ open, onClose, onSuccess, isDark, editOperat
                             onChange={handleSchedulerChange}
                             requestedArea={fr?.area ?? null}
                             isEdit={isEdit}
+                            maxStart={maxStart}
                             statusName={isEdit
                                 ? (editOperation?.status_name ?? '')
                                 : (createPrefill
@@ -1210,7 +1217,7 @@ export function NewOperationModal({ open, onClose, onSuccess, isDark, editOperat
                             <Button
                                 size="sm"
                                 onClick={handleSubmit}
-                                disabled={isSubmitting || !pilotId || !schedulerForm.missionCode.trim() || !schedulerForm.lucId || !schedulerForm.typeId || !schedulerForm.categoryId || !schedulerForm.scheduledStart || (uspaceRequired && !uspaceId) || (circleRequired && (!circle || circle.radiusM > circleMaxRadiusM))}
+                                disabled={isSubmitting || startAfterEnd || !pilotId || !schedulerForm.missionCode.trim() || !schedulerForm.lucId || !schedulerForm.typeId || !schedulerForm.categoryId || !schedulerForm.scheduledStart || (uspaceRequired && !uspaceId) || (circleRequired && (!circle || circle.radiusM > circleMaxRadiusM))}
                                 className="gap-2 cursor-pointer bg-violet-600 hover:bg-violet-700 text-white sm:min-w-40"
                             >
                                 {isSubmitting

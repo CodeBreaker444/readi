@@ -9,8 +9,9 @@ import type {
   TicketType,
   UserOption,
 } from '@/config/types/maintenance';
+import { applyFresh, REFRESH_MS, useAutoRefresh } from '@/components/useAutoRefresh';
 import axios from 'axios';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
@@ -99,6 +100,13 @@ export function useMaintenanceLogbook() {
       setTicketsLoading(false);
     }
   }, []);
+
+  const savingIntervention = useRef(false);
+
+  useAutoRefresh(async (isCurrent) => {
+    const { data } = await axios.get('/api/system/maintenance/tickets');
+    if (isCurrent()) applyFresh(setTickets, data.tickets);
+  }, REFRESH_MS.slow, { isBusy: () => ticketsLoading || modalLoading || savingIntervention.current });
 
   const updateLocalTicket = useCallback((ticketId: number, updates: Partial<MaintenanceTicket>) => {
     setTickets((prev) =>
@@ -352,6 +360,7 @@ export function useMaintenanceLogbook() {
   }, [activeTicketId, uploadDesc, closeModal, t]);
 
   const handleIntervention = useCallback(async (ticketId: number, action: 'start' | 'end') => {
+    savingIntervention.current = true;
     try {
       await axios.post('/api/system/maintenance/tickets/intervention', { ticket_id: ticketId, action });
       const now = new Date().toISOString();
@@ -362,6 +371,8 @@ export function useMaintenanceLogbook() {
       toast.success(action === 'start' ? t('systems.maintenanceLogbook.toasts.interventionStarted') : t('systems.maintenanceLogbook.toasts.interventionEnded'));
     } catch (e: any) {
       toast.error(e.response?.data?.message ?? e.response?.data?.error ?? e.message);
+    } finally {
+      savingIntervention.current = false;
     }
   }, [updateLocalTicket, t]);
 

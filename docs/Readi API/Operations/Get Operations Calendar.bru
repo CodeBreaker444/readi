@@ -5,13 +5,14 @@ meta {
 }
 
 get {
-  url: {{baseUrl}}/api/operation/calendar?month=2026-04
+  url: {{baseUrl}}/api/operation/calendar?from=2026-04-01T00:00:00Z&to=2026-05-01T00:00:00Z
   body: none
   auth: inherit
 }
 
 params:query {
-  month: 2026-04
+  from: 2026-04-01T00:00:00Z
+  to: 2026-05-01T00:00:00Z
 }
 
 settings {
@@ -19,13 +20,13 @@ settings {
 }
 
 docs {
-  **Purpose:** Returns operations for a given month formatted for calendar display. Each event includes mission name, pilot, status, and scheduled times for rendering in a monthly/weekly calendar grid.
+  **Purpose:** Returns the operations in a date range formatted for calendar display. Each event includes mission name, pilot, status, and scheduled times for rendering in a monthly/weekly calendar grid.
 
   **Auth:** Session cookie (`readi_auth_token`). Requires `view_operations` permission.
 
   **Query params:**
-  - `month` (required) — target month in YYYY-MM format (e.g. `2026-04`)
+  - `from`, `to` (optional, together) — ISO dates; only operations between them are returned. Without them, every scheduled operation is returned.
 
   **Used in:**
-  - `src/app/operations/calendar/page.tsx` — Operations Calendar page; re-fetches on month navigation
+  - `src/app/operations/calendar/page.tsx` — Operations Calendar page; re-fetches when the dates on screen change
 }

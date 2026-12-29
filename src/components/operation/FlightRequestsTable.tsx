@@ -14,6 +14,7 @@ import { FlightRequest, createFlightRequestColumns } from '@/components/tables/f
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
+import { REFRESH_MS, useAutoRefresh } from '@/components/useAutoRefresh';
 import { toastAfterDccAction } from '@/lib/dcc-toast';
 import { cn } from '@/lib/utils';
 import type { DccCallbackResult } from '@/types/dcc-callback';
@@ -172,6 +173,11 @@ export default function FlightRequestsTable() {
       .then(({ data }) => setInternalPending((data.items ?? []).length))
       .catch(() => {});
   }, [canSeeInternal]);
+
+  useAutoRefresh(async (isCurrent) => {
+    const { data } = await axios.get('/api/operation/approvals', { params: { status: 'PENDING' } });
+    if (Array.isArray(data.items) && isCurrent()) setInternalPending(data.items.length);
+  }, REFRESH_MS.live, { enabled: canSeeInternal });
 
   // Deny opens a dialog so the OPM can add a reason, which is sent to the client's DCC as `note`.
   function handleDeny(request_id: number) {

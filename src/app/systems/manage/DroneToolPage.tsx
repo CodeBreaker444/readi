@@ -31,6 +31,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { useTheme } from '@/components/useTheme';
+import { applyFresh, REFRESH_MS, settleAll, useAutoRefresh } from '@/components/useAutoRefresh';
 import axios from 'axios';
 import { AlertTriangle, Loader2, Plus, RefreshCw } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -119,6 +120,19 @@ export default function DroneToolPage({ dFlightEnabled }: DroneToolPageProps) {
     useEffect(() => {
         fetchAllComponents();
     }, []);
+
+    useAutoRefresh(async (isCurrent) => {
+        const [toolsRes, componentsRes] = await settleAll([
+            axios.post('/api/system/list', { active: 'ALL', status: 'ALL' }),
+            axios.post('/api/system/component/list', {}),
+        ] as const);
+        if (!isCurrent()) return;
+        if (toolsRes?.data.code === 1) {
+            applyFresh(setToolData, toolsRes.data.data);
+            applyFresh(setTools, toolsRes.data.data);
+        }
+        if (componentsRes?.data.code === 1) applyFresh(setComponentData, componentsRes.data.data);
+    }, REFRESH_MS.heavy, { isBusy: () => loading || loadingComponents || deleting || detachingComponent });
 
     const fetchToolData = async () => {
         setLoading(true);
@@ -556,7 +570,7 @@ export default function DroneToolPage({ dFlightEnabled }: DroneToolPageProps) {
                             <DataTable columns={modelColumns} data={models} loading={loadingModels} exportFilename="models" />
                         )}
                         {activeTab === 'component' && (
-                            <DataTable columns={componentColumns} data={warehouseComponents} loading={loadingComponents} exportFilename="components" />
+                            <DataTable columns={componentColumns} data={warehouseComponents} loading={loadingComponents} exportFilename="components" keepPage />
                         )}
                     </CardContent>
                 </Card>

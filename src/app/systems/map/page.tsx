@@ -9,6 +9,7 @@ import MapSystemPanel from "@/components/system/MapSystemPanel";
 import ToolDetailModal from "@/components/system/ToolDetailModal";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/components/useTheme";
+import { applyFresh, REFRESH_MS, settleAll, useAutoRefresh } from "@/components/useAutoRefresh";
 import type { Client, MapFiltersType, ToolsResponse } from "@/config/types/types";
 import { isDock, isValidCoord, matchSearch } from "@/lib/mapUtils";
 import axios from "axios";
@@ -153,6 +154,15 @@ export default function DroneToolMapPage() {
     fetchAllComponents();
   }, [fetchToolData, fetchModels, fetchClients, fetchAllComponents]);
 
+  useAutoRefresh(async (isCurrent) => {
+    const [toolsRes, componentsRes] = await settleAll([
+      axios.post("/api/system/list", { active: "ALL", status: "ALL" }),
+      axios.post("/api/system/component/list", {}),
+    ] as const);
+    if (!isCurrent()) return;
+    if (toolsRes?.data.code === 1) applyFresh(setAllTools, toolsRes.data.data);
+    if (componentsRes?.data.code === 1) applyFresh(setComponentData, componentsRes.data.data);
+  }, REFRESH_MS.slow, { isBusy: () => loading || loadingComponents });
 
   const panelTools = useMemo(() => {
     return allTools.filter((t) => {

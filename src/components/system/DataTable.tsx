@@ -16,6 +16,7 @@ import {
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TablePagination } from '../tables/Pagination';
+import { useKeepTablePage } from '@/components/tables/useKeepTablePage';
 import { Skeleton } from '../ui/skeleton';
 import ExportButtons from './ExportButtons';
 
@@ -27,6 +28,8 @@ interface DataTableProps<TData, TValue> {
   actions?: React.ReactNode;
   onRowClick?: (row: TData) => void;
   rowTooltip?: string;
+  /** Stay on the current page when the data changes, for screens that refresh themselves. */
+  keepPage?: boolean;
 }
 
 export default function DataTable<TData, TValue>({
@@ -37,6 +40,7 @@ export default function DataTable<TData, TValue>({
   actions,
   onRowClick,
   rowTooltip,
+  keepPage = false,
 }: DataTableProps<TData, TValue>) {
   const { t } = useTranslation();
   const [sorting, setSorting] = useState<SortingState>([]);
@@ -64,7 +68,9 @@ export default function DataTable<TData, TValue>({
       columnFilters,
       globalFilter,
     },
+    ...(keepPage && { autoResetPageIndex: false }),
   });
+  useKeepTablePage(table, `${globalFilter}|${JSON.stringify([sorting, columnFilters])}|${loading}`, keepPage);
 
   // Derive export data from the table's current filtered rows (all pages)
   const exportCols = columns.filter(

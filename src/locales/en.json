@@ -2033,6 +2033,7 @@
       "subtitle": "Manage mission scheduling and assignments",
       "addOperation": "Add Mission",
       "missionOverview": "Mission Overview",
+      "notOperational": "System not operational",
       "loading": "Loading…",
       "legend": {
         "scheduled": "Scheduled",
@@ -2646,6 +2647,7 @@
         "erpSummary": "{{name}} — {{locations}} location(s), {{contacts}} contact(s)"
       },
       "scheduler": {
+        "startAfterEnd": "Start cannot be after the mission end ({{end}}).",
         "sectionTitle": "Scheduler",
         "missionIdLabel": "Mission ID",
         "missionIdPlaceholder": "Auto-generated",

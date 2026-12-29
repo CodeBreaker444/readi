@@ -35,6 +35,7 @@ import type {
 } from "@/config/types/evaluation-planning";
 import { usePermissions } from "@/components/permissions/PermissionsProvider";
 import { SessionUser } from "@/lib/auth/server-session";
+import { applyFresh, REFRESH_MS, settleAll, useAutoRefresh } from "@/components/useAutoRefresh";
 import axios from "axios";
 import { getRequestErrorMessage } from "@/lib/api-error-message";
 import { useTranslation } from "react-i18next";
@@ -143,6 +144,20 @@ export const PlanningMissionContent: FC<PlanningMissionProps> = ({ user }) => {
   useEffect(() => {
     loadPageData();
   }, [loadPageData]);
+
+  // The planning itself is left out: it fills the edit form, and a refresh would overwrite what is being typed.
+  // Tasks and communications refresh themselves.
+  useAutoRefresh(async (isCurrent) => {
+    const [logbookRes, repoLogbookRes, repoTestRes] = await settleAll([
+      axios.post("/api/evaluation/planning/logbook", { p_id }),
+      axios.post("/api/evaluation/planning/repository", { id: p_id, repository_type: "mission_planning_logbook" }),
+      axios.post("/api/evaluation/planning/repository", { id: p_id, repository_type: "mission_planning_test_logbook" }),
+    ] as const);
+    if (!isCurrent()) return;
+    applyFresh(setLogbookList, logbookRes?.data.data);
+    applyFresh(setRepoLogbookFiles, repoLogbookRes?.data.data);
+    applyFresh(setRepoTestFiles, repoTestRes?.data.data);
+  }, REFRESH_MS.standard, { enabled: p_id > 0, isBusy: () => loading || idToDelete !== null });
 
   const handleOpenRow = (missionPlanningId: number) => {
     setOpenedRowId(missionPlanningId);

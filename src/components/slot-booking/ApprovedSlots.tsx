@@ -1,6 +1,8 @@
 'use client';
 
 import { TablePagination } from '@/components/tables/Pagination';
+import { useKeepTablePage } from '@/components/tables/useKeepTablePage';
+import { applyFresh, REFRESH_MS, useAutoRefresh } from '@/components/useAutoRefresh';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getCoreRowModel, getPaginationRowModel, useReactTable } from '@tanstack/react-table';
 import type { ApprovedSlotRow, SlotMe } from '@/config/types/slot-booking';
@@ -35,6 +37,11 @@ export function ApprovedSlots({ isDark, me }: { isDark: boolean; me: SlotMe }) {
     load();
   }, [load]);
 
+  useAutoRefresh(async (isCurrent) => {
+    const res = await axios.get(`${BASE}/approved`);
+    if (isCurrent()) applyFresh(setRows, res.data.data);
+  }, REFRESH_MS.standard, { enabled: !!rows && !error });
+
   const downloadDocument = async (bookingId: number) => {
     try {
       const res = await axios.get(`${BASE}/bookings/${bookingId}/document`);
@@ -50,7 +57,9 @@ export function ApprovedSlots({ isDark, me }: { isDark: boolean; me: SlotMe }) {
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     initialState: { pagination: { pageIndex: 0, pageSize: PAGE_SIZE } },
+    autoResetPageIndex: false,
   });
+  useKeepTablePage(table);
 
   if (error) return <ErrorBlock isDark={isDark} message={error} onRetry={load} />;
 

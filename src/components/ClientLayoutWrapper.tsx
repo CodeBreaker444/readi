@@ -40,13 +40,23 @@ const ClientLayoutWrapper: React.FC<ClientLayoutWrapperProps> = ({
   const interceptorRef = useRef<number | null>(null);
   const sessionRetriedRef = useRef(false);
 
+  const expiringRef = useRef(false);
+
   const handleExpiredSession = async () => {
+    // Several requests can fail at the same moment; log out only once.
+    if (expiringRef.current) return;
+    expiringRef.current = true;
+    const next = window.location.pathname + window.location.search;
     try {
       await axios.post('/api/auth/logout');
     } catch {
     }
-    router.replace('/auth/login');
+    router.replace(`/auth/login?next=${encodeURIComponent(next)}`);
   };
+
+  useEffect(() => {
+    if (isAuthPage) expiringRef.current = false;
+  }, [isAuthPage]);
 
   useEffect(() => {
     let cancelled = false;

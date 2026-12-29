@@ -13,6 +13,7 @@ import { getCoreRowModel, getPaginationRowModel, useReactTable } from '@tanstack
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { ChevronRight, Copy, Eye, Fence, FileText, GitBranch, Paperclip, Pencil, Plane, ScrollText, Trash2 } from 'lucide-react';
 import { Fragment } from 'react';
+import { useKeepTablePage } from '@/components/tables/useKeepTablePage';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -201,7 +202,9 @@ export default function SystemComponentsTable({
     onPaginationChange: setPagination,
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
+    autoResetPageIndex: false,
   });
+  useKeepTablePage(table, `${search}|${loading}`);
   const pagedSystems = table.getRowModel().rows.map((r) => r.original);
 
   return (

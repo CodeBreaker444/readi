@@ -181,6 +181,7 @@ export default function MaintenanceLogbookClient({ canIntervene = false, canClos
           <TicketTable
             tickets={filtered}
             loading={ticketsLoading}
+            filterKey={`${statusFilter}|${search}`}
             onEvents={openEventsModal}
             onAssign={openAssignModal}
             onReport={openReportModal}

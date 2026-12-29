@@ -20,6 +20,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { useTheme } from '@/components/useTheme';
+import { applyFresh, REFRESH_MS, useAutoRefresh } from '@/components/useAutoRefresh';
 import { cn } from '@/lib/utils';
 
 interface Communication {
@@ -66,6 +67,11 @@ export function EvaluationCommunicationTable({ evaluationId, clientId, refreshKe
         }
         fetchCommunications();
     }, [evaluationId, refreshKey, t]);
+
+    useAutoRefresh(async (isCurrent) => {
+        const res = await axios.post(`/api/evaluation/${evaluationId}/communications`);
+        if (isCurrent()) applyFresh(setCommunications, res.data.data);
+    }, REFRESH_MS.standard, { enabled: evaluationId > 0, isBusy: () => isLoading });
 
     const card = cn('shadow-sm', isDark ? 'bg-[#0c0f1a] border-slate-800' : 'border-slate-200');
     const cardText = isDark ? 'text-slate-100' : 'text-slate-900';

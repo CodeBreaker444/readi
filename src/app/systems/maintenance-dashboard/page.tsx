@@ -4,6 +4,7 @@ import MaintenanceTable, { SummaryBar } from "@/components/system/MaintenanceTab
 import { MaintenanceTableSkeleton } from "@/components/tables/MaintenanceTableSkeleton";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/components/useTheme";
+import { applyFresh, REFRESH_MS, useAutoRefresh } from "@/components/useAutoRefresh";
 import { MaintenanceDrone } from "@/config/types/maintenance";
 import axios from "axios";
 import { Loader2, RefreshCw } from "lucide-react";
@@ -48,6 +49,11 @@ export default function MaintenancePage() {
       fetchData(DEFAULT_THRESHOLD);
     }
   }, [fetchData]);
+
+  useAutoRefresh(async (isCurrent) => {
+    const res = await axios.post("/api/system/maintenance/dashboard", { threshold_alert: threshold });
+    if (res.data.code === 1 && isCurrent()) applyFresh(setData, res.data.data);
+  }, REFRESH_MS.heavy, { isBusy: () => loading });
 
   const applyThreshold = (value: number) => {
     const clamped = Math.min(MAX_THRESHOLD, Math.max(MIN_THRESHOLD, value));

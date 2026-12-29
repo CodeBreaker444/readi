@@ -20,11 +20,12 @@ import { eventUi } from '@/components/logbook/event/event-ui';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTheme } from '@/components/useTheme';
+import { applyFresh, REFRESH_MS, useAutoRefresh } from '@/components/useAutoRefresh';
 import type { EventDroneOption, EventLogbookItem, EventMissionOption, EventNotifyContact } from '@/config/types/event-logbook';
 import { cn } from '@/lib/utils';
 import axios from 'axios';
 import { Loader2, Mail, Plus, Radio, RefreshCw, Settings, SlidersHorizontal, Sparkles, Tags } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
@@ -61,18 +62,23 @@ export default function EventLogbookPage() {
   const [streamsOpen, setStreamsOpen] = useState(false);
   const [aiRefresh, setAiRefresh] = useState(0);
 
+  // The last search as sent, so a refresh does not apply filters that are still being chosen.
+  const lastQuery = useRef<Record<string, unknown> | null>(null);
+
   const fetchData = useCallback(
     async (f: EventFilters) => {
       setLoading(true);
       try {
-        const res = await axios.post('/api/logbooks/event/list', {
+        const query = {
           tool_id: f.tool === FILTER_ALL ? undefined : Number(f.tool),
           mission_id: f.mission === FILTER_ALL ? undefined : Number(f.mission),
           event_type_id: f.type === FILTER_ALL ? undefined : Number(f.type),
           // Day boundaries in the user's own timezone.
           date_start: f.from ? new Date(`${f.from}T00:00:00`).toISOString() : undefined,
           date_end: f.to ? new Date(`${f.to}T23:59:59.999`).toISOString() : undefined,
-        });
+        };
+        lastQuery.current = query;
+        const res = await axios.post('/api/logbooks/event/list', query);
         setData(res.data.data ?? []);
       } catch (err: any) {
         toast.error(err?.response?.data?.error ?? t('logbooks.eventLogbook.loadError'));
@@ -110,6 +116,13 @@ export default function EventLogbookPage() {
 
   // The tabs (and so the AI view) are only offered to users who can configure.
   const onAiTab = view === 'ai' && canConfigure;
+
+  // The AI tab refreshes itself.
+  useAutoRefresh(async (isCurrent) => {
+    if (!lastQuery.current) return;
+    const res = await axios.post('/api/logbooks/event/list', lastQuery.current);
+    if (isCurrent()) applyFresh(setData, res.data.data);
+  }, REFRESH_MS.slow, { enabled: !onAiTab, isBusy: () => loading });
 
   const search = () => fetchData(filters);
   const reset = () => {

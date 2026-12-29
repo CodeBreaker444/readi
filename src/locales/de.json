@@ -2026,6 +2026,7 @@
       "subtitle": "Missionsplanung und Zuweisungen verwalten",
       "addOperation": "Mission hinzufügen",
       "missionOverview": "Missionsübersicht",
+      "notOperational": "System nicht einsatzbereit",
       "loading": "Laden…",
       "legend": {
         "scheduled": "Geplant",
@@ -2637,6 +2638,7 @@
         "erpSummary": "{{name}} — {{locations}} Standort(e), {{contacts}} Kontakt(e)"
       },
       "scheduler": {
+        "startAfterEnd": "Der Start darf nicht nach dem Missionsende liegen ({{end}}).",
         "sectionTitle": "Planer",
         "missionIdLabel": "Missions-ID",
         "missionIdPlaceholder": "Automatisch generiert",

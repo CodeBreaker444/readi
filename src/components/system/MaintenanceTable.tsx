@@ -16,6 +16,7 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import { AlertTriangle, SlidersHorizontal } from "lucide-react";
+import { useKeepTablePage } from "@/components/tables/useKeepTablePage";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "../useTheme";
@@ -675,6 +676,10 @@ export default function MaintenanceTable({
     columns,
     state: { expanded },
     onExpandedChange: setExpanded,
+    // Rows are identified by system, so expanded rows stay open when the data refreshes.
+    getRowId: (row) => String(row.tool_id),
+    autoResetExpanded: false,
+    autoResetPageIndex: false,
     getRowCanExpand: (row) => row.original.components.length > 0,
     getCoreRowModel: getCoreRowModel(),
     getExpandedRowModel: getExpandedRowModel(),
@@ -682,6 +687,7 @@ export default function MaintenanceTable({
     getPaginationRowModel: getPaginationRowModel(),
     initialState: { pagination: { pageSize: 8 } },
   });
+  useKeepTablePage(table, `${filter}|${search}|${threshold}`);
 
   return (
     <div>

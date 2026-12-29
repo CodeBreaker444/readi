@@ -30,6 +30,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { useTheme } from '@/components/useTheme';
+import { applyFresh, REFRESH_MS, useAutoRefresh } from '@/components/useAutoRefresh';
 import { EvaluationTask } from '@/config/types/evaluation';
 import { cn } from '@/lib/utils';
 import { AddPlanningModal } from './AddPlanningModal';
@@ -85,6 +86,14 @@ export function TaskCompletionTable({
     useEffect(() => {
         fetchTasks();
     }, [evaluationId]);
+
+    useAutoRefresh(async (isCurrent) => {
+        const { data } = await axios.get(`/api/evaluation/${evaluationId}/tasks`);
+        if (!Array.isArray(data.tasks) || !isCurrent()) return;
+        applyFresh(setTasks, data.tasks as EvaluationTask[]);
+        setAllCompleted(data.allCompleted ?? false);
+        onAllCompleted?.(data.allCompleted ?? false);
+    }, REFRESH_MS.standard, { enabled: evaluationId > 0, isBusy: () => isLoading });
 
     function handleOpenAction(task: EvaluationTask) {
         if (task.task_type === 'checklist')          setModal({ type: 'checklist', task });

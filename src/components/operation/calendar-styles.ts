@@ -83,4 +83,47 @@ export const FC_CALENDAR_CSS = `
 .fc-dark .fc-theme-standard th { border-color: #1e293b; }
 .fc-event-non-operational { opacity: 0.6 !important; }
 .fc-event-non-operational .fc-event-title { text-decoration: line-through; }
+
+/* ── Operations mission cards (.fc-ops only) ── */
+.fc-ops .ops-ev-scheduled { --ops-color: #0284c7; }
+.fc-ops .ops-ev-progress { --ops-color: #d97706; }
+.fc-ops .ops-ev-completed { --ops-color: #16a34a; }
+.fc-ops .ops-ev-cancelled { --ops-color: #dc2626; }
+.fc-ops .fc-event { cursor: default; box-shadow: none !important; }
+.fc-ops .fc-event:hover { filter: none; transform: none; }
+.fc-ops .fc-h-event,
+.fc-ops .fc-v-event {
+  background: color-mix(in srgb, var(--ops-color) 11%, #fff) !important;
+  border: 1px solid color-mix(in srgb, var(--ops-color) 28%, #fff) !important;
+  border-left: 3px solid var(--ops-color) !important;
+  padding: 0 !important;
+  transition: box-shadow 0.15s !important;
+}
+.fc-ops .fc-h-event:hover,
+.fc-ops .fc-v-event:hover { box-shadow: 0 4px 12px rgba(15,23,42,0.14) !important; }
+.fc-ops.fc-dark .fc-h-event,
+.fc-ops.fc-dark .fc-v-event {
+  background: color-mix(in srgb, var(--ops-color) 22%, #0c0f1a) !important;
+  border-color: color-mix(in srgb, var(--ops-color) 45%, #0c0f1a) !important;
+  border-left-color: var(--ops-color) !important;
+}
+.fc-ops .fc-event-main { color: #0f172a !important; overflow: hidden; }
+.fc-ops.fc-dark .fc-event-main { color: #f1f5f9 !important; }
+.fc-ops .ops-card { display: flex; flex-direction: column; gap: 1px; min-width: 0; height: 100%; padding: 3px 6px; line-height: 1.35; overflow: hidden; }
+.fc-ops .ops-card-row { display: flex; flex-direction: row; align-items: center; gap: 4px; min-width: 0; }
+.fc-ops .ops-card > * { flex-shrink: 0; }
+.fc-ops .ops-card-name { font-size: 11.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.fc-ops .ops-card-time { font-size: 10.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0.75; }
+.fc-ops .ops-card-meta { display: flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 500; white-space: nowrap; overflow: hidden; opacity: 0.7; }
+.fc-ops .ops-card-meta svg,
+.fc-ops .ops-card-warning { flex-shrink: 0; }
+.fc-ops .ops-card-warning { color: #dc2626; }
+.fc-ops .ops-card-list { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 0; }
+.fc-ops .ops-card-list .ops-card-name { font-size: 12.5px; }
+.fc-ops .fc-timegrid-slot { height: 2.1rem; }
+.fc-ops .fc-timegrid-event-harness { margin-right: 2px; }
+.fc-ops .fc-daygrid-event { margin-top: 2px; }
+.fc-ops .fc-list-event-time { font-variant-numeric: tabular-nums; }
+.fc-ops .fc-list-event-dot { border-color: var(--ops-color) !important; }
+.fc-ops .fc-event-non-operational .ops-card-name { text-decoration: line-through; }
 `

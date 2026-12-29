@@ -26,6 +26,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
+import axios from 'axios';
 import { Clock, Navigation, Plane, Search, TrendingUp, Users } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -42,6 +43,9 @@ import {
   useReactTable,
 } from '@tanstack/react-table';
 import { TablePagination } from '@/components/tables/Pagination';
+import { useKeepTablePage } from '@/components/tables/useKeepTablePage';
+import { useTimezone } from '@/components/TimezoneProvider';
+import { applyFresh, REFRESH_MS, useAutoRefresh } from '@/components/useAutoRefresh';
 import { useTheme } from '../useTheme';
 import DashboardSkeleton from './DashboardSkeleton';
 import { StatCard } from './StatCard';
@@ -144,11 +148,197 @@ const STATUS_STYLE: Record<string, string> = {
 };
 const DEFAULT_STATUS_STYLE = 'bg-slate-500/10 text-slate-400 ring-1 ring-slate-500/25';
 
+function MissionTable({ data, tableType }: { data: MissionData[]; tableType: MissionTableType }) {
+  const { isDark } = useTheme();
+  const { t } = useTranslation();
+  const [globalFilter, setGlobalFilter] = useState('');
+  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
+  const [statusFilter, setStatusFilter] = useState<string>('all');
+
+  const columns = useMemo(() => [
+    {
+      accessorKey: 'id',
+      header: t('dashboard.table.headers.id'),
+      cell: ({ row }: { row: any }) => (
+        <span className="font-mono text-indigo-500 font-medium">{row.getValue('id')}</span>
+      ),
+    },
+    {
+      accessorKey: 'name',
+      header: t('dashboard.table.headers.pilot'),
+      cell: ({ row }: { row: any }) => row.getValue('name'),
+    },
+    {
+      accessorKey: 'date',
+      header: t('dashboard.table.headers.date'),
+      cell: ({ row }: { row: any }) => (
+        <span className={cn('hidden sm:table-cell', isDark ? 'text-slate-400' : 'text-gray-400')}>
+          {row.getValue('date')}
+        </span>
+      ),
+    },
+    {
+      accessorKey: 'statusLabel',
+      header: t('dashboard.table.headers.status'),
+      cell: ({ row }: { row: any }) => {
+        const label = row.getValue('statusLabel') as string;
+        const code = (row.original as MissionData).statusCode;
+        return (
+          <span className={cn(
+            'inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium',
+            STATUS_STYLE[code] ?? DEFAULT_STATUS_STYLE
+          )}>
+            {label}
+          </span>
+        );
+      },
+    },
+  ], [t, isDark]);
+
+  const filteredData = useMemo(() => {
+    let result = data;
+    if (statusFilter !== 'all') {
+      result = result.filter(m => m.statusLabel === statusFilter);
+    }
+    return result;
+  }, [data, statusFilter]);
+
+  const table = useReactTable({
+    data: filteredData,
+    columns,
+    state: {
+      globalFilter,
+      columnFilters,
+    },
+    initialState: { pagination: { pageSize: 8 } },
+    onGlobalFilterChange: setGlobalFilter,
+    onColumnFiltersChange: setColumnFilters,
+    getCoreRowModel: getCoreRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    autoResetPageIndex: false,
+  });
+  useKeepTablePage(table, `${globalFilter}|${statusFilter}`);
+
+  const uniqueStatuses = useMemo(() => {
+    const statuses = new Set(data.map(m => m.statusLabel));
+    return Array.from(statuses);
+  }, [data]);
+
+  return (
+    <div className="flex flex-col h-full">
+      {/* Search and filter bar */}
+      <div className="flex items-center justify-between gap-3 mb-4">
+        <div className="relative w-48">
+          <Search className={cn('absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5', isDark ? 'text-white' : 'text-slate-400')} />
+          <Input
+            placeholder={t('dashboard.missions.actions.search')}
+            value={globalFilter}
+            onChange={(e) => setGlobalFilter(e.target.value)}
+            className={cn(
+              'h-8 pl-8 text-xs shadow-none focus-visible:ring-1',
+              isDark
+                ? 'bg-slate-800 border-slate-500 text-white placeholder:text-slate-300 hover:border-slate-400 focus-visible:border-violet-500 focus-visible:ring-violet-500/40'
+                : 'bg-gray-50 border-gray-200 text-gray-700 placeholder:text-gray-400 focus-visible:border-violet-400 focus-visible:ring-violet-400/30'
+            )}
+          />
+        </div>
+        <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <SelectTrigger
+            className={cn(
+              'w-32 h-8 text-xs shadow-none focus-visible:ring-1',
+              isDark
+                ? 'bg-slate-800 border-slate-500 text-slate-100 hover:bg-slate-800 hover:border-slate-400 focus-visible:border-violet-500 focus-visible:ring-violet-500/40 [&_svg]:text-slate-400'
+                : 'bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100'
+            )}
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent
+            className={cn(
+              isDark
+                ? 'bg-slate-800 border-slate-500 text-slate-100'
+                : 'bg-white border-slate-200 text-slate-900'
+            )}
+          >
+            {['all', ...uniqueStatuses].map(status => (
+              <SelectItem
+                key={status}
+                value={status}
+                className={cn(
+                  'text-xs',
+                  isDark
+                    ? 'text-slate-200 focus:bg-slate-700 focus:text-white'
+                    : 'text-slate-700 focus:bg-slate-100 focus:text-slate-900'
+                )}
+              >
+                {status === 'all' ? t('dashboard.missions.filter.all') : status}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      {/* Table */}
+      <div className="flex-1 overflow-x-auto">
+        <Table>
+          <TableHeader>
+            <TableRow className={cn(isDark ? 'border-slate-800' : 'border-gray-100')}>
+              {table.getHeaderGroups().map(headerGroup => (
+                headerGroup.headers.map(header => (
+                  <TableHead key={header.id} className={cn('py-2.5 px-3 text-[11px] font-semibold uppercase tracking-wider', isDark ? 'text-slate-500' : 'text-gray-400')}>
+                    {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
+                  </TableHead>
+                ))
+              ))}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {table.getRowModel().rows.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={columns.length} className={cn('py-10 text-center text-xs', isDark ? 'text-slate-500' : 'text-gray-400')}>
+                  {tableType === 'past' ? t('dashboard.missions.past.empty') : t('dashboard.missions.next.empty')}
+                </TableCell>
+              </TableRow>
+            ) : (
+              <>
+                {table.getRowModel().rows.map(row => (
+                  <TableRow key={row.id} className={cn('border-b transition-colors', isDark ? 'border-slate-800 hover:bg-slate-700/30' : 'border-gray-50 hover:bg-gray-50/80')}>
+                    {row.getVisibleCells().map(cell => (
+                      <TableCell key={cell.id} className={cn('py-3 px-3 text-xs', isDark ? 'text-slate-300' : 'text-gray-700')}>
+                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))}
+                {/* Pad the last page with blank rows so the pagination bar doesn't
+                    jump up when a page has fewer than pageSize rows. */}
+                {Array.from({ length: table.getState().pagination.pageSize - table.getRowModel().rows.length }).map((_, i) => (
+                  <TableRow key={`filler-${i}`} className="border-b border-transparent">
+                    <TableCell colSpan={columns.length} className="py-3 px-3 text-xs">&nbsp;</TableCell>
+                  </TableRow>
+                ))}
+              </>
+            )}
+          </TableBody>
+        </Table>
+      </div>
+      {table.getRowModel().rows.length > 0 && <TablePagination table={table} />}
+    </div>
+  );
+}
+
 export default function DashboardClient({ ownerId, userProfileCode, userId, initialData }: DashboardClientProps) {
   const { isDark } = useTheme();
   const { t } = useTranslation();
   const [data, setData] = useState<any>(initialData || null);
   const [loading, setLoading] = useState(!initialData);
+  const { timezone } = useTimezone();
+
+  useAutoRefresh(async (isCurrent) => {
+    const res = await axios.post(`/api/dashboard/${ownerId}`, { user_timezone: timezone, user_profile_code: userProfileCode });
+    if (isCurrent()) applyFresh(setData, res.data.data);
+  }, REFRESH_MS.heavy, { isBusy: () => loading });
 
   useEffect(() => {
     if (initialData) return;
@@ -193,181 +383,6 @@ export default function DashboardClient({ ownerId, userProfileCode, userId, init
     statusLabel: m.mission_status_desc || t('dashboard.missionStatus.unknown'),
   }));
 
-  const MissionTable = ({ data, tableType }: { data: MissionData[]; tableType: MissionTableType }) => {
-    const [globalFilter, setGlobalFilter] = useState('');
-    const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
-    const [statusFilter, setStatusFilter] = useState<string>('all');
-
-    const columns = useMemo(() => [
-      {
-        accessorKey: 'id',
-        header: t('dashboard.table.headers.id'),
-        cell: ({ row }: { row: any }) => (
-          <span className="font-mono text-indigo-500 font-medium">{row.getValue('id')}</span>
-        ),
-      },
-      {
-        accessorKey: 'name',
-        header: t('dashboard.table.headers.pilot'),
-        cell: ({ row }: { row: any }) => row.getValue('name'),
-      },
-      {
-        accessorKey: 'date',
-        header: t('dashboard.table.headers.date'),
-        cell: ({ row }: { row: any }) => (
-          <span className={cn('hidden sm:table-cell', isDark ? 'text-slate-400' : 'text-gray-400')}>
-            {row.getValue('date')}
-          </span>
-        ),
-      },
-      {
-        accessorKey: 'statusLabel',
-        header: t('dashboard.table.headers.status'),
-        cell: ({ row }: { row: any }) => {
-          const label = row.getValue('statusLabel') as string;
-          const code = (row.original as MissionData).statusCode;
-          return (
-            <span className={cn(
-              'inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium',
-              STATUS_STYLE[code] ?? DEFAULT_STATUS_STYLE
-            )}>
-              {label}
-            </span>
-          );
-        },
-      },
-    ], [t, isDark]);
-
-    const filteredData = useMemo(() => {
-      let result = data;
-      if (statusFilter !== 'all') {
-        result = result.filter(m => m.statusLabel === statusFilter);
-      }
-      return result;
-    }, [data, statusFilter]);
-
-    const table = useReactTable({
-      data: filteredData,
-      columns,
-      state: {
-        globalFilter,
-        columnFilters,
-      },
-      initialState: { pagination: { pageSize: 8 } },
-      onGlobalFilterChange: setGlobalFilter,
-      onColumnFiltersChange: setColumnFilters,
-      getCoreRowModel: getCoreRowModel(),
-      getFilteredRowModel: getFilteredRowModel(),
-      getPaginationRowModel: getPaginationRowModel(),
-    });
-
-    const uniqueStatuses = useMemo(() => {
-      const statuses = new Set(data.map(m => m.statusLabel));
-      return Array.from(statuses);
-    }, [data]);
-
-    return (
-      <div className="flex flex-col h-full">
-        {/* Search and filter bar */}
-        <div className="flex items-center justify-between gap-3 mb-4">
-          <div className="relative w-48">
-            <Search className={cn('absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5', isDark ? 'text-white' : 'text-slate-400')} />
-            <Input
-              placeholder={t('dashboard.missions.actions.search')}
-              value={globalFilter}
-              onChange={(e) => setGlobalFilter(e.target.value)}
-              className={cn(
-                'h-8 pl-8 text-xs shadow-none focus-visible:ring-1',
-                isDark
-                  ? 'bg-slate-800 border-slate-500 text-white placeholder:text-slate-300 hover:border-slate-400 focus-visible:border-violet-500 focus-visible:ring-violet-500/40'
-                  : 'bg-gray-50 border-gray-200 text-gray-700 placeholder:text-gray-400 focus-visible:border-violet-400 focus-visible:ring-violet-400/30'
-              )}
-            />
-          </div>
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger
-              className={cn(
-                'w-32 h-8 text-xs shadow-none focus-visible:ring-1',
-                isDark
-                  ? 'bg-slate-800 border-slate-500 text-slate-100 hover:bg-slate-800 hover:border-slate-400 focus-visible:border-violet-500 focus-visible:ring-violet-500/40 [&_svg]:text-slate-400'
-                  : 'bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100'
-              )}
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent
-              className={cn(
-                isDark
-                  ? 'bg-slate-800 border-slate-500 text-slate-100'
-                  : 'bg-white border-slate-200 text-slate-900'
-              )}
-            >
-              {['all', ...uniqueStatuses].map(status => (
-                <SelectItem
-                  key={status}
-                  value={status}
-                  className={cn(
-                    'text-xs',
-                    isDark
-                      ? 'text-slate-200 focus:bg-slate-700 focus:text-white'
-                      : 'text-slate-700 focus:bg-slate-100 focus:text-slate-900'
-                  )}
-                >
-                  {status === 'all' ? t('dashboard.missions.filter.all') : status}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        {/* Table */}
-        <div className="flex-1 overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow className={cn(isDark ? 'border-slate-800' : 'border-gray-100')}>
-                {table.getHeaderGroups().map(headerGroup => (
-                  headerGroup.headers.map(header => (
-                    <TableHead key={header.id} className={cn('py-2.5 px-3 text-[11px] font-semibold uppercase tracking-wider', isDark ? 'text-slate-500' : 'text-gray-400')}>
-                      {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
-                    </TableHead>
-                  ))
-                ))}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {table.getRowModel().rows.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={columns.length} className={cn('py-10 text-center text-xs', isDark ? 'text-slate-500' : 'text-gray-400')}>
-                    {tableType === 'past' ? t('dashboard.missions.past.empty') : t('dashboard.missions.next.empty')}
-                  </TableCell>
-                </TableRow>
-              ) : (
-                <>
-                  {table.getRowModel().rows.map(row => (
-                    <TableRow key={row.id} className={cn('border-b transition-colors', isDark ? 'border-slate-800 hover:bg-slate-700/30' : 'border-gray-50 hover:bg-gray-50/80')}>
-                      {row.getVisibleCells().map(cell => (
-                        <TableCell key={cell.id} className={cn('py-3 px-3 text-xs', isDark ? 'text-slate-300' : 'text-gray-700')}>
-                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                        </TableCell>
-                      ))}
-                    </TableRow>
-                  ))}
-                  {/* Pad the last page with blank rows so the pagination bar doesn't
-                      jump up when a page has fewer than pageSize rows. */}
-                  {Array.from({ length: table.getState().pagination.pageSize - table.getRowModel().rows.length }).map((_, i) => (
-                    <TableRow key={`filler-${i}`} className="border-b border-transparent">
-                      <TableCell colSpan={columns.length} className="py-3 px-3 text-xs">&nbsp;</TableCell>
-                    </TableRow>
-                  ))}
-                </>
-              )}
-            </TableBody>
-          </Table>
-        </div>
-        {table.getRowModel().rows.length > 0 && <TablePagination table={table} />}
-      </div>
-    );
-  };
 
   const sanitizeKey = (name: string) => name.replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_]/g, '');
 

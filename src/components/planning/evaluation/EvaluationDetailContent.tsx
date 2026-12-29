@@ -17,6 +17,7 @@ import {
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTheme } from '@/components/useTheme';
+import { applyFresh, REFRESH_MS, useAutoRefresh } from '@/components/useAutoRefresh';
 import { Evaluation, EvaluationTask } from '@/config/types/evaluation';
 import { cn } from '@/lib/utils';
 import axios from 'axios';
@@ -115,6 +116,13 @@ export const EvaluationDetailContent: FC<Props> = ({ ownerId }) => {
 
         fetchFlightRequests();
     }, [searchParams, router, t]);
+
+    // The evaluation itself is left out: it fills the edit form, and a refresh would overwrite what is being typed.
+    // Tasks and communications refresh themselves.
+    useAutoRefresh(async (isCurrent) => {
+        const res = await axios.get(`/api/evaluation/${evaluationId}/flight-requests`);
+        if (isCurrent()) applyFresh(setFlightRequests, res.data.items);
+    }, REFRESH_MS.standard, { enabled: evaluationId > 0, isBusy: () => frLoading });
 
     function handleNewCommunication() {
         setCommModalTask(null);

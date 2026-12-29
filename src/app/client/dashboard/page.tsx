@@ -2,6 +2,7 @@
 
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTheme } from '@/components/useTheme';
+import { applyFresh, REFRESH_MS, useAutoRefresh } from '@/components/useAutoRefresh';
 import { cn } from '@/lib/utils';
 import axios from 'axios';
 import { Calendar, Clock, Globe, Mail, MapPin, Navigation, Phone, Plane, TrendingUp } from 'lucide-react';
@@ -71,6 +72,11 @@ export default function ClientDashboardPage() {
       .catch((e) => setError(e.response?.data?.error ?? t('common.error', 'Failed to load')))
       .finally(() => setLoading(false));
   }, []);
+
+  useAutoRefresh(async (isCurrent) => {
+    const res = await axios.get<DashboardData>('/api/client-portal/dashboard');
+    if (typeof res.data === 'object' && isCurrent()) applyFresh(setData, res.data);
+  }, REFRESH_MS.standard, { enabled: !!data && !error });
 
   const textMain = isDark ? 'text-slate-100' : 'text-slate-900';
   const textSub  = isDark ? 'text-slate-400' : 'text-slate-500';

@@ -9,6 +9,7 @@ import {
   getPaginationRowModel,
   useReactTable,
 } from "@tanstack/react-table";
+import { useKeepTablePage } from "@/components/tables/useKeepTablePage";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useTimezone } from "@/components/TimezoneProvider";
@@ -113,11 +114,14 @@ interface Props {
   canDownload?: boolean;
   canIntervene?: boolean;
   isDark: boolean;
+  /** Current search and filter; the table returns to its first page when this changes. */
+  filterKey?: string;
 }
 
 export function TicketTable({
   tickets,
   loading,
+  filterKey = "",
   onEvents,
   onAssign,
   onReport,
@@ -444,7 +448,9 @@ export function TicketTable({
     onPaginationChange: setPagination,
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
+    autoResetPageIndex: false,
   });
+  useKeepTablePage(table, `${filterKey}|${loading}`);
 
   const thCls = `text-left text-xs font-semibold uppercase tracking-wide px-3 py-2.5 whitespace-nowrap ${
     isDark ? "text-slate-500" : "text-slate-500"

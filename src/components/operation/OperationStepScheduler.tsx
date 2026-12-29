@@ -19,6 +19,8 @@ interface Props {
     onChange: <K extends keyof SchedulerFormData>(field: K, value: SchedulerFormData[K]) => void
     isEdit: boolean
     statusName?: string
+    /** Latest start allowed, as a datetime-local value: the end of an already completed mission. */
+    maxStart?: string
     generatingId: boolean
     onRefreshMissionId: () => void
     loadingConflicts: boolean
@@ -45,7 +47,7 @@ interface Props {
 const WEEKDAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
 export function OperationStepScheduler({
-    form, onChange, isEdit, statusName, generatingId, onRefreshMissionId,
+    form, onChange, isEdit, statusName, maxStart, generatingId, onRefreshMissionId,
     loadingConflicts, conflictChecked, conflicts, timezone,
     types, categories, lucProcedures, loadingOptions, isDark,
     isRecurrent = false, onRecurrentToggle,
@@ -69,6 +71,8 @@ export function OperationStepScheduler({
 
     const startDateOnly = form.scheduledStart ? form.scheduledStart.slice(0, 10) : ''
     const startInPast = !isEdit && !!startDateOnly && startDateOnly < nowAsLocalInput(timezone).slice(0, 10)
+
+    const startAfterEnd = !!maxStart && form.scheduledStart > maxStart
 
     const handleRecurrentEndDateChange = (value: string) => {
         onRecurrentEndDateChange?.(value)
@@ -124,8 +128,14 @@ export function OperationStepScheduler({
                     value={form.scheduledStart}
                     onChange={e => onChange('scheduledStart', e.target.value)}
                     min={isEdit ? undefined : `${nowAsLocalInput(timezone).slice(0, 10)}T00:00`}
-                    className={inputCls(isDark)}
+                    max={maxStart}
+                    className={cn(inputCls(isDark), startAfterEnd && 'border-red-500')}
                 />
+                {startAfterEnd && (
+                    <p className="mt-1 text-xs text-red-500">
+                        {t('operations.newOperation.scheduler.startAfterEnd', { end: maxStart.replace('T', ' ') })}
+                    </p>
+                )}
                 {startInPast && (
                     <p className="mt-1 text-xs text-red-500">
                         {t('operations.newOperation.scheduler.startInPast', 'Start date cannot be in the past.')}

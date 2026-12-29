@@ -25,6 +25,7 @@ import { ChevronDown, ChevronsUpDown, ChevronUp } from "lucide-react";
 import { useState } from "react";
 import ExportButtons from "../system/ExportButtons";
 import { TablePagination } from "../tables/Pagination";
+import { useKeepTablePage } from "@/components/tables/useKeepTablePage";
 import { TableSkeleton } from "./TableSkeleton";
 
 interface DataTableProps<T> {
@@ -76,7 +77,9 @@ export default function PlanningDataTable<T extends { [key: string]: any }>({
     getFilteredRowModel: getFilteredRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
      onPaginationChange: setPagination,
+    autoResetPageIndex: false,
   });
+  useKeepTablePage(table, `${globalFilter}|${JSON.stringify(sorting)}|${loading}`);
 
   const borderColor = isDark ? "border-slate-800" : "border-slate-200";
   const theadBg = isDark ? "bg-[#0c0f1a]" : "bg-slate-50/80";

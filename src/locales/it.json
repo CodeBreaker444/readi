@@ -2028,6 +2028,7 @@
       "subtitle": "Gestisci pianificazione e assegnazioni missioni",
       "addOperation": "Aggiungi missione",
       "missionOverview": "Panoramica missioni",
+      "notOperational": "Sistema non operativo",
       "loading": "Caricamento…",
       "legend": {
         "scheduled": "Pianificato",
@@ -2641,6 +2642,7 @@
         "erpSummary": "{{name}} — {{locations}} posizione/i, {{contacts}} contatto/i"
       },
       "scheduler": {
+        "startAfterEnd": "L'inizio non può essere successivo alla fine della missione ({{end}}).",
         "sectionTitle": "Pianificatore",
         "missionIdLabel": "ID Missione",
         "missionIdPlaceholder": "Generato automaticamente",

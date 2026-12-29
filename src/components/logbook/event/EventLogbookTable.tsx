@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 import { type ColumnDef, getCoreRowModel, getFilteredRowModel, getPaginationRowModel, useReactTable } from '@tanstack/react-table';
 import axios from 'axios';
 import { Eye, FileText, Film, Paperclip, Plus, Search } from 'lucide-react';
+import { useKeepTablePage } from '@/components/tables/useKeepTablePage';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -98,7 +99,9 @@ export function EventLogbookTable({
     getFilteredRowModel: getFilteredRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     initialState: { pagination: { pageSize: PAGE_SIZE } },
+    autoResetPageIndex: false,
   });
+  useKeepTablePage(table, `${globalFilter}|${loading}`);
 
   const rows = table.getRowModel().rows;
   const filteredCount = table.getFilteredRowModel().rows.length;
