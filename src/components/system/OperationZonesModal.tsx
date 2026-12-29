@@ -86,7 +86,7 @@ export default function OperationZonesModal({ open, toolId, toolCode, canEdit = 
         {loading || !loaded ? (
           <OperationZonesEditorSkeleton />
         ) : (
-          <OperationZonesEditor value={zones} onChange={setZones} isDark={isDark} focus={focus} height={460} />
+          <OperationZonesEditor value={zones} onChange={setZones} isDark={isDark} focus={focus} height={460} exportName={toolCode} />
         )}
 
         <div className={`flex justify-end gap-2 border-t pt-3 ${isDark ? 'border-white/[0.08]' : 'border-gray-100'}`}>
