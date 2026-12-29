@@ -3,6 +3,7 @@
 import { useAuthorization } from '@/components/authorization/AuthorizationProvider';
 import { usePermissions } from '@/components/permissions/PermissionsProvider';
 import { ClientPicDialog } from '@/components/operation/flight-requests/ClientPicDialog';
+import { SHOW_EXTERNAL_EVENT } from '@/components/operation/flight-requests/FlightRequestAlerts';
 import { FlightRequestDetailModal } from '@/components/operation/flight-requests/FlightRequestDetailModal';
 import { FlightRequestsHeader } from '@/components/operation/flight-requests/FlightRequestsHeader';
 import { FlightRequestsLogModal } from '@/components/operation/flight-requests/FlightRequestsLogModal';
@@ -33,10 +34,15 @@ export default function FlightRequestsTable() {
   const { isDark } = useTheme();
   const { t } = useTranslation();
   const { requireAuthorization } = useAuthorization();
-  const { role } = usePermissions();
+  const { role, canEdit, loading: permissionsLoading } = usePermissions();
+  const getsAlerts = canEdit('operation_flight_requests');
+  // A ref, so the list is not reloaded when the permissions arrive.
+  const getsAlertsRef = useRef(getsAlerts);
+  useEffect(() => { getsAlertsRef.current = getsAlerts; }, [getsAlerts]);
   // Only OPM-level roles decide internal approvals; a PIC only has the External tab.
-  const canSeeInternal = role === null || ['OPM', 'ADMIN', 'SUPERADMIN'].includes(role);
-  const [tab, setTab] = useState<'internal' | 'external'>('internal');
+  const canSeeInternal = role !== null && ['OPM', 'ADMIN', 'SUPERADMIN'].includes(role);
+  const [selectedTab, setTab] = useState<'internal' | 'external'>('internal');
+  const tab = canSeeInternal ? selectedTab : 'external';
   const [internalPending, setInternalPending] = useState(0);
   const [internalFilter, setInternalFilter] = useState('PENDING');
   const [internalRefresh, setInternalRefresh] = useState(0);
@@ -98,7 +104,7 @@ export default function FlightRequestsTable() {
       knownIds.current = new Set([...(known ?? []), ...items.map((r) => r.request_id)]);
       if (arrived.length > 0) {
         setNewIds((prev) => [...prev, ...arrived.map((r) => r.request_id)]);
-        toast.info(t('planning.flightRequests.live.newRequest', { ids: arrived.map((r) => r.external_mission_id).join(', ') }));
+        if (!getsAlertsRef.current) toast.info(t('planning.flightRequests.live.newRequest', { ids: arrived.map((r) => r.external_mission_id).join(', ') }));
       }
 
       // Unchanged data is not applied again, so the table and the open modal are left alone.
@@ -106,6 +112,8 @@ export default function FlightRequestsTable() {
       if (payload === lastPayload.current) return;
       lastPayload.current = payload;
       setAllRequests(items);
+      // A request that is gone (deleted, or no longer visible to this user) is not counted as new.
+      setNewIds((prev) => prev.filter((id) => items.some((r) => r.request_id === id)));
       setSelectedRequest((open) => {
         const next = open && items.find((r) => r.request_id === open.request_id);
         if (!open || !next || JSON.stringify(next) === JSON.stringify(open)) return open;
@@ -145,10 +153,17 @@ export default function FlightRequestsTable() {
     [allRequests, filterStatus],
   );
 
-  // A PIC has no Internal tab: once the role is known, open External instead.
+  // "View" on a new-request alert: show the external list unfiltered, from this page or any other.
   useEffect(() => {
-    if (role !== null && !canSeeInternal) setTab('external');
-  }, [role, canSeeInternal]);
+    const showExternal = () => {
+      setTab('external');
+      setFilterStatus('ALL');
+      setFilterClient('ALL');
+    };
+    if (new URLSearchParams(window.location.search).get('tab') === 'external') showExternal();
+    window.addEventListener(SHOW_EXTERNAL_EVENT, showExternal);
+    return () => window.removeEventListener(SHOW_EXTERNAL_EVENT, showExternal);
+  }, []);
 
   // Pending badge on the Internal pill — also shown while the External tab is open.
   useEffect(() => {
@@ -365,7 +380,7 @@ export default function FlightRequestsTable() {
         clients={clientOptions}
         hasUnassignedClient={hasUnassignedClient}
         filterClient={filterClient}
-        onClientChange={setFilterClient}
+        onClientChange={role === 'PIC' ? undefined : setFilterClient}
         internalPending={internalPending}
         showInternal={canSeeInternal}
         onFilterChange={tab === 'internal' ? setInternalFilter : setFilterStatus}
@@ -384,7 +399,12 @@ export default function FlightRequestsTable() {
       />
       <ClientPicDialog open={clientPicOpen} isDark={isDark} onClose={() => setClientPicOpen(false)} onSaved={load} />
 
-      {tab === 'internal' ? (
+      {permissionsLoading ? (
+        // The role decides which tab opens, so neither tab's layout is shown before it is known.
+        <div className="max-w-[1600px] mx-auto w-full px-6 pb-8">
+          <Skeleton className="h-64 w-full rounded-xl" />
+        </div>
+      ) : tab === 'internal' ? (
         <InternalFlightRequests
           isDark={isDark}
           filter={internalFilter}

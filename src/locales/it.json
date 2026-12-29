@@ -1367,6 +1367,14 @@
         "copy": "Copia coordinate",
         "copied": "Coordinate copiate",
         "copyError": "Impossibile copiare le coordinate"
+      },
+      "alert": {
+        "title": "Nuova richiesta di volo: richiede attenzione immediata",
+        "ok": "OK",
+        "view": "Apri",
+        "okFailed": "Impossibile salvare il tuo OK. Riprova.",
+        "modalLabel": "OK avviso da",
+        "none": "Nessuno ha ancora cliccato OK"
       }
     },
     "flightRequestDetail": {

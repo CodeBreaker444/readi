@@ -1370,6 +1370,14 @@
         "copy": "Copy coordinates",
         "copied": "Coordinates copied",
         "copyError": "Could not copy the coordinates"
+      },
+      "alert": {
+        "title": "New flight request: immediate attention required",
+        "ok": "OK",
+        "view": "View",
+        "okFailed": "Could not save your OK. Please try again.",
+        "modalLabel": "Alert OK by",
+        "none": "Nobody has clicked OK yet"
       }
     },
     "flightRequestDetail": {

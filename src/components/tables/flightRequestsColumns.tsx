@@ -37,6 +37,8 @@ export interface FlightRequest {
   fk_pilot_mission_id?: number | null;
   mission_code?: string | null;
   mission_status?: string | null;
+  /** Users who clicked OK on the new-request alert. */
+  attention_oks?: { user_email: string | null; at: string }[];
 }
 
 export interface Evaluation {

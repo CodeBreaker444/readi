@@ -455,17 +455,17 @@ describe('denyFlightRequest', () => {
 });
 
 describe('findScopedFlightRequest', () => {
-  it("limits a user attached to a client to that client's requests", async () => {
+  it("limits the request to the user scope", async () => {
     prismaMock.flight_requests.findFirst.mockResolvedValue(null);
-    await expect(findScopedFlightRequest(5, OWNER, CLIENT)).resolves.toBeNull();
+    await expect(findScopedFlightRequest(5, OWNER, { fk_client_id: CLIENT })).resolves.toBeNull();
     expect(prismaMock.flight_requests.findFirst).toHaveBeenCalledWith(expect.objectContaining({
       where: { request_id: 5, fk_owner_id: OWNER, fk_client_id: CLIENT },
     }));
   });
 
-  it('has no client limit for an unscoped user', async () => {
+  it('adds no limit for an empty scope', async () => {
     prismaMock.flight_requests.findFirst.mockResolvedValue({ request_id: 5 });
-    await findScopedFlightRequest(5, OWNER, null);
+    await findScopedFlightRequest(5, OWNER, {});
     expect(prismaMock.flight_requests.findFirst).toHaveBeenCalledWith(expect.objectContaining({
       where: { request_id: 5, fk_owner_id: OWNER },
     }));

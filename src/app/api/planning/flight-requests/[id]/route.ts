@@ -1,5 +1,5 @@
 import { actorFromUser, logFlightRequestEvent } from '@/backend/services/mission/flight-request-audit';
-import { flightRequestClientScope } from '@/backend/services/mission/flight-request-pic-service';
+import { flightRequestScope } from '@/backend/services/mission/flight-request-pic-service';
 import { deleteFlightRequest, findScopedFlightRequest } from '@/backend/services/mission/flight-request-service';
 import { apiError, internalError } from '@/lib/api-error';
 import { requireFeatureAccess } from '@/lib/auth/api-auth';
@@ -16,7 +16,7 @@ export async function DELETE(_req: NextRequest, props: { params: Promise<{ id: s
     if (!Number.isInteger(id) || id <= 0) return apiError(E.VL001, 400);
 
     const user = session!.user;
-    const fr = await findScopedFlightRequest(id, user.ownerId, flightRequestClientScope(user));
+    const fr = await findScopedFlightRequest(id, user.ownerId, await flightRequestScope(user));
     if (!fr) return apiError(E.NF021, 404);
 
     await deleteFlightRequest(id, user.ownerId);

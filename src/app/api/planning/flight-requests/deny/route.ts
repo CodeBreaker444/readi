@@ -1,6 +1,6 @@
 import { notifyDccDenial } from '@/backend/services/mission/dcc-callback-service';
 import { actorFromUser, logFlightRequestEvent } from '@/backend/services/mission/flight-request-audit';
-import { flightRequestClientScope } from '@/backend/services/mission/flight-request-pic-service';
+import { flightRequestScope } from '@/backend/services/mission/flight-request-pic-service';
 import { DENIABLE_STATUSES, denyFlightRequest, findScopedFlightRequest } from '@/backend/services/mission/flight-request-service';
 import { requireFeatureAccess, requirePermission } from '@/lib/auth/api-auth';
 import { apiError, internalError, zodError } from '@/lib/api-error';
@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
     const note = parsed.data.note?.trim() || null;
     const user = session!.user;
 
-    const fr = await findScopedFlightRequest(request_id, user.ownerId, flightRequestClientScope(user));
+    const fr = await findScopedFlightRequest(request_id, user.ownerId, await flightRequestScope(user));
     if (!fr) {
       return apiError(E.NF021, 404);
     }

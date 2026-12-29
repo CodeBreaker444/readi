@@ -333,6 +333,11 @@ export function FlightRequestDetailModal({
           {tab === 'details' && (
             <div className={`divide-y ${divider}`}>
               {location && <div className="pb-3"><CoordinatesCard location={location} altitude={altitude} isDark={isDark} /></div>}
+              <DetailRow label={t('planning.flightRequests.alert.modalLabel')} value={
+                request.attention_oks?.length
+                  ? <ul>{request.attention_oks.map((o, i) => <li key={i}><span className="font-semibold break-all">{o.user_email ?? '—'}</span> · {format(new Date(o.at), 'dd MMM yyyy HH:mm:ss')}</li>)}</ul>
+                  : t('planning.flightRequests.alert.none')
+              } isDark={isDark} />
               <DetailRow label="Mission ID" value={<span className="font-mono font-semibold text-violet-400">{request.external_mission_id}</span>} isDark={isDark} />
               <DetailRow label="Operator" value={request.operator} isDark={isDark} />
               <DetailRow label="Type" value={request.mission_type} isDark={isDark} />

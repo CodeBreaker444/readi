@@ -4,7 +4,7 @@ import {
   getMissionFlightLogs,
   resolveMissionIdForRequest,
 } from '@/backend/services/mission/flight-request-service';
-import { flightRequestClientScope } from '@/backend/services/mission/flight-request-pic-service';
+import { flightRequestScope } from '@/backend/services/mission/flight-request-pic-service';
 import { apiError, internalError } from '@/lib/api-error';
 import { requireFeatureView } from '@/lib/auth/api-auth';
 import { E } from '@/lib/error-codes';
@@ -24,7 +24,7 @@ export async function GET(
     }
 
     // Resolve flight_request → planning_id
-    const fr = await findScopedFlightRequest(requestId, session!.user.ownerId, flightRequestClientScope(session!.user))
+    const fr = await findScopedFlightRequest(requestId, session!.user.ownerId, await flightRequestScope(session!.user))
       ? await getFlightRequestById(requestId, session!.user.ownerId)
       : null;
 

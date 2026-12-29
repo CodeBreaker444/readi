@@ -13,6 +13,7 @@ import { RoleIndicator } from './RoleIndicator';
 import { RouteLoadingOverlay, RouteLoadingProvider } from './RouteLoading';
 import Sidebar from './Sidebar';
 import TopBar from './TopBar';
+import { FlightRequestAlerts } from '@/components/operation/flight-requests/FlightRequestAlerts';
 import { useTheme } from './useTheme';
 import { enrichApiErrorBody, localizeApiBody } from '@/lib/api-error-message';
 
@@ -124,6 +125,8 @@ const ClientLayoutWrapper: React.FC<ClientLayoutWrapperProps> = ({
           </div>
 
           <MobileSidebar isDark={isDark} role={role} userData={userData} />
+
+          <FlightRequestAlerts isDark={isDark} />
 
           <InsuranceExpiryAlertModal enabled={!loading && !!userData?.dFlightEnabled} />
 
