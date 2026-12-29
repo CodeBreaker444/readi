@@ -507,18 +507,19 @@ const table = useReactTable({
           isDark ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900'
         }`}
       >
+        <OperationsPageHeader
+          isDark={isDark}
+          onCommunication={() => setCommOpen(true)}
+          onImport={() => setImportOpen(true)}
+          onCreate={() => setCreateOpen(true)}
+        />
+
         <div
           className={`border-b ${
             isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-slate-200'
           }`}
         >
           <div className="mx-auto">
-            <OperationsPageHeader
-              isDark={isDark}
-              onCommunication={() => setCommOpen(true)}
-              onImport={() => setImportOpen(true)}
-              onCreate={() => setCreateOpen(true)}
-            />
             <OperationsStats
               isDark={isDark}
               loading={loading}

@@ -134,7 +134,7 @@ export default function EventLogbookPage() {
     <div className={cn('min-h-screen font-sans transition-colors', isDark ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-gray-900')}>
       <div
         className={cn(
-          'px-4 py-4 backdrop-blur-md sm:px-6',
+          'sticky top-0 z-30 px-4 py-4 backdrop-blur-md sm:px-6',
           isDark ? 'border-b border-slate-800 bg-[#0c0f1a]' : 'border-b border-slate-200 bg-white/80',
         )}
       >

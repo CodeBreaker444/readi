@@ -62,7 +62,7 @@ export function FlightRequestsHeader({
     : t('planning.flightRequests.live.bellNone');
 
   return (
-    <div className={`px-4 sm:px-6 py-3 border-b ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white/80 border-gray-200'}`}>
+    <div className={`px-4 sm:px-6 py-3 sticky top-0 z-30 backdrop-blur-md border-b ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white/80 border-gray-200'}`}>
       <div className="max-w-[1600px] mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-3 md:gap-4">
         <div className="flex items-center gap-3">
           <div className="w-1 h-6 rounded-full bg-violet-600" />

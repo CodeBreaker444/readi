@@ -70,7 +70,7 @@ export function SlotBookingShell({
     <div className={cn('min-h-screen', isDark ? 'bg-[#0a0e1a]' : 'bg-[#f4f6f9]')}>
       <div
         className={cn(
-          'border-b backdrop-blur-xl',
+          'sticky top-0 z-30 backdrop-blur-md border-b backdrop-blur-xl',
           isDark ? 'bg-[#0a0e1a]/90 border-white/[0.06]' : 'bg-white/80 border-black/[0.06] shadow-[0_1px_2px_rgba(0,0,0,0.04)]',
         )}
       >

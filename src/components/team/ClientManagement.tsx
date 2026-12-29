@@ -279,7 +279,7 @@ export default function ClientManagement({ session }: ClientManagementProps) {
   return (
     <div className={`min-h-screen ${isDark ? 'bg-[#0a0e1a] text-slate-100' : 'bg-[#f4f6f9] text-gray-900'}`}>
 
-      <div className={`top-0 z-10 backdrop-blur-md transition-colors ${isDark
+      <div className={`sticky top-0 z-30 backdrop-blur-md transition-colors ${isDark
         ? 'bg-[#0a0e1a]/80 border-b border-white/[0.06]'
         : 'bg-white/80 border-b border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.06)]'
       } px-6 py-4`}>

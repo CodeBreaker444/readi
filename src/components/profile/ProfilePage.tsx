@@ -176,7 +176,7 @@ export default function Profile({ user }: { user: SessionUser }) {
   return (
     <div className={`min-h-full ${isDark ? 'bg-slate-950' : 'bg-gray-50'}`}>
       {/* Page header */}
-      <div className={`top-0 z-10 border-b px-4 sm:px-6 py-4 flex items-center gap-3 ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200'}`}>
+      <div className={`sticky top-0 z-30 border-b px-4 sm:px-6 py-4 flex items-center gap-3 ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200'}`}>
         <div className="w-1 h-6 rounded-full bg-violet-600" />
         <div>
           <h1 className={`text-base font-semibold ${textPrimary}`}>{t('profile.title')}</h1>

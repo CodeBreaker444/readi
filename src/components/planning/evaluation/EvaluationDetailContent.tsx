@@ -143,7 +143,7 @@ export const EvaluationDetailContent: FC<Props> = ({ ownerId }) => {
     return (
         <>
             <div className={cn('min-h-screen', isDark ? 'bg-slate-950' : 'bg-slate-50/60')}>
-                <div className={cn('border-b py-3 top-0 z-10', isDark ? 'border-slate-800 bg-[#0c0f1a]' : 'border-slate-200 bg-white')}>
+                <div className={cn('border-b py-3 sticky top-0 z-30', isDark ? 'border-slate-800 bg-[#0c0f1a]' : 'border-slate-200 bg-white')}>
                     <div className="mx-4 flex items-center justify-between">
                         <div className="flex items-center gap-3">
                             <div className="w-1 h-6 rounded-full bg-violet-600" />

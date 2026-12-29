@@ -207,7 +207,7 @@ export default function ClientAnalyticsPage() {
     <div className="flex flex-col min-h-screen">
       <div
         className={cn(
-          'top-0 z-10 backdrop-blur-md transition-colors px-4 sm:px-6 py-4 mb-6',
+          'sticky top-0 z-30 backdrop-blur-md transition-colors px-4 sm:px-6 py-4 mb-6',
           isDark
             ? 'bg-slate-900/80 border-b border-slate-800 text-slate-100'
             : 'bg-white/80 border-b border-slate-200 text-slate-900 shadow-[0_1px_3px_rgba(0,0,0,0.06)]',
