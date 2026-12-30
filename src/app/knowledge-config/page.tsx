@@ -182,7 +182,7 @@ export default function KnowledgeConfigPage() {
         return (
             <div className={`flow-root min-h-screen ${isDark ? 'bg-slate-950' : 'bg-gray-50'}`}>
                 {/* Header skeleton */}
-                <div className={`border-b px-6 py-4 ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white/80 border-gray-200'}`}>
+                <div className={`sticky top-0 z-30 backdrop-blur-md border-b px-6 py-4 ${isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white/80 border-gray-200'}`}>
                     <div className="flex items-center gap-4">
                         <Skeleton className={`w-8 h-8 rounded-lg ${isDark ? 'bg-slate-800' : ''}`} />
                         <div className="flex-1 space-y-1.5">
@@ -238,7 +238,7 @@ export default function KnowledgeConfigPage() {
 
     return (
         <div className={`flow-root min-h-screen ${isDark ? 'bg-slate-950' : 'bg-gray-50'}`}>
-            <div className={`border-b px-6 py-4 ${isDark ? 'bg-[#0c0f1a] border-slate-800 backdrop-blur' : 'bg-white/80 border-gray-200 backdrop-blur'}`}>
+            <div className={`sticky top-0 z-30 backdrop-blur-md border-b px-6 py-4 ${isDark ? 'bg-[#0c0f1a] border-slate-800 backdrop-blur' : 'bg-white/80 border-gray-200 backdrop-blur'}`}>
                 <div className="flex items-center gap-4">
                     <button
                         onClick={() => router.back()}

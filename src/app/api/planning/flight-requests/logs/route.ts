@@ -8,7 +8,7 @@ import {
 } from '@/backend/services/mission/flight-request-service';
 import { attachFlytbaseFlightLog } from '@/backend/services/operation/flight-log-service';
 import { actorFromUser, logFlightRequestEvent } from '@/backend/services/mission/flight-request-audit';
-import { flightRequestClientScope } from '@/backend/services/mission/flight-request-pic-service';
+import { flightRequestScope } from '@/backend/services/mission/flight-request-pic-service';
 import { apiError, internalError, zodError } from '@/lib/api-error';
 import { requireFeatureAccess } from '@/lib/auth/api-auth';
 import { E } from '@/lib/error-codes';
@@ -40,7 +40,7 @@ export async function POST(req: NextRequest) {
     }
 
     const user = session!.user;
-    const scoped = await findScopedFlightRequest(parsed.data.request_id, user.ownerId, flightRequestClientScope(user));
+    const scoped = await findScopedFlightRequest(parsed.data.request_id, user.ownerId, await flightRequestScope(user));
     const fr = scoped ? await getFlightRequestById(parsed.data.request_id, user.ownerId) : null;
 
     if (!fr) return apiError(E.NF021, 404);

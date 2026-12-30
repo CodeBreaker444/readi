@@ -26,6 +26,7 @@ import {
   type SortingState,
   useReactTable,
 } from "@tanstack/react-table";
+import { applyFresh, REFRESH_MS, useAutoRefresh } from "@/components/useAutoRefresh";
 import axios from "axios";
 import {
   CheckCircle2,
@@ -99,6 +100,13 @@ export function PlanningTaskTableSection(props: {
   useEffect(() => {
     fetchTasks();
   }, [fetchTasks]);
+
+  useAutoRefresh(async (isCurrent) => {
+    const { data } = await axios.get(`/api/evaluation/planning/${planningId}/tasks`);
+    if (!Array.isArray(data.tasks) || !isCurrent()) return;
+    applyFresh(setTasks, data.tasks as EvaluationTask[]);
+    setAllCompleted(data.allCompleted ?? false);
+  }, REFRESH_MS.standard, { enabled: planningId > 0, isBusy: () => isLoading });
 
   const filteredTasks = useMemo(() => {
     if (filterMode === "all") return tasks;

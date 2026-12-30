@@ -181,7 +181,7 @@ export default function AuditLogsPage() {
   return (
     <div className={`min-h-screen ${isDark ? 'bg-slate-950' : 'bg-[#f4f6f9]'}`}>
       <div
-        className={`top-0 z-20 backdrop-blur-xl border-b transition-colors ${isDark
+        className={`sticky top-0 z-30 backdrop-blur-xl border-b transition-colors ${isDark
             ? 'bg-[#0c0f1a] border-slate-800'
             : 'bg-white/80 border-black/[0.06] shadow-[0_1px_2px_rgba(0,0,0,0.04)]'
           }`}

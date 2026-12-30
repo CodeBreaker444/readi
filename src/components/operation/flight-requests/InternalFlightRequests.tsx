@@ -2,6 +2,8 @@
 
 import { OpmApprovalBadge } from '@/components/operation/OpmApprovalBadge';
 import { TablePagination } from '@/components/tables/Pagination';
+import { useKeepTablePage } from '@/components/tables/useKeepTablePage';
+import { applyFresh, REFRESH_MS, useAutoRefresh } from '@/components/useAutoRefresh';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -86,6 +88,16 @@ export function InternalFlightRequests({ isDark, filter, onFilterChange, refresh
 
   useEffect(() => { load(); }, [load, refreshKey]);
 
+  useAutoRefresh(async (isCurrent) => {
+    const { data } = await axios.get('/api/operation/approvals', { params: { status: filter } });
+    const list: InternalFlightRequest[] | undefined = data.items;
+    if (!Array.isArray(list) || !isCurrent()) return;
+    applyFresh(setItems, list);
+    // Requests someone else decided meanwhile can no longer be selected.
+    const pending = new Set(list.filter((r) => r.approval_status === 'PENDING').map((r) => r.request_id));
+    setSelected((prev) => ([...prev].every((id) => pending.has(id)) ? prev : new Set([...prev].filter((id) => pending.has(id)))));
+  }, REFRESH_MS.live, { isBusy: () => loading || bulkBusy || busyId !== null });
+
   const table = useReactTable({
     data: items,
     columns: PAGING_COLUMNS,
@@ -96,6 +108,7 @@ export function InternalFlightRequests({ isDark, filter, onFilterChange, refresh
     onPaginationChange: setPagination,
     autoResetPageIndex: false,
   });
+  useKeepTablePage(table);
   const pageItems = table.getRowModel().rows.map((row) => row.original);
   const pagePendingIds = pageItems.filter((r) => r.approval_status === 'PENDING').map((r) => r.request_id);
   const pageSelectedCount = pagePendingIds.filter((id) => selected.has(id)).length;

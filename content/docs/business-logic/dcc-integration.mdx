@@ -73,6 +73,115 @@ Mission IDs only need to be unique per client, and a client's key can only see a
 
 ---
 
+## Sample flight request
+
+A complete `POST /api/missions` body with every field. It asks for two missions: one at a **point** and one over an **area** (polygon).
+
+```json
+{
+  "type": "INSPECTION",
+  "target": "A1 viaduct km 112",
+  "user_timezone": "Europe/Rome",
+  "localization": {
+    "type": "highway_segment",
+    "highway": "A1",
+    "carriageway": "North",
+    "kmStart": 112.0,
+    "kmEnd": 112.4
+  },
+  "missions": [
+    {
+      "missionId": "MOV-2026-0101",
+      "startDateTime": "2026-12-03T08:00:00Z",
+      "waypoint": {
+        "type": "Point",
+        "coordinates": [12.4964, 41.9028, 60]
+      }
+    },
+    {
+      "missionId": "MOV-2026-0102",
+      "startDateTime": "2026-12-03T10:00:00Z",
+      "waypoint": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [12.4950, 41.9020, 60],
+            [12.4980, 41.9020, 60],
+            [12.4985, 41.9040, 60],
+            [12.4955, 41.9042, 60],
+            [12.4950, 41.9020, 60]
+          ]
+        ]
+      }
+    }
+  ],
+  "priority": "HIGH",
+  "notes": "Inspect the deck and the north pillars",
+  "operator": "Movyon Control Room"
+}
+```
+
+| Field | Required | Notes |
+|---|---|---|
+| `type` | No | Mission type, for example `INSPECTION` |
+| `target` | No | What to fly over. Max 255 characters |
+| `user_timezone` | No | Accepted, but not used by Readi. Put the time zone in `startDateTime` instead |
+| `localization` | No | Road reference. `type` is required inside it; `highway`, `carriageway`, `kmStart` and `kmEnd` are optional |
+| `missions` | Yes | 1 to 10 missions. The other fields apply to all of them |
+| `missions[].missionId` | Yes | Your ID, unique per client. Sending the same ID again updates the request |
+| `missions[].startDateTime` | No | Requested start, ISO 8601 with `Z` or an offset (`+01:00`) |
+| `missions[].waypoint` | Yes | Where to fly: a [point or an area](#point-or-area) |
+| `priority` | No | `HIGH`, `MEDIUM` or `LOW`. Max 20 characters |
+| `notes` | No | Free text |
+| `operator` | No | Who asks for the mission. Max 100 characters |
+
+The response has one entry per mission. In this example the area touches a no-fly zone, so that mission is rejected while the other one is accepted:
+
+```json
+{
+  "code": 1,
+  "status": "SUCCESS",
+  "message": "Mission requests received",
+  "missions": [
+    { "missionId": "MOV-2026-0101", "dcc_status": "NEW" },
+    {
+      "missionId": "MOV-2026-0102",
+      "dcc_status": "REJECTED",
+      "reason": "Requested area overlaps red (no-fly) zone \"Power station\" of system SYS-01."
+    }
+  ],
+  "timestamp": 1764748800,
+  "dataRows": 2
+}
+```
+
+### Point or area
+
+`waypoint` is a GeoJSON geometry. Every position is `[longitude, latitude, altitude]`, with the altitude (in metres) optional.
+
+| `type` | Use it for | `coordinates` |
+|---|---|---|
+| `Point` | One location | One position |
+| `Polygon` | An area to fly over | A list with **one ring**: the corners in order, with the first one repeated at the end |
+
+Rules for a polygon:
+
+- 4 to 500 positions, including the repeated first one. Clockwise or counter-clockwise are both fine.
+- The edges must not cross or touch each other, and the area must be at least 1 m².
+- Holes (a second ring), `MultiPolygon` and areas across the 180° meridian are not supported.
+
+A waypoint that breaks a rule is refused with `400` and the reason. In a batch, one invalid waypoint refuses the whole request and nothing is created.
+
+**The whole area is checked, not only its corners.** All of it must be inside the perimeter and the green zones of one system (adjoining green zones count together). It must not overlap a red or unsurveyed zone, even a small one in the middle, and must stay 30 m away from red lines and pins. An area drawn exactly along a zone border is accepted; differences up to 0.5 m are ignored.
+
+In Readi the area is drawn on the request's **Location** tab and on the location map of the mission created from it. The mission's own location is set to a point inside the area, and distances to systems are measured from that point.
+
+<Note>
+A rejected request stays rejected, even if you send it again. To correct the area, send it with a new `missionId`.
+</Note>
+
+---
+
 ## VPN proxy
 
 For some clients (for example Movyon) the DCC is not reachable from the internet: it sits behind an IPsec VPN. In that case DCC traffic goes through a **VPN proxy** that lives in the same network as the VPN:
@@ -219,7 +328,7 @@ Without a DCC Drone ID, the "Accepted" update is **not sent** to the DCC.
 ## Flow
 
 1. The DCC creates a request, which appears under **Flight Requests → External**.
-2. Readi checks the waypoint against the operation zones of the client's systems. If it is outside the zones of every system, the request is **rejected automatically**: Readi sends *Denied* with the reason, and the API response returns `"dcc_status": "REJECTED"` and a `reason`. Waypoint coordinates must be in GeoJSON order `[longitude, latitude, altitude?]`, with latitude between -90 and 90 and longitude between -180 and 180. Anything else is refused with `400 Validation failed`.
+2. Readi checks the waypoint, a [point or an area](#point-or-area), against the operation zones of the client's systems. If it is outside the zones of every system (for an area: if no system covers all of it), the request is **rejected automatically**: Readi sends *Denied* with the reason, and the API response returns `"dcc_status": "REJECTED"` and a `reason`. Waypoint coordinates must be in GeoJSON order `[longitude, latitude, altitude?]`, with latitude between -90 and 90 and longitude between -180 and 180. Anything else is refused with `400 Validation failed`.
 3. An OPM acknowledges the request, then **links it to a mission** (accepts) or **denies** it.
 4. Readi informs the DCC at each step of the linked mission (below). The steps follow the mission's status on the Daily Board.
 

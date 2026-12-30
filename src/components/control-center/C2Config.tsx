@@ -261,7 +261,7 @@ export default function C2Config() {
 
   return (
     <div className={`min-h-screen ${isDark ? 'bg-[#0a0d14] text-slate-100' : 'bg-slate-50 text-slate-900'}`}>
-      <div className={`border-b px-5 py-4 ${isDark ? 'border-slate-800 bg-[#0a0d14]' : 'border-slate-200 bg-white'}`}>
+      <div className={`sticky top-0 z-30 backdrop-blur-md border-b px-5 py-4 ${isDark ? 'border-slate-800 bg-[#0a0d14]' : 'border-slate-200 bg-white'}`}>
         <div className="max-w-450 mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="w-1 h-6 rounded-full bg-violet-600 shrink-0" />

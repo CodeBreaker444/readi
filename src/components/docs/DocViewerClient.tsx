@@ -42,7 +42,7 @@ export default function DocViewerClient({ doc }: DocViewerClientProps) {
 
     return (
         <div className={`min-h-screen transition-colors duration-200 ${isDark ? 'dark-doc bg-[#07090f]' : 'light-doc bg-[#f0f2f7]'}`}>
-            <div className={`top-0 z-20 border-b backdrop-blur-xl transition-colors duration-200 ${isDark
+            <div className={`sticky top-0 z-30 border-b backdrop-blur-xl transition-colors duration-200 ${isDark
                 ? 'border-white/[0.05] bg-[#07090f]/90'
                 : 'border-gray-200/80 bg-white/90 shadow-[0_1px_3px_rgba(0,0,0,0.05)]'
             }`}>

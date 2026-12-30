@@ -133,6 +133,8 @@ const DroneMap = forwardRef<DroneMapHandle, DroneMapProps>(function DroneMap(
   isDarkRef.current = isDark;
   const baseTileRef = useRef<L.TileLayer | null>(null);
   const labelTileRef = useRef<L.TileLayer | null>(null);
+  // Systems the map was last zoomed to, so a refresh with the same systems keeps the user's view.
+  const fittedRef = useRef<string | null>(null);
 
   useImperativeHandle(ref, () => ({
     panTo: (lat: number, lon: number, flyZoom = 16, popupHtml?: string) => {
@@ -253,6 +255,7 @@ const DroneMap = forwardRef<DroneMapHandle, DroneMapProps>(function DroneMap(
     return () => {
       observer.disconnect();
       map.remove();
+      fittedRef.current = null; // a rebuilt map has to be zoomed again
       mapRef.current = null;
       clusterRef.current = null;
     };
@@ -291,7 +294,9 @@ const DroneMap = forwardRef<DroneMapHandle, DroneMapProps>(function DroneMap(
 
     cluster.addLayers(markers);
 
-    if (markers.length > 0) {
+    const shown = tools.map((t) => t.tool_id).join(",");
+    if (markers.length > 0 && fittedRef.current !== shown) {
+      fittedRef.current = shown;
       const bounds = L.latLngBounds(markers.map((m) => m.getLatLng()));
       // bounds.extend([controlCenter.lat, controlCenter.lon]);
       map.fitBounds(bounds.pad(0.15));

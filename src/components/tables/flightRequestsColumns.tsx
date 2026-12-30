@@ -1,5 +1,6 @@
 import { FeatureGate } from '@/components/permissions/FeatureGate';
 import { Button } from '@/components/ui/button';
+import { areaSquareMeters, formatAltitude, formatArea, readAltitudeRange, readRequestedLocation } from '@/lib/flight-request-area';
 import { ColumnDef } from '@tanstack/react-table';
 import { format } from 'date-fns';
 import { ExternalLink, Link2, Loader2, ShieldAlert, ShieldCheck, Trash2 } from 'lucide-react';
@@ -36,6 +37,8 @@ export interface FlightRequest {
   fk_pilot_mission_id?: number | null;
   mission_code?: string | null;
   mission_status?: string | null;
+  /** Users who clicked OK on the new-request alert. */
+  attention_oks?: { user_email: string | null; at: string }[];
 }
 
 export interface Evaluation {
@@ -110,13 +113,19 @@ function LocalizationCell({ loc }: { loc: any }) {
   );
 }
 
-function WaypointCell({ wp }: { wp: any }) {
-  if (!wp?.coordinates) return <span className="text-slate-400">—</span>;
-  const [lng, lat, alt] = wp.coordinates;
+function WaypointCell({ wp, t }: { wp: any; t: FlightRequestColumnHandlers['t'] }) {
+  const location = readRequestedLocation(wp);
+  if (!location) return <span className="text-slate-400">—</span>;
+  const alt = readAltitudeRange(wp);
   return (
     <div className="text-[11px] font-mono space-y-0.5">
-      <div>{lat.toFixed(6)}, {lng.toFixed(6)}</div>
-      {alt !== undefined && <div className="text-slate-400">alt: {alt}m</div>}
+      {location.area && (
+        <div className="font-sans font-semibold">
+          {t('planning.flightRequests.area', { size: formatArea(areaSquareMeters(location.area)), corners: location.area.length })}
+        </div>
+      )}
+      <div>{location.lat.toFixed(6)}, {location.lng.toFixed(6)}</div>
+      {alt && <div className="text-slate-400">alt: {formatAltitude(alt)}</div>}
     </div>
   );
 }
@@ -169,7 +178,7 @@ export function createFlightRequestColumns(handlers: FlightRequestColumnHandlers
       id: 'waypoint',
       header: t('planning.flightRequests.columns.waypoint'),
       accessorKey: 'waypoint',
-      cell: ({ getValue }) => <WaypointCell wp={getValue()} />,
+      cell: ({ getValue }) => <WaypointCell wp={getValue()} t={t} />,
     },
     {
       id: 'priority',

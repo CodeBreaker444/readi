@@ -18,6 +18,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { applyFresh, REFRESH_MS, settleAll, useAutoRefresh } from '@/components/useAutoRefresh';
 import type { GroupDetail, MyBookingRow, MyStats, SlotGroup, SlotMe } from '@/config/types/slot-booking';
 import { groupDates, isGroupCompleted, slotLabel } from '@/lib/slot-booking-utils';
 import { cn } from '@/lib/utils';
@@ -73,6 +74,19 @@ export function PicView({ isDark, me, groups }: { isDark: boolean; me: SlotMe; g
   useEffect(() => {
     if (me.canBook) loadMyBookings();
   }, [me.canBook, loadMyBookings]);
+
+  // The group list itself is refreshed by the page.
+  useAutoRefresh(async (isCurrent) => {
+    const [statsRes, bookingsRes, detailRes] = await settleAll([
+      me.canBook ? axios.get(`${BASE}/my-stats`) : null,
+      me.canBook ? axios.get(`${BASE}/my-bookings`) : null,
+      detail ? axios.get(`${BASE}/groups/${detail.group.id}`) : null,
+    ] as const);
+    if (!isCurrent()) return;
+    applyFresh(setStats, statsRes?.data.data);
+    applyFresh(setMyBookings, bookingsRes?.data.data);
+    applyFresh(setDetail, detailRes?.data.data);
+  }, REFRESH_MS.live, { isBusy: () => busy || cancelling || detailLoading });
 
   const [search, setSearch] = useState('');
   const [listTab, setListTab] = useState<'groups' | 'requests'>('groups');

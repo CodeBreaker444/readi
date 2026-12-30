@@ -4,6 +4,7 @@ import { ClientMission, getClientMissionColumns } from '@/components/tables/Clie
 import { TablePagination } from '@/components/tables/Pagination';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTheme } from '@/components/useTheme';
+import { applyFresh, REFRESH_MS, useAutoRefresh } from '@/components/useAutoRefresh';
 import { cn } from '@/lib/utils';
 import { flexRender, getCoreRowModel, useReactTable } from '@tanstack/react-table';
 import axios from 'axios';
@@ -28,21 +29,31 @@ export default function ClientMissionsPage() {
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [detail, setDetail] = useState<ClientMission | null>(null);
 
-  useEffect(() => {
-    const params = new URLSearchParams({ page: String(page), pageSize: String(PAGE_SIZE) });
-    if (search) params.set('search', search);
-    if (statusFilter !== 'ALL') params.set('status', statusFilter);
+  const params = new URLSearchParams({ page: String(page), pageSize: String(PAGE_SIZE) });
+  if (search) params.set('search', search);
+  if (statusFilter !== 'ALL') params.set('status', statusFilter);
+  const listUrl = `/api/client-portal/missions?${params}`;
 
+  useAutoRefresh(async (isCurrent) => {
+    const { data } = await axios.get(listUrl);
+    if (!Array.isArray(data.data) || !isCurrent()) return;
+    applyFresh(setMissions, data.data as ClientMission[]);
+    setTotal(data.total ?? 0);
+    // Back to the last page when the current one no longer exists.
+    setPage((p) => Math.min(p, Math.max(1, Math.ceil((data.total ?? 0) / PAGE_SIZE))));
+  }, REFRESH_MS.standard, { isBusy: () => loading });
+
+  useEffect(() => {
     setLoading(true);
     axios
-      .get(`/api/client-portal/missions?${params}`)
+      .get(listUrl)
       .then((res) => {
         setMissions(res.data.data ?? []);
         setTotal(res.data.total ?? 0);
       })
       .catch((e) => toast.error(e.response?.data?.error ?? t('common.error', 'Error')))
       .finally(() => setLoading(false));
-  }, [page, search, statusFilter]);
+  }, [listUrl]);
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
@@ -80,7 +91,7 @@ export default function ClientMissionsPage() {
     <div className="flex flex-col min-h-screen">
       <div
         className={cn(
-          'top-0 z-10 backdrop-blur-md transition-colors px-4 sm:px-6 py-4 mb-6',
+          'sticky top-0 z-30 backdrop-blur-md transition-colors px-4 sm:px-6 py-4 mb-6',
           isDark
             ? 'bg-slate-900/80 border-b border-slate-800 text-slate-100'
             : 'bg-white/80 border-b border-slate-200 text-slate-900 shadow-[0_1px_3px_rgba(0,0,0,0.06)]',

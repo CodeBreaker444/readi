@@ -1,6 +1,6 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
+import { startTransition, useSyncExternalStore } from 'react';
 import { useTheme as useNextTheme } from 'next-themes';
 
 const subscribe = () => () => {};
@@ -20,7 +20,19 @@ export function useTheme() {
   const isDark = mounted && currentTheme === 'dark';
 
   const toggleTheme = () => {
-    setTheme(isDark ? 'light' : 'dark');
+    let latest: string | null | undefined = currentTheme;
+    try {
+      const stored = localStorage.getItem('theme');
+      if (stored) {
+        latest = stored === 'system'
+          ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+          : stored;
+      }
+    } catch {
+      // storage unavailable: fall back to the rendered theme
+    }
+    const next = latest === 'dark' ? 'light' : 'dark';
+    startTransition(() => setTheme(next));
   };
 
   return {

@@ -73,6 +73,115 @@ Gli ID missione devono essere unici solo per cliente, e la chiave di un cliente 
 
 ---
 
+## Esempio di richiesta di volo
+
+Un corpo completo per `POST /api/missions` con tutti i campi. Chiede due missioni: una in un **punto** e una su un'**area** (poligono).
+
+```json
+{
+  "type": "INSPECTION",
+  "target": "A1 viaduct km 112",
+  "user_timezone": "Europe/Rome",
+  "localization": {
+    "type": "highway_segment",
+    "highway": "A1",
+    "carriageway": "North",
+    "kmStart": 112.0,
+    "kmEnd": 112.4
+  },
+  "missions": [
+    {
+      "missionId": "MOV-2026-0101",
+      "startDateTime": "2026-12-03T08:00:00Z",
+      "waypoint": {
+        "type": "Point",
+        "coordinates": [12.4964, 41.9028, 60]
+      }
+    },
+    {
+      "missionId": "MOV-2026-0102",
+      "startDateTime": "2026-12-03T10:00:00Z",
+      "waypoint": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [12.4950, 41.9020, 60],
+            [12.4980, 41.9020, 60],
+            [12.4985, 41.9040, 60],
+            [12.4955, 41.9042, 60],
+            [12.4950, 41.9020, 60]
+          ]
+        ]
+      }
+    }
+  ],
+  "priority": "HIGH",
+  "notes": "Ispezionare l'impalcato e i piloni nord",
+  "operator": "Sala controllo Movyon"
+}
+```
+
+| Campo | Obbligatorio | Note |
+|---|---|---|
+| `type` | No | Tipo di missione, ad esempio `INSPECTION` |
+| `target` | No | Cosa sorvolare. Massimo 255 caratteri |
+| `user_timezone` | No | Accettato, ma non usato da Readi. Indica il fuso orario in `startDateTime` |
+| `localization` | No | Riferimento stradale. Al suo interno `type` è obbligatorio; `highway`, `carriageway`, `kmStart` e `kmEnd` sono facoltativi |
+| `missions` | Sì | Da 1 a 10 missioni. Gli altri campi valgono per tutte |
+| `missions[].missionId` | Sì | Il tuo ID, unico per cliente. Inviare di nuovo lo stesso ID aggiorna la richiesta |
+| `missions[].startDateTime` | No | Inizio richiesto, ISO 8601 con `Z` o uno scarto (`+01:00`) |
+| `missions[].waypoint` | Sì | Dove volare: un [punto o un'area](#punto-o-area) |
+| `priority` | No | `HIGH`, `MEDIUM` o `LOW`. Massimo 20 caratteri |
+| `notes` | No | Testo libero |
+| `operator` | No | Chi chiede la missione. Massimo 100 caratteri |
+
+La risposta ha una voce per ogni missione. In questo esempio l'area tocca una zona vietata, quindi quella missione viene rifiutata mentre l'altra è accettata:
+
+```json
+{
+  "code": 1,
+  "status": "SUCCESS",
+  "message": "Mission requests received",
+  "missions": [
+    { "missionId": "MOV-2026-0101", "dcc_status": "NEW" },
+    {
+      "missionId": "MOV-2026-0102",
+      "dcc_status": "REJECTED",
+      "reason": "Requested area overlaps red (no-fly) zone \"Power station\" of system SYS-01."
+    }
+  ],
+  "timestamp": 1764748800,
+  "dataRows": 2
+}
+```
+
+### Punto o area
+
+`waypoint` è una geometria GeoJSON. Ogni posizione è `[longitudine, latitudine, altitudine]`, con l'altitudine (in metri) facoltativa.
+
+| `type` | Quando usarlo | `coordinates` |
+|---|---|---|
+| `Point` | Una sola posizione | Una posizione |
+| `Polygon` | Un'area da sorvolare | Un elenco con **un solo anello**: i vertici in ordine, con il primo ripetuto alla fine |
+
+Regole per un poligono:
+
+- Da 4 a 500 posizioni, compresa la prima ripetuta. Il senso orario e quello antiorario vanno bene entrambi.
+- I lati non devono incrociarsi né toccarsi, e l'area deve essere di almeno 1 m².
+- I fori (un secondo anello), `MultiPolygon` e le aree a cavallo del meridiano 180° non sono supportati.
+
+Un waypoint che non rispetta una regola viene rifiutato con `400` e il motivo. In un invio multiplo, un solo waypoint non valido fa rifiutare l'intera richiesta e non viene creato nulla.
+
+**Viene verificata tutta l'area, non solo i vertici.** Deve essere interamente dentro il perimetro e le zone verdi di un sistema (le zone verdi adiacenti contano insieme). Non deve sovrapporsi a una zona rossa o non rilevata, nemmeno piccola e al centro, e deve restare a 30 m da linee e segnaposto rossi. Un'area disegnata esattamente lungo il bordo di una zona è accettata; differenze fino a 0,5 m vengono ignorate.
+
+In Readi l'area è disegnata nella scheda **Posizione** della richiesta e sulla mappa della posizione della missione creata da essa. La posizione della missione è un punto dentro l'area, e le distanze dai sistemi si misurano da quel punto.
+
+<Note>
+Una richiesta rifiutata resta rifiutata, anche se la invii di nuovo. Per correggere l'area, inviala con un nuovo `missionId`.
+</Note>
+
+---
+
 ## Proxy VPN
 
 Per alcuni clienti (per esempio Movyon) il DCC non è raggiungibile da Internet: si trova dietro una VPN IPsec. In questo caso il traffico DCC passa da un **proxy VPN** che si trova nella stessa rete della VPN:
@@ -219,7 +328,7 @@ Senza un ID drone DCC, l'aggiornamento "Accepted" **non viene inviato** al DCC.
 ## Flusso
 
 1. Il DCC crea una richiesta, che compare in **Richieste di volo → Esterne**.
-2. Readi confronta il waypoint con le zone operative dei sistemi del cliente. Se è fuori dalle zone di tutti i sistemi, la richiesta viene **rifiutata automaticamente**: Readi invia *Rifiutata* con il motivo, e la risposta dell'API restituisce `"dcc_status": "REJECTED"` e un `reason`. Le coordinate del waypoint devono essere in ordine GeoJSON `[longitudine, latitudine, altitudine?]`, con latitudine tra -90 e 90 e longitudine tra -180 e 180. Altrimenti la richiesta viene rifiutata con `400 Validation failed`.
+2. Readi confronta il waypoint, un [punto o un'area](#punto-o-area), con le zone operative dei sistemi del cliente. Se è fuori dalle zone di tutti i sistemi (per un'area: se nessun sistema la copre tutta), la richiesta viene **rifiutata automaticamente**: Readi invia *Rifiutata* con il motivo, e la risposta dell'API restituisce `"dcc_status": "REJECTED"` e un `reason`. Le coordinate del waypoint devono essere in ordine GeoJSON `[longitudine, latitudine, altitudine?]`, con latitudine tra -90 e 90 e longitudine tra -180 e 180. Altrimenti la richiesta viene rifiutata con `400 Validation failed`.
 3. Un OPM riconosce la richiesta, poi la **collega a una missione** (accetta) oppure la **rifiuta**.
 4. Readi informa il DCC a ogni passaggio della missione collegata (sotto), seguendo lo stato della missione sulla Bacheca giornaliera.
 

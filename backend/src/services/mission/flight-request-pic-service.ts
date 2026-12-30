@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import type { Prisma } from '@prisma/client';
 import { after } from 'next/server';
 import { logEvent } from '@/backend/services/auditLog/audit-log';
 import { logFlightRequestEvent, type FlightRequestActor } from '@/backend/services/mission/flight-request-audit';
@@ -26,6 +27,49 @@ const ALL_CLIENTS_ROLES = ['ADMIN', 'SUPERADMIN'];
 export function flightRequestClientScope(user: { role: string; clientId?: number | null }): number | null {
   if (ALL_CLIENTS_ROLES.includes(user.role)) return null;
   return user.clientId || null;
+}
+
+/**
+ * Filter for the external flight requests a user may see and act on.
+ * A PIC gets only their own, whatever client is attached to their account:
+ *  - requests assigned to them,
+ *  - requests of a client mapped to them that no other PIC is assigned to and no mission flies,
+ *  - requests flown by their mission, unless another PIC is assigned or the client is mapped to another PIC.
+ * Every other role is limited by flightRequestClientScope.
+ */
+export async function flightRequestScope(user: {
+  userId: number;
+  ownerId: number;
+  role: string;
+  clientId?: number | null;
+}): Promise<Prisma.flight_requestsWhereInput> {
+  if (user.role !== 'PIC') {
+    const clientId = flightRequestClientScope(user);
+    return clientId ? { fk_client_id: clientId } : {};
+  }
+  // A mapped PIC who is no longer active counts as unmapped, as in listClientPicMappings.
+  const activePics = await prisma.public_users.findMany({
+    where: { fk_owner_id: user.ownerId, user_active: 'Y', user_role: 'PIC' },
+    select: { user_id: true },
+  });
+  const mapped = await prisma.client.findMany({
+    where: { fk_owner_id: user.ownerId, fk_default_pic_id: { in: activePics.map((p) => p.user_id) } },
+    select: { client_id: true, fk_default_pic_id: true },
+  });
+  const mine = mapped.filter((c) => c.fk_default_pic_id === user.userId).map((c) => c.client_id);
+  const others = mapped.filter((c) => c.fk_default_pic_id !== user.userId).map((c) => c.client_id);
+  return {
+    OR: [
+      { fk_assigned_pic_id: user.userId },
+      { fk_assigned_pic_id: null, fk_pilot_mission_id: null, fk_client_id: { in: mine } },
+      {
+        fk_assigned_pic_id: null,
+        pilot_mission: { is: { fk_pilot_user_id: user.userId } },
+        // A request without a client has to be matched separately: NOT IN skips NULL.
+        OR: [{ fk_client_id: null }, { fk_client_id: { notIn: others } }],
+      },
+    ],
+  };
 }
 
 /** Notifies (and maps to the client's PIC) a new external request that passed the zone check. */

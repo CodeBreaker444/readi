@@ -23,13 +23,22 @@ const STATUS_NAME_TO_ID: Record<string, number> = {
   Cancelled: 4,
 };
 
+/** Without a `range`, every scheduled mission is returned. With one, only those that touch it. */
 export const getOperationCalendarEvents = async (
-  ownerId: number
+  ownerId: number,
+  range?: { from: Date; to: Date }
 ): Promise<{ operations: OperationItem[]; calendarEvents: OperationCalendarEvent[] }> => {
   const data = await prisma.pilot_mission.findMany({
     where: {
       fk_owner_id: ownerId,
-      scheduled_start: { not: null },
+      scheduled_start: range ? { lt: range.to } : { not: null },
+      // A mission without a usable end is drawn as one hour long (deriveEnd), so it can start just before the range.
+      ...(range && {
+        OR: [
+          { scheduled_start: { gte: new Date(range.from.getTime() - 3_600_000) } },
+          { actual_end: { gt: range.from } },
+        ],
+      }),
     },
     orderBy: { scheduled_start: 'asc' },
     select: {

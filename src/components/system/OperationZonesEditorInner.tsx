@@ -14,6 +14,7 @@ import {
 } from '@/lib/leaflet-tiles';
 import {
   boundsOf,
+  buildZonesKmz,
   KIND_LABEL,
   LatLngTuple,
   MAX_TOTAL_POINTS,
@@ -35,7 +36,7 @@ import { renderZoneLayers } from '@/lib/operation-zones-leaflet';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { Check, Eraser, Fence, Layers, Maximize2, MapPin, Pentagon, Route, Trash2, Undo2, Upload, X } from 'lucide-react';
+import { Check, Download, Eraser, Fence, Layers, Maximize2, MapPin, Pentagon, Route, Trash2, Undo2, Upload, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -48,6 +49,8 @@ export interface OperationZonesEditorProps {
   /** Where to centre the map while there are no zones yet (the system's base). */
   focus?: { lat: number; lng: number } | null;
   height?: number;
+  /** System code, used in the exported file's name. */
+  exportName?: string;
 }
 
 type DrawMode = { type: 'zone'; shape: ZoneShape } | { type: 'perimeter' } | null;
@@ -77,7 +80,7 @@ function ShapeBadge({ shape, color, label }: { shape: ZoneShape | 'perimeter'; c
   );
 }
 
-export default function OperationZonesEditorInner({ value, onChange, isDark = false, focus = null, height = 460 }: OperationZonesEditorProps) {
+export default function OperationZonesEditorInner({ value, onChange, isDark = false, focus = null, height = 460, exportName }: OperationZonesEditorProps) {
   const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -390,6 +393,20 @@ export default function OperationZonesEditorInner({ value, onChange, isDark = fa
     }
   };
 
+  const handleExport = async () => {
+    try {
+      const url = URL.createObjectURL(await buildZonesKmz(value));
+      const link = document.createElement('a');
+      link.href = url;
+      const code = exportName?.trim().replace(/[^\p{L}\p{N}._-]+/gu, '_');
+      link.download = `geofence${code ? `-${code}` : ''}.kmz`;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      toast.error(t('systems.zones.exportFailed', 'Could not export the KMZ file'));
+    }
+  };
+
   const border = isDark ? 'border-white/[0.08]' : 'border-gray-200';
   const btn = `inline-flex h-8 w-8 items-center justify-center rounded-md border text-xs transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer ${
     isDark ? 'border-white/[0.08] bg-white/[0.06] text-slate-200 hover:bg-white/[0.10]' : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
@@ -477,6 +494,11 @@ export default function OperationZonesEditorInner({ value, onChange, isDark = fa
           title={t('systems.zones.importTitle', 'Import zones from a KMZ/KML file')}>
           <Upload className="h-4 w-4" />
           <span>{t('systems.zones.import', 'Import KMZ')}</span>
+        </button>
+        <button type="button" className={`${btn} w-auto gap-1.5 px-2.5`} onClick={handleExport} disabled={!boundsOf(value)}
+          title={t('systems.zones.exportTitle', 'Export zones as a KMZ file')}>
+          <Download className="h-4 w-4" />
+          <span>{t('systems.zones.export', 'Export KMZ')}</span>
         </button>
         <button type="button" className={btn} onClick={fitAll} disabled={!boundsOf(value)}
           title={t('systems.zones.fit', 'Zoom to all zones')} aria-label={t('systems.zones.fit', 'Zoom to all zones')}>

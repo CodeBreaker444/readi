@@ -12,53 +12,84 @@ import { CalendarDays, CloudSun, Plus } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useTheme } from '../useTheme'
+import { applyFresh, REFRESH_MS, useAutoRefresh } from '@/components/useAutoRefresh'
 import { BestTimeToFly } from './btf/BestTimeToFly'
+import { CalendarMissionEvent, STATUS_CLASS } from './CalendarMissionEvent'
 import { FC_CALENDAR_CSS } from './calendar-styles'
 import { NewOperationModal } from './NewOperationModal'
+
+interface DateRange { from: string; to: string }
+
+/** The week the calendar opens on (Sunday to Sunday), so the first load does not wait for the calendar to draw. */
+function currentWeek(): DateRange {
+  const now = new Date()
+  const sunday = now.getDate() - now.getDay()
+  return {
+    from: new Date(now.getFullYear(), now.getMonth(), sunday).toISOString(),
+    to: new Date(now.getFullYear(), now.getMonth(), sunday + 7).toISOString(),
+  }
+}
 
 export function OperationCalendar() {
   const { t } = useTranslation()
   const { isDark } = useTheme()
   const calendarRef = useRef<FullCalendar>(null)
   const [events, setEvents] = useState<OperationCalendarEvent[]>([])
+  const [range, setRange] = useState<DateRange>(currentWeek)
   const [loading, setLoading] = useState(true)
+  const [loadedOnce, setLoadedOnce] = useState(false)
+  const lastRequest = useRef(0)
   const [addModalOpen, setAddModalOpen] = useState(false)
   const [tab, setTab] = useState<'calendar' | 'btf'>('calendar')
 
   const fetchOperations = useCallback(async () => {
+    const request = ++lastRequest.current
     setLoading(true)
     try {
-      const res = await axios.get('/api/operation/calendar')
+      const res = await axios.get('/api/operation/calendar', { params: range })
       const result = res.data
-      if (result.success) setEvents(result.data)
+      // Paging quickly through weeks can bring answers back out of order; only the newest one counts.
+      if (result.success && request === lastRequest.current) setEvents(result.data)
     } catch (err) {
       console.error('Failed to fetch operations', err)
     } finally {
-      setLoading(false)
+      if (request === lastRequest.current) {
+        setLoading(false)
+        setLoadedOnce(true)
+      }
     }
+  }, [range])
+
+  const handleDatesSet = useCallback(({ start, end }: { start: Date; end: Date }) => {
+    const from = start.toISOString()
+    const to = end.toISOString()
+    setRange((prev) => (prev.from === from && prev.to === to ? prev : { from, to }))
   }, [])
 
   useEffect(() => { fetchOperations() }, [fetchOperations])
 
+  useAutoRefresh(async (isCurrent) => {
+    const res = await axios.get('/api/operation/calendar', { params: range })
+    if (res.data.success && isCurrent()) applyFresh(setEvents, res.data.data)
+  }, REFRESH_MS.standard, { isBusy: () => loading })
+
   const fcEvents = events.map((e) => {
     const isNonOp = e.tool_status === 'NOT_OPERATIONAL' || e.operation?.tool_status === 'NOT_OPERATIONAL'
+    const statusClass = STATUS_CLASS[e.status ?? 'Scheduled'] ?? STATUS_CLASS.Scheduled
     return {
       id: e.id,
-      title: isNonOp ? `⚠ ${e.title}` : e.title,
+      title: e.title,
       start: e.start,
       end: e.end,
-      backgroundColor: isNonOp ? '#6b7280' : e.color,
-      borderColor: isNonOp ? '#ef4444' : 'transparent',
-      textColor: '#fff',
-      classNames: isNonOp ? ['fc-event-non-operational'] : [],
-      extendedProps: { operation: e.operation, tool_status: e.tool_status },
+      classNames: isNonOp ? [statusClass, 'fc-event-non-operational'] : [statusClass],
+      extendedProps: { operation: e.operation, isNonOp },
     }
   })
 
   return (
     <div className={`min-h-screen ${isDark ? 'bg-slate-950' : 'bg-gray-50'}`}>
 
-      <div className={`top-0 z-10 backdrop-blur-md transition-colors ${isDark
+      <div className={`sticky top-0 z-30 backdrop-blur-md transition-colors ${isDark
         ? 'bg-[#0c0f1a] border-b border-slate-800'
         : 'bg-white/80 border-b border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.06)]'
       } px-6 py-4`}>
@@ -142,7 +173,7 @@ export function OperationCalendar() {
             )}
           </div>
 
-          {loading ? (
+          {!loadedOnce ? (
             <div className={`p-4 md:p-6 animate-pulse ${isDark ? 'bg-[#0c0f1a]' : 'bg-white'}`}>
               <div className="flex items-center justify-between mb-5 flex-wrap gap-3">
                 <div className="flex items-center gap-2">
@@ -197,7 +228,7 @@ export function OperationCalendar() {
               </div>
             </div>
           ) : (
-            <div className={`p-4 md:p-6 ${isDark ? 'fc-dark' : 'fc-light'}`}>
+            <div className={`fc-ops p-4 md:p-6 ${isDark ? 'fc-dark' : 'fc-light'}`}>
               <style>{FC_CALENDAR_CSS}</style>
 
             <FullCalendar
@@ -212,11 +243,19 @@ export function OperationCalendar() {
                     list: t('operations.calendar.calendarButtons.list')
                 }}
                 events={fcEvents}
+                datesSet={handleDatesSet}
                 editable={false}
                 selectable={false}
                 height="auto"
                 dayMaxEvents={3}
                 nowIndicator={true}
+                eventDisplay="block"
+                displayEventEnd={true}
+                eventTimeFormat={{ hour: '2-digit', minute: '2-digit', hour12: false }}
+                slotEventOverlap={false}
+                eventContent={(arg) => (
+                  <CalendarMissionEvent arg={arg} notOperationalLabel={t('operations.calendar.notOperational')} />
+                )}
               />
             </div>
           )}

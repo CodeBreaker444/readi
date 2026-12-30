@@ -82,16 +82,19 @@ export function FlightsTabs({ flytrelayAccess }: { flytrelayAccess: boolean }) {
   return (
     <div className={`min-h-screen lg:h-screen flex flex-col transition-colors duration-300 ${bg}`}>
       {/* Header */}
-      <div className={`border-b ${card}`}>
+      <div className={`sticky top-0 z-30 backdrop-blur-md border-b ${card}`}>
         <div className="mx-auto max-w-[1800px] px-4 sm:px-6 py-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h1 className={`font-semibold text-base tracking-tight ${textPrimary}`}>
-                Flights
-              </h1>
-              <p className={`text-xs ${textSecondary}`}>
-                Recent flight logs
-              </p>
+            <div className="flex items-center gap-3">
+              <div className="w-1 h-6 rounded-full bg-violet-600 shrink-0" />
+              <div>
+                <h1 className={`font-semibold text-base tracking-tight ${textPrimary}`}>
+                  Flights
+                </h1>
+                <p className={`text-xs ${textSecondary}`}>
+                  Recent flight logs
+                </p>
+              </div>
             </div>
             <div className="flex items-center gap-1">
               <button

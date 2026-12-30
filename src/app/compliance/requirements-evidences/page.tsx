@@ -402,7 +402,7 @@ export default function RequirementsEvidencesPage() {
 
   return (
     <div className={`min-h-screen ${bg}`}>
-      <div className={`backdrop-blur-xl border-b ${isDark ? 'bg-[#0a0e1a]/90 border-slate-800' : 'bg-white/80 border-black/6 shadow-[0_1px_2px_rgba(0,0,0,0.04)]'}`}>
+      <div className={`backdrop-blur-xl sticky top-0 z-30 backdrop-blur-md border-b ${isDark ? 'bg-[#0a0e1a]/90 border-slate-800' : 'bg-white/80 border-black/6 shadow-[0_1px_2px_rgba(0,0,0,0.04)]'}`}>
         <div className="mx-auto px-4 sm:px-6 py-3.5 flex flex-col items-start gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex min-w-0 items-center gap-3.5">
             <div className="w-1 h-6 shrink-0 rounded-full bg-violet-600" />

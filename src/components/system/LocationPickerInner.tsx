@@ -24,6 +24,8 @@ export interface LocationPickerProps {
   focus?: { lat: number; lng: number } | null;
   /** Planned area (mission plan waypoints) drawn on the map; the view is fitted to it. */
   area?: { lat: number; lng: number }[] | null;
+  /** Fit the view to the area even though a pin is already set (e.g. both come from a flight request). */
+  fitArea?: boolean;
   height?: number;
 }
 
@@ -53,7 +55,7 @@ function isValidLng(v: string) { const n = Number(v); return v !== '' && !isNaN(
 
 const AREA_STYLE: L.PathOptions = { color: '#f59e0b', weight: 2, fillColor: '#f59e0b', fillOpacity: 0.18, interactive: false };
 
-export default function LocationPickerInner({ lat, lng, onChange, isDark = false, focus = null, area = null, height = 220 }: LocationPickerProps) {
+export default function LocationPickerInner({ lat, lng, onChange, isDark = false, focus = null, area = null, fitArea = false, height = 220 }: LocationPickerProps) {
   const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -178,7 +180,7 @@ export default function LocationPickerInner({ lat, lng, onChange, isDark = false
     layer.addTo(map);
     areaRef.current = layer;
     // A pin the pilot already placed keeps priority over re-fitting.
-    if (!lat || !lng) map.fitBounds(layer.getBounds(), { padding: [24, 24], maxZoom: 17 });
+    if (fitArea || !lat || !lng) map.fitBounds(layer.getBounds(), { padding: [24, 24], maxZoom: 17 });
   }, [areaKey]);
 
   // Re-centre on the focus point (system base) while nothing has been pinned and there is no area.

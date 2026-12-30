@@ -2,8 +2,8 @@ interface MissionTypeSkeletonProps { isDark: boolean; }
 export default function MissionTypeSkeleton({ isDark }: MissionTypeSkeletonProps) {
   return (
     <div className={`min-h-screen ${isDark ? 'bg-[#0a0e1a]' : 'bg-[#f4f6f9]'}`}>
-      <div className={`top-0 z-20 backdrop-blur-xl border-b ${isDark ? 'bg-[#0a0e1a]/90 border-slate-800' : 'bg-white/80 border-black/[0.06]'}`}>
-        <div className="mx-auto max-w-[1600px] px-6 py-3.5 flex items-center justify-between">
+      <div className={`sticky top-0 z-30 backdrop-blur-xl border-b ${isDark ? 'bg-[#0a0e1a]/90 border-slate-800' : 'bg-white/80 border-black/[0.06]'}`}>
+        <div className="mx-auto max-w-[1800px] px-6 py-3.5 flex items-center justify-between">
           <div className="space-y-1.5">
             <div className={`h-4 w-32 rounded animate-pulse ${isDark ? 'bg-white/[0.06]' : 'bg-gray-200'}`} />
             <div className={`h-2.5 w-44 rounded animate-pulse ${isDark ? 'bg-white/[0.04]' : 'bg-gray-100'}`} />
@@ -11,7 +11,7 @@ export default function MissionTypeSkeleton({ isDark }: MissionTypeSkeletonProps
           <div className={`w-28 h-8 rounded-lg animate-pulse ${isDark ? 'bg-white/[0.08]' : 'bg-gray-200'}`} />
         </div>
       </div>
-      <div className="mx-auto max-w-[1600px] px-6 py-6">
+      <div className="mx-auto max-w-[1800px] px-6 py-6">
         <div className={`rounded-xl border overflow-hidden ${isDark ? 'bg-[#0f1320] border-slate-800' : 'bg-white border-gray-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)]'}`}>
           <div className={`px-5 py-4 border-b ${isDark ? 'border-slate-800' : 'border-gray-100'}`}>
             <div className={`h-4 w-36 rounded animate-pulse ${isDark ? 'bg-white/[0.06]' : 'bg-gray-200'}`} />

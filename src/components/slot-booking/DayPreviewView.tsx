@@ -1,6 +1,7 @@
 'use client';
 
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { applyFresh, REFRESH_MS, useAutoRefresh } from '@/components/useAutoRefresh';
 import type { DayPreview, DayPreviewRow } from '@/config/types/slot-booking';
 import { addDaysIso, localTodayIso, oldestLiveDate, slotLabel } from '@/lib/slot-booking-utils';
 import { cn } from '@/lib/utils';
@@ -53,6 +54,11 @@ export function DayPreviewView({ isDark }: { isDark: boolean }) {
     setData(null);
     load();
   }, [load]);
+
+  useAutoRefresh(async (isCurrent) => {
+    const res = await axios.get(`${BASE}/day-preview`, { params: { date } });
+    if (isCurrent()) applyFresh(setData, res.data.data);
+  }, REFRESH_MS.live, { enabled: !!data && !error });
 
   const shift = (days: number) => setDate((d) => addDaysIso(d, days));
   // Slot dates are site dates: only a date that is over everywhere is "past"; the server rejects the rest per slot.

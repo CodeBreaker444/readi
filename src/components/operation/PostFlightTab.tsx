@@ -167,8 +167,9 @@ export function PostFlightTab({ data, resultOptions, loading, fromLog, isDark, o
             <input
               type="datetime-local"
               value={data.actual_start}
+              max={data.actual_end || undefined}
               onChange={(e) => onChange("actual_start", e.target.value)}
-              className={cn(inputCls(isDark), "text-xs")}
+              className={cn(inputCls(isDark), "text-xs", endBeforeStart && "border-red-500 focus:border-red-500")}
             />
           </div>
           <div>

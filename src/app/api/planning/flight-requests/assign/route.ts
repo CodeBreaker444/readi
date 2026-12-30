@@ -2,7 +2,7 @@ import { notifyDccAcceptance, notifyDccAcceptanceForMission } from '@/backend/se
 import type { DccCallbackResult } from '@/types/dcc-callback';
 import { assignFlightRequest, findScopedFlightRequest } from '@/backend/services/mission/flight-request-service';
 import { actorFromUser, logFlightRequestEvent } from '@/backend/services/mission/flight-request-audit';
-import { flightRequestClientScope } from '@/backend/services/mission/flight-request-pic-service';
+import { flightRequestScope } from '@/backend/services/mission/flight-request-pic-service';
 import { requireFeatureAccess } from '@/lib/auth/api-auth';
 import { apiError, internalError, zodError } from '@/lib/api-error';
 import { E } from '@/lib/error-codes';
@@ -28,7 +28,7 @@ export async function POST(req: NextRequest) {
 
     const user = session!.user;
     // A user attached to a client acts only on that client's requests (as the list shows).
-    const fr = await findScopedFlightRequest(parsed.data.request_id, user.ownerId, flightRequestClientScope(user));
+    const fr = await findScopedFlightRequest(parsed.data.request_id, user.ownerId, await flightRequestScope(user));
     if (!fr) return apiError(E.NF021, 404);
 
     const assigned = await assignFlightRequest(

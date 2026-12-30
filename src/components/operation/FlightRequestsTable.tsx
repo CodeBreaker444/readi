@@ -3,6 +3,7 @@
 import { useAuthorization } from '@/components/authorization/AuthorizationProvider';
 import { usePermissions } from '@/components/permissions/PermissionsProvider';
 import { ClientPicDialog } from '@/components/operation/flight-requests/ClientPicDialog';
+import { SHOW_EXTERNAL_EVENT } from '@/components/operation/flight-requests/FlightRequestAlerts';
 import { FlightRequestDetailModal } from '@/components/operation/flight-requests/FlightRequestDetailModal';
 import { FlightRequestsHeader } from '@/components/operation/flight-requests/FlightRequestsHeader';
 import { FlightRequestsLogModal } from '@/components/operation/flight-requests/FlightRequestsLogModal';
@@ -13,32 +14,49 @@ import { FlightRequest, createFlightRequestColumns } from '@/components/tables/f
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
+import { REFRESH_MS, useAutoRefresh } from '@/components/useAutoRefresh';
 import { toastAfterDccAction } from '@/lib/dcc-toast';
 import { cn } from '@/lib/utils';
 import type { DccCallbackResult } from '@/types/dcc-callback';
 import { flexRender, getCoreRowModel, getPaginationRowModel, useReactTable } from '@tanstack/react-table';
 import axios from 'axios';
 import { MapPin } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { TablePagination } from '../tables/Pagination';
 import { useTheme } from '../useTheme';
 
 const INTERNAL_FILTERS = ['PENDING', 'APPROVED', 'DENIED', 'ALL'];
+// How often the external requests are re-fetched in the background.
+const POLL_MS = 4000;
 
 export default function FlightRequestsTable() {
   const { isDark } = useTheme();
   const { t } = useTranslation();
   const { requireAuthorization } = useAuthorization();
-  const { role } = usePermissions();
+  const { role, canEdit, loading: permissionsLoading } = usePermissions();
+  const getsAlerts = canEdit('operation_flight_requests');
+  // A ref, so the list is not reloaded when the permissions arrive.
+  const getsAlertsRef = useRef(getsAlerts);
+  useEffect(() => { getsAlertsRef.current = getsAlerts; }, [getsAlerts]);
   // Only OPM-level roles decide internal approvals; a PIC only has the External tab.
-  const canSeeInternal = role === null || ['OPM', 'ADMIN', 'SUPERADMIN'].includes(role);
-  const [tab, setTab] = useState<'internal' | 'external'>('internal');
+  const canSeeInternal = role !== null && ['OPM', 'ADMIN', 'SUPERADMIN'].includes(role);
+  const [selectedTab, setTab] = useState<'internal' | 'external'>('internal');
+  const tab = canSeeInternal ? selectedTab : 'external';
   const [internalPending, setInternalPending] = useState(0);
   const [internalFilter, setInternalFilter] = useState('PENDING');
   const [internalRefresh, setInternalRefresh] = useState(0);
-  const [requests, setRequests] = useState<FlightRequest[]>([]);
+  // Every status is fetched and filtered here, so a new request is noticed whatever filter is selected.
+  const [allRequests, setAllRequests] = useState<FlightRequest[]>([]);
+  const [lastSync, setLastSync] = useState<Date | null>(null);
+  const [syncFailed, setSyncFailed] = useState(false);
+  // Requests that arrived while the page was open and have not been acknowledged by the user yet.
+  const [newIds, setNewIds] = useState<number[]>([]);
+  const fetchSeq = useRef(0);
+  const inFlight = useRef(0);
+  const knownIds = useRef<Set<number> | null>(null);
+  const lastPayload = useRef('');
   const [loading, setLoading] = useState(true);
   const [filterStatus, setFilterStatus] = useState('ALL');
   const [assigning, setAssigning] = useState<number | null>(null);
@@ -70,24 +88,83 @@ export default function FlightRequestsTable() {
   const [linkTarget, setLinkTarget] = useState<FlightRequest | null>(null);
   const statusOptions = ['ALL', 'NEW', 'ACKNOWLEDGED', 'ASSIGNED', 'IN_PROGRESS', 'COMPLETED', 'ISSUE', 'REJECTED', 'CANCELLED'];
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const fetchRequests = useCallback(async (background: boolean) => {
+    // Only the latest fetch may apply its result, so a slow poll cannot undo a newer state.
+    const seq = ++fetchSeq.current;
+    inFlight.current += 1;
+    if (!background) setLoading(true);
     try {
-      const { data } = await axios.post('/api/planning/flight-requests', { status: filterStatus });
-      setRequests(data.items);
+      const { data } = await axios.post('/api/planning/flight-requests', { status: 'ALL' }, { timeout: 15000 });
+      if (seq !== fetchSeq.current) return;
+      const items: FlightRequest[] = data.items;
+      setLastSync(new Date());
+      setSyncFailed(false);
+
+      const known = knownIds.current;
+      const arrived = known ? items.filter((r) => !known.has(r.request_id)) : [];
+      knownIds.current = new Set([...(known ?? []), ...items.map((r) => r.request_id)]);
+      if (arrived.length > 0) {
+        setNewIds((prev) => [...prev, ...arrived.map((r) => r.request_id)]);
+        if (!getsAlertsRef.current) toast.info(t('planning.flightRequests.live.newRequest', { ids: arrived.map((r) => r.external_mission_id).join(', ') }));
+      }
+
+      // Unchanged data is not applied again, so the table and the open modal are left alone.
+      const payload = JSON.stringify(items);
+      if (payload === lastPayload.current) return;
+      lastPayload.current = payload;
+      setAllRequests(items);
+      // A request that is gone (deleted, or no longer visible to this user) is not counted as new.
+      setNewIds((prev) => prev.filter((id) => items.some((r) => r.request_id === id)));
+      setSelectedRequest((open) => {
+        const next = open && items.find((r) => r.request_id === open.request_id);
+        if (!open || !next || JSON.stringify(next) === JSON.stringify(open)) return open;
+        // Keep the same waypoint object when it has not changed, so the map is not rebuilt.
+        const sameWaypoint = JSON.stringify(next.waypoint) === JSON.stringify(open.waypoint);
+        return sameWaypoint ? { ...next, waypoint: open.waypoint } : next;
+      });
     } catch {
-      toast.error(t('planning.flightRequests.loadError'));
+      if (seq !== fetchSeq.current) return;
+      setSyncFailed(true);
+      if (!background) toast.error(t('planning.flightRequests.loadError'));
     } finally {
-      setLoading(false);
+      inFlight.current -= 1;
+      if (seq === fetchSeq.current) setLoading(false);
     }
-  }, [filterStatus, t]);
+  }, [t]);
+
+  const load = useCallback(() => fetchRequests(false), [fetchRequests]);
 
   useEffect(() => { load(); }, [load]);
 
-  // A PIC has no Internal tab: once the role is known, open External instead.
   useEffect(() => {
-    if (role !== null && !canSeeInternal) setTab('external');
-  }, [role, canSeeInternal]);
+    const poll = () => {
+      if (!document.hidden && inFlight.current === 0) fetchRequests(true);
+    };
+    const id = window.setInterval(poll, POLL_MS);
+    // Catch up as soon as the browser tab is shown again.
+    document.addEventListener('visibilitychange', poll);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', poll);
+    };
+  }, [fetchRequests]);
+
+  const requests = useMemo(
+    () => (filterStatus === 'ALL' ? allRequests : allRequests.filter((r) => r.dcc_status === filterStatus)),
+    [allRequests, filterStatus],
+  );
+
+  // "View" on a new-request alert: show the external list unfiltered, from this page or any other.
+  useEffect(() => {
+    const showExternal = () => {
+      setTab('external');
+      setFilterStatus('ALL');
+      setFilterClient('ALL');
+    };
+    if (new URLSearchParams(window.location.search).get('tab') === 'external') showExternal();
+    window.addEventListener(SHOW_EXTERNAL_EVENT, showExternal);
+    return () => window.removeEventListener(SHOW_EXTERNAL_EVENT, showExternal);
+  }, []);
 
   // Pending badge on the Internal pill — also shown while the External tab is open.
   useEffect(() => {
@@ -96,6 +173,11 @@ export default function FlightRequestsTable() {
       .then(({ data }) => setInternalPending((data.items ?? []).length))
       .catch(() => {});
   }, [canSeeInternal]);
+
+  useAutoRefresh(async (isCurrent) => {
+    const { data } = await axios.get('/api/operation/approvals', { params: { status: 'PENDING' } });
+    if (Array.isArray(data.items) && isCurrent()) setInternalPending(data.items.length);
+  }, REFRESH_MS.live, { enabled: canSeeInternal });
 
   // Deny opens a dialog so the OPM can add a reason, which is sent to the client's DCC as `note`.
   function handleDeny(request_id: number) {
@@ -161,7 +243,12 @@ export default function FlightRequestsTable() {
     try {
       await axios.delete(`/api/planning/flight-requests/${request_id}`);
       toast.success(t('planning.flightRequests.deleteSuccess'));
-      setRequests((prev) => prev.filter((r) => r.request_id !== request_id));
+      // Drop any poll still in flight, which could bring the deleted row back.
+      fetchSeq.current += 1;
+      lastPayload.current = '';
+      setAllRequests((prev) => prev.filter((r) => r.request_id !== request_id));
+      setNewIds((prev) => prev.filter((id) => id !== request_id));
+      setLoading(false);
     } catch (err: any) {
       toast.error(err?.response?.data?.error ?? t('planning.flightRequests.deleteError'));
     } finally {
@@ -239,7 +326,10 @@ export default function FlightRequestsTable() {
     deleting,
     isDark,
     t,
-    onView: setSelectedRequest,
+    onView: (request) => {
+      setNewIds((prev) => prev.filter((id) => id !== request.request_id));
+      setSelectedRequest(request);
+    },
     onDelete: (id) => setDeleteConfirm(id),
   }), [deleting, isDark, t]);
 
@@ -260,7 +350,17 @@ export default function FlightRequestsTable() {
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     initialState: { pagination: { pageSize: 8 } },
+    // Background refreshes must not send the user back to the first page.
+    autoResetPageIndex: false,
   });
+
+  useEffect(() => { table.setPageIndex(0); }, [table, filterStatus, filterClient]);
+
+  const pageCount = table.getPageCount();
+  const { pageIndex } = table.getState().pagination;
+  useEffect(() => {
+    if (pageCount > 0 && pageIndex >= pageCount) table.setPageIndex(pageCount - 1);
+  }, [table, pageCount, pageIndex]);
 
   const card = isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-gray-200';
   const thCls = `px-2.5 py-2.5 text-left text-[10px] font-semibold uppercase tracking-wider ${isDark ? 'text-slate-500' : 'text-gray-400'}`;
@@ -286,16 +386,31 @@ export default function FlightRequestsTable() {
         clients={clientOptions}
         hasUnassignedClient={hasUnassignedClient}
         filterClient={filterClient}
-        onClientChange={setFilterClient}
+        onClientChange={role === 'PIC' ? undefined : setFilterClient}
         internalPending={internalPending}
         showInternal={canSeeInternal}
         onFilterChange={tab === 'internal' ? setInternalFilter : setFilterStatus}
         onRefresh={tab === 'internal' ? () => setInternalRefresh((n) => n + 1) : load}
+        newCount={newIds.length}
+        lastSync={lastSync}
+        syncFailed={syncFailed}
+        onShowNew={() => {
+          // Newest first: with no filters the new requests are at the top of the first page.
+          setFilterStatus('ALL');
+          setFilterClient('ALL');
+          table.setPageIndex(0);
+          setNewIds([]);
+        }}
         onAssignClients={canSeeInternal ? () => setClientPicOpen(true) : undefined}
       />
       <ClientPicDialog open={clientPicOpen} isDark={isDark} onClose={() => setClientPicOpen(false)} onSaved={load} />
 
-      {tab === 'internal' ? (
+      {permissionsLoading ? (
+        // The role decides which tab opens, so neither tab's layout is shown before it is known.
+        <div className="max-w-[1600px] mx-auto w-full px-6 pb-8">
+          <Skeleton className="h-64 w-full rounded-xl" />
+        </div>
+      ) : tab === 'internal' ? (
         <InternalFlightRequests
           isDark={isDark}
           filter={internalFilter}

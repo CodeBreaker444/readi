@@ -1388,7 +1388,7 @@ describeIntegration('Full Platform Integration Flow', () => {
   });
 
   it('Operations — retrieves calendar events', async () => {
-    const res = await opCalendarGET();
+    const res = await opCalendarGET(makeRequest('/api/operation/calendar', { method: 'GET' }));
     expect(res.status).toBe(200);
   });
 

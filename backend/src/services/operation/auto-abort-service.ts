@@ -28,35 +28,38 @@ export const AUTO_ABORT_GRACE_HOURS = 25;
 export async function autoAbortStaleMissions(ownerId: number, now = new Date()): Promise<{ aborted: number }> {
   const staleBefore = new Date(now.getTime() - AUTO_ABORT_GRACE_HOURS * 3_600_000);
 
+  // Only PLANNED no-shows are aborted. A mission that was moved to IN_PROGRESS is never auto-aborted,
+  // however long it runs; it stays on the board until it is completed or aborted by a person.
+  const noShow = {
+    fk_owner_id: ownerId,
+    fk_mission_status_id: PLANNED_STATUS_ID,
+    scheduled_start: { lt: staleBefore },
+    // A mission with recorded flight times did fly (e.g. times entered post-flight or imported
+    // from logs) even if its status was never advanced, so it is not a no-show.
+    actual_start: null,
+    actual_end: null,
+  };
+
   const stale = await prisma.pilot_mission.findMany({
-    where: {
-      fk_owner_id: ownerId,
-      fk_mission_status_id: PLANNED_STATUS_ID,
-      scheduled_start: { lt: staleBefore },
-      // A mission with recorded flight times did fly (e.g. times entered post-flight or imported
-      // from logs) even if its status was never advanced, so it is not a no-show.
-      actual_start: null,
-      actual_end: null,
-    },
+    where: noShow,
     select: { pilot_mission_id: true, mission_code: true, mission_name: true },
   });
 
-  // Only PLANNED no-shows are aborted. A mission that was moved to IN_PROGRESS is never auto-aborted,
-  // however long it runs; it stays on the board until it is completed or aborted by a person.
-  const all = stale;
+  let aborted = 0;
+  for (const mission of stale) {
+    // Checked again in the update itself: another open board may have just aborted this mission, or its pilot may
+    // have just started or rescheduled it. Only the call that really aborts it notifies the client.
+    const { count } = await prisma.pilot_mission.updateMany({
+      where: { ...noShow, pilot_mission_id: mission.pilot_mission_id },
+      data: {
+        status_name: 'ABORTED',
+        fk_mission_status_id: ABORTED_STATUS_ID,
+        abort_reason: AUTO_ABORT_REASON,
+      },
+    });
+    if (count === 0) continue;
+    aborted += 1;
 
-  if (all.length === 0) return { aborted: 0 };
-
-  await prisma.pilot_mission.updateMany({
-    where: { pilot_mission_id: { in: stale.map((m) => m.pilot_mission_id) } },
-    data: {
-      status_name: 'ABORTED',
-      fk_mission_status_id: ABORTED_STATUS_ID,
-      abort_reason: AUTO_ABORT_REASON,
-    },
-  });
-
-  for (const mission of all) {
     void notifyClientMissionStatus(mission.pilot_mission_id, 'ABORTED', AUTO_ABORT_REASON);
     await syncFlightRequestsForMission(mission.pilot_mission_id);
     logEvent({
@@ -69,5 +72,5 @@ export async function autoAbortStaleMissions(ownerId: number, now = new Date()):
     });
   }
 
-  return { aborted: all.length };
+  return { aborted };
 }

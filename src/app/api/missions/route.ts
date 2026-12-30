@@ -10,6 +10,7 @@ import { internalError, zodError } from '@/lib/api-error';
 import { zDateString } from '@/lib/zod-date';
 import { requireApiKey, type ApiKeySession } from '@/lib/auth/api-key-auth';
 import { E } from '@/lib/error-codes';
+import { waypointSchema } from '@/lib/flight-request-area';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 
@@ -21,18 +22,10 @@ const LocalizationSchema = z.object({
   kmEnd:       z.number().optional(),
 }).catchall(z.unknown());
 
-// GeoJSON order: [longitude, latitude, altitude?]
-const WaypointSchema = z.object({
-  type: z.literal('Point'),
-  coordinates: z.array(z.number()).min(2).max(3)
-    .refine((c) => c[0] >= -180 && c[0] <= 180, { message: 'longitude (coordinates[0]) must be between -180 and 180' })
-    .refine((c) => c[1] >= -90 && c[1] <= 90, { message: 'latitude (coordinates[1]) must be between -90 and 90' }),
-});
-
 const MissionItemSchema = z.object({
   missionId:     z.string().min(1, 'missionId is required'),
   startDateTime: zDateString().optional(),
-  waypoint:      WaypointSchema,
+  waypoint:      waypointSchema,
 });
 
 // New batch format: PMVD sends a list of pre-generated mission IDs with their scheduled times
@@ -53,7 +46,7 @@ const SingleMissionSchema = z.object({
   type:          z.string().optional(),
   target:        z.string().max(255).optional(),
   localization:  LocalizationSchema.optional(),
-  waypoint:      WaypointSchema.required(),
+  waypoint:      waypointSchema,
   startDateTime: zDateString().optional(),
   priority:      z.string().max(20).optional(),
   notes:         z.string().optional(),
@@ -128,7 +121,7 @@ export async function POST(req: NextRequest) {
           });
           if (result.created) createdIds.push(result.request_id);
           results.push({ missionId: item.missionId, result });
-          // REJECTED = waypoint outside the operation zones of every system assigned to this client.
+          // REJECTED = waypoint (point or area) outside the operation zones of every system assigned to this client.
           created.push({ missionId: item.missionId, dcc_status: result.dcc_status, ...(result.reason ? { reason: result.reason } : {}) });
         } catch (err: any) {
           // Rollback all newly-created missions in this batch (updates to

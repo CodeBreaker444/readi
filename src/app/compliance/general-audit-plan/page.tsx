@@ -320,7 +320,7 @@ export default function GeneralAuditPlanPage() {
   return (
     <div className={`min-h-screen ${bg}`}>
       <div
-        className={`backdrop-blur-xl border-b ${
+        className={`backdrop-blur-xl sticky top-0 z-30 backdrop-blur-md border-b ${
           isDark
             ? 'bg-[#0a0e1a]/90 border-slate-800'
             : 'bg-white/80 border-black/6 shadow-[0_1px_2px_rgba(0,0,0,0.04)]'

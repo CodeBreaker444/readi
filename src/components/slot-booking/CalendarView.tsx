@@ -5,6 +5,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import type { CalendarAlert, CalendarDay, CalendarSlot, SlotWeather, WeekCalendar } from '@/config/types/slot-booking';
 import { addDaysIso, localTodayIso, oldestLiveDate, slotLabel, weekdayOf } from '@/lib/slot-booking-utils';
 import { cn } from '@/lib/utils';
+import { applyFresh, REFRESH_MS, useAutoRefresh } from '@/components/useAutoRefresh';
 import axios from 'axios';
 import { AlertTriangle, Building2, Check, ChevronDown, CalendarDays, Layers, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, Clock, Cloud, CloudLightning, Mail, Search, Sun, UserRound, Users, Wind } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -142,6 +143,11 @@ export function CalendarView({ isDark }: { isDark: boolean }) {
     setData(null);
     load();
   }, [load]);
+
+  useAutoRefresh(async (isCurrent) => {
+    const res = await axios.get(`${BASE}/calendar`, { params: { start } });
+    if (isCurrent()) applyFresh(setData, res.data.data);
+  }, REFRESH_MS.standard, { enabled: !!data && !error });
 
   const all = useMemo(() => data?.days.flatMap((d) => d.slots) ?? [], [data]);
   const NO_CLIENT = '__none__';

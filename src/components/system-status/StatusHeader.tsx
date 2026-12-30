@@ -30,7 +30,7 @@ export default function StatusHeader({
   t,
 }: Props) {
   return (
-    <div className={`px-6 py-4 border-b ${theme.isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white/80 border-gray-200'}`}>
+    <div className={`px-6 py-4 sticky top-0 z-30 backdrop-blur-md border-b ${theme.isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white/80 border-gray-200'}`}>
       <div className="max-w-[1600px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="w-1 h-6 rounded-full bg-violet-600" />

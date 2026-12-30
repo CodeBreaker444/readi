@@ -21,6 +21,18 @@ jest.mock('@/backend/services/settings/module-email-notification-service', () =>
   sendMissionCompletedModuleEmail: jest.fn(),
 }));
 
+const notifyMock = jest.fn();
+const syncMock = jest.fn();
+jest.mock('@/backend/services/mission/dcc-client-status-service', () => ({
+  ...jest.requireActual('@/backend/services/mission/dcc-client-status-service'),
+  notifyClientMissionStatus: (...args: unknown[]) => notifyMock(...args),
+}));
+jest.mock('@/backend/services/mission/flight-request-mission-service', () => ({
+  ...jest.requireActual('@/backend/services/mission/flight-request-mission-service'),
+  syncFlightRequestsForMission: (...args: unknown[]) => syncMock(...args),
+}));
+
+import { logEvent } from '@/backend/services/auditLog/audit-log';
 import { AUTO_ABORT_GRACE_HOURS, autoAbortStaleMissions } from '@/backend/services/operation/auto-abort-service';
 import { getMissionBoard } from '@/backend/services/operation/operation-board-service';
 
@@ -55,6 +67,26 @@ describe('auto-abort', () => {
     expect(prismaMock.pilot_mission.updateMany).toHaveBeenCalledWith(
       expect.objectContaining({ data: expect.objectContaining({ status_name: 'ABORTED', fk_mission_status_id: 5 }) }),
     );
+  });
+
+  it('checks again while aborting, so a mission started or aborted a moment ago is left alone and not notified', async () => {
+    prismaMock.pilot_mission.findMany.mockResolvedValue([
+      { pilot_mission_id: 1, mission_code: 'M-1', mission_name: 'taken' },
+      { pilot_mission_id: 2, mission_code: 'M-2', mission_name: 'no-show' },
+    ]);
+    prismaMock.pilot_mission.updateMany.mockImplementation(async ({ where }: any) => ({ count: where.pilot_mission_id === 2 ? 1 : 0 }));
+
+    await expect(autoAbortStaleMissions(7, NOW)).resolves.toEqual({ aborted: 1 });
+
+    const listed = prismaMock.pilot_mission.findMany.mock.calls[0][0].where;
+    expect(prismaMock.pilot_mission.updateMany.mock.calls.map((c: any[]) => c[0].where)).toEqual([
+      { ...listed, pilot_mission_id: 1 },
+      { ...listed, pilot_mission_id: 2 },
+    ]);
+    expect(listed).toMatchObject({ fk_owner_id: 7, fk_mission_status_id: 1, actual_start: null, actual_end: null });
+    expect(notifyMock.mock.calls.map((c) => c[0])).toEqual([2]);
+    expect(syncMock.mock.calls).toEqual([[2]]);
+    expect(logEvent).toHaveBeenCalledTimes(1);
   });
 
   it('never aborts an in-progress mission: only PLANNED missions are looked at', async () => {

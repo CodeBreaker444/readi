@@ -12,7 +12,7 @@ export default function NotificationSettingsPage() {
 
   return (
     <div className={`min-h-screen ${isDark ? 'bg-[#0a0e1a]' : 'bg-[#f4f6f9]'}`}>
-      <div className={`border-b px-6 py-4 ${isDark ? 'bg-[#0a0e1a]/80 border-white/[0.08]' : 'bg-white/80 border-gray-200'}`}>
+      <div className={`sticky top-0 z-30 backdrop-blur-md border-b px-6 py-4 ${isDark ? 'bg-[#0a0e1a]/80 border-white/[0.08]' : 'bg-white/80 border-gray-200'}`}>
         <div className="mx-auto flex items-center gap-3">
           <div className="w-1 h-6 rounded-full bg-violet-600" />
           <div>

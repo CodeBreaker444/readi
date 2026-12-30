@@ -1,5 +1,6 @@
 'use client';
 
+import { applyFresh, REFRESH_MS, useAutoRefresh } from '@/components/useAutoRefresh';
 import type { GroupDetail, SlotDefaults, SlotGroup } from '@/config/types/slot-booking';
 import { groupDates, isGroupCompleted, nextApprovalDay, todayInZone, weekdayOf } from '@/lib/slot-booking-utils';
 import { cn } from '@/lib/utils';
@@ -73,6 +74,13 @@ export function OpmView({
       setDetailLoading(false);
     }
   };
+
+  // The group list itself is refreshed by the page.
+  useAutoRefresh(async (isCurrent) => {
+    if (!detail) return;
+    const res = await axios.get(`${BASE}/groups/${detail.group.id}`);
+    if (isCurrent()) applyFresh(setDetail, res.data.data);
+  }, REFRESH_MS.live, { enabled: !!detail, isBusy: () => detailLoading });
 
   const reloadDetail = async () => {
     if (!detail) return;

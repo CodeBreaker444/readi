@@ -237,12 +237,12 @@ export async function upsertFlightRequestByExternalId(
   };
 }
 
-/** `user_client_id`: a user attached to a client only sees that client's requests. */
-export async function listFlightRequests(owner_id: number, status?: string, user_client_id?: number | null): Promise<FlightRequest[]> {
+/** `scope` (from flightRequestScope) limits the list to what the user may see. */
+export async function listFlightRequests(owner_id: number, status?: string, scope: Prisma.flight_requestsWhereInput = {}): Promise<FlightRequest[]> {
   const rows = await prisma.flight_requests.findMany({
     where: {
       fk_owner_id: owner_id,
-      ...(user_client_id ? { fk_client_id: user_client_id } : {}),
+      ...scope,
       ...(status && status !== 'ALL' ? { dcc_status: status } : {}),
     },
     orderBy: { created_at: 'desc' },
@@ -251,7 +251,29 @@ export async function listFlightRequests(owner_id: number, status?: string, user
     clientNameMap(owner_id, rows.map((r) => r.fk_client_id)),
     missionMap(owner_id, rows.map((r) => r.fk_pilot_mission_id)),
   ]);
-  return rows.map((r) => mapFlightRequest(r, names, missions));
+  const oks = await alertOkMap(rows.map((r) => r.request_id));
+  return rows.map((r) => ({ ...mapFlightRequest(r, names, missions), attention_oks: oks.get(r.request_id) ?? [] }));
+}
+
+/** Who clicked OK on each request's alert, oldest first. */
+async function alertOkMap(requestIds: number[]): Promise<Map<number, { user_email: string | null; at: string }[]>> {
+  const map = new Map<number, { user_email: string | null; at: string }[]>();
+  if (requestIds.length === 0) return map;
+  try {
+    const rows = await prisma.flight_request_alert_ack.findMany({
+      where: { fk_request_id: { in: requestIds } },
+      orderBy: { acked_at: 'asc' },
+    });
+    for (const r of rows) {
+      const list = map.get(r.fk_request_id) ?? [];
+      list.push({ user_email: r.user_email, at: r.acked_at.toISOString() });
+      map.set(r.fk_request_id, list);
+    }
+  } catch (err) {
+    // The list must keep working where migration 063 has not been run yet.
+    console.error('[flight-request] could not read alert OK clicks', err);
+  }
+  return map;
 }
 
 /** Acknowledges a NEW request (the planning variant is kept for the legacy DCC API). */
@@ -673,17 +695,17 @@ export async function verifyFlightRequestOwnership(
 }
 
 /**
- * A request of this company the user may act on: `client_scope` (from flightRequestClientScope)
- * limits a user attached to a client to that client's requests, as the list does. Null when not found
+ * A request of this company the user may act on: `scope` (from flightRequestScope)
+ * limits it to the requests the list shows the user. Null when not found
  * or out of scope, so callers answer 404 either way.
  */
 export async function findScopedFlightRequest(
   request_id: number,
   owner_id: number,
-  client_scope: number | null,
+  scope: Prisma.flight_requestsWhereInput,
 ): Promise<{ request_id: number; external_mission_id: string; dcc_status: string; fk_client_id: number | null; fk_pilot_mission_id: number | null } | null> {
   return prisma.flight_requests.findFirst({
-    where: { request_id, fk_owner_id: owner_id, ...(client_scope ? { fk_client_id: client_scope } : {}) },
+    where: { request_id, fk_owner_id: owner_id, ...scope },
     select: { request_id: true, external_mission_id: true, dcc_status: true, fk_client_id: true, fk_pilot_mission_id: true },
   });
 }

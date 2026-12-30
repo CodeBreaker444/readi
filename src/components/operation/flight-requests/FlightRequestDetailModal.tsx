@@ -4,12 +4,14 @@ import { usePermissions } from '@/components/permissions/PermissionsProvider';
 import { FlightRequest, ZoneBadge } from '@/components/tables/flightRequestsColumns';
 import { Button } from '@/components/ui/button';
 import { LEAFLET_TILE_BASE_MAX_NATIVE_ZOOM, LEAFLET_TILE_DARK, LEAFLET_TILE_DARK_LABELS, LEAFLET_TILE_LIGHT, LEAFLET_TILE_LIGHT_LABELS } from '@/lib/leaflet-tiles';
-import { boundsOf, checkPointAgainstZones, OperationZones, ZoneWarning } from '@/lib/operation-zones';
+import { areaSquareMeters, checkLocationAgainstZones, formatAltitude, formatArea, readAltitudeRange, readRequestedLocation, type RequestedLocation } from '@/lib/flight-request-area';
+import { boundsOf, OperationZones, ZoneWarning } from '@/lib/operation-zones';
 import { renderZoneLayers } from '@/lib/operation-zones-leaflet';
 import { format } from 'date-fns';
-import { AlertTriangle, CheckCircle2, FileUp, Link2, Loader2, MapPin, RefreshCw, ShieldAlert, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { AlertTriangle, CheckCircle2, Copy, FileUp, Link2, Loader2, MapPin, RefreshCw, ShieldAlert, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
 import { ZoneLegend } from '@/components/system/ZoneLegend';
 
 interface Props {
@@ -51,12 +53,20 @@ const WARNING_TEXT: Record<ZoneWarning['type'], (w: ZoneWarning) => string> = {
   not_in_green: () => 'Waypoint is not covered by any green zone',
 };
 
-function ZoneWarnings({ systems, waypoint, isDark, scrollable }: { systems: ZoneSystem[]; waypoint: any; isDark: boolean; scrollable?: boolean }) {
-  const coords = waypoint?.coordinates as number[] | undefined;
-  if (!coords || systems.length === 0) return null;
-  const [lng, lat] = coords;
-  if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
-  const rows = systems.map((s) => ({ s, r: checkPointAgainstZones(lat, lng, s.operationZones) }));
+const AREA_WARNING_TEXT: Record<ZoneWarning['type'], (w: ZoneWarning) => string> = {
+  red: (w) => `Requested area overlaps a RED zone${w.zoneName ? ` (${w.zoneName})` : ''}`,
+  unsurveyed: (w) => `Requested area overlaps an unsurveyed zone${w.zoneName ? ` (${w.zoneName})` : ''}`,
+  outside_perimeter: () => 'Requested area is not entirely inside the operational perimeter',
+  not_in_green: () => 'Requested area is not entirely covered by green zones',
+};
+
+function ZoneWarnings({ systems, location, isDark, scrollable }: { systems: ZoneSystem[]; location: RequestedLocation | null; isDark: boolean; scrollable?: boolean }) {
+  const rows = useMemo(
+    () => (location ? systems.map((s) => ({ s, r: checkLocationAgainstZones(location, s.operationZones) })) : []),
+    [systems, location],
+  );
+  if (!location || rows.length === 0) return null;
+  const text = location.area ? AREA_WARNING_TEXT : WARNING_TEXT;
   return (
     // Beyond 7 systems, cap the list height (~7 single-line rows) and scroll inside it.
     <div className={`space-y-1.5 mb-4 ${scrollable && rows.length > 7 ? 'max-h-[19rem] overflow-y-auto pr-1' : ''}`}>
@@ -74,8 +84,8 @@ function ZoneWarnings({ systems, waypoint, isDark, scrollable }: { systems: Zone
             <div className="min-w-0">
               <span className="font-semibold">{s.toolCode}</span>
               {r.clear
-                ? <span> — waypoint is within its operation zones</span>
-                : <ul className="list-disc pl-4">{r.warnings.map((w, i) => <li key={i}>{WARNING_TEXT[w.type](w)}</li>)}</ul>}
+                ? <span> — {location.area ? 'requested area' : 'waypoint'} is within its operation zones</span>
+                : <ul className="list-disc pl-4">{r.warnings.map((w, i) => <li key={i}>{text[w.type](w)}</li>)}</ul>}
             </div>
           </div>
         );
@@ -84,18 +94,64 @@ function ZoneWarnings({ systems, waypoint, isDark, scrollable }: { systems: Zone
   );
 }
 
-function WaypointMap({ waypoint, isDark, zoneSystems }: { waypoint: any; isDark: boolean; zoneSystems: ZoneSystem[] }) {
+/** Highlighted coordinates and altitude of the requested waypoint or area. */
+function CoordinatesCard({ location, altitude, isDark }: { location: RequestedLocation; altitude: string | null; isDark: boolean }) {
+  const { t } = useTranslation();
+  const { area } = location;
+  const point = (lat: number, lng: number) => `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+  const label = `text-[10px] font-semibold uppercase tracking-wide ${isDark ? 'text-violet-300' : 'text-violet-600'}`;
+  const value = `font-mono text-sm font-semibold select-all ${isDark ? 'text-slate-100' : 'text-slate-900'}`;
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(area ? area.map(([lat, lng]) => point(lat, lng)).join('\n') : point(location.lat, location.lng));
+      toast.success(t('planning.flightRequests.waypoint.copied'));
+    } catch {
+      toast.error(t('planning.flightRequests.waypoint.copyError'));
+    }
+  }
+
+  return (
+    <div className={`rounded-xl border p-3 space-y-2 ${isDark ? 'border-violet-500/40 bg-violet-500/10' : 'border-violet-200 bg-violet-50'}`}>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className={label}>{t(area ? 'planning.flightRequests.waypoint.centre' : 'planning.flightRequests.waypoint.coordinates')}</p>
+          <p className={value}>{point(location.lat, location.lng)}</p>
+        </div>
+        <div className="shrink-0 text-right">
+          <p className={label}>{t('planning.flightRequests.waypoint.altitude')}</p>
+          <p className={value}>{altitude ?? t('planning.flightRequests.waypoint.notProvided')}</p>
+        </div>
+        <button type="button" onClick={copy} aria-label={t('planning.flightRequests.waypoint.copy')} title={t('planning.flightRequests.waypoint.copy')}
+          className={`cursor-pointer shrink-0 p-1.5 rounded-lg ${isDark ? 'text-violet-300 hover:bg-violet-500/20' : 'text-violet-600 hover:bg-violet-100'}`}>
+          <Copy className="h-4 w-4" />
+        </button>
+      </div>
+      {area && (
+        <div>
+          <p className={label}>{t('planning.flightRequests.waypoint.corners', { n: area.length, size: formatArea(areaSquareMeters(area)) })}</p>
+          <ol className={`max-h-28 overflow-y-auto font-mono text-xs select-text ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>
+            {area.map(([lat, lng], i) => <li key={i}>{i + 1}. {point(lat, lng)}</li>)}
+          </ol>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function WaypointMap({ location, altitude, isDark, zoneSystems }: { location: RequestedLocation | null; altitude: string | null; isDark: boolean; zoneSystems: ZoneSystem[] }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<any>(null);
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
-    if (!waypoint?.coordinates) return;
+    if (!location) return;
 
-    const [lng, lat, alt] = waypoint.coordinates as number[];
+    const { lat, lng, area } = location;
+    let cancelled = false;
 
     import('leaflet').then((L) => {
-      if (!containerRef.current || mapRef.current) return;
+      if (cancelled || !containerRef.current || mapRef.current) return;
 
       const map = L.map(containerRef.current, {
         center: [lat, lng],
@@ -123,19 +179,28 @@ function WaypointMap({ waypoint, isDark, zoneSystems }: { waypoint: any; isDark:
 
       const tooltip = `
         <div style="background:${isDark ? '#0f172a' : '#fff'};border:1px solid ${isDark ? '#334155' : '#e2e8f0'};border-radius:8px;padding:8px 12px;font-size:11px;color:${isDark ? '#f1f5f9' : '#0f172a'}">
-          <b>Waypoint</b><br/>
-          ${lat.toFixed(6)}, ${lng.toFixed(6)}${alt !== undefined ? `<br/>Alt: ${alt} m` : ''}
+          <b>${area ? 'Requested area' : 'Waypoint'}</b><br/>
+          ${area ? `${formatArea(areaSquareMeters(area))} · ${area.length} corners` : `${lat.toFixed(6)}, ${lng.toFixed(6)}`}${altitude ? `<br/>Alt: ${altitude}` : ''}
         </div>`;
 
       if (zoneSystems.length > 0) {
         const multi = zoneSystems.length > 1;
         zoneSystems.forEach((s) => renderZoneLayers(L as any, L.layerGroup().addTo(map), s.operationZones, { labelPrefix: multi ? s.toolCode : undefined }));
-        const pts: [number, number][] = [[lat, lng]];
+        const pts: [number, number][] = area ? [...area] : [[lat, lng]];
         zoneSystems.forEach((s) => {
           const b = boundsOf(s.operationZones);
           if (b) pts.push(b[0], b[1]);
         });
         if (pts.length > 1) map.fitBounds(pts, { padding: [24, 24], maxZoom: 16 });
+      } else if (area) {
+        map.fitBounds(area, { padding: [24, 24], maxZoom: 17 });
+      }
+
+      if (area) {
+        L.polygon(area, { color: '#7c3aed', weight: 3, fillColor: '#7c3aed', fillOpacity: 0.25 })
+          .bindTooltip(tooltip, { sticky: true })
+          .addTo(map);
+        return;
       }
 
       L.marker([lat, lng], { icon, zIndexOffset: 1000 })
@@ -144,12 +209,13 @@ function WaypointMap({ waypoint, isDark, zoneSystems }: { waypoint: any; isDark:
     });
 
     return () => {
+      cancelled = true;
       mapRef.current?.remove();
       mapRef.current = null;
     };
-  }, [waypoint, isDark, zoneSystems]);
+  }, [location, altitude, isDark, zoneSystems]);
 
-  if (!waypoint?.coordinates) {
+  if (!location) {
     return (
       <div className={`flex flex-col items-center justify-center h-[320px] rounded-xl border ${isDark ? 'border-slate-800 text-slate-500' : 'border-gray-200 text-gray-400'}`}>
         <MapPin className="h-8 w-8 mb-2 opacity-30" />
@@ -161,12 +227,7 @@ function WaypointMap({ waypoint, isDark, zoneSystems }: { waypoint: any; isDark:
   return (
     <div className="space-y-3">
       <div ref={containerRef} style={{ height: 320 }} className="w-full rounded-xl overflow-hidden border border-slate-800" />
-      <div className={`text-[11px] font-mono text-center ${isDark ? 'text-slate-500' : 'text-gray-400'}`}>
-        {(() => {
-          const [lng, lat, alt] = waypoint.coordinates as number[];
-          return `${lat.toFixed(6)}, ${lng.toFixed(6)}${alt !== undefined ? ` · alt ${alt} m` : ''}`;
-        })()}
-      </div>
+      <CoordinatesCard location={location} altitude={altitude} isDark={isDark} />
     </div>
   );
 }
@@ -192,6 +253,11 @@ export function FlightRequestDetailModal({
   const canDeny = canAct && role !== 'PIC';
 
   useEffect(() => { setTab('details'); }, [request?.request_id]);
+
+  // Memoised: the map is rebuilt and the zone check re-run only when the request changes.
+  const location = useMemo(() => readRequestedLocation(request?.waypoint), [request?.waypoint]);
+  const altitudeRange = readAltitudeRange(request?.waypoint);
+  const altitude = altitudeRange ? formatAltitude(altitudeRange) : null;
 
   // Operation zones of the client's systems, overlaid on the waypoint map and used to warn the OPM.
   const [zoneSystems, setZoneSystems] = useState<ZoneSystem[]>([]);
@@ -262,10 +328,16 @@ export function FlightRequestDetailModal({
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto px-6 py-4">
-          {tab !== 'location' && <ZoneWarnings systems={zoneSystems} waypoint={request.waypoint} isDark={isDark} scrollable />}
+          {tab !== 'location' && <ZoneWarnings systems={zoneSystems} location={location} isDark={isDark} scrollable />}
 
           {tab === 'details' && (
             <div className={`divide-y ${divider}`}>
+              {location && <div className="pb-3"><CoordinatesCard location={location} altitude={altitude} isDark={isDark} /></div>}
+              <DetailRow label={t('planning.flightRequests.alert.modalLabel')} value={
+                request.attention_oks?.length
+                  ? <ul>{request.attention_oks.map((o, i) => <li key={i}><span className="font-semibold break-all">{o.user_email ?? '—'}</span> · {format(new Date(o.at), 'dd MMM yyyy HH:mm:ss')}</li>)}</ul>
+                  : t('planning.flightRequests.alert.none')
+              } isDark={isDark} />
               <DetailRow label="Mission ID" value={<span className="font-mono font-semibold text-violet-400">{request.external_mission_id}</span>} isDark={isDark} />
               <DetailRow label="Operator" value={request.operator} isDark={isDark} />
               <DetailRow label="Type" value={request.mission_type} isDark={isDark} />
@@ -309,9 +381,9 @@ export function FlightRequestDetailModal({
 
           {tab === 'location' && (
             <>
-              <ZoneWarnings systems={zoneSystems} waypoint={request.waypoint} isDark={isDark} />
-              <WaypointMap waypoint={request.waypoint} isDark={isDark} zoneSystems={zoneSystems} />
-              {request.waypoint?.coordinates && <ZoneLegend isDark={isDark} showWaypoint zones={zoneSystems.map((s) => s.operationZones)} />}
+              <ZoneWarnings systems={zoneSystems} location={location} isDark={isDark} />
+              <WaypointMap location={location} altitude={altitude} isDark={isDark} zoneSystems={zoneSystems} />
+              {location && <ZoneLegend isDark={isDark} showWaypoint waypointIsArea={!!location.area} zones={zoneSystems.map((s) => s.operationZones)} />}
             </>
           )}
 

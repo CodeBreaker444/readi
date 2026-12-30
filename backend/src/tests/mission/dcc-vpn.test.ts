@@ -27,6 +27,8 @@ jest.mock('@/backend/services/mission/flight-request-service', () => ({
   recordFlightRequestProxyMeta: jest.fn(),
 }));
 
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { NextRequest } from 'next/server';
 import { decryptToken, encryptToken } from '@/backend/utils/token-encryption';
 import { prisma } from '@/lib/prisma';
@@ -286,6 +288,39 @@ describe('/api/missions stores the proxy headers', () => {
   it('POST single (legacy format) stores them too', async () => {
     await POST(req('/api/missions', 'POST', vpnHeaders, { missionId: 'A', waypoint }));
     expect((frs.upsertFlightRequestByExternalId as jest.Mock).mock.calls[0][0]).toMatchObject({ proxy_source: 'movyon', proxy_event_id: 'aad342fsdcs' });
+  });
+
+  describe('area requests (GeoJSON Polygon)', () => {
+    const polygon = { type: 'Polygon', coordinates: [[[12.49, 41.9, 60], [12.5, 41.9, 60], [12.5, 41.91, 60], [12.49, 41.9, 60]]] };
+
+    it('batch and single format pass the polygon on unchanged, also mixed with points', async () => {
+      const batch = await POST(req('/api/missions', 'POST', vpnHeaders, { missions: [{ missionId: 'A', waypoint: polygon }, { missionId: 'B', waypoint }] }));
+      expect(batch.status).toBe(200);
+      expect((await POST(req('/api/missions', 'POST', vpnHeaders, { missionId: 'C', waypoint: polygon }))).status).toBe(200);
+      const sent = (frs.upsertFlightRequestByExternalId as jest.Mock).mock.calls.map(([i]) => i.waypoint);
+      expect(sent).toEqual([polygon, waypoint, polygon]);
+    });
+
+    it.each(['content/docs', 'src/locales/docs/it'])('the sample request in %s is accepted', async (dir) => {
+      const mdx = readFileSync(join(process.cwd(), dir, 'business-logic/dcc-integration.mdx'), 'utf8');
+      const body = [...mdx.matchAll(/```json\r?\n([\s\S]*?)```/g)].map((x) => JSON.parse(x[1])).find((j) => j.missions?.[0]?.waypoint);
+      const res = await POST(req('/api/missions', 'POST', vpnHeaders, body));
+      expect(res.status).toBe(200);
+      const sent = (frs.upsertFlightRequestByExternalId as jest.Mock).mock.calls.map(([i]) => i.waypoint.type);
+      expect(sent).toEqual(['Point', 'Polygon']);
+    });
+
+    it('an invalid polygon refuses the whole batch with 400 and says why', async () => {
+      const open = { type: 'Polygon', coordinates: [polygon.coordinates[0].slice(0, 3).concat([[12.4, 41.8, 60]])] };
+      const res = await POST(req('/api/missions', 'POST', vpnHeaders, { missions: [{ missionId: 'A', waypoint: polygon }, { missionId: 'B', waypoint: open }] }));
+      expect(res.status).toBe(400);
+      expect(JSON.stringify(await res.json())).toMatch(/first and last polygon positions/);
+      const wrongType = await POST(req('/api/missions', 'POST', vpnHeaders, { missionId: 'A', waypoint: { type: 'Circle', coordinates: [1, 2] } }));
+      expect(wrongType.status).toBe(400);
+      expect(JSON.stringify(await wrongType.json())).toMatch(/Point.* or .*Polygon/);
+      expect((await POST(req('/api/missions', 'POST', vpnHeaders, { missionId: 'A' }))).status).toBe(400);
+      expect(frs.upsertFlightRequestByExternalId).not.toHaveBeenCalled();
+    });
   });
 
   it('POST without the proxy key is rejected with 403 and creates nothing', async () => {

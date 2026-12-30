@@ -3,6 +3,7 @@
 import { useAuthorization } from "@/components/authorization/AuthorizationProvider";
 import { Planning } from "@/config/types/evaluation-planning";
 import { cn } from "@/lib/utils";
+import { applyFresh, REFRESH_MS, useAutoRefresh } from "@/components/useAutoRefresh";
 import axios from "axios";
 import { getRequestErrorMessage } from "@/lib/api-error-message";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -85,6 +86,11 @@ export default function PlanningDashboard({ isDark, userCanEdit, userCanDelete }
   useEffect(() => {
     fetchPlanning();
   }, [fetchPlanning]);
+
+  useAutoRefresh(async (isCurrent) => {
+    const res = await axios.get("/api/evaluation/planning");
+    if (isCurrent()) applyFresh(setPlanningData, res.data.data);
+  }, REFRESH_MS.standard, { isBusy: () => loading || rowToDelete !== null });
 
    
   const triggerDeleteConfirm = useCallback((row: Planning) => {

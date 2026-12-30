@@ -1,5 +1,6 @@
 'use client';
 
+import { applyFresh, REFRESH_MS, useAutoRefresh } from '@/components/useAutoRefresh';
 import axios from 'axios';
 import { format } from 'date-fns';
 import { Download, MessageSquare, Paperclip, Send } from 'lucide-react';
@@ -69,6 +70,11 @@ export function PlanningCommunicationTable({ planningId, refreshKey }: Props) {
         }
         fetchCommunications();
     }, [planningId, refreshKey, t]);
+
+    useAutoRefresh(async (isCurrent) => {
+        const res = await axios.post('/api/evaluation/mission/communication/list', { planning_id: planningId });
+        if (isCurrent()) applyFresh(setCommunications, res.data.data);
+    }, REFRESH_MS.standard, { enabled: planningId > 0, isBusy: () => isLoading });
 
     const card = cn('shadow-sm', isDark ? 'bg-[#0c0f1a] border-slate-800' : 'border-slate-200');
     const cardText = isDark ? 'text-slate-100' : 'text-slate-900';

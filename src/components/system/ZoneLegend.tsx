@@ -7,12 +7,14 @@ interface Props {
   isDark: boolean;
   /** Also explain the purple dot that marks the requested location (flight request map). */
   showWaypoint?: boolean;
+  /** The request is for an area: explain the purple outline instead of the dot. */
+  waypointIsArea?: boolean;
   /** Zones on the map; colours that came from an imported file are explained in the legend. */
   zones?: OperationZones[];
 }
 
 /** Explains the colours used when operation zones are drawn on a map. Shared by the zones editor and flight requests. */
-export function ZoneLegend({ isDark, showWaypoint = false, zones = [] }: Props) {
+export function ZoneLegend({ isDark, showWaypoint = false, waypointIsArea = false, zones = [] }: Props) {
   const { t } = useTranslation();
   const muted = isDark ? 'text-slate-400' : 'text-gray-500';
 
@@ -55,7 +57,14 @@ export function ZoneLegend({ isDark, showWaypoint = false, zones = [] }: Props) 
     g.names.forEach((n) => { if (!list.includes(n)) list.push(n); });
     merged.set(g.color, list);
   });
-  if (showWaypoint) {
+  if (showWaypoint && waypointIsArea) {
+    items.push({
+      key: 'waypoint',
+      swatch: <span className="h-3.5 w-3.5 shrink-0 rounded-sm border-2" style={{ borderColor: '#7c3aed', background: 'rgba(124,58,237,0.25)' }} />,
+      label: t('systems.zones.legend.waypointArea', 'Requested area'),
+      desc: t('systems.zones.legend.waypointAreaDesc', 'The area sent in the flight request. All of it must be inside the zones.'),
+    });
+  } else if (showWaypoint) {
     items.push({
       key: 'waypoint',
       swatch: <span className="h-3 w-3 shrink-0 rounded-full border-2 border-white dark:border-slate-900" style={{ background: '#7c3aed', boxShadow: '0 0 0 2px rgba(124,58,237,0.35)' }} />,

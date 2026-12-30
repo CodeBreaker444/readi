@@ -20,6 +20,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { useTheme } from "../useTheme";
+import { applyFresh, REFRESH_MS, useAutoRefresh } from "@/components/useAutoRefresh";
 import { BoardHeader } from "./BoardHeader";
 import { DailyDeclarationModal } from "./DailyDeclarationModal";
 import { KanbanColumn } from "./KanbanColumn";
@@ -70,6 +71,8 @@ export function OperationBoard() {
         missionId: number;
         sourceColumn: ColumnId;
     } | null>(null);
+    // Status changes still being saved; the board already shows them, so a refresh must not undo them.
+    const savingRef = useRef(0);
     const pendingDragRef = useRef<{
         missionId: number;
         sourceColumn: ColumnId;
@@ -119,6 +122,11 @@ export function OperationBoard() {
         loadBoard();
     }, [loadBoard]);
 
+    useAutoRefresh(async (isCurrent) => {
+        const res = await axios.get("/api/operation/board");
+        if (isCurrent()) applyFresh(setBoard, res.data.data);
+    }, REFRESH_MS.live, { isBusy: () => loading || refreshing || savingRef.current > 0 });
+
     const handleDragStart = (e: React.DragEvent, missionId: number, sourceColumn: string) => {
         dragMeta.current = { missionId, sourceColumn: sourceColumn as ColumnId };
         e.dataTransfer.effectAllowed = "move";
@@ -150,6 +158,7 @@ export function OperationBoard() {
             setCompletedMission(updatedMission);
         }
 
+        savingRef.current += 1;
         try {
             const { data } = await axios.post<{
                 code: number;
@@ -196,6 +205,8 @@ export function OperationBoard() {
                     description: responseData?.message ?? "Unknown error",
                 });
             }
+        } finally {
+            savingRef.current -= 1;
         }
     }, [t]);
 
@@ -206,6 +217,7 @@ export function OperationBoard() {
             in_progress: [...prev.in_progress, { ...mission, fk_status_id: COLUMN_STATUS_MAP.in_progress }],
         }));
         setCompletedMission(null);
+        savingRef.current += 1;
         try {
             await axios.post('/api/operation/board/status', {
                 mission_id: mission.mission_id,
@@ -224,6 +236,8 @@ export function OperationBoard() {
                 done: [...prev.done, mission],
             }));
             toast.error(t("operations.board.toast.revertError"));
+        } finally {
+            savingRef.current -= 1;
         }
     }, [t]);
 
