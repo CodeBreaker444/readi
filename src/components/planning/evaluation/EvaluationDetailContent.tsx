@@ -17,6 +17,7 @@ import {
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTheme } from '@/components/useTheme';
+import { applyFresh, REFRESH_MS, useAutoRefresh } from '@/components/useAutoRefresh';
 import { Evaluation, EvaluationTask } from '@/config/types/evaluation';
 import { cn } from '@/lib/utils';
 import axios from 'axios';
@@ -116,6 +117,13 @@ export const EvaluationDetailContent: FC<Props> = ({ ownerId }) => {
         fetchFlightRequests();
     }, [searchParams, router, t]);
 
+    // The evaluation itself is left out: it fills the edit form, and a refresh would overwrite what is being typed.
+    // Tasks and communications refresh themselves.
+    useAutoRefresh(async (isCurrent) => {
+        const res = await axios.get(`/api/evaluation/${evaluationId}/flight-requests`);
+        if (isCurrent()) applyFresh(setFlightRequests, res.data.items);
+    }, REFRESH_MS.standard, { enabled: evaluationId > 0, isBusy: () => frLoading });
+
     function handleNewCommunication() {
         setCommModalTask(null);
         setCommModalOpen(true);
@@ -135,7 +143,7 @@ export const EvaluationDetailContent: FC<Props> = ({ ownerId }) => {
     return (
         <>
             <div className={cn('min-h-screen', isDark ? 'bg-slate-950' : 'bg-slate-50/60')}>
-                <div className={cn('border-b py-3 top-0 z-10', isDark ? 'border-slate-800 bg-[#0c0f1a]' : 'border-slate-200 bg-white')}>
+                <div className={cn('border-b py-3 sticky top-0 z-30', isDark ? 'border-slate-800 bg-[#0c0f1a]' : 'border-slate-200 bg-white')}>
                     <div className="mx-4 flex items-center justify-between">
                         <div className="flex items-center gap-3">
                             <div className="w-1 h-6 rounded-full bg-violet-600" />

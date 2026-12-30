@@ -8,7 +8,7 @@
 
 const prismaMock: Record<string, any> = {
   flight_requests: { findFirst: jest.fn(), findMany: jest.fn(), updateMany: jest.fn() },
-  client: { findFirst: jest.fn(), update: jest.fn() },
+  client: { findFirst: jest.fn(), findMany: jest.fn(), update: jest.fn() },
   public_users: { findFirst: jest.fn(), findMany: jest.fn() },
 };
 jest.mock('@/lib/prisma', () => ({ prisma: prismaMock }));
@@ -20,7 +20,7 @@ jest.mock('@/backend/services/slot-booking/slot-booking-service', () => ({
 jest.mock('@/backend/services/auditLog/audit-log', () => ({ logEvent: jest.fn() }));
 
 import { logEvent } from '@/backend/services/auditLog/audit-log';
-import { handleNewExternalRequest, setClientDefaultPic } from '@/backend/services/mission/flight-request-pic-service';
+import { flightRequestScope, handleNewExternalRequest, setClientDefaultPic } from '@/backend/services/mission/flight-request-pic-service';
 
 const OWNER = 7;
 const CLIENT = 42;
@@ -32,6 +32,33 @@ beforeEach(() => {
   prismaMock.public_users.findMany.mockResolvedValue([]);
   prismaMock.flight_requests.updateMany.mockResolvedValue({ count: 1 });
   prismaMock.client.update.mockResolvedValue({});
+});
+
+describe('flightRequestScope', () => {
+  it('limits a PIC to their own requests, ignoring the client attached to them', async () => {
+    prismaMock.public_users.findMany.mockResolvedValue([{ user_id: PIC.user_id }, { user_id: 99 }]);
+    prismaMock.client.findMany.mockResolvedValue([{ client_id: CLIENT, fk_default_pic_id: PIC.user_id }, { client_id: 19, fk_default_pic_id: 99 }]);
+    const scope = await flightRequestScope({ userId: PIC.user_id, ownerId: OWNER, role: 'PIC', clientId: 5 });
+    expect(prismaMock.client.findMany.mock.calls[0][0].where).toEqual({ fk_owner_id: OWNER, fk_default_pic_id: { in: [PIC.user_id, 99] } });
+    // Only active PICs count: a client mapped to anyone else is unmapped.
+    expect(prismaMock.public_users.findMany.mock.calls[0][0].where).toEqual({ fk_owner_id: OWNER, user_active: 'Y', user_role: 'PIC' });
+    expect(scope).toEqual({
+      OR: [
+        { fk_assigned_pic_id: PIC.user_id },
+        { fk_assigned_pic_id: null, fk_pilot_mission_id: null, fk_client_id: { in: [CLIENT] } },
+        {
+          fk_assigned_pic_id: null,
+          pilot_mission: { is: { fk_pilot_user_id: PIC.user_id } },
+          OR: [{ fk_client_id: null }, { fk_client_id: { notIn: [19] } }],
+        },
+      ],
+    });
+  });
+
+  it('keeps the client limit for other roles', async () => {
+    expect(await flightRequestScope({ userId: 1, ownerId: OWNER, role: 'OPM', clientId: CLIENT })).toEqual({ fk_client_id: CLIENT });
+    expect(await flightRequestScope({ userId: 1, ownerId: OWNER, role: 'ADMIN', clientId: CLIENT })).toEqual({});
+  });
 });
 
 describe('handleNewExternalRequest', () => {

@@ -1,9 +1,9 @@
 import { createClientPortalFlightRequest } from '@/backend/services/client/client-portal-service';
-import { readWaypointLatLng } from '@/backend/services/mission/flight-request-zone-service';
 import { actorFromUser, logFlightRequestEvent } from '@/backend/services/mission/flight-request-audit';
 import { requireAuth } from '@/lib/auth/api-auth';
 import { internalError } from '@/lib/api-error';
 import { E } from '@/lib/error-codes';
+import { readRequestedLocation, waypointSchema } from '@/lib/flight-request-area';
 import { NextRequest, NextResponse } from 'next/server';
 
 export async function POST(req: NextRequest) {
@@ -23,7 +23,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Mission type or target is required' }, { status: 400 });
     }
 
-    if (waypoint != null && !readWaypointLatLng(waypoint)) {
+    if (waypoint?.type === 'Polygon') {
+      const parsed = waypointSchema.safeParse(waypoint);
+      if (!parsed.success) {
+        return NextResponse.json({ error: `Invalid waypoint: ${parsed.error.issues[0].message}` }, { status: 400 });
+      }
+    } else if (waypoint != null && !readRequestedLocation(waypoint)) {
       return NextResponse.json({ error: 'Invalid waypoint: latitude must be between -90 and 90 and longitude between -180 and 180' }, { status: 400 });
     }
 

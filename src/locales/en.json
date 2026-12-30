@@ -1130,11 +1130,15 @@
       "formTitle": "New Evaluation Request",
       "formSubtitle": "Fill the form to add a new evaluation request",
       "filesTitle": "Evaluation Files",
-      "filesSubtitle": "Upload supporting documents for this evaluation",
+      "filesSubtitle": "Optional supporting documents — uploaded when you submit",
       "drawAreaError": "Please draw at least one operation area on the map",
-      "createSuccess": "Evaluation request created — you can now upload files",
+      "createSuccess": "Evaluation request created successfully",
       "createFailed": "Evaluation creation failed",
-      "createError": "Error creating evaluation request"
+      "createError": "Error creating evaluation request",
+      "filesIncomplete": "Each file needs a description, a numeric version and a selected file (or remove the empty row)",
+      "uploadPartial": "Evaluation created, but {{count}} file(s) failed to upload. Press the button to retry.",
+      "retryUpload": "Retry file upload",
+      "retryNotice": "The evaluation request was already created. Only the files below still need to be uploaded."
     },
     "form": {
       "client": "Client",
@@ -1240,6 +1244,7 @@
       "open": "Open"
     },
     "flightRequests": {
+      "area": "Area {{size}} · {{corners}} corners",
       "zone": {
         "label": "Zone check",
         "validated": "In zone",
@@ -1274,10 +1279,6 @@
       "assigned": "Assigned",
       "noRequests": "No flight requests found.",
       "allClients": "All clients",
-      "linkedRequests_one": "1 request linked",
-      "linkedRequests_other": "{{count}} requests linked",
-      "linkedRequestsTitle_one": "1 flight request is linked to this mission",
-      "linkedRequestsTitle_other": "{{count}} flight requests are linked to this mission",
       "noClientFilter": "No client",
       "deleteTitle": "Delete flight request?",
       "deleteDesc": "This action will permanently remove the request from Readi. It cannot be undone.",
@@ -1352,6 +1353,31 @@
       },
       "actions": {
         "view": "View"
+      },
+      "live": {
+        "newRequest": "New external flight request: {{ids}}",
+        "bellNone": "No new requests",
+        "bellNew": "New requests: {{n}} · click to view",
+        "updated": "Updated {{time}}",
+        "failed": "Update failed · last {{time}}"
+      },
+      "waypoint": {
+        "coordinates": "Coordinates (lat, lng)",
+        "centre": "Area centre (lat, lng)",
+        "altitude": "Altitude",
+        "notProvided": "Not provided",
+        "corners": "{{n}} corners · {{size}}",
+        "copy": "Copy coordinates",
+        "copied": "Coordinates copied",
+        "copyError": "Could not copy the coordinates"
+      },
+      "alert": {
+        "title": "New flight request: immediate attention required",
+        "ok": "OK",
+        "view": "View",
+        "okFailed": "Could not save your OK. Please try again.",
+        "modalLabel": "Alert OK by",
+        "none": "Nobody has clicked OK yet"
       }
     },
     "flightRequestDetail": {
@@ -2007,6 +2033,7 @@
       "subtitle": "Manage mission scheduling and assignments",
       "addOperation": "Add Mission",
       "missionOverview": "Mission Overview",
+      "notOperational": "System not operational",
       "loading": "Loading…",
       "legend": {
         "scheduled": "Scheduled",
@@ -2620,6 +2647,7 @@
         "erpSummary": "{{name}} — {{locations}} location(s), {{contacts}} contact(s)"
       },
       "scheduler": {
+        "startAfterEnd": "Start cannot be after the mission end ({{end}}).",
         "sectionTitle": "Scheduler",
         "missionIdLabel": "Mission ID",
         "missionIdPlaceholder": "Auto-generated",
@@ -2735,6 +2763,7 @@
       }
     },
     "flightRequestMission": {
+      "area": "area {{size}}",
       "header": "Mission for flight request",
       "nearestSystem": "Nearest system",
       "requestedFor": "Requested for",
@@ -4643,8 +4672,7 @@
     "usernameTaken": "Username is already taken",
     "usernameInvalid": "Username must be at least 3 characters (lowercase, numbers, underscores only)",
     "emailInvalid": "Please enter a valid email address",
-    "contractDatesInvalid": "Contract end date must be after start date"
-,
+    "contractDatesInvalid": "Contract end date must be after start date",
     "websiteInvalid": "Please enter a valid website URL (e.g. https://example.com)",
     "phoneInvalid": "Please enter a valid phone number (6–15 digits; +, spaces, dashes and brackets allowed)",
     "postalCodeInvalid": "Postal code may only contain letters, numbers, spaces and dashes",
@@ -4921,6 +4949,9 @@
       "finish": "Finish shape (Enter)",
       "cancel": "Cancel drawing (Esc)",
       "importTitle": "Import zones from a KMZ/KML file",
+      "export": "Export KMZ",
+      "exportTitle": "Export zones as a KMZ file",
+      "exportFailed": "Could not export the KMZ file",
       "import": "Import KMZ",
       "fit": "Zoom to all zones",
       "showMap": "Switch to street map",
@@ -4941,7 +4972,9 @@
         "perimeter": "Perimeter (dashed line)",
         "perimeterDesc": "Outer operating boundary of the system. Outside it a location is not covered.",
         "waypoint": "Requested location",
-        "waypointDesc": "The waypoint sent in the flight request."
+        "waypointDesc": "The waypoint sent in the flight request.",
+        "waypointArea": "Requested area",
+        "waypointAreaDesc": "The area sent in the flight request. All of it must be inside the zones."
       },
       "line": "Line",
       "polygon": "Area",
@@ -5240,12 +5273,12 @@
           "closing": "Closing…",
           "closeTicket": "Close Ticket",
           "expiryRenewal": {
-              "title": "Expiry renewal",
-              "hint": "This ticket covers expired components. Closing it renews their expiry as shown. You can change the new values afterwards in Edit Component.",
-              "date": "Expiry date: {{from}} → {{to}}",
-              "flights": "Flight limit: {{from}} → {{to}} flights",
-              "flightHours": "Flight-hour limit: {{from}} → {{to}} h"
-            }
+            "title": "Expiry renewal",
+            "hint": "This ticket covers expired components. Closing it renews their expiry as shown. You can change the new values afterwards in Edit Component.",
+            "date": "Expiry date: {{from}} → {{to}}",
+            "flights": "Flight limit: {{from}} → {{to}} flights",
+            "flightHours": "Flight-hour limit: {{from}} → {{to}} h"
+          }
         },
         "assignTicket": {
           "title": "Assign Ticket",
@@ -5764,19 +5797,19 @@
         }
       },
       "expiryError": {
-          "and": " and ",
-          "reason": {
-            "date": "its expiry date ({{date}}) has passed",
-            "flights": "it reached its flight limit ({{current}} of {{limit}} flights)",
-            "hours": "it reached its flight-hour limit ({{current}} of {{limit}} h)",
-            "generic": "it reached its expiry limit"
-          },
-          "expiryModeLocked": "This component has expired: {{reason}}. The permanent-expiry setting cannot be changed while it is expired.",
-          "expiredPermanentNoRenew": "This component has expired: {{reason}}. Expiry is permanent and cannot be reversed by changing its limits. Remove it from the system or move it to the warehouse.",
-          "expiredPermanentStatus": "This component has expired: {{reason}}. Expiry is permanent, so it cannot be set to {{status}}. Remove it from the system or move it to the warehouse.",
-          "expiredRenewNoOperational": "This component is Not Operational: {{reason}}. Create a maintenance ticket for it and close it to renew its expiry, or set it to Decommissioned.",
-          "expiredRenewViaTicket": "This component has expired: {{reason}}. Its expiry cannot be edited directly. Create a maintenance ticket for it and close the ticket: the expiry is renewed when the ticket is closed."
+        "and": " and ",
+        "reason": {
+          "date": "its expiry date ({{date}}) has passed",
+          "flights": "it reached its flight limit ({{current}} of {{limit}} flights)",
+          "hours": "it reached its flight-hour limit ({{current}} of {{limit}} h)",
+          "generic": "it reached its expiry limit"
         },
+        "expiryModeLocked": "This component has expired: {{reason}}. The permanent-expiry setting cannot be changed while it is expired.",
+        "expiredPermanentNoRenew": "This component has expired: {{reason}}. Expiry is permanent and cannot be reversed by changing its limits. Remove it from the system or move it to the warehouse.",
+        "expiredPermanentStatus": "This component has expired: {{reason}}. Expiry is permanent, so it cannot be set to {{status}}. Remove it from the system or move it to the warehouse.",
+        "expiredRenewNoOperational": "This component is Not Operational: {{reason}}. Create a maintenance ticket for it and close it to renew its expiry, or set it to Decommissioned.",
+        "expiredRenewViaTicket": "This component has expired: {{reason}}. Its expiry cannot be edited directly. Create a maintenance ticket for it and close the ticket: the expiry is renewed when the ticket is closed."
+      },
       "editComponent": {
         "title": "Edit Component",
         "fields": {
@@ -6188,7 +6221,19 @@
     "waypointSection": "Waypoint",
     "fieldLatitude": "Latitude",
     "fieldLongitude": "Longitude",
-    "fieldAltitude": "Altitude (m)"
+    "fieldAltitude": "Altitude (m)",
+    "waypointPoint": "Point",
+    "waypointArea": "Area",
+    "areaHint": "Click the map to add the corners of the area in order. Drag a corner to move it.",
+    "areaUndo": "Remove last corner",
+    "areaClear": "Clear area",
+    "areaMyLocation": "Go to my location",
+    "areaCorners": "Corners: {{count}}",
+    "areaAddCorner": "Add corner",
+    "areaRemoveCorner": "Remove corner",
+    "areaTooFew": "Add at least 3 corners.",
+    "areaCrossing": "The edges of the area cross or touch each other. Add the corners in order around the area.",
+    "areaEmpty": "The area is too small."
   },
   "settings": {
     "emailNotifications": {

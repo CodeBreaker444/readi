@@ -31,6 +31,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { useTheme } from '@/components/useTheme';
+import { applyFresh, REFRESH_MS, settleAll, useAutoRefresh } from '@/components/useAutoRefresh';
 import axios from 'axios';
 import { AlertTriangle, Loader2, Plus, RefreshCw } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -119,6 +120,19 @@ export default function DroneToolPage({ dFlightEnabled }: DroneToolPageProps) {
     useEffect(() => {
         fetchAllComponents();
     }, []);
+
+    useAutoRefresh(async (isCurrent) => {
+        const [toolsRes, componentsRes] = await settleAll([
+            axios.post('/api/system/list', { active: 'ALL', status: 'ALL' }),
+            axios.post('/api/system/component/list', {}),
+        ] as const);
+        if (!isCurrent()) return;
+        if (toolsRes?.data.code === 1) {
+            applyFresh(setToolData, toolsRes.data.data);
+            applyFresh(setTools, toolsRes.data.data);
+        }
+        if (componentsRes?.data.code === 1) applyFresh(setComponentData, componentsRes.data.data);
+    }, REFRESH_MS.heavy, { isBusy: () => loading || loadingComponents || deleting || detachingComponent });
 
     const fetchToolData = async () => {
         setLoading(true);
@@ -437,7 +451,7 @@ export default function DroneToolPage({ dFlightEnabled }: DroneToolPageProps) {
     return (
         <div className={`min-h-screen ${isDark ? 'bg-[#0a0e1a]' : 'bg-[#f4f6f9]'}`}>
             <div
-                className={`top-0 z-10 backdrop-blur-md transition-colors ${isDark
+                className={`sticky top-0 z-30 backdrop-blur-md transition-colors ${isDark
                     ? 'bg-[#0a0e1a]/90 border-b border-white/[0.06] text-slate-100'
                     : 'bg-white/80 border-b border-slate-200 text-slate-900 shadow-[0_1px_3px_rgba(0,0,0,0.06)]'
                     } px-3 sm:px-6 py-4`}
@@ -556,7 +570,7 @@ export default function DroneToolPage({ dFlightEnabled }: DroneToolPageProps) {
                             <DataTable columns={modelColumns} data={models} loading={loadingModels} exportFilename="models" />
                         )}
                         {activeTab === 'component' && (
-                            <DataTable columns={componentColumns} data={warehouseComponents} loading={loadingComponents} exportFilename="components" />
+                            <DataTable columns={componentColumns} data={warehouseComponents} loading={loadingComponents} exportFilename="components" keepPage />
                         )}
                     </CardContent>
                 </Card>

@@ -12,7 +12,7 @@ export const EvaluationDetailSkeleton = ({ isDark = false }: EvaluationDetailSke
 
   return (
     <div className={cn('min-h-screen', pagesBg)}>
-      <div className={cn('border-b py-3 top-0 z-10', header)}>
+      <div className={cn('border-b py-3 sticky top-0 z-30', header)}>
         <div className="mx-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Skeleton className="w-1 h-6 rounded-full" />

@@ -1,6 +1,7 @@
 'use client';
 
 import { TablePagination } from '@/components/tables/Pagination';
+import { applyFresh, REFRESH_MS, useAutoRefresh } from '@/components/useAutoRefresh';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,7 +12,7 @@ import { cn } from '@/lib/utils';
 import { getCoreRowModel, useReactTable, type PaginationState } from '@tanstack/react-table';
 import axios from 'axios';
 import { Eye, ImageOff, Search, Trash2 } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { AiEventDeleteDialog } from './AiEventDeleteDialog';
@@ -56,11 +57,14 @@ export function AiEventsPanel({ isDark, refreshKey }: Props) {
   const [deleteTarget, setDeleteTarget] = useState<AiEventItem | null>(null);
   const [deleting, setDeleting] = useState(false);
 
+  // The last search as sent, so a refresh does not apply filters that are still being typed.
+  const lastQuery = useRef<Record<string, unknown> | null>(null);
+
   const load = useCallback(
     async (p: number, size = pagination.pageSize) => {
       setLoading(true);
       try {
-        const res = await axios.post('/api/logbooks/event/ai/list', {
+        const query = {
           page: p,
           page_size: size,
           stream_id: stream.trim() || undefined,
@@ -69,7 +73,9 @@ export function AiEventsPanel({ isDark, refreshKey }: Props) {
           company: company === 'all' || company === 'unclaimed' ? company : Number(company),
           date_start: from ? new Date(`${from}T00:00:00`).toISOString() : undefined,
           date_end: to ? new Date(`${to}T23:59:59.999`).toISOString() : undefined,
-        });
+        };
+        lastQuery.current = query;
+        const res = await axios.post('/api/logbooks/event/ai/list', query);
         setRows(res.data.data ?? []);
         setTotal(res.data.total ?? 0);
         setCompanies(res.data.companies ?? []);
@@ -91,6 +97,20 @@ export function AiEventsPanel({ isDark, refreshKey }: Props) {
     load(1);
      
   }, [refreshKey]);
+
+  useAutoRefresh(async (isCurrent) => {
+    if (!lastQuery.current) return;
+    const { data } = await axios.post('/api/logbooks/event/ai/list', lastQuery.current);
+    if (!Array.isArray(data.data) || !isCurrent()) return;
+    // The page emptied because events were deleted elsewhere: go to the last page that still has some.
+    if (data.data.length === 0 && pagination.pageIndex > 0) {
+      await load(Math.max(1, Math.ceil((data.total ?? 0) / pagination.pageSize)));
+      return;
+    }
+    applyFresh(setRows, data.data as AiEventItem[]);
+    setTotal(data.total ?? 0);
+    applyFresh(setCompanies, data.companies);
+  }, REFRESH_MS.slow, { isBusy: () => loading || deleting });
 
   const table = useReactTable({
     data: rows,

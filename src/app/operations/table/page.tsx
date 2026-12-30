@@ -22,6 +22,8 @@ import { getOperationColumns, OperationTableMeta } from '@/components/tables/Ope
 import { useTimezone } from '@/components/TimezoneProvider';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { useTheme } from '@/components/useTheme';
+import { applyFresh, REFRESH_MS, useAutoRefresh } from '@/components/useAutoRefresh';
+import { useKeepTablePage } from '@/components/tables/useKeepTablePage';
 import { showDFlightErrorToast } from '@/lib/dflight-toast';
 import { generateMissionReport } from '@/lib/generateMissionReport';
 import {
@@ -34,6 +36,7 @@ import {
 } from '@tanstack/react-table';
 import axios from 'axios';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useDebouncedValue } from '@/components/useDebouncedValue';
 import { canModifyMission } from '@/lib/auth/pilot-assignment';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -198,24 +201,47 @@ export default function OperationsPage() {
       .catch(() => setDFlightEnabled(false));
   }, []);
 
+  const debouncedSearch = useDebouncedValue(filters.search, 300);
+  const effectiveSearch = filters.search === '' ? '' : debouncedSearch;
+  const { search: _search, ...nonSearchFilters } = filters;
+  const nonSearchFiltersKey = JSON.stringify(nonSearchFilters);
+
+  const buildListUrl = () => {
+    const params = new URLSearchParams();
+    if (effectiveSearch) params.set('search', effectiveSearch);
+    if (filters.statusFilter !== 'ALL') params.set('status', filters.statusFilter);
+    if (filters.pilotFilter !== 'ALL') params.set('pilot_id', filters.pilotFilter);
+    if (filters.droneFilter !== 'ALL') params.set('tool_id', filters.droneFilter);
+    if (filters.clientFilter !== 'ALL') params.set('client_id', filters.clientFilter);
+    if (filters.groupLabelFilter !== 'ALL') params.set('group_label', filters.groupLabelFilter);
+    if (filters.dateStart) params.set('date_start', filters.dateStart);
+    if (filters.dateEnd) params.set('date_end', filters.dateEnd);
+    return `/api/operation?${params.toString()}`;
+  };
+
+  useAutoRefresh(async (isCurrent) => {
+    const res = await axios.get(buildListUrl());
+    const list: Operation[] | undefined = res.data.data;
+    if (!Array.isArray(list) || !isCurrent()) return;
+    applyFresh(setOperations, list);
+    // A mission that left the list must not come back already selected.
+    const ids = new Set(list.map((o) => String(o.pilot_mission_id)));
+    setRowSelection((prev) => (Object.keys(prev).every((id) => ids.has(id)) ? prev : Object.fromEntries(Object.entries(prev).filter(([id]) => ids.has(id)))));
+  }, REFRESH_MS.live, {
+    isBusy: () => loading || batchDeleting || batchUpdating || batchSettingPilot || batchAutofilling || submittingDFlightAuthId !== null,
+  });
+
   useEffect(() => {
+    // Ignore responses from a request that a newer filter change has superseded.
+    let stale = false;
     const fetchOperations = async () => {
       setLoading(true);
       try {
-        const params = new URLSearchParams();
-        if (filters.search) params.set('search', filters.search);
-        if (filters.statusFilter !== 'ALL') params.set('status', filters.statusFilter);
-        if (filters.pilotFilter !== 'ALL') params.set('pilot_id', filters.pilotFilter);
-        if (filters.droneFilter !== 'ALL') params.set('tool_id', filters.droneFilter);
-        if (filters.clientFilter !== 'ALL') params.set('client_id', filters.clientFilter);
-        if (filters.groupLabelFilter !== 'ALL') params.set('group_label', filters.groupLabelFilter);
-        if (filters.dateStart) params.set('date_start', filters.dateStart);
-        if (filters.dateEnd) params.set('date_end', filters.dateEnd);
-
         const [opsRes, optRes] = await Promise.all([
-          axios.get(`/api/operation?${params.toString()}`),
+          axios.get(buildListUrl()),
           optionsLoaded ? Promise.resolve(null) : axios.get('/api/operation/options'),
         ]);
+        if (stale) return;
 
         setOperations(opsRes.data.data ?? []);
 
@@ -227,13 +253,14 @@ export default function OperationsPage() {
           setOptionsLoaded(true);
         }
       } catch (e) {
-        toast.error(e instanceof Error ? e.message : t('common.error'));
+        if (!stale) toast.error(e instanceof Error ? e.message : t('common.error'));
       } finally {
-        setLoading(false);
+        if (!stale) setLoading(false);
       }
     };
     fetchOperations();
-  }, [filters, refreshKey]);
+    return () => { stale = true; };
+  }, [nonSearchFiltersKey, effectiveSearch, refreshKey]);
 
 const columns = useMemo(() => getOperationColumns(t, isDark, timezone), [t, isDark, timezone]);
 
@@ -297,6 +324,8 @@ const table = useReactTable({
   getRowId: (row) => String(row.pilot_mission_id),
   meta: tableMeta,
 });
+
+  useKeepTablePage(table);
 
   useEffect(() => {
     table.setPageIndex(0);
@@ -478,18 +507,19 @@ const table = useReactTable({
           isDark ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900'
         }`}
       >
+        <OperationsPageHeader
+          isDark={isDark}
+          onCommunication={() => setCommOpen(true)}
+          onImport={() => setImportOpen(true)}
+          onCreate={() => setCreateOpen(true)}
+        />
+
         <div
           className={`border-b ${
             isDark ? 'bg-[#0c0f1a] border-slate-800' : 'bg-white border-slate-200'
           }`}
         >
           <div className="mx-auto">
-            <OperationsPageHeader
-              isDark={isDark}
-              onCommunication={() => setCommOpen(true)}
-              onImport={() => setImportOpen(true)}
-              onCreate={() => setCreateOpen(true)}
-            />
             <OperationsStats
               isDark={isDark}
               loading={loading}

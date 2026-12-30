@@ -1127,11 +1127,15 @@
       "formTitle": "Nuova Richiesta di Valutazione",
       "formSubtitle": "Compila il modulo per aggiungere una nuova richiesta di valutazione",
       "filesTitle": "File di Valutazione",
-      "filesSubtitle": "Carica documenti di supporto per questa valutazione",
+      "filesSubtitle": "Documenti di supporto facoltativi — caricati all'invio",
       "drawAreaError": "Disegna almeno un'area operativa sulla mappa",
-      "createSuccess": "Richiesta di valutazione creata — ora puoi caricare i file",
+      "createSuccess": "Richiesta di valutazione creata con successo",
       "createFailed": "Creazione valutazione fallita",
-      "createError": "Errore nella creazione della richiesta di valutazione"
+      "createError": "Errore nella creazione della richiesta di valutazione",
+      "filesIncomplete": "Ogni file richiede una descrizione, una versione numerica e un file selezionato (oppure rimuovi la riga vuota)",
+      "uploadPartial": "Valutazione creata, ma il caricamento di {{count}} file non è riuscito. Premi il pulsante per riprovare.",
+      "retryUpload": "Riprova caricamento file",
+      "retryNotice": "La richiesta di valutazione è già stata creata. Restano da caricare solo i file qui sotto."
     },
     "form": {
       "client": "Cliente",
@@ -1237,6 +1241,7 @@
       "open": "Apri"
     },
     "flightRequests": {
+      "area": "Area {{size}} · {{corners}} vertici",
       "zone": {
         "label": "Verifica zona",
         "validated": "In zona",
@@ -1271,10 +1276,6 @@
       "assigned": "Assegnate",
       "noRequests": "Nessuna richiesta di volo trovata.",
       "allClients": "Tutti i clienti",
-      "linkedRequests_one": "1 richiesta collegata",
-      "linkedRequests_other": "{{count}} richieste collegate",
-      "linkedRequestsTitle_one": "1 richiesta di volo è collegata a questa missione",
-      "linkedRequestsTitle_other": "{{count}} richieste di volo sono collegate a questa missione",
       "noClientFilter": "Nessun cliente",
       "deleteTitle": "Eliminare la richiesta di volo?",
       "deleteDesc": "Questa operazione rimuoverà definitivamente la richiesta da Readi. Non può essere annullata.",
@@ -1349,6 +1350,31 @@
       },
       "actions": {
         "view": "Visualizza"
+      },
+      "live": {
+        "newRequest": "Nuova richiesta di volo esterna: {{ids}}",
+        "bellNone": "Nessuna nuova richiesta",
+        "bellNew": "Nuove richieste: {{n}} · clicca per vederle",
+        "updated": "Aggiornato {{time}}",
+        "failed": "Aggiornamento fallito · ultimo {{time}}"
+      },
+      "waypoint": {
+        "coordinates": "Coordinate (lat, lng)",
+        "centre": "Centro area (lat, lng)",
+        "altitude": "Altitudine",
+        "notProvided": "Non indicata",
+        "corners": "{{n}} vertici · {{size}}",
+        "copy": "Copia coordinate",
+        "copied": "Coordinate copiate",
+        "copyError": "Impossibile copiare le coordinate"
+      },
+      "alert": {
+        "title": "Nuova richiesta di volo: richiede attenzione immediata",
+        "ok": "OK",
+        "view": "Apri",
+        "okFailed": "Impossibile salvare il tuo OK. Riprova.",
+        "modalLabel": "OK avviso da",
+        "none": "Nessuno ha ancora cliccato OK"
       }
     },
     "flightRequestDetail": {
@@ -2002,6 +2028,7 @@
       "subtitle": "Gestisci pianificazione e assegnazioni missioni",
       "addOperation": "Aggiungi missione",
       "missionOverview": "Panoramica missioni",
+      "notOperational": "Sistema non operativo",
       "loading": "Caricamento…",
       "legend": {
         "scheduled": "Pianificato",
@@ -2615,6 +2642,7 @@
         "erpSummary": "{{name}} — {{locations}} posizione/i, {{contacts}} contatto/i"
       },
       "scheduler": {
+        "startAfterEnd": "L'inizio non può essere successivo alla fine della missione ({{end}}).",
         "sectionTitle": "Pianificatore",
         "missionIdLabel": "ID Missione",
         "missionIdPlaceholder": "Generato automaticamente",
@@ -2729,6 +2757,7 @@
       }
     },
     "flightRequestMission": {
+      "area": "area {{size}}",
       "header": "Missione per richiesta di volo",
       "nearestSystem": "Sistema più vicino",
       "requestedFor": "Richiesta per",
@@ -4638,8 +4667,7 @@
     "usernameTaken": "Il nome utente è già in uso",
     "usernameInvalid": "Il nome utente deve contenere almeno 3 caratteri (solo minuscole, numeri e trattini bassi)",
     "emailInvalid": "Inserisci un indirizzo email valido",
-    "contractDatesInvalid": "La data di fine contratto deve essere successiva alla data di inizio"
-,
+    "contractDatesInvalid": "La data di fine contratto deve essere successiva alla data di inizio",
     "websiteInvalid": "Inserisci un URL del sito web valido (es. https://example.com)",
     "phoneInvalid": "Inserisci un numero di telefono valido (6–15 cifre; sono ammessi +, spazi, trattini e parentesi)",
     "postalCodeInvalid": "Il codice postale può contenere solo lettere, numeri, spazi e trattini",
@@ -4916,6 +4944,9 @@
       "finish": "Termina forma (Invio)",
       "cancel": "Annulla disegno (Esc)",
       "importTitle": "Importa zone da un file KMZ/KML",
+      "export": "Esporta KMZ",
+      "exportTitle": "Esporta le zone come file KMZ",
+      "exportFailed": "Impossibile esportare il file KMZ",
       "import": "Importa KMZ",
       "fit": "Zoom su tutte le zone",
       "showMap": "Passa alla mappa stradale",
@@ -4936,7 +4967,9 @@
         "perimeter": "Perimetro (linea tratteggiata)",
         "perimeterDesc": "Confine operativo esterno del sistema. Fuori da esso una posizione non è coperta.",
         "waypoint": "Posizione richiesta",
-        "waypointDesc": "Il waypoint inviato nella richiesta di volo."
+        "waypointDesc": "Il waypoint inviato nella richiesta di volo.",
+        "waypointArea": "Area richiesta",
+        "waypointAreaDesc": "L'area inviata nella richiesta di volo. Deve essere tutta dentro le zone."
       },
       "line": "Linea",
       "polygon": "Area",
@@ -5234,12 +5267,12 @@
           "closing": "Chiusura…",
           "closeTicket": "Chiudi Ticket",
           "expiryRenewal": {
-              "title": "Rinnovo della scadenza",
-              "hint": "Questo ticket riguarda componenti scaduti. Alla chiusura la loro scadenza viene rinnovata come indicato. Potrai modificare i nuovi valori in seguito in Modifica componente.",
-              "date": "Data di scadenza: {{from}} → {{to}}",
-              "flights": "Limite voli: {{from}} → {{to}} voli",
-              "flightHours": "Limite ore di volo: {{from}} → {{to}} h"
-            }
+            "title": "Rinnovo della scadenza",
+            "hint": "Questo ticket riguarda componenti scaduti. Alla chiusura la loro scadenza viene rinnovata come indicato. Potrai modificare i nuovi valori in seguito in Modifica componente.",
+            "date": "Data di scadenza: {{from}} → {{to}}",
+            "flights": "Limite voli: {{from}} → {{to}} voli",
+            "flightHours": "Limite ore di volo: {{from}} → {{to}} h"
+          }
         },
         "assignTicket": {
           "title": "Assegna Ticket",
@@ -5756,19 +5789,19 @@
         }
       },
       "expiryError": {
-          "and": " e ",
-          "reason": {
-            "date": "la data di scadenza ({{date}}) è trascorsa",
-            "flights": "ha raggiunto il limite di voli ({{current}} di {{limit}} voli)",
-            "hours": "ha raggiunto il limite di ore di volo ({{current}} di {{limit}} h)",
-            "generic": "ha raggiunto il limite di scadenza"
-          },
-          "expiryModeLocked": "Questo componente è scaduto: {{reason}}. L'impostazione «Scadenza permanente» non può essere modificata finché è scaduto.",
-          "expiredPermanentNoRenew": "Questo componente è scaduto: {{reason}}. La scadenza è permanente e non può essere annullata modificando i limiti. Rimuovilo dal sistema o spostalo in magazzino.",
-          "expiredPermanentStatus": "Questo componente è scaduto: {{reason}}. La scadenza è permanente, quindi non può essere impostato su {{status}}. Rimuovilo dal sistema o spostalo in magazzino.",
-          "expiredRenewNoOperational": "Questo componente è Non operativo: {{reason}}. Crea un ticket di manutenzione e chiudilo per rinnovare la scadenza, oppure impostalo su Dismesso.",
-          "expiredRenewViaTicket": "Questo componente è scaduto: {{reason}}. La sua scadenza non può essere modificata direttamente. Crea un ticket di manutenzione e chiudilo: la scadenza viene rinnovata alla chiusura del ticket."
+        "and": " e ",
+        "reason": {
+          "date": "la data di scadenza ({{date}}) è trascorsa",
+          "flights": "ha raggiunto il limite di voli ({{current}} di {{limit}} voli)",
+          "hours": "ha raggiunto il limite di ore di volo ({{current}} di {{limit}} h)",
+          "generic": "ha raggiunto il limite di scadenza"
         },
+        "expiryModeLocked": "Questo componente è scaduto: {{reason}}. L'impostazione «Scadenza permanente» non può essere modificata finché è scaduto.",
+        "expiredPermanentNoRenew": "Questo componente è scaduto: {{reason}}. La scadenza è permanente e non può essere annullata modificando i limiti. Rimuovilo dal sistema o spostalo in magazzino.",
+        "expiredPermanentStatus": "Questo componente è scaduto: {{reason}}. La scadenza è permanente, quindi non può essere impostato su {{status}}. Rimuovilo dal sistema o spostalo in magazzino.",
+        "expiredRenewNoOperational": "Questo componente è Non operativo: {{reason}}. Crea un ticket di manutenzione e chiudilo per rinnovare la scadenza, oppure impostalo su Dismesso.",
+        "expiredRenewViaTicket": "Questo componente è scaduto: {{reason}}. La sua scadenza non può essere modificata direttamente. Crea un ticket di manutenzione e chiudilo: la scadenza viene rinnovata alla chiusura del ticket."
+      },
       "editComponent": {
         "title": "Modifica Componente",
         "fields": {
@@ -6178,7 +6211,19 @@
     "waypointSection": "Waypoint",
     "fieldLatitude": "Latitudine",
     "fieldLongitude": "Longitudine",
-    "fieldAltitude": "Altitudine (m)"
+    "fieldAltitude": "Altitudine (m)",
+    "waypointPoint": "Punto",
+    "waypointArea": "Area",
+    "areaHint": "Clicca sulla mappa per aggiungere in ordine i vertici dell'area. Trascina un vertice per spostarlo.",
+    "areaUndo": "Rimuovi l'ultimo vertice",
+    "areaClear": "Cancella l'area",
+    "areaMyLocation": "Vai alla mia posizione",
+    "areaCorners": "Vertici: {{count}}",
+    "areaAddCorner": "Aggiungi vertice",
+    "areaRemoveCorner": "Rimuovi vertice",
+    "areaTooFew": "Aggiungi almeno 3 vertici.",
+    "areaCrossing": "I lati dell'area si incrociano o si toccano. Aggiungi i vertici in ordine lungo il contorno.",
+    "areaEmpty": "L'area è troppo piccola."
   },
   "settings": {
     "emailNotifications": {

@@ -90,13 +90,14 @@ L'altro programma la invia nell'header `X-API-KEY` quando inoltra una missione. 
 
 Quando crei una chiave puoi scegliere facoltativamente un **Cliente**. L'impostazione predefinita è "Nessun cliente (a livello di organizzazione)".
 
-- Una chiave collegata a un cliente segna ogni missione che invia come proveniente da quel cliente. Il primo waypoint di ogni missione viene confrontato con le zone operative dei sistemi assegnati a quel cliente. Se è fuori da tali zone, la richiesta viene **RIFIUTATA** (REJECTED) automaticamente e il motivo viene restituito nella risposta.
+- Una chiave collegata a un cliente segna ogni missione che invia come proveniente da quel cliente. Il waypoint di ogni missione (un punto o un'intera area) viene confrontato con le zone operative dei sistemi assegnati a quel cliente. Se è fuori da tali zone, la richiesta viene **RIFIUTATA** (REJECTED) automaticamente e il motivo viene restituito nella risposta.
 - Una chiave senza cliente salta questo controllo delle zone. Nemmeno un cliente senza sistemi con zone operative viene rifiutato; semplicemente il controllo non può validarlo.
 
 ### Cosa accetta la chiave
 
 - Fino a **10 missioni per richiesta**. Una richiesta più grande riceve "Maximum 10 missions can be created per request", un elenco vuoto "missions array must not be empty".
 - Le coordinate seguono l'ordine GeoJSON: `[longitudine, latitudine]`, con un'altitudine facoltativa come terzo valore. La longitudine deve essere tra -180 e 180 e la latitudine tra -90 e 90. Scambiarle è un errore comune.
+- Il waypoint può essere un **punto** o un'**area** (poligono). Vedi l'[esempio di richiesta di volo](/docs/business-logic/dcc-integration#esempio-di-richiesta-di-volo) per un esempio completo e le regole dei poligoni.
 - Se una missione di una richiesta fallisce, le missioni create prima nella stessa richiesta vengono annullate e ricevi "Failed to create mission '…'".
 
 ### Errori della chiave API

@@ -159,7 +159,7 @@ const MissionTemplateDashboard: React.FC<MissionTemplateDashboardProps> = ({
     return (
         <div className={`min-h-screen  ${isDark ? 'bg-slate-950' : 'bg-slate-50'}`}>
             <div
-                className={`top-0 z-10 backdrop-blur-md transition-colors ${isDark
+                className={`sticky top-0 z-30 backdrop-blur-md transition-colors ${isDark
                     ? 'bg-[#0c0f1a] border-b border-slate-800 text-slate-100'
                     : 'bg-white/80 border-b border-slate-200 text-slate-900 shadow-[0_1px_3px_rgba(0,0,0,0.06)]'
                     } px-6 py-4`}

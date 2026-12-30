@@ -1,7 +1,9 @@
 import { createServerClient } from '@supabase/ssr'
 import type { NextRequest } from 'next/server'
 import { NextResponse } from 'next/server'
+import { apiError } from './lib/api-error'
 import { canAccessRoute, getApiRoutePermission, roleHasPermission } from './lib/auth/roles'
+import { E } from './lib/error-codes'
 import { decodeJwtPayload, decodeJwtRole, isJwtExpired } from './lib/utils'
 
 export async function updateSession(request: NextRequest) {
@@ -106,18 +108,24 @@ export async function updateSession(request: NextRequest) {
     return url
   }
 
+  // Requests made by a page get a 401, which sends the user to log in. Redirected, they would get the login page's
+  // HTML as if it were data. A link opened in the browser (e.g. a download) still goes to the login page.
+  const requireLogin = () =>
+    pathname.startsWith('/api/') && !request.headers.get('accept')?.includes('text/html')
+      ? apiError(E.AU001, 401)
+      : NextResponse.redirect(loginUrlWithNext())
+
   if (jwtToken && isJwtExpired(jwtToken)) {
-    const loginUrl = loginUrlWithNext()
-    const redirectResponse = NextResponse.redirect(loginUrl)
-    redirectResponse.cookies.delete('readi_auth_token')
-    return redirectResponse
+    const loginResponse = requireLogin()
+    loginResponse.cookies.delete('readi_auth_token')
+    return loginResponse
   }
 
   if (!jwtToken) {
     if (isPublicRoute) {
       return response
     }
-    return NextResponse.redirect(loginUrlWithNext())
+    return requireLogin()
   }
 
   // Protect docs routes - require authentication

@@ -44,7 +44,7 @@ export default async function RootLayout({
           <I18nProvider>
               <TimezoneProvider userTimezone={session?.user?.timezone}>
                 <Toaster />
-                <ClientLayoutWrapper sessionPromise={Promise.resolve(session)}>
+                <ClientLayoutWrapper sessionPromise={Promise.resolve(session)} initialSession={session}>
                   {children}
                 </ClientLayoutWrapper>
               </TimezoneProvider>

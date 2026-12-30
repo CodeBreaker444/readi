@@ -1433,6 +1433,18 @@ model event_webhook_delivery {
 }
 
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+/// Who clicked OK on the alert of a new external flight request, and when.
+model flight_request_alert_ack {
+  fk_request_id Int
+  fk_user_id    Int
+  fk_owner_id   Int
+  user_email    String?  @db.VarChar(255)
+  acked_at      DateTime @default(now()) @db.Timestamptz(6)
+
+  @@id([fk_request_id, fk_user_id])
+  @@schema("public")
+}
+
 model flight_requests {
   request_id          Int            @id @default(autoincrement())
   fk_owner_id         Int

@@ -156,7 +156,7 @@ export default function ComplianceCalendarPage() {
 
   return (
     <div className={`min-h-screen ${isDark ? 'bg-[#0a0e1a]' : 'bg-[#f4f6f9]'}`}>
-      <div className={`top-0 z-10 backdrop-blur-md transition-colors ${isDark ? 'bg-[#0a0e1a]/90 border-b border-slate-800' : 'bg-white/80 border-b border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.06)]'} px-6 py-4`}>
+      <div className={`sticky top-0 z-30 backdrop-blur-md transition-colors ${isDark ? 'bg-[#0a0e1a]/90 border-b border-slate-800' : 'bg-white/80 border-b border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.06)]'} px-6 py-4`}>
         <div className="mx-auto max-w-[1800px] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-1 h-6 rounded-full bg-violet-600" />

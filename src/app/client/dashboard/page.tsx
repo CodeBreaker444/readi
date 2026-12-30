@@ -2,6 +2,7 @@
 
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTheme } from '@/components/useTheme';
+import { applyFresh, REFRESH_MS, useAutoRefresh } from '@/components/useAutoRefresh';
 import { cn } from '@/lib/utils';
 import axios from 'axios';
 import { Calendar, Clock, Globe, Mail, MapPin, Navigation, Phone, Plane, TrendingUp } from 'lucide-react';
@@ -72,6 +73,11 @@ export default function ClientDashboardPage() {
       .finally(() => setLoading(false));
   }, []);
 
+  useAutoRefresh(async (isCurrent) => {
+    const res = await axios.get<DashboardData>('/api/client-portal/dashboard');
+    if (typeof res.data === 'object' && isCurrent()) applyFresh(setData, res.data);
+  }, REFRESH_MS.standard, { enabled: !!data && !error });
+
   const textMain = isDark ? 'text-slate-100' : 'text-slate-900';
   const textSub  = isDark ? 'text-slate-400' : 'text-slate-500';
   const card = cn(
@@ -138,7 +144,7 @@ export default function ClientDashboardPage() {
       {/* Header */}
       <div
         className={cn(
-          'top-0 z-10 backdrop-blur-md transition-colors px-4 sm:px-6 py-4 mb-6',
+          'sticky top-0 z-30 backdrop-blur-md transition-colors px-4 sm:px-6 py-4 mb-6',
           isDark
             ? 'bg-[#0c0f1a] border-b border-slate-800 text-slate-100'
             : 'bg-white/80 border-b border-slate-200 text-slate-900 shadow-[0_1px_3px_rgba(0,0,0,0.06)]',

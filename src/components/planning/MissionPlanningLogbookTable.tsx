@@ -24,6 +24,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import ExportButtons from "../system/ExportButtons";
 import { TablePagination } from "../tables/Pagination";
+import { useKeepTablePage } from "@/components/tables/useKeepTablePage";
 import { getLogbookColumns } from "../tables/PlanningLogbookColumns";
 
 interface MissionPlanningLogbookTableProps {
@@ -67,7 +68,9 @@ export default function MissionPlanningLogbookTable({
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
+    autoResetPageIndex: false,
   });
+  useKeepTablePage(table, `${globalFilter}|${JSON.stringify(sorting)}`);
 
   return (
     <div className="space-y-3">

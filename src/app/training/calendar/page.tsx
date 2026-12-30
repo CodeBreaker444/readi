@@ -56,7 +56,7 @@ export default function TrainingCalendarPage() {
   return (
     <div className={`min-h-screen ${isDark ? 'bg-[#0a0e1a]' : 'bg-[#f4f6f9]'}`}>
       <div
-        className={`top-0 z-20 backdrop-blur-xl border-b transition-colors ${
+        className={`sticky top-0 z-30 backdrop-blur-xl border-b transition-colors ${
           isDark
             ? 'bg-[#0a0e1a]/90 border-white/[0.06]'
             : 'bg-white/80 border-black/[0.06] shadow-[0_1px_2px_rgba(0,0,0,0.04)]'

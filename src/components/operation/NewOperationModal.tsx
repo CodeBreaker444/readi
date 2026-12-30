@@ -9,6 +9,7 @@ import { EmergencyResponsePlan } from '@/config/types/erp'
 import { DFLIGHT_CIRCLE_MAX_RADIUS_M } from '@/config/types/operation'
 import { toastWithDcc } from '@/lib/dcc-toast'
 import { showDFlightErrorToast } from '@/lib/dflight-toast'
+import { areaSquareMeters, formatArea } from '@/lib/flight-request-area'
 import { serialInList } from '@/lib/serial-number'
 import { cn, localInputToUtcIso, nowAsLocalInput, utcToLocalInput } from '@/lib/utils'
 import axios from 'axios'
@@ -80,6 +81,8 @@ export interface FlightRequestMissionContext {
     received_at: string
     latitude: number | null
     longitude: number | null
+    /** Corners of the requested area; null when a point was requested. */
+    area?: { lat: number; lng: number }[] | null
     localization: Record<string, any> | null
     zone_validated: boolean | null
     matched_tool_id: number | null
@@ -618,6 +621,10 @@ export function NewOperationModal({ open, onClose, onSuccess, isDark, editOperat
         setPostFlight(prev => ({ ...prev, [field]: value }))
     }
 
+    // A completed mission has a real end time, so its start can't be moved past it.
+    const maxStart = editOperation?.status_name?.toUpperCase() === 'COMPLETED' ? schedulerForm.scheduledEnd || undefined : undefined
+    const startAfterEnd = !!maxStart && schedulerForm.scheduledStart > maxStart
+
     const canNext = () => {
         if (step === 1) return isEdit || !!clientId
         if (step === 2) {
@@ -634,6 +641,7 @@ export function NewOperationModal({ open, onClose, onSuccess, isDark, editOperat
             return true
         }
         if (step === 3) {
+            if (startAfterEnd) return false
             if (!schedulerForm.missionCode.trim() || !schedulerForm.lucId) return false
             if (!schedulerForm.typeId || !schedulerForm.categoryId) return false
             if (!schedulerForm.scheduledStart) return false
@@ -671,6 +679,7 @@ export function NewOperationModal({ open, onClose, onSuccess, isDark, editOperat
 
 
     async function handleSubmit() {
+        if (startAfterEnd) return
         if (!canNext() || !pilotId) return
         if (currentUser?.role === 'PIC' && pilotId !== String(currentUser.id)) {
             toast.error(t('operations.newOperation.toast.picSelfOnly'))
@@ -887,7 +896,7 @@ export function NewOperationModal({ open, onClose, onSuccess, isDark, editOperat
                                 <MapPin className="h-3.5 w-3.5 shrink-0" />
                                 <span className="truncate">
                                     {fr.latitude != null && fr.longitude != null
-                                        ? `${fr.latitude.toFixed(6)}, ${fr.longitude.toFixed(6)}`
+                                        ? `${fr.latitude.toFixed(6)}, ${fr.longitude.toFixed(6)}${fr.area ? ` · ${t('operations.flightRequestMission.area', { size: formatArea(areaSquareMeters(fr.area.map((p) => [p.lat, p.lng]))) })}` : ''}`
                                         : fr.localization?.highway
                                             ? `${fr.localization.highway}${fr.localization.kmStart !== undefined ? ` km ${fr.localization.kmStart}–${fr.localization.kmEnd ?? ''}` : ''}`
                                             : '—'}
@@ -1026,7 +1035,9 @@ export function NewOperationModal({ open, onClose, onSuccess, isDark, editOperat
                         <OperationStepScheduler
                             form={schedulerForm}
                             onChange={handleSchedulerChange}
+                            requestedArea={fr?.area ?? null}
                             isEdit={isEdit}
+                            maxStart={maxStart}
                             statusName={isEdit
                                 ? (editOperation?.status_name ?? '')
                                 : (createPrefill
@@ -1206,7 +1217,7 @@ export function NewOperationModal({ open, onClose, onSuccess, isDark, editOperat
                             <Button
                                 size="sm"
                                 onClick={handleSubmit}
-                                disabled={isSubmitting || !pilotId || !schedulerForm.missionCode.trim() || !schedulerForm.lucId || !schedulerForm.typeId || !schedulerForm.categoryId || !schedulerForm.scheduledStart || (uspaceRequired && !uspaceId) || (circleRequired && (!circle || circle.radiusM > circleMaxRadiusM))}
+                                disabled={isSubmitting || startAfterEnd || !pilotId || !schedulerForm.missionCode.trim() || !schedulerForm.lucId || !schedulerForm.typeId || !schedulerForm.categoryId || !schedulerForm.scheduledStart || (uspaceRequired && !uspaceId) || (circleRequired && (!circle || circle.radiusM > circleMaxRadiusM))}
                                 className="gap-2 cursor-pointer bg-violet-600 hover:bg-violet-700 text-white sm:min-w-40"
                             >
                                 {isSubmitting

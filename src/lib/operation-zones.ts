@@ -234,6 +234,67 @@ export function boundsOf(zones: OperationZones): [[number, number], [number, num
   return [[minLat, minLng], [maxLat, maxLng]];
 }
 
+// ── KML / KMZ export ────────────────────────────────────────────────────────
+
+/** Custom field carrying the zone type, so an exported file imports back with the same types. */
+const EXPORT_TYPE_KEY = 'zoneType';
+
+function escapeXml(text: string): string {
+  return text
+    // Control characters are not allowed in XML at all, not even escaped.
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+/** #rrggbb to KML's aabbggrr. */
+function toKmlColor(hex: string, alpha = 'ff'): string {
+  return `${alpha}${hex.slice(5, 7)}${hex.slice(3, 5)}${hex.slice(1, 3)}`.toLowerCase();
+}
+
+function toKmlPlacemark(name: string, type: ZoneKind | 'perimeter', shape: ZoneShape, points: LatLngTuple[], color: string, note?: string): string {
+  const ring = shape === 'polygon' ? [...points, points[0]] : points;
+  const coords = `<coordinates>${ring.map(([lat, lng]) => `${lng},${lat},0`).join(' ')}</coordinates>`;
+  const geometry = shape === 'point'
+    ? `<Point>${coords}</Point>`
+    : shape === 'line'
+      ? `<LineString><tessellate>1</tessellate>${coords}</LineString>`
+      : `<Polygon><tessellate>1</tessellate><outerBoundaryIs><LinearRing>${coords}</LinearRing></outerBoundaryIs></Polygon>`;
+  const line = `<LineStyle><color>${toKmlColor(color)}</color><width>3</width></LineStyle>`;
+  // The perimeter is an outline only; other areas get a translucent fill.
+  const fill = `<PolyStyle><color>${toKmlColor(color, '40')}</color>${type === 'perimeter' ? '<fill>0</fill>' : ''}</PolyStyle>`;
+  const style = shape === 'point'
+    ? `<IconStyle><color>${toKmlColor(color)}</color></IconStyle>`
+    : shape === 'line' ? line : line + fill;
+  return `<Placemark><name>${escapeXml(name)}</name>`
+    + (note ? `<description>${escapeXml(note)}</description>` : '')
+    + `<Style>${style}</Style>`
+    + `<ExtendedData><Data name="${EXPORT_TYPE_KEY}"><value>${type}</value></Data></ExtendedData>`
+    + `${geometry}</Placemark>`;
+}
+
+/** KML text of a system's zones and perimeter. */
+export function buildZonesKml(value: OperationZones): string {
+  const placemark = (z: OperationZone) => toKmlPlacemark(z.name || KIND_LABEL[z.kind], z.kind, z.shape, z.points, zoneColor(z), z.note);
+  const missions = value.zones.filter((z) => z.kind === 'mission');
+  // The importer reads any folder or document named like "mission", "survey" or "grid" as planned
+  // missions, so only the mission folder may carry such a name.
+  return '<?xml version="1.0" encoding="UTF-8"?>'
+    + '<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Operation zones</name>'
+    + (value.perimeter ? toKmlPlacemark(value.perimeter.name || 'Operational perimeter', 'perimeter', 'polygon', value.perimeter.points, PERIMETER_COLOR) : '')
+    + value.zones.filter((z) => z.kind !== 'mission').map(placemark).join('')
+    + (missions.length ? `<Folder><name>Planned missions</name>${missions.map(placemark).join('')}</Folder>` : '')
+    + '</Document></kml>';
+}
+
+/** KMZ (ZIP holding doc.kml) of a system's zones and perimeter. */
+export async function buildZonesKmz(value: OperationZones): Promise<Blob> {
+  const { default: JSZip } = await import('jszip');
+  const zip = new JSZip();
+  zip.file('doc.kml', buildZonesKml(value));
+  return zip.generateAsync({ type: 'blob', compression: 'DEFLATE', mimeType: 'application/vnd.google-earth.kmz' });
+}
+
+
 // ── KML / KMZ import ────────────────────────────────────────────────────────
  
 export interface KmlImportResult {
@@ -443,7 +504,7 @@ export function parseKml(kmlText: string): KmlImportResult {
           if (sp) noteParts.push(`Speed ${sp} m/s`);
         }
         for (const [k, v] of Object.entries(attrs)) {
-          if (!NAME_KEYS.test(k.trim())) noteParts.push(`${k}: ${v}`);
+          if (!NAME_KEYS.test(k.trim()) && k !== EXPORT_TYPE_KEY) noteParts.push(`${k}: ${v}`);
         }
         if (noteParts.length === 0 && description && description !== name) noteParts.push(description);
         const note = noteParts.join(' · ').slice(0, MAX_NOTE) || undefined;

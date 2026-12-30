@@ -462,3 +462,8 @@
   from { transform: translateX(-100%); }
   to { transform: translateX(100%); }
 }
+
+/* Keep Leaflet's internal z-indexes from painting over sticky page headers */
+.leaflet-container {
+  isolation: isolate;
+}

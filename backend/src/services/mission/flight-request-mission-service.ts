@@ -7,9 +7,8 @@ import {
 import {
   checkFlightRequestLocation,
   haversineMeters,
-  isPointOperational,
+  isLocationOperational,
   isRequestCoveredByTool,
-  readWaypointLatLng,
   zoneCheckColumns,
   type FlightRequestZoneCheck,
 } from '@/backend/services/mission/flight-request-zone-service';
@@ -17,6 +16,7 @@ import { authorizeMissionWithDFlight } from '@/backend/services/integrations/dfl
 import { logEvent } from '@/backend/services/auditLog/audit-log';
 import { logFlightRequestEvent } from '@/backend/services/mission/flight-request-audit';
 import { listClientSystemZones } from '@/backend/services/system/system-service';
+import { readRequestedLocation, type RequestedLocation } from '@/lib/flight-request-area';
 import { boundsOf } from '@/lib/operation-zones';
 import { flightRequestAutoApprovalNote } from '@/lib/opm-auto-approval';
 import { prisma } from '@/lib/prisma';
@@ -26,6 +26,8 @@ import type { DccCallbackResult } from '@/types/dcc-callback';
  * Flight request ↔ scheduled mission (pilot_mission) workflow.
  *
  *   NEW ──acknowledge──▶ ACKNOWLEDGED ──link to mission──▶ ASSIGNED
+ *
+ * A mission flies one flight request only.
  *   ASSIGNED / IN_PROGRESS follow the linked mission on the Daily Board:
  *     mission PLANNED     → ASSIGNED
  *     mission IN_PROGRESS → IN_PROGRESS   (DCC execution callback)
@@ -39,6 +41,10 @@ const LINKABLE_REQUEST_STATUSES = ['ACKNOWLEDGED'];
 /** Request statuses that keep following the linked mission. */
 const SYNCED_REQUEST_STATUSES = ['ASSIGNED', 'IN_PROGRESS'];
 const CLOSED_MISSION_STATUSES = ['COMPLETED', 'CANCELLED', 'ABORTED'];
+const MISSION_TAKEN_MESSAGE = 'This mission is already linked to another flight request.';
+
+/** Requests that occupy a mission: a denied one no longer does. */
+const holdingMission = (ownerId: number) => ({ fk_owner_id: ownerId, dcc_status: { not: 'REJECTED' } });
 
 export class FlightRequestLinkError extends Error {
   constructor(message: string, public status = 400) {
@@ -117,8 +123,6 @@ export interface LinkableMission {
   opm_approval_status: string | null;
   /** The mission's system zones cover this request: no OPM authorization needed. */
   zone_covered: boolean;
-  /** Flight requests already linked to this mission. */
-  linked_request_count: number;
 }
 
 async function loadRequest(requestId: number, ownerId: number) {
@@ -154,7 +158,7 @@ async function loadRequest(requestId: number, ownerId: number) {
 export async function clientZonedTools(
   ownerId: number,
   clientId: number | null,
-  point: { lat: number; lng: number } | null,
+  point: RequestedLocation | null,
 ): Promise<{ ids: number[]; covering: number[] }> {
   if (!clientId) return { ids: [], covering: [] };
   const systems = await listClientSystemZones(ownerId, clientId);
@@ -164,13 +168,13 @@ export async function clientZonedTools(
       const b = boundsOf(s.operationZones);
       const lat = s.latitude ?? (b ? (b[0][0] + b[1][0]) / 2 : point.lat);
       const lng = s.longitude ?? (b ? (b[0][1] + b[1][1]) / 2 : point.lng);
-      return { id: s.toolId, covers: isPointOperational(point.lat, point.lng, s.operationZones), d: haversineMeters(point.lat, point.lng, lat, lng) };
+      return { id: s.toolId, covers: isLocationOperational(point, s.operationZones), d: haversineMeters(point.lat, point.lng, lat, lng) };
     })
     .sort((a, b) => Number(b.covers) - Number(a.covers) || a.d - b.d);
   return { ids: ranked.map((s) => s.id), covering: ranked.filter((s) => s.covers).map((s) => s.id) };
 }
 
-/** Planned / in-progress missions a request can be linked to (same client first). */
+/** Planned / in-progress missions without a flight request that this one can be linked to. */
 export async function listLinkableMissions(requestId: number, ownerId: number): Promise<LinkableMission[]> {
   const request = await loadRequest(requestId, ownerId);
   if (!request) throw new FlightRequestLinkError('Flight request not found.', 404);
@@ -196,18 +200,17 @@ export async function listLinkableMissions(requestId: number, ownerId: number): 
     take: 200,
   });
 
-  const zoned = await clientZonedTools(ownerId, request.fk_client_id, readWaypointLatLng(request.waypoint));
+  const zoned = await clientZonedTools(ownerId, request.fk_client_id, readRequestedLocation(request.waypoint));
   const zonedSet = new Set(zoned.ids);
   const rank = new Map(zoned.ids.map((id, i) => [id, i]));
 
-  const counts = missions.length
-    ? await prisma.flight_requests.groupBy({
-        by: ['fk_pilot_mission_id'],
-        where: { fk_owner_id: ownerId, fk_pilot_mission_id: { in: missions.map((m) => m.pilot_mission_id) } },
-        _count: { _all: true },
+  const holders = missions.length
+    ? await prisma.flight_requests.findMany({
+        where: { ...holdingMission(ownerId), fk_pilot_mission_id: { in: missions.map((m) => m.pilot_mission_id) } },
+        select: { fk_pilot_mission_id: true },
       })
     : [];
-  const countBy = new Map(counts.map((c) => [c.fk_pilot_mission_id as number, c._count._all]));
+  const taken = new Set(holders.map((h) => h.fk_pilot_mission_id));
 
   const covered = new Map<number, boolean>();
   for (const toolId of new Set(missions.map((m) => m.fk_tool_id).filter((id): id is number => id != null))) {
@@ -215,6 +218,7 @@ export async function listLinkableMissions(requestId: number, ownerId: number): 
   }
 
   return missions
+    .filter((m) => !taken.has(m.pilot_mission_id))
     // Only missions on the client's systems that have operation zones (when the client has any).
     .filter((m) => zonedSet.size === 0 || (m.fk_tool_id != null && zonedSet.has(m.fk_tool_id)))
     // Covering systems first; the sort is stable, so the date order is kept within a system.
@@ -230,7 +234,6 @@ export async function listLinkableMissions(requestId: number, ownerId: number): 
     client_name: m.client?.client_name ?? null,
     opm_approval_status: m.opm_approval_status,
     zone_covered: m.fk_tool_id != null && covered.get(m.fk_tool_id) === true,
-    linked_request_count: countBy.get(m.pilot_mission_id) ?? 0,
   }));
 }
 
@@ -308,39 +311,53 @@ export async function linkFlightRequestToMission(params: {
   }
   await assertToolAllowedForRequest(request, mission.fk_tool_id, ownerId);
 
-  // Atomic: a parallel link of the same request must not win twice.
-  const updated = await prisma.flight_requests.updateMany({
-    where: { request_id: requestId, fk_owner_id: ownerId, dcc_status: { in: LINKABLE_REQUEST_STATUSES }, fk_pilot_mission_id: null },
-    data: {
-      fk_pilot_mission_id: missionId,
-      dcc_status: 'ASSIGNED',
-      assigned_by_user_id: userId,
-      assigned_at: new Date(),
-      updated_at: new Date(),
-    },
+  // Atomic: the mission row is locked so two requests cannot take it at once,
+  // and a parallel link of the same request must not win twice.
+  const updated = await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT pilot_mission_id FROM pilot_mission WHERE pilot_mission_id = ${missionId} FOR UPDATE`;
+    const holders = await tx.flight_requests.count({
+      where: { ...holdingMission(ownerId), fk_pilot_mission_id: missionId },
+    });
+    if (holders > 0) throw new FlightRequestLinkError(MISSION_TAKEN_MESSAGE, 409);
+    return tx.flight_requests.updateMany({
+      where: { request_id: requestId, fk_owner_id: ownerId, dcc_status: { in: LINKABLE_REQUEST_STATUSES }, fk_pilot_mission_id: null },
+      data: {
+        fk_pilot_mission_id: missionId,
+        dcc_status: 'ASSIGNED',
+        assigned_by_user_id: userId,
+        assigned_at: new Date(),
+        updated_at: new Date(),
+      },
+    });
   });
   if (updated.count === 0) throw new FlightRequestLinkError('This flight request is already linked to a mission.', 409);
 
   // A mission waiting for OPM authorization is approved by the zone validation:
   // only when the request passed the zone check and the mission's system covers its location.
+  // The link is saved from here on: a failing follow-up step is logged, never
+  // reported to the user as a failed link.
   let autoApproved = false;
-  if (mission.opm_approval_status === 'PENDING' && await isRequestCoveredByTool(request, mission.fk_tool_id, ownerId)) {
-    const approved = await prisma.pilot_mission.updateMany({
-      where: { pilot_mission_id: missionId, opm_approval_status: 'PENDING' },
-      data: {
-        opm_approval_status: 'APPROVED',
-        opm_approval_decided_at: new Date(),
-        opm_approval_note: flightRequestAutoApprovalNote(String(request.external_mission_id)),
-        updated_at: new Date(),
-      },
-    });
-    autoApproved = approved.count > 0;
-    if (autoApproved) {
-      try {
-        await authorizeMissionWithDFlight(missionId, ownerId);
-      } catch (err) {
-        console.warn('[flight-request link] D-Flight authorization failed (non-fatal):', err);
-      }
+  try {
+    if (mission.opm_approval_status === 'PENDING' && await isRequestCoveredByTool(request, mission.fk_tool_id, ownerId)) {
+      const approved = await prisma.pilot_mission.updateMany({
+        where: { pilot_mission_id: missionId, opm_approval_status: 'PENDING' },
+        data: {
+          opm_approval_status: 'APPROVED',
+          opm_approval_decided_at: new Date(),
+          opm_approval_note: flightRequestAutoApprovalNote(String(request.external_mission_id)),
+          updated_at: new Date(),
+        },
+      });
+      autoApproved = approved.count > 0;
+    }
+  } catch (err) {
+    console.error('[flight-request link] auto-approval failed (non-fatal):', err);
+  }
+  if (autoApproved) {
+    try {
+      await authorizeMissionWithDFlight(missionId, ownerId);
+    } catch (err) {
+      console.warn('[flight-request link] D-Flight authorization failed (non-fatal):', err);
     }
   }
 
@@ -357,13 +374,24 @@ export async function linkFlightRequestToMission(params: {
     metadata: { mission_id: missionId, auto_approved: autoApproved },
   });
 
-  const dcc = await notifyDccAcceptanceForMission(ownerId, requestId, mission.fk_tool_id, missionId);
+  let dcc: DccCallbackResult | undefined;
+  try {
+    dcc = await notifyDccAcceptanceForMission(ownerId, requestId, mission.fk_tool_id, missionId);
+  } catch (err) {
+    console.error('[flight-request link] DCC acceptance failed (non-fatal):', err);
+  }
 
   // Linked to a mission that is already flying: catch up straight away.
   await syncFlightRequestsForMission(missionId);
-  const after = await prisma.flight_requests.findUnique({ where: { request_id: requestId }, select: { dcc_status: true } });
+  let status = 'ASSIGNED';
+  try {
+    const after = await prisma.flight_requests.findUnique({ where: { request_id: requestId }, select: { dcc_status: true } });
+    status = after?.dcc_status ?? status;
+  } catch (err) {
+    console.error('[flight-request link] status re-read failed (non-fatal):', err);
+  }
 
-  return { dcc, autoApproved, dcc_status: after?.dcc_status ?? 'ASSIGNED' };
+  return { dcc, autoApproved, dcc_status: status };
 }
 
 // ── Status sync from the mission (Daily Board) ─────────────────────────────
@@ -482,6 +510,8 @@ export interface FlightRequestMissionContext {
   received_at: string;
   latitude: number | null;
   longitude: number | null;
+  /** Corners of the requested area; null when a point was requested. `latitude`/`longitude` lie inside it. */
+  area: { lat: number; lng: number }[] | null;
   localization: Record<string, unknown> | null;
   zone_validated: boolean | null;
   matched_tool_id: number | null;
@@ -505,7 +535,7 @@ export async function getFlightRequestMissionContext(requestId: number, ownerId:
       ? prisma.tool.findFirst({ where: { tool_id: request.fk_matched_tool_id, fk_owner_id: ownerId }, select: { tool_code: true } })
       : null,
   ]);
-  const point = readWaypointLatLng(request.waypoint);
+  const point = readRequestedLocation(request.waypoint);
   const check = request.zone_check as Partial<FlightRequestZoneCheck> | null;
   const zoned = await clientZonedTools(ownerId, request.fk_client_id, point);
   // Pre-select the mapped pilot only while they are still an active PIC of the company.
@@ -530,6 +560,7 @@ export async function getFlightRequestMissionContext(requestId: number, ownerId:
     received_at: request.created_at.toISOString(),
     latitude: point?.lat ?? null,
     longitude: point?.lng ?? null,
+    area: point?.area?.map(([lat, lng]) => ({ lat, lng })) ?? null,
     localization: request.localization as Record<string, unknown> | null,
     zone_validated: request.zone_validated,
     matched_tool_id: request.fk_matched_tool_id,

@@ -13,17 +13,20 @@ import { RoleIndicator } from './RoleIndicator';
 import { RouteLoadingOverlay, RouteLoadingProvider } from './RouteLoading';
 import Sidebar from './Sidebar';
 import TopBar from './TopBar';
+import { FlightRequestAlerts } from '@/components/operation/flight-requests/FlightRequestAlerts';
 import { useTheme } from './useTheme';
 import { enrichApiErrorBody, localizeApiBody } from '@/lib/api-error-message';
 
 interface ClientLayoutWrapperProps {
   children: React.ReactNode;
   sessionPromise: Promise<Session | null>;
+  initialSession?: Session | null;
 }
 
 const ClientLayoutWrapper: React.FC<ClientLayoutWrapperProps> = ({
   children,
   sessionPromise,
+  initialSession = null,
 }) => {
   const pathname = usePathname();
   const router = useRouter();
@@ -31,35 +34,43 @@ const ClientLayoutWrapper: React.FC<ClientLayoutWrapperProps> = ({
   const isDocsPage = pathname?.startsWith('/docs');
   const isBarelessPage = isAuthPage || isDocsPage;
   const { isDark, toggleTheme } = useTheme();
-  const [session, setSession] = useState<Session | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [session, setSession] = useState<Session | null>(initialSession);
+  const [loading, setLoading] = useState<boolean>(!initialSession);
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
   const interceptorRef = useRef<number | null>(null);
   const sessionRetriedRef = useRef(false);
 
+  const expiringRef = useRef(false);
+
   const handleExpiredSession = async () => {
+    // Several requests can fail at the same moment; log out only once.
+    if (expiringRef.current) return;
+    expiringRef.current = true;
+    const next = window.location.pathname + window.location.search;
     try {
       await axios.post('/api/auth/logout');
     } catch {
     }
-    router.replace('/auth/login');
+    router.replace(`/auth/login?next=${encodeURIComponent(next)}`);
   };
+
+  useEffect(() => {
+    if (isAuthPage) expiringRef.current = false;
+  }, [isAuthPage]);
 
   useEffect(() => {
     let cancelled = false;
     sessionPromise.then((sess) => {
       if (cancelled) return;
-      setSession(sess);
+      // Keep the current object when nothing changed, so the shell does not re-render after hydration.
+      setSession((prev) => (prev && sess && JSON.stringify(prev) === JSON.stringify(sess) ? prev : sess));
       setLoading(false);
       if (sess) {
         sessionRetriedRef.current = false;
         return;
       }
       if (isAuthPage) return;
-      // This layout persists across client-side navigation, so an empty session captured
-      // before sign-in (e.g. right after the first-login password change) would otherwise
-      // stay empty after middleware bounces the user back to the app. Re-read it from the
-      // server once before treating the user as signed out.
+     // Re-fetch the session after sign-in to avoid stale empty session data.
       if (!sessionRetriedRef.current) {
         sessionRetriedRef.current = true;
         router.refresh();
@@ -124,6 +135,8 @@ const ClientLayoutWrapper: React.FC<ClientLayoutWrapperProps> = ({
           </div>
 
           <MobileSidebar isDark={isDark} role={role} userData={userData} />
+
+          <FlightRequestAlerts isDark={isDark} />
 
           <InsuranceExpiryAlertModal enabled={!loading && !!userData?.dFlightEnabled} />
 

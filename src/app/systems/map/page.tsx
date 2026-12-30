@@ -9,6 +9,7 @@ import MapSystemPanel from "@/components/system/MapSystemPanel";
 import ToolDetailModal from "@/components/system/ToolDetailModal";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/components/useTheme";
+import { applyFresh, REFRESH_MS, settleAll, useAutoRefresh } from "@/components/useAutoRefresh";
 import type { Client, MapFiltersType, ToolsResponse } from "@/config/types/types";
 import { isDock, isValidCoord, matchSearch } from "@/lib/mapUtils";
 import axios from "axios";
@@ -153,6 +154,15 @@ export default function DroneToolMapPage() {
     fetchAllComponents();
   }, [fetchToolData, fetchModels, fetchClients, fetchAllComponents]);
 
+  useAutoRefresh(async (isCurrent) => {
+    const [toolsRes, componentsRes] = await settleAll([
+      axios.post("/api/system/list", { active: "ALL", status: "ALL" }),
+      axios.post("/api/system/component/list", {}),
+    ] as const);
+    if (!isCurrent()) return;
+    if (toolsRes?.data.code === 1) applyFresh(setAllTools, toolsRes.data.data);
+    if (componentsRes?.data.code === 1) applyFresh(setComponentData, componentsRes.data.data);
+  }, REFRESH_MS.slow, { isBusy: () => loading || loadingComponents });
 
   const panelTools = useMemo(() => {
     return allTools.filter((t) => {
@@ -255,7 +265,7 @@ export default function DroneToolMapPage() {
   return (
     <div className={`min-h-screen ${isDark ? "bg-[#0a0e1a]" : "bg-[#f4f6f9]"}`}>
       <div
-        className={`top-0 z-10 backdrop-blur-md transition-colors ${isDark
+        className={`sticky top-0 z-30 backdrop-blur-md transition-colors ${isDark
           ? "bg-[#0a0e1a]/90 border-b border-white/[0.06] text-slate-100"
           : "bg-white border-b border-slate-200 text-slate-900 shadow-[0_1px_3px_rgba(0,0,0,0.06)]"
           } px-3 sm:px-6 py-4`}

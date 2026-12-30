@@ -6,10 +6,10 @@ export default function MissionStatusSkeleton({ isDark }: MissionStatusSkeletonP
   return (
     <div className={`min-h-screen ${isDark ? 'bg-[#0a0e1a]' : 'bg-[#f4f6f9]'}`}>
       {/* Top Bar Skeleton */}
-      <div className={`top-0 z-20 backdrop-blur-xl border-b ${
+      <div className={`sticky top-0 z-30 backdrop-blur-xl border-b ${
         isDark ? 'bg-[#0a0e1a]/90 border-slate-800' : 'bg-white/80 border-black/[0.06]'
       }`}>
-        <div className="mx-auto max-w-[1600px] px-6 py-3.5 flex items-center justify-between">
+        <div className="mx-auto max-w-[1800px] px-6 py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-3.5">
             <div className="space-y-1.5">
               <div className={`h-4 w-32 rounded animate-pulse ${isDark ? 'bg-white/[0.06]' : 'bg-gray-200'}`} />
@@ -24,7 +24,7 @@ export default function MissionStatusSkeleton({ isDark }: MissionStatusSkeletonP
       </div>
 
       {/* Content Skeleton */}
-      <div className="mx-auto max-w-[1600px] px-6 py-6">
+      <div className="mx-auto max-w-[1800px] px-6 py-6">
         <div className={`rounded-xl border overflow-hidden ${
           isDark
             ? 'bg-[#0f1320] border-slate-800'

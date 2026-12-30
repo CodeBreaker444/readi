@@ -1127,11 +1127,15 @@
       "formTitle": "Neue Bewertungsanfrage",
       "formSubtitle": "Füllen Sie das Formular aus, um eine neue Bewertungsanfrage hinzuzufügen",
       "filesTitle": "Bewertungsdateien",
-      "filesSubtitle": "Unterstützende Dokumente für diese Bewertung hochladen",
+      "filesSubtitle": "Optionale Dokumente — werden beim Absenden hochgeladen",
       "drawAreaError": "Bitte zeichnen Sie mindestens ein Einsatzgebiet auf der Karte",
-      "createSuccess": "Bewertungsanfrage erstellt — Sie können jetzt Dateien hochladen",
+      "createSuccess": "Bewertungsanfrage erfolgreich erstellt",
       "createFailed": "Bewertung konnte nicht erstellt werden",
-      "createError": "Fehler beim Erstellen der Bewertungsanfrage"
+      "createError": "Fehler beim Erstellen der Bewertungsanfrage",
+      "filesIncomplete": "Jede Datei benötigt eine Beschreibung, eine numerische Version und eine ausgewählte Datei (oder entfernen Sie die leere Zeile)",
+      "uploadPartial": "Bewertung erstellt, aber {{count}} Datei(en) konnten nicht hochgeladen werden. Klicken Sie zum erneuten Versuch.",
+      "retryUpload": "Datei-Upload wiederholen",
+      "retryNotice": "Die Bewertungsanfrage wurde bereits erstellt. Nur die unten stehenden Dateien müssen noch hochgeladen werden."
     },
     "form": {
       "client": "Kunde",
@@ -1237,6 +1241,7 @@
       "open": "Öffnen"
     },
     "flightRequests": {
+      "area": "Fläche {{size}} · {{corners}} Ecken",
       "zone": {
         "label": "Zonenprüfung",
         "validated": "In Zone",
@@ -1271,10 +1276,6 @@
       "assigned": "Zugewiesen",
       "noRequests": "Keine Fluganfragen gefunden.",
       "allClients": "Alle Kunden",
-      "linkedRequests_one": "1 Anfrage verknüpft",
-      "linkedRequests_other": "{{count}} Anfragen verknüpft",
-      "linkedRequestsTitle_one": "1 Fluganfrage ist mit dieser Mission verknüpft",
-      "linkedRequestsTitle_other": "{{count}} Fluganfragen sind mit dieser Mission verknüpft",
       "noClientFilter": "Kein Kunde",
       "deleteTitle": "Fluganfrage löschen?",
       "deleteDesc": "Die Anfrage wird dauerhaft aus Readi entfernt. Diese Aktion kann nicht rückgängig gemacht werden.",
@@ -1349,6 +1350,31 @@
       },
       "actions": {
         "view": "Ansehen"
+      },
+      "live": {
+        "newRequest": "Neue externe Fluganfrage: {{ids}}",
+        "bellNone": "Keine neuen Anfragen",
+        "bellNew": "Neue Anfragen: {{n}} · zum Ansehen klicken",
+        "updated": "Aktualisiert {{time}}",
+        "failed": "Aktualisierung fehlgeschlagen · zuletzt {{time}}"
+      },
+      "waypoint": {
+        "coordinates": "Koordinaten (Breite, Länge)",
+        "centre": "Gebietsmitte (Breite, Länge)",
+        "altitude": "Höhe",
+        "notProvided": "Nicht angegeben",
+        "corners": "{{n}} Eckpunkte · {{size}}",
+        "copy": "Koordinaten kopieren",
+        "copied": "Koordinaten kopiert",
+        "copyError": "Koordinaten konnten nicht kopiert werden"
+      },
+      "alert": {
+        "title": "Neue Fluganfrage: sofortige Aufmerksamkeit erforderlich",
+        "ok": "OK",
+        "view": "Ansehen",
+        "okFailed": "Dein OK konnte nicht gespeichert werden. Bitte erneut versuchen.",
+        "modalLabel": "Hinweis bestätigt von",
+        "none": "Noch niemand hat OK geklickt"
       }
     },
     "flightRequestDetail": {
@@ -2000,6 +2026,7 @@
       "subtitle": "Missionsplanung und Zuweisungen verwalten",
       "addOperation": "Mission hinzufügen",
       "missionOverview": "Missionsübersicht",
+      "notOperational": "System nicht einsatzbereit",
       "loading": "Laden…",
       "legend": {
         "scheduled": "Geplant",
@@ -2611,6 +2638,7 @@
         "erpSummary": "{{name}} — {{locations}} Standort(e), {{contacts}} Kontakt(e)"
       },
       "scheduler": {
+        "startAfterEnd": "Der Start darf nicht nach dem Missionsende liegen ({{end}}).",
         "sectionTitle": "Planer",
         "missionIdLabel": "Missions-ID",
         "missionIdPlaceholder": "Automatisch generiert",
@@ -2725,6 +2753,7 @@
       }
     },
     "flightRequestMission": {
+      "area": "Fläche {{size}}",
       "header": "Mission für Fluganfrage",
       "nearestSystem": "Nächstes System",
       "requestedFor": "Angefragt für",
@@ -4746,8 +4775,7 @@
     "usernameTaken": "Benutzername ist bereits vergeben",
     "usernameInvalid": "Der Benutzername muss mindestens 3 Zeichen lang sein (nur Kleinbuchstaben, Zahlen und Unterstriche)",
     "emailInvalid": "Bitte geben Sie eine gültige E-Mail-Adresse ein",
-    "contractDatesInvalid": "Das Vertragsende muss nach dem Vertragsbeginn liegen"
-,
+    "contractDatesInvalid": "Das Vertragsende muss nach dem Vertragsbeginn liegen",
     "websiteInvalid": "Bitte geben Sie eine gültige Website-URL ein (z. B. https://example.com)",
     "phoneInvalid": "Bitte geben Sie eine gültige Telefonnummer ein (6–15 Ziffern; +, Leerzeichen, Bindestriche und Klammern erlaubt)",
     "postalCodeInvalid": "Die Postleitzahl darf nur Buchstaben, Zahlen, Leerzeichen und Bindestriche enthalten",
@@ -4834,6 +4862,9 @@
       "finish": "Form beenden (Enter)",
       "cancel": "Zeichnen abbrechen (Esc)",
       "importTitle": "Zonen aus KMZ/KML-Datei importieren",
+      "export": "KMZ exportieren",
+      "exportTitle": "Zonen als KMZ-Datei exportieren",
+      "exportFailed": "KMZ-Datei konnte nicht exportiert werden",
       "import": "KMZ importieren",
       "fit": "Auf alle Zonen zoomen",
       "showMap": "Zur Straßenkarte wechseln",
@@ -4854,7 +4885,9 @@
         "perimeter": "Perimeter (gestrichelte Linie)",
         "perimeterDesc": "Äußere Einsatzgrenze des Systems. Außerhalb ist ein Standort nicht abgedeckt.",
         "waypoint": "Angefragter Standort",
-        "waypointDesc": "Der in der Fluganfrage gesendete Wegpunkt."
+        "waypointDesc": "Der in der Fluganfrage gesendete Wegpunkt.",
+        "waypointArea": "Angefragtes Gebiet",
+        "waypointAreaDesc": "Das in der Fluganfrage gesendete Gebiet. Es muss vollständig in den Zonen liegen."
       },
       "line": "Linie",
       "polygon": "Fläche",
@@ -5152,12 +5185,12 @@
           "closing": "Wird geschlossen…",
           "closeTicket": "Ticket schließen",
           "expiryRenewal": {
-              "title": "Ablaufverlängerung",
-              "hint": "Dieses Ticket betrifft abgelaufene Komponenten. Beim Schließen wird ihr Ablauf wie angezeigt verlängert. Die neuen Werte können Sie danach unter „Komponente bearbeiten“ ändern.",
-              "date": "Ablaufdatum: {{from}} → {{to}}",
-              "flights": "Flug-Limit: {{from}} → {{to}} Flüge",
-              "flightHours": "Flugstunden-Limit: {{from}} → {{to}} h"
-            }
+            "title": "Ablaufverlängerung",
+            "hint": "Dieses Ticket betrifft abgelaufene Komponenten. Beim Schließen wird ihr Ablauf wie angezeigt verlängert. Die neuen Werte können Sie danach unter „Komponente bearbeiten“ ändern.",
+            "date": "Ablaufdatum: {{from}} → {{to}}",
+            "flights": "Flug-Limit: {{from}} → {{to}} Flüge",
+            "flightHours": "Flugstunden-Limit: {{from}} → {{to}} h"
+          }
         },
         "assignTicket": {
           "title": "Ticket zuweisen",
@@ -5673,19 +5706,19 @@
         }
       },
       "expiryError": {
-          "and": " und ",
-          "reason": {
-            "date": "das Ablaufdatum ({{date}}) ist überschritten",
-            "flights": "das Flug-Limit ist erreicht ({{current}} von {{limit}} Flügen)",
-            "hours": "das Flugstunden-Limit ist erreicht ({{current}} von {{limit}} h)",
-            "generic": "das Ablauflimit ist erreicht"
-          },
-          "expiryModeLocked": "Diese Komponente ist abgelaufen: {{reason}}. Die Einstellung „Dauerhafter Ablauf“ kann nicht geändert werden, solange sie abgelaufen ist.",
-          "expiredPermanentNoRenew": "Diese Komponente ist abgelaufen: {{reason}}. Der Ablauf ist dauerhaft und kann nicht durch Ändern der Limits rückgängig gemacht werden. Entfernen Sie sie aus dem System oder verschieben Sie sie ins Lager.",
-          "expiredPermanentStatus": "Diese Komponente ist abgelaufen: {{reason}}. Der Ablauf ist dauerhaft, daher kann sie nicht auf {{status}} gesetzt werden. Entfernen Sie sie aus dem System oder verschieben Sie sie ins Lager.",
-          "expiredRenewNoOperational": "Diese Komponente ist nicht betriebsbereit: {{reason}}. Erstellen Sie ein Wartungsticket dafür und schließen Sie es, um den Ablauf zu verlängern, oder setzen Sie sie auf „Außer Betrieb“.",
-          "expiredRenewViaTicket": "Diese Komponente ist abgelaufen: {{reason}}. Ihr Ablauf kann nicht direkt bearbeitet werden. Erstellen Sie ein Wartungsticket dafür und schließen Sie es: Der Ablauf wird beim Schließen des Tickets verlängert."
+        "and": " und ",
+        "reason": {
+          "date": "das Ablaufdatum ({{date}}) ist überschritten",
+          "flights": "das Flug-Limit ist erreicht ({{current}} von {{limit}} Flügen)",
+          "hours": "das Flugstunden-Limit ist erreicht ({{current}} von {{limit}} h)",
+          "generic": "das Ablauflimit ist erreicht"
         },
+        "expiryModeLocked": "Diese Komponente ist abgelaufen: {{reason}}. Die Einstellung „Dauerhafter Ablauf“ kann nicht geändert werden, solange sie abgelaufen ist.",
+        "expiredPermanentNoRenew": "Diese Komponente ist abgelaufen: {{reason}}. Der Ablauf ist dauerhaft und kann nicht durch Ändern der Limits rückgängig gemacht werden. Entfernen Sie sie aus dem System oder verschieben Sie sie ins Lager.",
+        "expiredPermanentStatus": "Diese Komponente ist abgelaufen: {{reason}}. Der Ablauf ist dauerhaft, daher kann sie nicht auf {{status}} gesetzt werden. Entfernen Sie sie aus dem System oder verschieben Sie sie ins Lager.",
+        "expiredRenewNoOperational": "Diese Komponente ist nicht betriebsbereit: {{reason}}. Erstellen Sie ein Wartungsticket dafür und schließen Sie es, um den Ablauf zu verlängern, oder setzen Sie sie auf „Außer Betrieb“.",
+        "expiredRenewViaTicket": "Diese Komponente ist abgelaufen: {{reason}}. Ihr Ablauf kann nicht direkt bearbeitet werden. Erstellen Sie ein Wartungsticket dafür und schließen Sie es: Der Ablauf wird beim Schließen des Tickets verlängert."
+      },
       "editComponent": {
         "title": "Komponente bearbeiten",
         "fields": {
@@ -6171,7 +6204,19 @@
     "waypointSection": "Wegpunkt",
     "fieldLatitude": "Breitengrad",
     "fieldLongitude": "Längengrad",
-    "fieldAltitude": "Höhe (m)"
+    "fieldAltitude": "Höhe (m)",
+    "waypointPoint": "Punkt",
+    "waypointArea": "Gebiet",
+    "areaHint": "Klicken Sie auf die Karte, um die Ecken des Gebiets der Reihe nach zu setzen. Ziehen Sie eine Ecke, um sie zu verschieben.",
+    "areaUndo": "Letzte Ecke entfernen",
+    "areaClear": "Gebiet löschen",
+    "areaMyLocation": "Zu meinem Standort",
+    "areaCorners": "Ecken: {{count}}",
+    "areaAddCorner": "Ecke hinzufügen",
+    "areaRemoveCorner": "Ecke entfernen",
+    "areaTooFew": "Setzen Sie mindestens 3 Ecken.",
+    "areaCrossing": "Die Kanten des Gebiets kreuzen oder berühren sich. Setzen Sie die Ecken der Reihe nach entlang des Umrisses.",
+    "areaEmpty": "Das Gebiet ist zu klein."
   },
   "settings": {
     "integrations": {

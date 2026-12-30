@@ -250,7 +250,7 @@ export default function ReleasesPage() {
   );
 
   return (
-    <div className={`flex flex-col h-screen overflow-hidden ${isDark ? 'bg-[#0a0e1a]' : 'bg-[#f4f6f9]'}`} style={{ fontFamily: DM }}>
+    <div className={`flex flex-col h-full overflow-hidden ${isDark ? 'bg-[#0a0e1a]' : 'bg-[#f4f6f9]'}`} style={{ fontFamily: DM }}>
 
       <style>{`
         .releases-scroll::-webkit-scrollbar { width: 3px; }
