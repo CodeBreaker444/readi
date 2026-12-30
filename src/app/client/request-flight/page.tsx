@@ -1,14 +1,16 @@
 'use client';
 
 import AreaPicker from '@/components/client/AreaPicker';
+import SystemSelect from '@/components/client/SystemSelect';
 import { useTheme } from '@/components/useTheme';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { areaWaypoint, waypointSchema } from '@/lib/flight-request-area';
-import type { LatLngTuple } from '@/lib/operation-zones';
+import type { LatLngTuple, OperationZones } from '@/lib/operation-zones';
 import { cn } from '@/lib/utils';
+import type { ClientSystem, ClientSystemSite } from '@/types/client-portal';
 import axios from 'axios';
 import { CheckCircle2, MapPin, Navigation, PlaneTakeoff, Send, User } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
@@ -81,6 +83,37 @@ export default function RequestFlightPage() {
   const [submitted, setSubmitted] = useState(false);
   const [wpMode, setWpMode] = useState<'point' | 'area'>('point');
   const [area, setArea] = useState<LatLngTuple[]>([]);
+  const [systems, setSystems] = useState<ClientSystem[]>([]);
+  const [systemId, setSystemId] = useState('');
+  // Only the chosen system is marked on the map.
+  const shownSystems = useMemo(
+    () => systems.filter((s): s is ClientSystemSite => String(s.id) === systemId && s.lat !== null && s.lng !== null),
+    [systems, systemId],
+  );
+
+  // Kept with its system id, so another system's zones are never shown while loading.
+  const [loadedZones, setLoadedZones] = useState<{ systemId: string; zones: OperationZones } | null>(null);
+  const shownZones = loadedZones?.systemId === systemId ? loadedZones.zones : undefined;
+
+  useEffect(() => {
+    if (!systemId) return;
+    // A slow answer for a system chosen earlier must not replace the current one's zones.
+    let stale = false;
+    axios.get('/api/client-portal/request-flight', { params: { systemId } })
+      .then(({ data }) => { if (!stale) setLoadedZones({ systemId, zones: data.zones }); })
+      .catch(() => { if (!stale) toast.error(t('clientPortal.zonesLoadFailed', 'Could not load the zones of this system.')); });
+    return () => { stale = true; };
+  }, [systemId, t]);
+
+  // The markers only help to place the area, so the form works without them.
+  useEffect(() => {
+    axios.get('/api/client-portal/request-flight')
+      .then(({ data }) => {
+        // A system with nothing to show on the map is not offered.
+        setSystems(((data.systems ?? []) as ClientSystem[]).filter((s) => (s.lat !== null && s.lng !== null) || s.hasZones));
+      })
+      .catch(() => {});
+  }, []);
 
   const areaAltitude = form.wp_alt !== '' ? Number(form.wp_alt) : undefined;
   // Why the drawn area cannot be sent yet; null when it can.
@@ -460,7 +493,13 @@ export default function RequestFlightPage() {
 
               {wpMode === 'area' && (
                 <>
-                  <AreaPicker corners={area} onChange={setArea} isDark={isDark} />
+                  {systems.length > 0 && (
+                    <div>
+                      <FieldLabel label={t('clientPortal.fieldSystem', 'System')} />
+                      <SystemSelect systems={systems} value={systemId} onChange={setSystemId} className={inputBase} isDark={isDark} />
+                    </div>
+                  )}
+                  <AreaPicker corners={area} onChange={setArea} systems={shownSystems} zones={shownZones} isDark={isDark} />
                   <div>
                     <FieldLabel label={t('clientPortal.fieldAltitude', 'Altitude (m)')} />
                     <input type="number" step="any" value={form.wp_alt} onChange={set('wp_alt')} placeholder="e.g. 120" className={inputBase} />

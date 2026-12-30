@@ -2,8 +2,9 @@
 
 import { areaSquareMeters, formatArea, MAX_AREA_CORNERS } from '@/lib/flight-request-area';
 import { LEAFLET_TILE_ATTRIBUTION, LEAFLET_TILE_BASE_MAX_NATIVE_ZOOM, LEAFLET_TILE_DARK, LEAFLET_TILE_DARK_LABELS, LEAFLET_TILE_LIGHT, LEAFLET_TILE_LIGHT_LABELS } from '@/lib/leaflet-tiles';
-import type { LatLngTuple } from '@/lib/operation-zones';
+import { boundsOf, PERIMETER_COLOR, zoneColor, type LatLngTuple, type OperationZones } from '@/lib/operation-zones';
 import { cn } from '@/lib/utils';
+import type { ClientSystemSite } from '@/types/client-portal';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { LocateFixed, Plus, Trash2, Undo2, X } from 'lucide-react';
@@ -14,12 +15,22 @@ export interface AreaPickerProps {
   /** Corners in drawing order, [lat, lng], without a repeated closing corner. */
   corners: LatLngTuple[];
   onChange: (corners: LatLngTuple[]) => void;
+  systems?: ClientSystemSite[];
+  /** Operation zones of the shown system. */
+  zones?: OperationZones;
   isDark?: boolean;
 }
 
 const DEFAULT_CENTER: LatLngTuple = [41.9, 12.5];
 const DEFAULT_ZOOM = 5;
 const COLOR = '#7c3aed';
+
+const SYSTEM_ICON = L.divIcon({
+  html: '<div style="width:16px;height:16px;border-radius:50%;background:#0ea5e9;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)"></div>',
+  className: '',
+  iconSize: [16, 16],
+  iconAnchor: [8, 8],
+});
 
 const round = (n: number) => Number(n.toFixed(6));
 
@@ -32,11 +43,13 @@ function cornerIcon(n: number) {
   });
 }
 
-export default function AreaPickerInner({ corners, onChange, isDark = false }: AreaPickerProps) {
+export default function AreaPickerInner({ corners, onChange, systems, zones, isDark = false }: AreaPickerProps) {
   const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerRef = useRef<L.LayerGroup | null>(null);
+  const shownSystem = useRef<number | null>(null);
+  const fittedZones = useRef<OperationZones | null>(null);
   // Map handlers are bound once, so they read the latest props through this ref.
   const latest = useRef({ corners, onChange });
   useEffect(() => { latest.current = { corners, onChange }; });
@@ -98,6 +111,75 @@ export default function AreaPickerInner({ corners, onChange, isDark = false }: A
       });
     });
   }, [corners, isDark]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !systems?.length) return;
+    const layer = L.layerGroup().addTo(map);
+    // The label turns into a card with the coordinates while its system is hovered.
+    const card = isDark
+      ? ['!bg-slate-700', '!border-slate-600', '!text-slate-100', 'before:!border-t-slate-700']
+      : ['!bg-black', '!border-black', '!text-white', 'before:!border-t-black'];
+    systems.forEach((system) => {
+      // Text nodes, so a system name is never read as HTML.
+      const label = document.createElement('div');
+      label.textContent = system.name;
+      const coordinates = document.createElement('div');
+      coordinates.textContent = `${system.lat.toFixed(6)}, ${system.lng.toFixed(6)}`;
+      coordinates.className = 'font-mono';
+      coordinates.hidden = true;
+      label.appendChild(coordinates);
+
+      // Mouse events bubble, so a click on a system still adds a corner there.
+      const marker = L.marker([system.lat, system.lng], { icon: SYSTEM_ICON, keyboard: false, bubblingMouseEvents: true })
+        .bindTooltip(label, { permanent: true, direction: 'top', offset: [0, -8] })
+        .addTo(layer);
+      const hover = (on: boolean) => {
+        const tooltip = marker.getTooltip();
+        const element = tooltip?.getElement();
+        if (!tooltip || !element) return;
+        coordinates.hidden = !on;
+        card.forEach((name) => element.classList.toggle(name, on));
+        element.style.zIndex = on ? '1000' : '';
+        tooltip.update();
+      };
+      marker.on('mouseover', () => hover(true));
+      marker.on('mouseout', () => hover(false));
+    });
+    // An area already being drawn keeps the view, unless another system is chosen.
+    const switched = shownSystem.current !== null && shownSystem.current !== systems[0].id;
+    shownSystem.current = systems[0].id;
+    if (switched || !latest.current.corners.length) {
+      map.fitBounds(L.latLngBounds(systems.map((s): LatLngTuple => [s.lat, s.lng])), { padding: [40, 40], maxZoom: 15, animate: false });
+    }
+    return () => { layer.remove(); };
+  }, [systems, isDark]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !zones) return;
+    const layer = L.layerGroup().addTo(map);
+    // Not interactive, so corners can be added inside a zone; kept under the drawn area.
+    const draw = (path: L.Path) => { path.addTo(layer); path.bringToBack(); };
+    zones.zones.forEach((zone) => {
+      const style = { color: zoneColor(zone), weight: 2, fillOpacity: 0.15, interactive: false };
+      if (zone.shape === 'polygon') draw(L.polygon(zone.points, style));
+      else if (zone.shape === 'line') draw(L.polyline(zone.points, style));
+      else draw(L.circleMarker(zone.points[0], { ...style, radius: 6 }));
+    });
+    if (zones.perimeter) draw(L.polygon(zones.perimeter.points, { color: PERIMETER_COLOR, weight: 2, dashArray: '6 6', fill: false, interactive: false }));
+
+    // As for the system marker: a drawn area keeps the view, unless another system is chosen.
+    const switched = fittedZones.current !== null && fittedZones.current !== zones;
+    fittedZones.current = zones;
+    const bounds = boundsOf(zones);
+    if (bounds && (switched || !latest.current.corners.length)) {
+      const all = L.latLngBounds(bounds);
+      systems?.forEach((s) => all.extend([s.lat, s.lng]));
+      map.fitBounds(all, { padding: [32, 32], maxZoom: 17, animate: false });
+    }
+    return () => { layer.remove(); };
+  }, [zones, systems, isDark]);
 
   const typed: LatLngTuple | null = lat.trim() !== '' && lng.trim() !== '' && Math.abs(Number(lat)) <= 90 && Math.abs(Number(lng)) <= 180
     ? [Number(lat), Number(lng)]

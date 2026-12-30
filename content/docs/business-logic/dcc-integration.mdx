@@ -315,6 +315,40 @@ Treat the X-Proxy-Key like a password: do not put it in documents, tickets or co
 
 ---
 
+## Systems and zone files
+
+The DCC can list the client's systems and download the operation zones of each one. Both calls use the same `X-API-KEY` as `/api/missions` (and `X-Proxy-Key` when the VPN is on). The key must be linked to a client, otherwise Readi answers **403**.
+
+### 1. List systems
+
+```bash
+curl "https://<readi-domain>/api/missions/systems" -H "X-API-KEY: <client-api-key>"
+```
+
+```json
+{
+  "code": 1,
+  "status": "SUCCESS",
+  "systems": [
+    { "systemId": 12, "code": "SYS-012", "name": "Dock A1", "latitude": 41.9028, "longitude": 12.4964, "hasZones": true }
+  ],
+  "timestamp": 1764748800,
+  "dataRows": 1
+}
+```
+
+The list holds the active systems assigned to the client. `latitude` and `longitude` are `null` when a system has no location.
+
+### 2. Download the zones of a system
+
+```bash
+curl -o zones.kmz "https://<readi-domain>/api/missions/systems/12/zones" -H "X-API-KEY: <client-api-key>"
+```
+
+The response is a KMZ file (`application/vnd.google-earth.kmz`), the same content as the KMZ export in Readi: perimeter, zones with their notes and planned missions. Readi answers **404** when the system is not one of the client's systems or has no zones.
+
+---
+
 ## Drone mapping
 
 The DCC identifies drones with its own ID. Enter it as **DCC Drone ID** (a long code provided by the DCC) on the system's **drone component**. If several active drones have one, the most recently installed is used.

@@ -1,10 +1,39 @@
 import { createClientPortalFlightRequest } from '@/backend/services/client/client-portal-service';
 import { actorFromUser, logFlightRequestEvent } from '@/backend/services/mission/flight-request-audit';
+import { getClientSystemZones, listClientSystems } from '@/backend/services/system/client-system-service';
 import { requireAuth } from '@/lib/auth/api-auth';
 import { internalError } from '@/lib/api-error';
 import { E } from '@/lib/error-codes';
 import { readRequestedLocation, waypointSchema } from '@/lib/flight-request-area';
 import { NextRequest, NextResponse } from 'next/server';
+
+/** For the request map: the client's systems, or with ?systemId= the zones of one of them. */
+export async function GET(req: NextRequest) {
+  try {
+    const { session, error } = await requireAuth();
+    if (error) return error;
+
+    const { clientId, ownerId } = session!.user;
+    if (!clientId) {
+      return NextResponse.json({ error: 'No client associated with this account' }, { status: 400 });
+    }
+
+    const requested = req.nextUrl.searchParams.get('systemId');
+    if (requested !== null) {
+      if (!/^[1-9]\d{0,8}$/.test(requested)) {
+        return NextResponse.json({ error: 'systemId must be a positive number' }, { status: 400 });
+      }
+      const systemId = Number(requested);
+      const zones = await getClientSystemZones(ownerId, clientId, systemId);
+      if (!zones) return NextResponse.json({ error: 'System not found' }, { status: 404 });
+      return NextResponse.json({ code: 1, zones });
+    }
+
+    return NextResponse.json({ code: 1, systems: await listClientSystems(ownerId, clientId) });
+  } catch (err) {
+    return internalError(E.SV001, err);
+  }
+}
 
 export async function POST(req: NextRequest) {
   try {
