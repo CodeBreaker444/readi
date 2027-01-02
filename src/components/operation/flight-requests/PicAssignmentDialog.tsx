@@ -1,5 +1,6 @@
 'use client';
 
+import { ClientPicPanel } from '@/components/operation/flight-requests/ClientPicPanel';
 import { useTimezone } from '@/components/TimezoneProvider';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
@@ -31,18 +32,21 @@ interface Draft { rosterId: number | null; name: string; slots: DraftSlot[] }
 
 const API = '/api/planning/flight-requests/roster';
 const EMPTY: Data = { rosters: [], schedules: [], clients: [], pics: [] };
-/** Monday first; values are JavaScript weekdays (0 = Sunday). */
 const WEEK = [1, 2, 3, 4, 5, 6, 0];
 const newDraft = (): Draft => ({ rosterId: null, name: '', slots: [{ start: '08:00', end: '09:00', pic: '' }] });
-// 2023-01-01 was a Sunday.
 const dayName = (day: number, lang: string) =>
   new Intl.DateTimeFormat(lang, { weekday: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2023, 0, 1 + day)));
 
-/** OPM: save named time-slot → PIC configurations and schedule them for a client over several weeks. */
-export function RosterDialog({ open, isDark, onClose }: { open: boolean; isDark: boolean; onClose: () => void }) {
+ 
+export function PicAssignmentDialog({ open, isDark, onClose, onSaved }: {
+  open: boolean;
+  isDark: boolean;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
   const { t, i18n } = useTranslation();
   const { timezone } = useTimezone();
-  const [tab, setTab] = useState<'schedules' | 'configs'>('schedules');
+  const [tab, setTab] = useState<'clients' | 'schedules' | 'configs'>('clients');
   const [data, setData] = useState<Data>(EMPTY);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -186,27 +190,31 @@ export function RosterDialog({ open, isDark, onClose }: { open: boolean; isDark:
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
-      {/* Fixed height: only the list below scrolls, so the window never resizes. */}
       <DialogContent className={cn('flex h-[min(760px,92dvh)] w-[calc(100vw-1.5rem)] max-w-2xl flex-col gap-3 p-4 sm:max-w-2xl sm:p-6', isDark && 'bg-[#0c0f1a] border-slate-800 text-slate-100')}>
         <DialogHeader className="shrink-0 pr-6 text-left">
-          <DialogTitle>{t('planning.flightRequests.roster.title', 'PIC schedule')}</DialogTitle>
-          <DialogDescription className={cn('text-xs sm:text-sm [@media(max-height:500px)]:hidden', isDark && 'text-slate-400')}>
-            {t('planning.flightRequests.roster.desc', 'A new external request goes to the PIC whose slot covers its requested start time (or arrival time if it has none). Outside the slots the client’s fixed pilot applies.')}
-          </DialogDescription>
+          <DialogTitle>{t('planning.flightRequests.roster.title', 'PIC assignment')}</DialogTitle>
         </DialogHeader>
 
         <div className="flex shrink-0 flex-wrap gap-1.5">
-          {(['schedules', 'configs'] as const).map((key) => (
+          {(['clients', 'schedules', 'configs'] as const).map((key) => (
             <Button key={key} size="sm" variant={tab === key ? 'default' : 'outline'} className={cn('h-8 text-xs', tab === key && 'bg-violet-600 text-white hover:bg-violet-500')} onClick={() => { if (key === 'configs' && tab === 'configs') closeDraft(); setTab(key); }}>
-              {key === 'schedules'
-                ? t('planning.flightRequests.roster.tabSchedules', 'Schedules')
+              {key === 'clients' ? t('planning.flightRequests.roster.tabClients', 'Fixed pilots')
+                : key === 'schedules' ? t('planning.flightRequests.roster.tabSchedules', 'Schedules')
                 : t('planning.flightRequests.roster.tabConfigs', 'Saved configurations')}
             </Button>
           ))}
         </div>
 
         <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain pr-1 [scrollbar-gutter:stable]">
-          {loading && data === EMPTY && <Skeleton className="h-32 w-full" />}
+          <DialogDescription className={cn('text-xs', isDark && 'text-slate-400')}>
+            {tab === 'clients'
+              ? t('planning.flightRequests.clientPic.desc', 'All external flight requests of the client are assigned to the chosen PIC. The PIC and the client’s OPMs are notified.')
+              : t('planning.flightRequests.roster.desc', 'A new external request goes to the PIC whose slot covers its requested start time (or arrival time if it has none). Outside the slots the client’s fixed pilot applies.')}
+          </DialogDescription>
+          <div className={tab === 'clients' ? '' : 'hidden'}>
+            <ClientPicPanel isDark={isDark} onSaved={onSaved} />
+          </div>
+          {tab !== 'clients' && loading && data === EMPTY && <Skeleton className="h-32 w-full" />}
 
           {tab === 'schedules' && !(loading && data === EMPTY) && (
             <>

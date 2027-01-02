@@ -1244,9 +1244,20 @@
       "open": "Open"
     },
     "flightRequests": {
+      "clientPic": {
+        "loadError": "Could not load clients and pilots",
+        "cleared": "Pilot mapping removed",
+        "saved": "Client mapped to pilot ({{count}} open request(s) assigned)",
+        "saveError": "Could not save",
+        "desc": "All external flight requests of the client are assigned to the chosen PIC. The PIC and the client’s OPMs are notified.",
+        "scopeNote": "Only requests not linked to a mission yet (New or Acknowledged) are assigned now, plus every new request. Requests already assigned to a mission, in progress, completed, rejected or cancelled are not changed, and existing missions keep their pilot.",
+        "noClients": "No clients",
+        "none": "No fixed pilot"
+      },
       "roster": {
-        "button": "PIC schedule",
-        "title": "PIC schedule",
+        "button": "PIC assignment",
+        "title": "PIC assignment",
+        "tabClients": "Fixed pilots",
         "desc": "A new external request goes to the PIC whose slot covers its requested start time (or arrival time if it has none). Outside the slots the client’s fixed pilot applies.",
         "invalidSlot": "A slot must end after it starts. Split a night shift at midnight (00:00).",
         "badgeTitle": "Assigned by PIC schedule: {{schedule}}",

@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
-import { Bell, CalendarClock, RotateCcw, UserCheck } from 'lucide-react';
+import { Bell, RotateCcw, UserCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 interface FlightRequestsHeaderProps {
@@ -30,10 +30,7 @@ interface FlightRequestsHeaderProps {
   syncFailed?: boolean;
   /** Clicking the bell while there are new requests. */
   onShowNew?: () => void;
-  /** Opens the "assign a client's requests to a PIC" dialog (OPM-level roles only). */
-  onAssignClients?: () => void;
-  /** Opens the time-slot PIC scheduling dialog (OPM-level roles only). */
-  onSchedule?: () => void;
+  onAssignPics?: () => void;
 }
 
 export function FlightRequestsHeader({
@@ -52,8 +49,7 @@ export function FlightRequestsHeader({
   showInternal = true,
   onFilterChange,
   onRefresh,
-  onAssignClients,
-  onSchedule,
+  onAssignPics,
   newCount = 0,
   lastSync,
   syncFailed,
@@ -131,24 +127,14 @@ export function FlightRequestsHeader({
               </button>
             ))}
           </div>
-          {tab === 'external' && onAssignClients && (
+          {tab === 'external' && onAssignPics && (
             <Button
               variant="default"
               size="sm"
-              onClick={onAssignClients}
+              onClick={onAssignPics}
               className="h-8 gap-1.5 bg-violet-600 text-xs font-medium text-white hover:bg-violet-700 cursor-pointer"
             >
-              <UserCheck className="h-3.5 w-3.5" /> {t('planning.flightRequests.clientPic.button', 'Assign clients to PIC')}
-            </Button>
-          )}
-          {tab === 'external' && onSchedule && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={onSchedule}
-              className={cn('h-8 gap-1.5 text-xs font-medium cursor-pointer', isDark ? 'border-slate-700 text-slate-300 hover:bg-slate-800' : '')}
-            >
-              <CalendarClock className="h-3.5 w-3.5" /> {t('planning.flightRequests.roster.button', 'PIC schedule')}
+              <UserCheck className="h-3.5 w-3.5" /> {t('planning.flightRequests.roster.button', 'PIC assignment')}
             </Button>
           )}
           {tab === 'external' && lastSync && (

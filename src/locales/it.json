@@ -1241,9 +1241,20 @@
       "open": "Apri"
     },
     "flightRequests": {
+      "clientPic": {
+        "loadError": "Impossibile caricare clienti e piloti",
+        "cleared": "Associazione del pilota rimossa",
+        "saved": "Cliente associato al pilota ({{count}} richieste aperte assegnate)",
+        "saveError": "Impossibile salvare",
+        "desc": "Tutte le richieste di volo esterne del cliente vengono assegnate al PIC scelto. Il PIC e gli OPM del cliente ricevono una notifica.",
+        "scopeNote": "Vengono assegnate ora solo le richieste non ancora collegate a una missione (Nuove o Riconosciute), più ogni nuova richiesta. Le richieste già assegnate a una missione, in corso, completate, rifiutate o annullate non cambiano e le missioni esistenti mantengono il loro pilota.",
+        "noClients": "Nessun cliente",
+        "none": "Nessun pilota fisso"
+      },
       "roster": {
-        "button": "Turni PIC",
-        "title": "Turni PIC",
+        "button": "Assegnazione PIC",
+        "title": "Assegnazione PIC",
+        "tabClients": "Piloti fissi",
         "desc": "Una nuova richiesta esterna va al PIC la cui fascia oraria comprende l’orario di inizio richiesto (o l’orario di arrivo se manca). Fuori dalle fasce vale il pilota fisso del cliente.",
         "invalidSlot": "Una fascia deve finire dopo il suo inizio. Dividi un turno notturno a mezzanotte (00:00).",
         "badgeTitle": "Assegnato dai turni PIC: {{schedule}}",

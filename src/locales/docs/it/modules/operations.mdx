@@ -302,7 +302,7 @@ Da sapere:
 
 ### Pianificare i piloti per fascia oraria
 
-Un OPM può indirizzare le richieste esterne di un cliente a PIC diversi in base all'orario, per esempio 08:00–09:00 a un pilota e 09:00–10:00 a un altro. Apri **Richieste di volo → Esterne** e fai clic su **Turni PIC**.
+Un OPM può indirizzare le richieste esterne di un cliente a PIC diversi in base all'orario, per esempio 08:00–09:00 a un pilota e 09:00–10:00 a un altro. Apri **Richieste di volo → Esterne** e fai clic su **Assegnazione PIC**. La finestra ha tre schede: **Piloti fissi** (vedi [sotto](#assegnare-le-richieste-di-un-cliente-a-un-pilota)), **Pianificazioni** e **Configurazioni salvate**.
 
 1. In **Configurazioni salvate** clicca **Nuova configurazione**, assegna un nome come *FR-1*, aggiungi le fasce orarie con un PIC ciascuna e salva. Le configurazioni si possono riutilizzare per qualsiasi cliente e periodo.
 2. In **Pianificazioni** scegli la configurazione, il cliente, la data di inizio, il numero di settimane di ripetizione (1–52) e i giorni della settimana, poi clicca **Aggiungi pianificazione**. Gli orari sono nel tuo fuso orario.
@@ -320,14 +320,14 @@ Come viene indirizzata una nuova richiesta:
 
 Quando **colleghi una richiesta a una missione esistente**, la pianificazione viene verificata di nuovo con l'orario della richiesta. Se c'è un PIC pianificato, diventa il **pilota della missione** al posto di quello attuale. Entrambi i piloti ricevono una notifica nell'app e via email, e così anche il PIC a cui la richiesta era assegnata prima, se diverso. Viene modificata solo una missione **Pianificata**: una in corso mantiene il suo pilota. Anche senza una fascia corrispondente il pilota resta lo stesso. Per una **nuova missione** creata dalla richiesta vale il pilota scelto nel modulo.
 
-Regole: un cliente ha **un solo PIC per fascia**, quindi fasce e pianificazioni sovrapposte vengono rifiutate, anche se create in fusi orari diversi. Dividi un turno notturno a mezzanotte. Modificare una configurazione cambia tutte le pianificazioni che la usano, ed eliminarla le rimuove. **Assign clients to PIC** riassegna comunque tutte le richieste aperte del cliente, comprese quelle indirizzate da una pianificazione.
+Regole: un cliente ha **un solo PIC per fascia**, quindi fasce e pianificazioni sovrapposte vengono rifiutate, anche se create in fusi orari diversi. Dividi un turno notturno a mezzanotte. Modificare una configurazione cambia tutte le pianificazioni che la usano, ed eliminarla le rimuove. Scegliere un pilota in **Piloti fissi** riassegna comunque tutte le richieste aperte del cliente, comprese quelle indirizzate da una pianificazione.
 
 ### Assegnare le richieste di un cliente a un pilota
 
 Un OPM può associare **tutte le richieste esterne di un cliente a un unico PIC**, così nessuno deve assegnare ogni richiesta a mano.
 
-1. Apri **Richieste di volo → Esterne** e fai clic su **Assign clients to PIC**. Il pulsante è mostrato a OPM, Admin e Superadmin.
-2. Ogni cliente attivo è elencato con un selettore del pilota. Scegli un PIC, oppure **No fixed pilot**, e fai clic su **Save**.
+1. Apri **Richieste di volo → Esterne** e fai clic su **Assegnazione PIC**, poi sulla scheda **Piloti fissi**. Il pulsante è mostrato a OPM, Admin e Superadmin.
+2. Ogni cliente attivo è elencato con un selettore del pilota. Scegli un PIC, oppure **Nessun pilota fisso**, e fai clic su **Save**.
 
 Cosa succede quando salvi un PIC:
 
@@ -350,12 +350,12 @@ Quali richieste esistenti sono interessate quando salvi:
 
 Associare un cliente a un PIC **non cambia mai il pilota di una missione esistente**. Interessa solo le richieste che non hanno ancora una missione, così il PIC viene preselezionato quando la missione viene creata. Il conteggio nel messaggio e nelle notifiche include solo le richieste Nuove e Riconosciute. La finestra mostra questo promemoria sopra l'elenco dei clienti.
 
-Scegliendo **No fixed pilot** l'associazione viene rimossa. Le richieste aperte (Nuove o Riconosciute) tornano non assegnate; le altre restano come sono. Le nuove richieste notificano gli OPM perché assegnino un pilota. Per una rimozione non viene notificato nessuno.
+Scegliendo **Nessun pilota fisso** l'associazione viene rimossa. Le richieste aperte (Nuove o Riconosciute) tornano non assegnate; le altre restano come sono. Le nuove richieste notificano gli OPM perché assegnino un pilota. Per una rimozione non viene notificato nessuno.
 
 Regole:
 
 - Solo i **clienti attivi** possono essere associati e solo i **PIC attivi** della tua azienda possono essere scelti. I clienti inattivi non sono elencati e il server li rifiuta.
-- Se un PIC associato diventa inattivo, il cliente appare come *No fixed pilot* e le nuove richieste vanno agli OPM, come se non ci fosse alcuna associazione.
+- Se un PIC associato diventa inattivo, il cliente appare come *Nessun pilota fisso* e le nuove richieste vanno agli OPM, come se non ci fosse alcuna associazione.
 - Solo i ruoli di livello OPM (OPM, Admin, Superadmin) con accesso in modifica a **Operazioni → Richieste di volo** possono cambiare l'associazione. Gli altri ruoli ricevono un errore di permesso.
 - Un OPM associato a un cliente (**Team → Personale**) vede e associa **solo quel cliente**. Admin e Superadmin possono associare tutti i clienti.
 - L'associazione vale solo per le richieste **esterne**.

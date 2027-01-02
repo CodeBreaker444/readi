@@ -1,7 +1,6 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
@@ -16,11 +15,8 @@ interface PicRow { user_id: number; name: string }
 
 const NONE = 'NONE';
 
-/** OPM: map all external flight requests of a client to a single PIC. */
-export function ClientPicDialog({ open, isDark, onClose, onSaved }: {
-  open: boolean;
+export function ClientPicPanel({ isDark, onSaved }: {
   isDark: boolean;
-  onClose: () => void;
   onSaved: () => void;
 }) {
   const { t } = useTranslation();
@@ -45,7 +41,7 @@ export function ClientPicDialog({ open, isDark, onClose, onSaved }: {
     }
   }, [t]);
 
-  useEffect(() => { if (open) load(); }, [open, load]);
+  useEffect(() => { load(); }, [load]);
 
   async function save(c: ClientRow) {
     const value = draft[c.client_id] ?? (c.pic_id ? String(c.pic_id) : NONE);
@@ -67,25 +63,17 @@ export function ClientPicDialog({ open, isDark, onClose, onSaved }: {
     }
   }
 
-  // Skeleton only while there is nothing to show yet: a refresh after saving keeps the list in place.
   const showSkeleton = loading && clients.length === 0;
 
   return (
-    <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
-      <DialogContent className={cn('w-[calc(100vw-1.5rem)] max-w-xl gap-3 p-4 sm:p-6', isDark && 'bg-[#0c0f1a] border-slate-800 text-slate-100')}>
-        <DialogHeader>
-          <DialogTitle>{t('planning.flightRequests.clientPic.title', 'Assign client requests to a pilot')}</DialogTitle>
-          <DialogDescription className={isDark ? 'text-slate-400' : ''}>
-            {t('planning.flightRequests.clientPic.desc', 'All external flight requests of the client are assigned to the chosen PIC. The PIC and the client’s OPMs are notified.')}
-          </DialogDescription>
-        </DialogHeader>
+    <div className="space-y-3">
         <div className={cn('flex gap-2 rounded-lg border px-3 py-2 text-xs', isDark ? 'border-sky-500/30 bg-sky-500/10 text-sky-200' : 'border-sky-200 bg-sky-50 text-sky-800')}>
           <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <span>
             {t('planning.flightRequests.clientPic.scopeNote', 'Only requests not linked to a mission yet (New or Acknowledged) are assigned now, plus every new request. Requests already assigned to a mission, in progress, completed, rejected or cancelled are not changed, and existing missions keep their pilot.')}
           </span>
         </div>
-        <div className="max-h-[65vh] space-y-3 overflow-y-auto pr-1">
+        <div className="space-y-3">
           {showSkeleton && Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className={cn('flex flex-col gap-2 rounded-lg border p-2.5 sm:flex-row sm:items-center sm:border-0 sm:p-0', isDark ? 'border-slate-800' : 'border-gray-200')}>
               <Skeleton className="h-4 w-2/3 flex-1 sm:w-auto" />
@@ -122,7 +110,6 @@ export function ClientPicDialog({ open, isDark, onClose, onSaved }: {
             );
           })}
         </div>
-      </DialogContent>
-    </Dialog>
+    </div>
   );
 }

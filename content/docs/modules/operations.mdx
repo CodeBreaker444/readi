@@ -302,7 +302,7 @@ Good to know:
 
 ### Schedule pilots by time slot
 
-An OPM can route a client's external requests to different PICs depending on the time, for example 08:00–09:00 to one pilot and 09:00–10:00 to another. Open **Flight Requests → External** and click **PIC schedule**.
+An OPM can route a client's external requests to different PICs depending on the time, for example 08:00–09:00 to one pilot and 09:00–10:00 to another. Open **Flight Requests → External** and click **PIC assignment**. The window has three tabs: **Fixed pilots** (see [below](#assign-a-clients-requests-to-a-pilot)), **Schedules** and **Saved configurations**.
 
 1. Under **Saved configurations**, click **New configuration**, give it a name such as *FR-1*, add the time slots with one PIC each and save. Configurations can be reused for any client and any period.
 2. Under **Schedules**, choose the configuration, the client, the start date, the number of weeks to repeat it (1–52) and the weekdays, then click **Add schedule**. Times are in your own timezone.
@@ -320,13 +320,13 @@ How a new request is routed:
 
 When you **link a request to an existing mission**, the schedule is checked again with the request's time. If a PIC is scheduled, they become the **pilot of the mission**, replacing the current one. Both pilots are notified in the app and by email, and so is the PIC the request was assigned to before, if different. Only a **Planned** mission is changed: one in progress keeps its pilot. Without a matching slot the pilot also stays. For a **new mission** created from the request, the pilot chosen in the form is kept.
 
-Rules: a client has **only one PIC per slot**, so overlapping slots and overlapping schedules are refused, also when they were created in different timezones. Split a night shift at midnight. Editing a configuration changes every schedule that uses it, and deleting it removes those schedules. **Assign clients to PIC** still reassigns all open requests of the client, including ones routed by a schedule.
+Rules: a client has **only one PIC per slot**, so overlapping slots and overlapping schedules are refused, also when they were created in different timezones. Split a night shift at midnight. Editing a configuration changes every schedule that uses it, and deleting it removes those schedules. Choosing a pilot under **Fixed pilots** still reassigns all open requests of the client, including ones routed by a schedule.
 
 ### Assign a client's requests to a pilot
 
 An OPM can map **all the external requests of a client to a single PIC**, so nobody has to assign each request by hand.
 
-1. Open **Flight Requests → External** and click **Assign clients to PIC**. The button is shown to OPM, Admin and Superadmin.
+1. Open **Flight Requests → External** and click **PIC assignment**, then the **Fixed pilots** tab. The button is shown to OPM, Admin and Superadmin.
 2. Each active client is listed with a pilot selector. Choose a PIC, or **No fixed pilot**, and click **Save**.
 
 What happens when you save a PIC:

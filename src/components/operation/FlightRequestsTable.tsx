@@ -2,8 +2,7 @@
 
 import { useAuthorization } from '@/components/authorization/AuthorizationProvider';
 import { usePermissions } from '@/components/permissions/PermissionsProvider';
-import { ClientPicDialog } from '@/components/operation/flight-requests/ClientPicDialog';
-import { RosterDialog } from '@/components/operation/flight-requests/RosterDialog';
+import { PicAssignmentDialog } from '@/components/operation/flight-requests/PicAssignmentDialog';
 import { SHOW_EXTERNAL_EVENT } from '@/components/operation/flight-requests/FlightRequestAlerts';
 import { FlightRequestDetailModal } from '@/components/operation/flight-requests/FlightRequestDetailModal';
 import { FlightRequestsHeader } from '@/components/operation/flight-requests/FlightRequestsHeader';
@@ -84,8 +83,7 @@ export default function FlightRequestsTable() {
   const [pushingLog, setPushingLog] = useState(false);
 
   const [filterClient, setFilterClient] = useState('ALL');
-  const [clientPicOpen, setClientPicOpen] = useState(false);
-  const [rosterOpen, setRosterOpen] = useState(false);
+  const [picAssignmentOpen, setPicAssignmentOpen] = useState(false);
   // Request picked for "Link to Mission".
   const [linkTarget, setLinkTarget] = useState<FlightRequest | null>(null);
   const statusOptions = ['ALL', 'NEW', 'ACKNOWLEDGED', 'ASSIGNED', 'IN_PROGRESS', 'COMPLETED', 'ISSUE', 'REJECTED', 'CANCELLED'];
@@ -403,11 +401,9 @@ export default function FlightRequestsTable() {
           table.setPageIndex(0);
           setNewIds([]);
         }}
-        onAssignClients={canSeeInternal ? () => setClientPicOpen(true) : undefined}
-        onSchedule={canSeeInternal ? () => setRosterOpen(true) : undefined}
+        onAssignPics={canSeeInternal ? () => setPicAssignmentOpen(true) : undefined}
       />
-      <ClientPicDialog open={clientPicOpen} isDark={isDark} onClose={() => setClientPicOpen(false)} onSaved={load} />
-      <RosterDialog open={rosterOpen} isDark={isDark} onClose={() => setRosterOpen(false)} />
+      <PicAssignmentDialog open={picAssignmentOpen} isDark={isDark} onClose={() => setPicAssignmentOpen(false)} onSaved={load} />
 
       {permissionsLoading ? (
         // The role decides which tab opens, so neither tab's layout is shown before it is known.

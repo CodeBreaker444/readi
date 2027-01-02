@@ -1241,9 +1241,20 @@
       "open": "Öffnen"
     },
     "flightRequests": {
+      "clientPic": {
+        "loadError": "Kunden und Piloten konnten nicht geladen werden",
+        "cleared": "Pilotenzuordnung entfernt",
+        "saved": "Kunde dem Piloten zugeordnet ({{count}} offene Anfragen zugewiesen)",
+        "saveError": "Speichern fehlgeschlagen",
+        "desc": "Alle externen Fluganfragen des Kunden werden dem gewählten PIC zugewiesen. Der PIC und die OPMs des Kunden werden benachrichtigt.",
+        "scopeNote": "Jetzt werden nur Anfragen zugewiesen, die noch keiner Mission zugeordnet sind (Neu oder Bestätigt), sowie jede neue Anfrage. Anfragen mit Mission, laufende, abgeschlossene, abgelehnte oder stornierte Anfragen bleiben unverändert, und bestehende Missionen behalten ihren Piloten.",
+        "noClients": "Keine Kunden",
+        "none": "Kein fester Pilot"
+      },
       "roster": {
-        "button": "PIC-Zeitplan",
-        "title": "PIC-Zeitplan",
+        "button": "PIC-Zuweisung",
+        "title": "PIC-Zuweisung",
+        "tabClients": "Feste Piloten",
         "desc": "Eine neue externe Anfrage geht an den PIC, dessen Zeitfenster die gewünschte Startzeit (oder, falls keine angegeben ist, die Eingangszeit) abdeckt. Außerhalb der Zeitfenster gilt der feste Pilot des Kunden.",
         "invalidSlot": "Ein Zeitfenster muss nach seinem Beginn enden. Teilen Sie eine Nachtschicht um Mitternacht (00:00).",
         "badgeTitle": "Durch PIC-Zeitplan zugewiesen: {{schedule}}",
