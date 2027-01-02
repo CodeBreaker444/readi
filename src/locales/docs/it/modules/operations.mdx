@@ -253,7 +253,7 @@ Ha due schede:
 - **Interne:** missioni create dai tuoi piloti che richiedono l'approvazione dell'OPM. Approva, oppure rifiuta con un motivo facoltativo. Filtra per Tutte, In attesa, Approvate o Rifiutate.
 - **Esterne:** richieste da sistemi e clienti esterni (vedi [Integrazione DCC](/docs/business-logic/dcc-integration) e [Portale clienti](/docs/modules/client-portal)). Le richieste sono conteggiate come Nuove, Riconosciute o Assegnate. Dopo aver riconosciuto una richiesta, un OPM può **Collegarla a una missione** (crearne una nuova o collegarne una esistente), oppure rifiutarla.
 
-La tabella mostra due colonne in più: **Verifica zona** (l'esito della verifica qui sotto, con il sistema associato) e **Missione** (la missione collegata e il suo stato).
+La tabella mostra tre colonne in più: **Verifica zona** (l'esito della verifica qui sotto, con il sistema associato), **PIC** (il pilota della missione collegata, altrimenti il PIC a cui è assegnata la richiesta; un'etichetta blu come *FR-1 08:00–09:00* indica che è stato scelto dai [turni PIC](#pianificare-i-piloti-per-fascia-oraria)) e **Missione** (la missione collegata e il suo stato).
 
 ### Verifica della zona all'arrivo
 
@@ -272,7 +272,7 @@ Apri la richiesta per vedere l'esito. La scheda **Dettagli** mostra la verifica 
 Quando una richiesta è **Riconosciuta**, la scheda **Azione** mostra **Collega a missione**, che sostituisce *Passa alla pianificazione*. Una richiesta viene collegata a una missione pianificata, non a una pianificazione. La finestra offre due scelte:
 
 - **Crea una nuova missione.** Apre la **Tabella missione** con il modulo **Nuova missione** già aperto. Un'intestazione in alto mostra i dettagli della richiesta: ID richiesta, cliente, priorità, posizione, sistema più vicino e la sua distanza, orario richiesto e orario di ricezione. Il modulo è precompilato con il cliente, il sistema associato, l'orario di inizio richiesto, la posizione e l'obiettivo. Il cliente non può essere cambiato. L'elenco dei sistemi mostra solo i sistemi del cliente che hanno zone operative. Quelli le cui zone coprono la posizione della richiesta compaiono per primi, dal più vicino. Al salvataggio la missione viene collegata alla richiesta. Questa intestazione compare solo per le missioni create da una richiesta di volo.
-- **Collega una missione esistente.** Elenca le missioni del cliente **Pianificate** o **In corso** su uno dei sistemi del cliente che hanno zone operative. Una missione accetta **una sola richiesta di volo**, quindi le missioni che ne hanno già una non sono elencate. Le missioni su un sistema le cui zone coprono la posizione della richiesta compaiono per prime e sono indicate con **Nessuna autorizzazione OPM necessaria**. Una missione ancora in attesa di approvazione OPM mostra **In attesa di approvazione OPM**, oppure **In attesa OPM — verrà approvata al collegamento** quando il suo sistema copre la richiesta. Readi rifiuta il collegamento con una missione su qualsiasi altro sistema. Scegline una e fai clic su **Collega missione**.
+- **Collega una missione esistente.** Elenca le missioni del cliente **Pianificate** o **In corso** su uno dei sistemi del cliente che hanno zone operative. Una missione accetta **una sola richiesta di volo**, quindi le missioni che ne hanno già una non sono elencate. Un PIC vede e può collegare solo le proprie missioni e quelle ancora senza pilota. Le missioni su un sistema le cui zone coprono la posizione della richiesta compaiono per prime e sono indicate con **Nessuna autorizzazione OPM necessaria**. Una missione ancora in attesa di approvazione OPM mostra **In attesa di approvazione OPM**, oppure **In attesa OPM — verrà approvata al collegamento** quando il suo sistema copre la richiesta. Readi rifiuta il collegamento con una missione su qualsiasi altro sistema. Scegline una e fai clic su **Collega missione**.
 
 Quando la richiesta viene collegata, il suo stato diventa **Assegnata** e il DCC del cliente riceve *Accettata* con il drone del sistema della missione.
 
@@ -282,9 +282,14 @@ Le richieste esterne (dal DCC di un cliente, dall'API o dal Portale clienti) not
 
 | Quando | Chi viene notificato | Cosa dice |
 |---|---|---|
-| Arriva una nuova richiesta esterna che supera la [verifica della zona](#verifica-della-zona-allarrivo) | Gli **OPM associati al cliente della richiesta** (impostato in **Team → Personale**). Se al cliente non è associato alcun OPM, **tutti gli OPM** dell'azienda | *Nuova richiesta di volo*: ID della richiesta e cliente, con l'invito ad assegnare un pilota |
+| Arriva una nuova richiesta esterna che supera la [verifica della zona](#verifica-della-zona-allarrivo) | Gli **OPM associati al cliente della richiesta** (impostato in **Team → Personale**). Se al cliente non è associato alcun OPM, gli OPM **non associati ad alcun cliente** (gli amministratori se non ce ne sono) | *Nuova richiesta di volo*: ID della richiesta e cliente, con l'invito ad assegnare un pilota |
 | L'OPM crea o collega una missione e sceglie il pilota | Il pilota | La consueta notifica *Nuova assegnazione* per la missione |
 | Arriva la richiesta e il suo cliente è [associato a un PIC](#assegnare-le-richieste-di-un-cliente-a-un-pilota) | Il PIC associato e gli OPM del cliente | PIC: *Richiesta di volo assegnata a te*. OPM: *Richiesta di volo assegnata a un pilota*, con il **nome del pilota** |
+| La richiesta arriva in una fascia dei [turni PIC](#pianificare-i-piloti-per-fascia-oraria) del cliente | Il PIC pianificato e gli OPM del cliente | Gli stessi messaggi di un cliente associato a un PIC |
+| Una richiesta viene collegata a una missione esistente e i turni PIC cambiano il pilota della missione | Il nuovo pilota, il pilota sostituito e il PIC a cui la richiesta era assegnata prima, se diverso | Nuovo pilota: *Mission assigned to you*. Pilota sostituito: *Mission no longer assigned to you*. PIC precedente della richiesta: *Flight request no longer assigned to you* |
+| La richiesta viene volata da un altro pilota: scelto per la nuova missione, già presente sulla missione collegata o impostato più tardi nella Tabella missione | Il PIC a cui la richiesta era assegnata | *Flight request no longer assigned to you*, con il nome del nuovo pilota |
+| Un pilota usato in una pianificazione attuale o futura dei turni PIC viene disattivato o eliminato | Gli OPM di ogni cliente interessato | *PIC schedule needs a new pilot*, con le configurazioni da aggiornare |
+| Il cliente invia di nuovo una richiesta aperta con un altro orario di inizio e la richiesta passa a un altro PIC | Il nuovo PIC, gli OPM del cliente e il PIC precedente | PIC precedente: *Flight request no longer assigned to you* |
 | Un OPM associa un cliente a un PIC | Il PIC e gli OPM del cliente | PIC: *Richieste di volo assegnate a te*. OPM: *Cliente associato a un pilota*, con il nome del pilota e quante richieste aperte sono state assegnate |
 | Un OPM passa un cliente a un altro PIC, o ne rimuove il PIC | Il PIC associato in precedenza | *Richieste di volo non più assegnate a te*, con il nome del nuovo pilota se c'è |
 
@@ -294,6 +299,28 @@ Da sapere:
 - Una richiesta **rifiutata dalla verifica della zona** non notifica nessuno: il DCC del cliente riceve subito il rifiuto.
 - Una richiesta **inviata di nuovo** con lo stesso ID missione aggiorna solo la richiesta esistente e non notifica di nuovo.
 - Le notifiche aprono la pagina **Richieste di volo**.
+
+### Pianificare i piloti per fascia oraria
+
+Un OPM può indirizzare le richieste esterne di un cliente a PIC diversi in base all'orario, per esempio 08:00–09:00 a un pilota e 09:00–10:00 a un altro. Apri **Richieste di volo → Esterne** e fai clic su **Turni PIC**.
+
+1. In **Configurazioni salvate** clicca **Nuova configurazione**, assegna un nome come *FR-1*, aggiungi le fasce orarie con un PIC ciascuna e salva. Le configurazioni si possono riutilizzare per qualsiasi cliente e periodo.
+2. In **Pianificazioni** scegli la configurazione, il cliente, la data di inizio, il numero di settimane di ripetizione (1–52) e i giorni della settimana, poi clicca **Aggiungi pianificazione**. Gli orari sono nel tuo fuso orario.
+
+Il pulsante è mostrato a OPM, Admin e Superadmin. Un OPM associato a un cliente può pianificare i piloti solo per quel cliente. Le pianificazioni attuali e future sono elencate sotto il modulo; l'icona del cestino ne rimuove una.
+
+Per modificare una configurazione salvata, fai clic sull'icona della matita. **Torna alle configurazioni salvate** riporta all'elenco, così puoi aprirne un'altra. Readi chiede conferma prima di scartare modifiche non salvate o di eliminare una configurazione.
+
+Come viene indirizzata una nuova richiesta:
+
+- La fascia viene confrontata con l'**orario di inizio richiesto**, o con l'orario di arrivo se manca. L'inizio della fascia è incluso, la fine no.
+- Se nessuna fascia corrisponde, o il PIC pianificato non è più attivo, vale il pilota fisso del cliente; se non c'è, gli OPM assegnano un pilota. Gli OPM vengono avvisati quando il PIC pianificato non è attivo e la configurazione mostra un avviso finché non scegli un altro pilota.
+- Le richieste già ricevute mantengono il loro PIC quando aggiungi, modifichi o rimuovi una pianificazione.
+- Se il cliente invia di nuovo una richiesta aperta con un **altro orario di inizio**, la richiesta passa al PIC del nuovo orario.
+
+Quando **colleghi una richiesta a una missione esistente**, la pianificazione viene verificata di nuovo con l'orario della richiesta. Se c'è un PIC pianificato, diventa il **pilota della missione** al posto di quello attuale. Entrambi i piloti ricevono una notifica nell'app e via email, e così anche il PIC a cui la richiesta era assegnata prima, se diverso. Viene modificata solo una missione **Pianificata**: una in corso mantiene il suo pilota. Anche senza una fascia corrispondente il pilota resta lo stesso. Per una **nuova missione** creata dalla richiesta vale il pilota scelto nel modulo.
+
+Regole: un cliente ha **un solo PIC per fascia**, quindi fasce e pianificazioni sovrapposte vengono rifiutate, anche se create in fusi orari diversi. Dividi un turno notturno a mezzanotte. Modificare una configurazione cambia tutte le pianificazioni che la usano, ed eliminarla le rimuove. **Assign clients to PIC** riassegna comunque tutte le richieste aperte del cliente, comprese quelle indirizzate da una pianificazione.
 
 ### Assegnare le richieste di un cliente a un pilota
 
@@ -365,6 +392,7 @@ Se le zone del sistema **non** coprono la posizione della richiesta, valgono le 
 
 Un PIC vede **Richieste di volo** nel menu e può lavorare nella scheda **Esterne**, in base all'accesso assegnato nella matrice dei permessi (**Operazioni → Richieste di volo**):
 
+- **Solo le proprie richieste:** un PIC vede una richiesta quando è il pilota della sua missione, quando è assegnata a lui e nessun altro pilota ne vola la missione, oppure quando non ha ancora né PIC né missione e il suo cliente è associato a lui. Se la missione passa a un altro pilota, la richiesta passa nel suo elenco.
 - **Sola lettura (R):** il PIC vede le richieste ma non ha pulsanti di azione.
 - **Lettura e scrittura (R · W):** il PIC può **Riconoscere** una nuova richiesta, **Collegarla a una missione** (crearne o collegarne una) e inviare il log del Centro di controllo. Lo stato della richiesta segue poi la missione sulla Bacheca giornaliera.
 - **Solo le proprie missioni:** un PIC può creare una missione solo con se stesso come Pilot in Command, sia che la crei da una richiesta di volo, dal Calendario, dalla Tabella missione, importando una missione già volata o da un log di volo. Vale per ogni PIC, anche per i PIC che sono anche responsabili. Nei moduli il PIC è già selezionato. Il server rifiuta qualsiasi altro pilota (errore `PX007`, HTTP 403). Gli **osservatori visivi** possono invece essere qualsiasi pilota, qui e nella Tabella missione.

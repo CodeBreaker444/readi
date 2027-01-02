@@ -16,6 +16,7 @@ import { authorizeMissionWithDFlight } from '@/backend/services/integrations/dfl
 import { logEvent } from '@/backend/services/auditLog/audit-log';
 import { logFlightRequestEvent } from '@/backend/services/mission/flight-request-audit';
 import { listClientSystemZones } from '@/backend/services/system/system-service';
+import { canModifyMission, isSelfAssignOnly } from '@/lib/auth/pilot-assignment';
 import { readRequestedLocation, type RequestedLocation } from '@/lib/flight-request-area';
 import { boundsOf } from '@/lib/operation-zones';
 import { flightRequestAutoApprovalNote } from '@/lib/opm-auto-approval';
@@ -174,8 +175,15 @@ export async function clientZonedTools(
   return { ids: ranked.map((s) => s.id), covering: ranked.filter((s) => s.covers).map((s) => s.id) };
 }
 
-/** Planned / in-progress missions without a flight request that this one can be linked to. */
-export async function listLinkableMissions(requestId: number, ownerId: number): Promise<LinkableMission[]> {
+/**
+ * Planned / in-progress missions without a flight request that this one can be linked to.
+ * A PIC is offered only their own and pilot-less missions (see canModifyMission).
+ */
+export async function listLinkableMissions(
+  requestId: number,
+  ownerId: number,
+  viewer?: { role: string | null | undefined; userId: number },
+): Promise<LinkableMission[]> {
   const request = await loadRequest(requestId, ownerId);
   if (!request) throw new FlightRequestLinkError('Flight request not found.', 404);
 
@@ -184,6 +192,9 @@ export async function listLinkableMissions(requestId: number, ownerId: number): 
       fk_owner_id: ownerId,
       status_name: { in: ['PLANNED', 'IN_PROGRESS'] },
       ...(request.fk_client_id ? { fk_client_id: request.fk_client_id } : {}),
+      ...(viewer && isSelfAssignOnly(viewer)
+        ? { OR: [{ fk_pilot_user_id: viewer.userId }, { fk_pilot_user_id: null }] }
+        : {}),
     },
     select: {
       pilot_mission_id: true,
@@ -302,10 +313,14 @@ export async function linkFlightRequestToMission(params: {
       mission_code: true,
       status_name: true,
       fk_tool_id: true,
+      fk_pilot_user_id: true,
       opm_approval_status: true,
     },
   });
   if (!mission) throw new FlightRequestLinkError('Mission not found.', 404);
+  if (!canModifyMission({ role: params.userRole, userId: userId ?? 0 }, mission.fk_pilot_user_id)) {
+    throw new FlightRequestLinkError('You can only link your own missions or missions with no pilot.', 403);
+  }
   if (CLOSED_MISSION_STATUSES.includes(mission.status_name ?? '')) {
     throw new FlightRequestLinkError('A completed, cancelled or aborted mission cannot be linked.', 409);
   }

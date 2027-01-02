@@ -78,7 +78,7 @@ export function FlightRequestLinkMissionModal({ request, isDark, onClose, onLink
     if (!request || selected == null) return;
     setLinking(true);
     try {
-      const { data } = await axios.post<{ code: number; dcc?: DccCallbackResult; autoApproved?: boolean }>(
+      const { data } = await axios.post<{ code: number; dcc?: DccCallbackResult; autoApproved?: boolean; scheduledPilot?: string | null }>(
         '/api/planning/flight-requests/link',
         { request_id: request.request_id, mission_id: selected },
       );
@@ -86,6 +86,9 @@ export function FlightRequestLinkMissionModal({ request, isDark, onClose, onLink
         data.autoApproved ? t('planning.flightRequests.link.successAutoApproved') : t('planning.flightRequests.link.success'),
         data.dcc,
       );
+      if (data.scheduledPilot) {
+        toast.info(t('planning.flightRequests.link.pilotChanged', 'Mission pilot changed to {{name}} (PIC schedule)', { name: data.scheduledPilot }));
+      }
       onLinked();
       onClose();
     } catch (err: any) {

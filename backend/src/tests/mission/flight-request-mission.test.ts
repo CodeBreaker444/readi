@@ -259,6 +259,26 @@ describe('linkFlightRequestToMission', () => {
     expect((await listLinkableMissions(5, OWNER)).map((m) => m.mission_code)).toEqual(['ROME']);
   });
 
+  it("refuses a PIC linking another pilot's mission", async () => {
+    prismaMock.flight_requests.findFirst.mockResolvedValue(request);
+    prismaMock.pilot_mission.findFirst.mockResolvedValue({ pilot_mission_id: 77, status_name: 'PLANNED', fk_tool_id: 9, fk_pilot_user_id: 2, opm_approval_status: 'PENDING' });
+    await expect(linkFlightRequestToMission({ requestId: 5, missionId: 77, ownerId: OWNER, userId: 1, userRole: 'PIC' }))
+      .rejects.toMatchObject({ status: 403 });
+    expect(prismaMock.flight_requests.updateMany).not.toHaveBeenCalled();
+    expect(prismaMock.pilot_mission.updateMany).not.toHaveBeenCalled();
+  });
+
+  it('offers a PIC only their own and pilot-less missions', async () => {
+    prismaMock.flight_requests.findFirst.mockResolvedValue(request);
+    prismaMock.pilot_mission.findMany.mockResolvedValue([]);
+    await listLinkableMissions(5, OWNER, { role: 'PIC', userId: 1 });
+    expect(prismaMock.pilot_mission.findMany).toHaveBeenLastCalledWith(expect.objectContaining({
+      where: expect.objectContaining({ OR: [{ fk_pilot_user_id: 1 }, { fk_pilot_user_id: null }] }),
+    }));
+    await listLinkableMissions(5, OWNER, { role: 'ADMIN', userId: 1 });
+    expect(prismaMock.pilot_mission.findMany.mock.lastCall![0].where).not.toHaveProperty('OR');
+  });
+
   it('refuses a mission that already has a flight request', async () => {
     prismaMock.flight_requests.findFirst.mockResolvedValue(request);
     prismaMock.flight_requests.count.mockResolvedValue(1);

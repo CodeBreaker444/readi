@@ -10,6 +10,7 @@ import { hasZones, readOperationZones } from '@/lib/operation-zones';
 import { buildS3Url, deleteFileFromS3, getPresignedDownloadUrl, REGION, uploadFileToS3 } from '@/lib/s3Client';
 import { sendMissionCreatedModuleEmail, sendMissionAssignedModuleEmail } from '../settings/module-email-notification-service';
 import { notifyPilotAssignment } from '@/backend/services/notification/notification-service';
+import { giveRequestsToMissionPilot } from '@/backend/services/mission/flight-request-pic-service';
 import { dateConversionUtcToLocal } from '@/backend/utils/date-utils';
 import { GEOFENCE_AUTO_APPROVAL_NOTE, parseAutoApproval } from '@/lib/opm-auto-approval';
 
@@ -690,6 +691,10 @@ export async function updateOperation(id: number, input: UpdateOperationSchema, 
     data: updatePayload,
   });
 
+  if (current?.fk_owner_id && input.fk_pilot_user_id !== undefined && input.fk_pilot_user_id !== current.fk_pilot_user_id) {
+    await giveRequestsToMissionPilot(current.fk_owner_id, [id], creatorUserId);
+  }
+
   // A mission waiting for OPM approval that is moved onto a plan inside the system's geofence
   // (clear of red / unsurveyed zones) needs no approval. A denied mission stays denied.
   const linksChanged = input.fk_tool_id !== undefined || (input as any).fk_mission_planning_id !== undefined;
@@ -906,6 +911,7 @@ export async function batchSetPilot(
   ownerId: number,
   /** When true, only missions with no pilot yet (or already this pilot) may be set — an existing pilot is never replaced. */
   onlyUnassigned = false,
+  byUserId?: number,
 ): Promise<{ updated: number[]; skipped: number[]; pilotName: string; updatedMissions: { id: number; code: string }[] }> {
   const missions = await prisma.pilot_mission.findMany({
     where: { pilot_mission_id: { in: missionIds }, fk_owner_id: ownerId },
@@ -924,6 +930,7 @@ export async function batchSetPilot(
     where: { pilot_mission_id: { in: ids } },
     data: { fk_pilot_user_id: pilotId, updated_at: new Date() },
   });
+  await giveRequestsToMissionPilot(ownerId, ids, byUserId);
 
   const pilotUser = await prisma.public_users.findUnique({
     where: { user_id: pilotId },

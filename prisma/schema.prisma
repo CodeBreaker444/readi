@@ -1472,6 +1472,8 @@ model flight_requests {
   zone_check          Json?
   /// PIC the request is mapped to (client default PIC)
   fk_assigned_pic_id  Int?
+  /// PIC schedule that assigned the PIC, e.g. "FR-1 08:00–09:00"; null = not assigned by a schedule
+  pic_schedule        String?        @db.VarChar(120)
   /// X-Proxy-Source sent by the VPN proxy with the request
   proxy_source        String?        @db.VarChar(100)
   /// X-Proxy-Event-Id sent by the VPN proxy with the request
@@ -3815,5 +3817,37 @@ model integration_status_history {
   checked_at DateTime @default(now()) @db.Timestamptz(6)
 
   @@index([check_key, checked_at(sort: Desc)], map: "idx_integration_status_history_key_time")
+  @@schema("public")
+}
+
+/// Saved time-slot → PIC configuration for routing external flight requests
+model flight_request_roster {
+  roster_id          Int                              @id @default(autoincrement())
+  fk_owner_id        Int
+  roster_name        String                           @db.VarChar(100)
+  slots              Json
+  created_by_user_id Int?
+  created_at         DateTime                         @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime                         @default(now()) @db.Timestamptz(6)
+  schedules          flight_request_roster_schedule[]
+
+  @@unique([fk_owner_id, roster_name])
+  @@schema("public")
+}
+
+/// A roster applied to a client over a date range
+model flight_request_roster_schedule {
+  schedule_id  Int                   @id @default(autoincrement())
+  fk_owner_id  Int
+  fk_roster_id Int
+  fk_client_id Int
+  start_date   DateTime              @db.Date
+  end_date     DateTime              @db.Date
+  weekdays     Int[]                 @db.SmallInt
+  timezone     String                @db.VarChar(64)
+  created_at   DateTime              @default(now()) @db.Timestamptz(6)
+  roster       flight_request_roster @relation(fields: [fk_roster_id], references: [roster_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([fk_owner_id, fk_client_id, end_date], map: "idx_fr_roster_schedule_client")
   @@schema("public")
 }

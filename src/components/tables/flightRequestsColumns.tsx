@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { areaSquareMeters, formatAltitude, formatArea, readAltitudeRange, readRequestedLocation } from '@/lib/flight-request-area';
 import { ColumnDef } from '@tanstack/react-table';
 import { format } from 'date-fns';
-import { ExternalLink, Link2, Loader2, ShieldAlert, ShieldCheck, Trash2 } from 'lucide-react';
+import { CalendarClock, ExternalLink, Link2, Loader2, ShieldAlert, ShieldCheck, Trash2 } from 'lucide-react';
 
 export interface FlightRequest {
   request_id: number;
@@ -37,6 +37,10 @@ export interface FlightRequest {
   fk_pilot_mission_id?: number | null;
   mission_code?: string | null;
   mission_status?: string | null;
+  /** Pilot of the linked mission, else the PIC the request is assigned to. */
+  pic_name?: string | null;
+  /** Schedule that chose this pilot, e.g. "FR-1 08:00–09:00". */
+  pic_schedule?: string | null;
   /** Users who clicked OK on the new-request alert. */
   attention_oks?: { user_email: string | null; at: string }[];
 }
@@ -76,6 +80,25 @@ export function ZoneBadge({ r, t }: { r: FlightRequest; t: FlightRequestColumnHa
     );
   }
   return <span title={r.zone_check?.reason ?? ''} className="text-[11px] text-slate-400">{t('planning.flightRequests.zone.notChecked')}</span>;
+}
+
+/** Pilot of the request, with a badge when the PIC schedule chose them. */
+export function PicCell({ r, t }: { r: FlightRequest; t: FlightRequestColumnHandlers['t'] }) {
+  if (!r.pic_name) return <span className="text-slate-400">—</span>;
+  return (
+    <div className="space-y-0.5">
+      <div className="whitespace-nowrap">{r.pic_name}</div>
+      {r.pic_schedule && (
+        <span
+          title={t('planning.flightRequests.roster.badgeTitle', { schedule: r.pic_schedule })}
+          className="inline-flex max-w-[200px] items-center gap-1 rounded-full border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 text-[10px] font-semibold text-sky-500"
+        >
+          <CalendarClock className="h-3 w-3 shrink-0" />
+          <span className="truncate">{r.pic_schedule}</span>
+        </span>
+      )}
+    </div>
+  );
 }
 
 const STATUS_COLORS: Record<string, string> = {
@@ -198,6 +221,11 @@ export function createFlightRequestColumns(handlers: FlightRequestColumnHandlers
       id: 'zone',
       header: t('planning.flightRequests.columns.zone'),
       cell: ({ row }) => <ZoneBadge r={row.original} t={t} />,
+    },
+    {
+      id: 'pic',
+      header: t('planning.flightRequests.columns.pic'),
+      cell: ({ row }) => <PicCell r={row.original} t={t} />,
     },
     {
       id: 'mission',

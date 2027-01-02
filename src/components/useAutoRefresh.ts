@@ -38,7 +38,7 @@ interface Options {
  * Silently refreshes a screen every `intervalMs`. Pauses while the browser tab is hidden, a dialog is open
  * or something is being dragged, and catches up right after.
  *
- * `refresh` must load without a spinner or error message (failures are ignored and tried again later), and
+ * `refresh` must load without a spinner or e rror message (failures are ignored and tried again later), and
  * apply its result only when `isCurrent()` is still true.
  */
 export function useAutoRefresh(

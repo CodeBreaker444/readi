@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
     }
 
     // pilot can only be set on PLANNED missions (and, for restricted users, only pilot-less ones)
-    const result = await batchSetPilot(mission_ids, pilot_id, ownerId, restricted);
+    const result = await batchSetPilot(mission_ids, pilot_id, ownerId, restricted, session!.user.userId);
 
     if (result.updatedMissions.length > 0) {
       await notifyPilotAssignment(

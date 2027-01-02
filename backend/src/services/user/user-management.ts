@@ -1,3 +1,4 @@
+import { warnSchedulesOfInactivePic } from '@/backend/services/mission/flight-request-pic-service';
 import { env } from '@/backend/config/env';
 import { supabase } from '@/backend/database/database';
 import { prisma } from '@/lib/prisma';
@@ -296,6 +297,14 @@ export async function updateUser(userData: UserUpdateData) {
       ? { first_name: nameParts[0] || '', last_name: nameParts.slice(1).join(' ') || '' }
       : {};
 
+    // Read first, to warn only when an active pilot is being deactivated.
+    const deactivated = userData.active !== undefined && userData.active !== 1
+      ? await prisma.public_users.findFirst({
+          where: { user_id: userData.user_id, user_active: 'Y', user_role: 'PIC', ...(userData.owner_id > 0 ? { fk_owner_id: userData.owner_id } : {}) },
+          select: { fk_owner_id: true, first_name: true, last_name: true, email: true },
+        })
+      : null;
+
     await prisma.public_users.updateMany({
       where: {
         user_id: userData.user_id,
@@ -318,6 +327,11 @@ export async function updateUser(userData: UserUpdateData) {
         updated_at: new Date(),
       },
     });
+
+    if (deactivated?.fk_owner_id) {
+      const name = [deactivated.first_name, deactivated.last_name].filter(Boolean).join(' ') || deactivated.email || `#${userData.user_id}`;
+      await warnSchedulesOfInactivePic(deactivated.fk_owner_id, userData.user_id, name);
+    }
 
     if (userData.user_image || userData.user_signature) {
       const profileUpdate: { profile_picture?: string; user_signature?: string } = {};
@@ -354,7 +368,7 @@ export async function deleteUser(userId: number, ownerId: number, isSuperAdmin =
         user_id: userId,
         ...(!isSuperAdmin ? { fk_owner_id: ownerId } : {}),
       },
-      select: { auth_user_id: true, first_name: true, last_name: true, email: true },
+      select: { auth_user_id: true, first_name: true, last_name: true, email: true, fk_owner_id: true },
     });
 
     if (!userRecord) throw new Error('User not found or does not belong to this organization');
@@ -388,6 +402,7 @@ export async function deleteUser(userId: number, ownerId: number, isSuperAdmin =
     }
 
     const fullName = `${userRecord.first_name ?? ''} ${userRecord.last_name ?? ''}`.trim() || null;
+    if (userRecord.fk_owner_id) await warnSchedulesOfInactivePic(userRecord.fk_owner_id, userId, fullName ?? userRecord.email ?? `#${userId}`);
     return { success: true, message: 'User deleted successfully', fullName, email: userRecord.email ?? null };
   } catch (error) {
     console.error('Error deleting user:', error);

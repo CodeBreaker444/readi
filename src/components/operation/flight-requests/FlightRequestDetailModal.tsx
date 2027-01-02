@@ -1,7 +1,7 @@
 'use client';
 
 import { usePermissions } from '@/components/permissions/PermissionsProvider';
-import { FlightRequest, ZoneBadge } from '@/components/tables/flightRequestsColumns';
+import { FlightRequest, PicCell, ZoneBadge } from '@/components/tables/flightRequestsColumns';
 import { Button } from '@/components/ui/button';
 import { LEAFLET_TILE_BASE_MAX_NATIVE_ZOOM, LEAFLET_TILE_DARK, LEAFLET_TILE_DARK_LABELS, LEAFLET_TILE_LIGHT, LEAFLET_TILE_LIGHT_LABELS } from '@/lib/leaflet-tiles';
 import { areaSquareMeters, checkLocationAgainstZones, formatAltitude, formatArea, readAltitudeRange, readRequestedLocation, type RequestedLocation } from '@/lib/flight-request-area';
@@ -363,6 +363,7 @@ export function FlightRequestDetailModal({
                   )}
                 </div>
               } isDark={isDark} />
+              <DetailRow label={t('planning.flightRequests.columns.pic')} value={<PicCell r={request} t={t} />} isDark={isDark} />
               <DetailRow label={t('planning.flightRequests.columns.mission')} value={
                 request.fk_pilot_mission_id
                   ? <span className="font-mono">{request.mission_code ?? `#${request.fk_pilot_mission_id}`}{request.mission_status ? ` · ${request.mission_status.replace(/_/g, ' ')}` : ''}</span>

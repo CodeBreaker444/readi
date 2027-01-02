@@ -15,7 +15,7 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ id: stri
     if (!Number.isInteger(id) || id <= 0) return apiError(E.VL001, 400);
     if (!(await findScopedFlightRequest(id, session!.user.ownerId, await flightRequestScope(session!.user)))) return apiError(E.NF021, 404);
 
-    const items = await listLinkableMissions(id, session!.user.ownerId);
+    const items = await listLinkableMissions(id, session!.user.ownerId, session!.user);
     return NextResponse.json({ code: 1, items });
   } catch (err) {
     if (err instanceof FlightRequestLinkError) {

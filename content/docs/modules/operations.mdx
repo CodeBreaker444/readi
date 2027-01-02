@@ -253,7 +253,7 @@ Has two tabs:
 - **Internal:** missions created by your pilots that need OPM approval. Approve, or deny with an optional reason. Filter by All, Pending, Approved or Denied.
 - **External:** requests from outside systems and clients (see [DCC Integration](/docs/business-logic/dcc-integration) and [Client Portal](/docs/modules/client-portal)). Requests are counted as New, Acknowledged or Assigned. After acknowledging a request, an OPM can **Link to Mission** (create a new mission or link an existing one), or deny it.
 
-The table shows two extra columns: **Zone check** (the result of the check below, with the matched system) and **Mission** (the linked mission and its status).
+The table shows three extra columns: **Zone check** (the result of the check below, with the matched system), **PIC** (the pilot of the linked mission, else the PIC the request is assigned to; a blue badge such as *FR-1 08:00–09:00* means the [PIC schedule](#schedule-pilots-by-time-slot) chose them) and **Mission** (the linked mission and its status).
 
 ### Zone check on arrival
 
@@ -272,7 +272,7 @@ Open the request to see the result. The **Details** tab shows the zone check and
 Once a request is **Acknowledged**, the **Action** tab shows **Link to Mission**. It replaces the former *Move to Planning*. A request is linked to a scheduled mission, not to a planning. The dialog offers two choices:
 
 - **Create a new mission.** Opens the **Mission Table** with the **New Mission** form already open. A header at the top shows the request details: request ID, client, priority, location, nearest system and its distance, requested time and the time it was received. The form is pre-filled with the client, the matched system, the requested start time, the location and the target. The client cannot be changed. The system list shows only the client's systems that have operation zones. The ones whose zones cover the request location come first, nearest first. When you save, the mission is linked to the request. This header appears only for missions created from a flight request.
-- **Link an existing mission.** Lists the client's missions that are **Planned** or **In Progress** on one of the client's systems that have operation zones. A mission takes **one flight request only**, so missions that already have one are not listed. Missions on a system whose zones cover the request location come first and are marked **No OPM authorization needed**. A mission still waiting for OPM approval shows **Awaiting OPM approval**, or **Pending OPM — will be approved on link** when its system covers the request. Readi refuses the link for a mission on any other system. Pick one and click **Link mission**.
+- **Link an existing mission.** Lists the client's missions that are **Planned** or **In Progress** on one of the client's systems that have operation zones. A mission takes **one flight request only**, so missions that already have one are not listed. A PIC sees and can link only their own missions and missions with no pilot yet. Missions on a system whose zones cover the request location come first and are marked **No OPM authorization needed**. A mission still waiting for OPM approval shows **Awaiting OPM approval**, or **Pending OPM — will be approved on link** when its system covers the request. Readi refuses the link for a mission on any other system. Pick one and click **Link mission**.
 
 When the request is linked, its status becomes **Assigned**, and the client's DCC receives *Accepted* with the drone of the mission's system.
 
@@ -282,9 +282,14 @@ External requests (from a client's DCC, the API or the Client Portal) notify the
 
 | When | Who is notified | What it says |
 |---|---|---|
-| A new external request arrives and passes the [zone check](#zone-check-on-arrival) | The **OPMs attached to the request's client** (set in **Team → Personnel**). If the client has no OPM attached, **all OPMs** of the company | *New flight request*: the request ID and client, with the instruction to assign a pilot |
+| A new external request arrives and passes the [zone check](#zone-check-on-arrival) | The **OPMs attached to the request's client** (set in **Team → Personnel**). If the client has no OPM attached, the OPMs **attached to no client** (the admins when there is none) | *New flight request*: the request ID and client, with the instruction to assign a pilot |
 | The OPM creates or links a mission and chooses the pilot | The pilot | The usual *New Assignment* notification for the mission |
 | The request arrives and its client is [mapped to a PIC](#assign-a-clients-requests-to-a-pilot) | The mapped PIC, and the client's OPMs | PIC: *Flight request assigned to you*. OPMs: *Flight request assigned to a pilot*, with the **pilot's name** |
+| The request arrives in a slot of the client's [PIC schedule](#schedule-pilots-by-time-slot) | The scheduled PIC, and the client's OPMs | The same messages as for a mapped client |
+| A request is linked to an existing mission and the PIC schedule changes the mission's pilot | The new pilot, the replaced pilot, and the PIC the request was assigned to before, if different | New pilot: *Mission assigned to you*. Replaced pilot: *Mission no longer assigned to you*. Previous PIC of the request: *Flight request no longer assigned to you* |
+| Another pilot ends up flying the request: chosen for its new mission, already on the mission it is linked to, or set later on the Mission Table | The PIC the request was assigned to | *Flight request no longer assigned to you*, with the new pilot's name |
+| A pilot used in a current or upcoming PIC schedule is deactivated or deleted | The OPMs of each client concerned | *PIC schedule needs a new pilot*, with the configurations to update |
+| The client sends an open request again with another start time, and it moves to another PIC | The new PIC, the client's OPMs, and the previous PIC | Previous PIC: *Flight request no longer assigned to you* |
 | An OPM maps a client to a PIC | The PIC, and the client's OPMs | PIC: *Flight requests assigned to you*. OPMs: *Client mapped to a pilot*, with the pilot's name and how many open requests were assigned |
 | An OPM moves a client to another PIC, or removes its PIC | The previously mapped PIC | *Flight requests no longer assigned to you*, with the new pilot's name when there is one |
 
@@ -294,6 +299,28 @@ Good to know:
 - A request **rejected by the zone check** notifies nobody: the client's DCC receives the denial straight away.
 - A request that is **sent again** with the same mission ID only updates the existing request. It does not notify again.
 - Notifications open the **Flight Requests** page.
+
+### Schedule pilots by time slot
+
+An OPM can route a client's external requests to different PICs depending on the time, for example 08:00–09:00 to one pilot and 09:00–10:00 to another. Open **Flight Requests → External** and click **PIC schedule**.
+
+1. Under **Saved configurations**, click **New configuration**, give it a name such as *FR-1*, add the time slots with one PIC each and save. Configurations can be reused for any client and any period.
+2. Under **Schedules**, choose the configuration, the client, the start date, the number of weeks to repeat it (1–52) and the weekdays, then click **Add schedule**. Times are in your own timezone.
+
+The button is shown to OPM, Admin and Superadmin. An OPM attached to a client can schedule pilots only for that client. Current and upcoming schedules are listed below the form, and the bin icon removes one.
+
+To change a saved configuration, click its pencil icon. **Back to saved configurations** returns to the list so you can open another one. Readi asks for confirmation before it discards unsaved changes or deletes a configuration.
+
+How a new request is routed:
+
+- The slot is matched against the request's **requested start time**, or its arrival time when it has none. The start time of a slot is included and the end time is not.
+- If no slot matches, or the scheduled PIC is no longer active, the client's fixed pilot applies; without one, the OPMs assign a pilot. The OPMs are told when the scheduled PIC is inactive, and the configuration shows a warning until you choose another pilot.
+- Requests already received keep their PIC when you add, edit or remove a schedule.
+- If the client sends an open request again with **another start time**, it moves to the PIC of the new time.
+
+When you **link a request to an existing mission**, the schedule is checked again with the request's time. If a PIC is scheduled, they become the **pilot of the mission**, replacing the current one. Both pilots are notified in the app and by email, and so is the PIC the request was assigned to before, if different. Only a **Planned** mission is changed: one in progress keeps its pilot. Without a matching slot the pilot also stays. For a **new mission** created from the request, the pilot chosen in the form is kept.
+
+Rules: a client has **only one PIC per slot**, so overlapping slots and overlapping schedules are refused, also when they were created in different timezones. Split a night shift at midnight. Editing a configuration changes every schedule that uses it, and deleting it removes those schedules. **Assign clients to PIC** still reassigns all open requests of the client, including ones routed by a schedule.
 
 ### Assign a client's requests to a pilot
 
@@ -323,7 +350,7 @@ Which existing requests are affected when you save:
 
 Mapping a client to a PIC **never changes the pilot of an existing mission**. It only affects requests that have no mission yet, so the PIC is pre-selected when the mission is created. The count in the message and in the notifications includes only the New and Acknowledged requests. The dialog shows this reminder above the client list.
 
-Choosing **No fixed pilot** removes the mapping. Open requests (New or Acknowledged) go back to being unassigned; the others are left as they are. New requests notify the OPMs to assign a pilot. Nobody is notified for a removal.
+Choosing **No fixed pilot** removes the mapping. Open requests (New or Acknowledged) go back to being unassigned, except the ones a [PIC schedule](#schedule-pilots-by-time-slot) assigned; the others are left as they are. New requests notify the OPMs to assign a pilot. Nobody is notified for a removal.
 
 Rules:
 
@@ -365,6 +392,7 @@ If the system's zones do **not** cover the request location, the normal approval
 
 A PIC sees **Flight Requests** in the menu and can work on the **External** tab, according to the access given in the permission matrix (**Operation → Flight Requests**):
 
+- **Own requests only:** a PIC sees a request when they are the pilot of its mission, when it is assigned to them and no other pilot flies its mission, or when it has no PIC and no mission yet and its client is mapped to them. If the mission gets another pilot, the request moves to that pilot's list.
 - **Read-only (R):** the PIC can see the requests but has no action buttons.
 - **Read and write (R · W):** the PIC can **Acknowledge** a new request, **Link to Mission** (create or link a mission), and push the Control Center log. The request status then follows the mission on the Daily Board.
 - **Own missions only:** a PIC can only create a mission with themselves as Pilot in Command, whether it is created from a flight request, from the Calendar, from the Mission Table, by importing a flown mission or from a flight log. This applies to every PIC, including PICs who are also managers. In the forms, the PIC is selected already. The server refuses any other pilot (error `PX007`, HTTP 403). **Visual observers** can still be any pilot, here and on the Mission Table.

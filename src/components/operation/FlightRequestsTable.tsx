@@ -3,6 +3,7 @@
 import { useAuthorization } from '@/components/authorization/AuthorizationProvider';
 import { usePermissions } from '@/components/permissions/PermissionsProvider';
 import { ClientPicDialog } from '@/components/operation/flight-requests/ClientPicDialog';
+import { RosterDialog } from '@/components/operation/flight-requests/RosterDialog';
 import { SHOW_EXTERNAL_EVENT } from '@/components/operation/flight-requests/FlightRequestAlerts';
 import { FlightRequestDetailModal } from '@/components/operation/flight-requests/FlightRequestDetailModal';
 import { FlightRequestsHeader } from '@/components/operation/flight-requests/FlightRequestsHeader';
@@ -84,6 +85,7 @@ export default function FlightRequestsTable() {
 
   const [filterClient, setFilterClient] = useState('ALL');
   const [clientPicOpen, setClientPicOpen] = useState(false);
+  const [rosterOpen, setRosterOpen] = useState(false);
   // Request picked for "Link to Mission".
   const [linkTarget, setLinkTarget] = useState<FlightRequest | null>(null);
   const statusOptions = ['ALL', 'NEW', 'ACKNOWLEDGED', 'ASSIGNED', 'IN_PROGRESS', 'COMPLETED', 'ISSUE', 'REJECTED', 'CANCELLED'];
@@ -402,8 +404,10 @@ export default function FlightRequestsTable() {
           setNewIds([]);
         }}
         onAssignClients={canSeeInternal ? () => setClientPicOpen(true) : undefined}
+        onSchedule={canSeeInternal ? () => setRosterOpen(true) : undefined}
       />
       <ClientPicDialog open={clientPicOpen} isDark={isDark} onClose={() => setClientPicOpen(false)} onSaved={load} />
+      <RosterDialog open={rosterOpen} isDark={isDark} onClose={() => setRosterOpen(false)} />
 
       {permissionsLoading ? (
         // The role decides which tab opens, so neither tab's layout is shown before it is known.

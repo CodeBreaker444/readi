@@ -17,7 +17,7 @@ import { assertToolNotInMaintenance, assertToolNotNonOperational } from '@/backe
 import { CreateOperationSchema, DFLIGHT_CIRCLE_MAX_RADIUS_M, ListOperationsQuerySchema } from '@/config/types/operation';
 import { apiError, internalError } from '@/lib/api-error';
 import { requireFeatureAccess, requirePermission } from '@/lib/auth/api-auth';
-import { flightRequestScope } from '@/backend/services/mission/flight-request-pic-service';
+import { flightRequestScope, giveRequestsToMissionPilot } from '@/backend/services/mission/flight-request-pic-service';
 import { findScopedFlightRequest } from '@/backend/services/mission/flight-request-service';
 import { canChangePilot } from '@/lib/auth/pilot-assignment';
 import { logPilotRuleRejected } from '@/backend/services/operation/pilot-rule-audit';
@@ -257,6 +257,7 @@ export async function POST(req: NextRequest) {
           userEmail: session.user.email,
           userRole: session.user.role,
         });
+        await giveRequestsToMissionPilot(ownerId, [allOperations[0].pilot_mission_id], session.user.userId);
       } catch (linkErr: any) {
         console.error('[POST /api/operation] flight request link failed:', linkErr);
         flightRequestLinkError = linkErr?.message ?? 'Linking the flight request failed';

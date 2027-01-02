@@ -3,7 +3,7 @@ import { Prisma } from '@prisma/client';
 import { createHash, randomUUID } from 'crypto';
 import { logEvent } from '@/backend/services/auditLog/audit-log';
 import { applyIntakeZoneCheck } from '@/backend/services/mission/flight-request-mission-service';
-import { queueNewExternalRequest } from '@/backend/services/mission/flight-request-pic-service';
+import { displayName, queueNewExternalRequest, queueRescheduledRequest } from '@/backend/services/mission/flight-request-pic-service';
 import type { FlightRequestZoneCheck } from '@/backend/services/mission/flight-request-zone-service';
 import type { DccCallbackResult } from '@/types/dcc-callback';
 
@@ -82,9 +82,13 @@ export interface FlightRequest {
   fk_pilot_mission_id: number | null;
   mission_code: string | null;
   mission_status: string | null;
+  /** Pilot of the linked mission, else the PIC the request is assigned to. */
+  pic_name: string | null;
+  /** Schedule that chose this pilot, e.g. "FR-1 08:00–09:00"; null when it was not a schedule. */
+  pic_schedule: string | null;
 }
 
-type MissionInfo = { pilot_mission_id: number; mission_code: string | null; status_name: string | null };
+type MissionInfo = { pilot_mission_id: number; mission_code: string | null; status_name: string | null; fk_pilot_user_id: number | null };
 
 function mapFlightRequest(row: {
   request_id: number;
@@ -109,9 +113,12 @@ function mapFlightRequest(row: {
   fk_matched_tool_id?: number | null;
   zone_check?: Prisma.JsonValue | null;
   fk_pilot_mission_id?: number | null;
-}, clientNames?: Map<number, string>, missions?: Map<number, MissionInfo>): FlightRequest {
+  fk_assigned_pic_id?: number | null;
+  pic_schedule?: string | null;
+}, clientNames?: Map<number, string>, missions?: Map<number, MissionInfo>, picNames?: Map<number, string>): FlightRequest {
   const check = (row.zone_check ?? null) as unknown as FlightRequestZoneCheck | null;
   const mission = row.fk_pilot_mission_id ? missions?.get(row.fk_pilot_mission_id) : undefined;
+  const picId = mission?.fk_pilot_user_id ?? row.fk_assigned_pic_id ?? null;
   return {
     request_id: row.request_id,
     fk_owner_id: row.fk_owner_id,
@@ -139,6 +146,9 @@ function mapFlightRequest(row: {
     fk_pilot_mission_id: row.fk_pilot_mission_id ?? null,
     mission_code: mission?.mission_code ?? null,
     mission_status: mission?.status_name ?? null,
+    pic_name: picId ? picNames?.get(picId) ?? null : null,
+    // Not when somebody else ended up flying the mission.
+    pic_schedule: picId && picId === row.fk_assigned_pic_id ? row.pic_schedule ?? null : null,
   };
 }
 
@@ -147,9 +157,19 @@ async function missionMap(ownerId: number, missionIds: Array<number | null>): Pr
   if (ids.length === 0) return new Map();
   const rows = await prisma.pilot_mission.findMany({
     where: { pilot_mission_id: { in: ids }, fk_owner_id: ownerId },
-    select: { pilot_mission_id: true, mission_code: true, status_name: true },
+    select: { pilot_mission_id: true, mission_code: true, status_name: true, fk_pilot_user_id: true },
   });
   return new Map(rows.map((m) => [m.pilot_mission_id, m]));
+}
+
+async function picNameMap(ownerId: number, userIds: Array<number | null>): Promise<Map<number, string>> {
+  const ids = [...new Set(userIds.filter((id): id is number => id != null))];
+  if (ids.length === 0) return new Map();
+  const users = await prisma.public_users.findMany({
+    where: { user_id: { in: ids }, fk_owner_id: ownerId },
+    select: { user_id: true, email: true, first_name: true, last_name: true },
+  });
+  return new Map(users.map((u) => [u.user_id, displayName(u)]));
 }
 
 async function clientNameMap(ownerId: number, clientIds: Array<number | null>): Promise<Map<number, string>> {
@@ -180,7 +200,7 @@ export async function upsertFlightRequestByExternalId(
       fk_owner_id: input.owner_id,
       fk_client_id: input.client_id ?? null,
     },
-    select: { request_id: true, dcc_status: true },
+    select: { request_id: true, dcc_status: true, start_datetime: true },
   });
 
   const sharedData = {
@@ -200,9 +220,11 @@ export async function upsertFlightRequestByExternalId(
       where: { request_id: existing.request_id },
       data: { ...sharedData, fk_api_key_id: input.api_key_id, updated_at: new Date() },
     });
+    const startChanged = (existing.start_datetime?.getTime() ?? null) !== (sharedData.start_datetime?.getTime() ?? null);
     // The location may have changed: re-check while nobody has picked the request up yet.
     if (existing.dcc_status === 'NEW') {
       const intake = await applyIntakeZoneCheck(existing.request_id, input.owner_id, input.client_id, input.waypoint, input.external_mission_id);
+      if (startChanged && intake.dcc_status !== 'REJECTED') queueRescheduledRequest(existing.request_id, input.owner_id);
       return {
         request_id: existing.request_id,
         created: false,
@@ -211,6 +233,7 @@ export async function upsertFlightRequestByExternalId(
         dcc: intake.dcc,
       };
     }
+    if (startChanged && existing.dcc_status === 'ACKNOWLEDGED') queueRescheduledRequest(existing.request_id, input.owner_id);
     return { request_id: existing.request_id, created: false, dcc_status: existing.dcc_status };
   }
 
@@ -251,8 +274,11 @@ export async function listFlightRequests(owner_id: number, status?: string, scop
     clientNameMap(owner_id, rows.map((r) => r.fk_client_id)),
     missionMap(owner_id, rows.map((r) => r.fk_pilot_mission_id)),
   ]);
-  const oks = await alertOkMap(rows.map((r) => r.request_id));
-  return rows.map((r) => ({ ...mapFlightRequest(r, names, missions), attention_oks: oks.get(r.request_id) ?? [] }));
+  const [oks, pics] = await Promise.all([
+    alertOkMap(rows.map((r) => r.request_id)),
+    picNameMap(owner_id, [...rows.map((r) => r.fk_assigned_pic_id), ...[...missions.values()].map((m) => m.fk_pilot_user_id)]),
+  ]);
+  return rows.map((r) => ({ ...mapFlightRequest(r, names, missions, pics), attention_oks: oks.get(r.request_id) ?? [] }));
 }
 
 /** Who clicked OK on each request's alert, oldest first. */

@@ -1,5 +1,5 @@
 import { FlightRequestLinkError, linkFlightRequestToMission } from '@/backend/services/mission/flight-request-mission-service';
-import { flightRequestScope } from '@/backend/services/mission/flight-request-pic-service';
+import { applyScheduledPicToMission, flightRequestScope, giveRequestsToMissionPilot } from '@/backend/services/mission/flight-request-pic-service';
 import { findScopedFlightRequest } from '@/backend/services/mission/flight-request-service';
 import { apiError, internalError, zodError } from '@/lib/api-error';
 import { requireFeatureAccess } from '@/lib/auth/api-auth';
@@ -34,7 +34,17 @@ export async function POST(req: NextRequest) {
       userRole: user.role,
     });
 
-    return NextResponse.json({ code: 1, message: 'Flight request linked to mission', ...result });
+    // Only here: for a mission created from the request, the pilot was just chosen in the form.
+    const scheduledPilot = await applyScheduledPicToMission({
+      requestId: parsed.data.request_id,
+      missionId: parsed.data.mission_id,
+      ownerId: user.ownerId,
+      user,
+    });
+    // The schedule did not decide: the request goes to whoever flies the mission.
+    await giveRequestsToMissionPilot(user.ownerId, [parsed.data.mission_id], user.userId);
+
+    return NextResponse.json({ code: 1, message: 'Flight request linked to mission', ...result, scheduledPilot });
   } catch (err) {
     if (err instanceof FlightRequestLinkError) {
       return NextResponse.json({ code: 0, error: err.message }, { status: err.status });

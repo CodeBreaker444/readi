@@ -182,7 +182,8 @@ export default function RequestFlightPage() {
       const { data } = await axios.post('/api/client-portal/request-flight', {
         mission_type: form.mission_type.trim() || undefined,
         target: form.target.trim() || undefined,
-        start_datetime: form.start_datetime || undefined,
+        // The input holds the device's local time; the account timezone of a client is not reliable.
+        start_datetime: form.start_datetime ? new Date(form.start_datetime).toISOString() : undefined,
         priority: form.priority || undefined,
         notes: form.notes.trim() || undefined,
         operator: form.operator.trim() || undefined,
